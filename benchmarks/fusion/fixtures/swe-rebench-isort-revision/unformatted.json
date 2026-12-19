@@ -1,0 +1,16 @@
+{
+  "no_alias": [
+    "absent"
+  ],
+  "one_line": [],
+  "reversed": [],
+  "scoped": [
+    "missing",
+    "should_still_fail"
+  ],
+  "shown": [
+    "absent"
+  ],
+  "valid_control": [],
+  "wrapped": []
+}

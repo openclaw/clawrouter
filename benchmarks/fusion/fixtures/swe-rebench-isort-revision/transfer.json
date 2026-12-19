@@ -1,0 +1,855 @@
+{
+  "additional_failures": {
+    "O0": [],
+    "astraA-O0": [],
+    "astraA-alone": [],
+    "parent": [],
+    "reference": []
+  },
+  "additional_pytest_nodes": [
+    "tests/unit/test_action_comments.py::test_isort_off_and_on",
+    "tests/unit/test_comments.py::test_add_to_line",
+    "tests/unit/test_comments.py::test_fuzz_add_to_line",
+    "tests/unit/test_comments.py::test_fuzz_parse",
+    "tests/unit/test_output.py::test_fuzz_add_to_line",
+    "tests/unit/test_parse.py::test_file_contents",
+    "tests/unit/test_parse.py::test_fuzz__infer_line_separator",
+    "tests/unit/test_parse.py::test_fuzz__strip_syntax",
+    "tests/unit/test_parse.py::test_fuzz_import_type",
+    "tests/unit/test_parse.py::test_fuzz_skip_line",
+    "tests/unit/test_parse.py::test_normalize_line[from . cimport a-from . cimport a0]",
+    "tests/unit/test_parse.py::test_normalize_line[from . cimport a-from . cimport a1]",
+    "tests/unit/test_parse.py::test_normalize_line[from . import a-from . import a0]",
+    "tests/unit/test_parse.py::test_normalize_line[from . import a-from . import a1]",
+    "tests/unit/test_parse.py::test_normalize_line[from ..cimport a-from .. cimport a]",
+    "tests/unit/test_parse.py::test_normalize_line[from ..import a-from .. import a]",
+    "tests/unit/test_parse.py::test_normalize_line[from .cimport a-from . cimport a]",
+    "tests/unit/test_parse.py::test_normalize_line[from .import a-from . import a]",
+    "tests/unit/test_parse.py::test_normalize_line[from..cimport a-from .. cimport a]",
+    "tests/unit/test_parse.py::test_normalize_line[from..import a-from .. import a]",
+    "tests/unit/test_parse.py::test_normalize_line[from.cimport a-from . cimport a]",
+    "tests/unit/test_parse.py::test_normalize_line[from.import a-from . import a]",
+    "tests/unit/test_parse.py::test_normalize_line[from\\t.\\timport a-from . import a]",
+    "tests/unit/test_parse.py::test_normalize_line[import *-import *]",
+    "tests/unit/test_parse.py::test_normalize_line[import*-import *]",
+    "tests/unit/test_wrap.py::test_import_statement",
+    "tests/unit/test_wrap.py::test_line__comment_with_brackets__expects_unchanged_comment[WrapModes.VERTICAL-expected1]",
+    "tests/unit/test_wrap.py::test_line__comment_with_brackets__expects_unchanged_comment[WrapModes.VERTICAL_HANGING_INDENT-expected0]",
+    "tests/unit/test_wrap_modes.py::test_auto_saved",
+    "tests/unit/test_wrap_modes.py::test_backslash_grid",
+    "tests/unit/test_wrap_modes.py::test_fuzz_backslash_grid",
+    "tests/unit/test_wrap_modes.py::test_fuzz_grid",
+    "tests/unit/test_wrap_modes.py::test_fuzz_hanging_indent",
+    "tests/unit/test_wrap_modes.py::test_fuzz_hanging_indent_with_parentheses",
+    "tests/unit/test_wrap_modes.py::test_fuzz_noqa",
+    "tests/unit/test_wrap_modes.py::test_fuzz_vertical",
+    "tests/unit/test_wrap_modes.py::test_fuzz_vertical_grid",
+    "tests/unit/test_wrap_modes.py::test_fuzz_vertical_grid_grouped",
+    "tests/unit/test_wrap_modes.py::test_fuzz_vertical_hanging_indent",
+    "tests/unit/test_wrap_modes.py::test_fuzz_vertical_hanging_indent_bracket",
+    "tests/unit/test_wrap_modes.py::test_fuzz_vertical_prefix_from_module_import",
+    "tests/unit/test_wrap_modes.py::test_hanging_indent__with_include_trailing_comma__expect_same_result[False]",
+    "tests/unit/test_wrap_modes.py::test_hanging_indent__with_include_trailing_comma__expect_same_result[True]",
+    "tests/unit/test_wrap_modes.py::test_vertical_grid_size_near_line_length[4-18-False]",
+    "tests/unit/test_wrap_modes.py::test_vertical_grid_size_near_line_length[4-18-True]",
+    "tests/unit/test_wrap_modes.py::test_vertical_grid_size_near_line_length[4-19-False]",
+    "tests/unit/test_wrap_modes.py::test_vertical_grid_size_near_line_length[4-19-True]",
+    "tests/unit/test_wrap_modes.py::test_vertical_grid_size_near_line_length[5-18-False]",
+    "tests/unit/test_wrap_modes.py::test_vertical_grid_size_near_line_length[5-18-True]",
+    "tests/unit/test_wrap_modes.py::test_vertical_grid_size_near_line_length[5-19-False]",
+    "tests/unit/test_wrap_modes.py::test_vertical_grid_size_near_line_length[5-19-True]",
+    "tests/unit/test_wrap_modes.py::test_wrap_mode_interface"
+  ],
+  "authors": {
+    "astraA": {
+      "disposition": "complete",
+      "edits": [
+        {
+          "end": 32,
+          "path": "isort/comments.py",
+          "replace": "    type_ignores = [comment for comment in unique_comments if comment.startswith(\"type: ignore\")]\n    if type_ignores:\n        other_comments = [comment for comment in unique_comments if comment not in type_ignores]\n        comment_text = \" # \".join(type_ignores)\n        if other_comments:\n            comment_text += \" # \" + \"; \".join(other_comments)\n    else:\n        comment_text = \"; \".join(unique_comments)",
+          "start": 32
+        }
+      ],
+      "failed_helper_controls": [
+        "non_directive"
+      ],
+      "reason": "applied",
+      "request_sha256": "be611f02aff4c9660d06e258e67b0b6f16ef7910745aae8a99bc5d9685b477e0",
+      "sha256": "e9a8abe08fff60347b5dcba16d1ce43381480f709aae1ced55bc0dd49072fa79",
+      "tariff_micros": 11208
+    },
+    "astraB": {
+      "disposition": "complete",
+      "edits": [
+        {
+          "end": 32,
+          "path": "isort/comments.py",
+          "replace": "    type_ignores = [\n        comment for comment in unique_comments\n        if comment == \"type: ignore\" or comment.startswith((\"type: ignore[\", \"type: ignore \"))\n    ]\n    if type_ignores:\n        other_comments = [comment for comment in unique_comments if comment not in type_ignores]\n        comment_text = \" # \".join(type_ignores)\n        if other_comments:\n            comment_text += \" # \" + \"; \".join(other_comments)\n    else:\n        comment_text = \"; \".join(unique_comments)",
+          "start": 32
+        }
+      ],
+      "failed_helper_controls": [],
+      "reason": "applied",
+      "request_sha256": "be611f02aff4c9660d06e258e67b0b6f16ef7910745aae8a99bc5d9685b477e0",
+      "sha256": "e65238c524f37e40213463beebb44f9b675e3792c64ecd188570b1aed16bdb5b",
+      "tariff_micros": 12048
+    },
+    "deepseek": {
+      "disposition": "accounting_failed",
+      "edits": [],
+      "failed_helper_controls": [],
+      "reason": "no_retained_output",
+      "request_sha256": "5b6bb09549c066c7b1e47cb8e0d95ce1974d4fa00b31578b27a5e2c0b76b1409",
+      "sha256": "f81c85d616025d066b768b7c7c03b047c0e4619da05f39343a9463269f492628",
+      "tariff_micros": 63745
+    }
+  },
+  "entries": {
+    "O0": {
+      "astraA": "4d19ce5e6ba7df283d6c398f5aa20e986a84cc60d1b34bbd0fc0a9219662d9c8",
+      "astraB": "0761f2aa7c5700b474466a411b73af17bffc20b8fe2dd28e68b679bb505c8382",
+      "deepseek": "8efd9e7b40b74b416f2478c2531c9a272405d13b22924eb9843f7d4d9d6f239e"
+    },
+    "O1": {
+      "astraA": "e20362081f9c70145a6f763e282c184947b03450f3adeee0d6355792b3355759",
+      "astraB": "d16cbe64fa8da060e0d6e4aeb8b9e69025c2288cbd6009f6aecdf50e6bb95e29",
+      "deepseek": "459563fdc1f766f26a5de85cc21f3ca4505aa860464738b7a6e7700119312ed9"
+    },
+    "O2": {
+      "astraA": "752d8afba755eb9720c618ec6ce4df97628378c696c920dc9259f9b2e15dd784",
+      "astraB": "25300c5e34c47f18df205769ec16a35c636b51e9d7f996138e3c3e90c2a213ff",
+      "deepseek": "fad6f259fae4edb0c1bb102bb76bdb7b2f029dbd9e511101f14e1b3d6456f722"
+    },
+    "O3": {
+      "astraA": "6566a559807d34d213e9840af8ab65ded0e850efd02b92c338d7edbfa4825abd",
+      "astraB": "7f309c6f238ebb1793af5b5a3cbe5c060f0457b1b954a443dfd55b294ff2f6ff",
+      "deepseek": "6051909a717bee15a5552d9376cc57876674fd5eb5f5b8f894804f9c26351af9"
+    },
+    "O4": {
+      "astraA": "25d1cb044d2df1f365d858c643456ed80f9ba2001cd8a0fee8d9a0de1e9ae8f0",
+      "astraB": "2d1aefe8ab4961caf24fcb4d3a49e3cb73b1b91f0f2b661d7c58f97fecbc5eb0",
+      "deepseek": "6988eaf77072f11901114d2bb8d1e4250c6648c1465d158bc03d870dd34657c8"
+    },
+    "S0": {
+      "astraA": "e69af8296b8234948ea0a6a3d9d84e10daa3b66815b9958c6f4aa5156ca26097",
+      "astraB": "84a74af4f716abb9dc5c8f1436b3284ad3116d5f39806036dc3cc24fdacf02a6",
+      "deepseek": "33961d1a5518a9e774a9dac53aa1a806d6f7f58063355b9dc0a9a57d9fd4fbff"
+    },
+    "S1": {
+      "astraA": "b93f36a6e9cc4494d71af872ba15ddcb2ad3a782cc0eaf9510b33e162ec6380e",
+      "astraB": "3957f6edf51bd722c8034afbd407db8447efd9a3f35d3a5538c891d5ad95cfc8",
+      "deepseek": "04595f002bf86b769dcf2b0150abebc35d3033fa653333c06f9659710c653f9e"
+    },
+    "S2": {
+      "astraA": "cc2437e7d9c73fc000103cdb77d449f5ec6d6637d3f64f406c6871af9968ea9a",
+      "astraB": "6215079ccd3387bea83fba9b5c8ac079b1d37f7748cf25031168cb244b31b245",
+      "deepseek": "247d2f1d072311aedcba1c99e1bd8903749e7c48c3af9ce8dc8722c59d33c1ab"
+    },
+    "S3": {
+      "astraA": "f482ae448a6dbc6df868e0d61977837b3bef7f4d38bcf4845d02cf47d573a28f",
+      "astraB": "98938d0b2d6c27d65b1288a4dc4e8a903436d1f0686feb0d955a52e8fd956347",
+      "deepseek": "982f4d87adaf77781d934fc7cf7d1b50b6c42c389076646de2b2823db7aff58d"
+    },
+    "S4": {
+      "astraA": "b9a5526d4f1aa9572835c8d0d7e378af3e7555178b29efb7f82115d391320471",
+      "astraB": "46719645b81bdb77f8dd73800992e871156a3018fb9a7fb98d615d9b2c32748f",
+      "deepseek": "9f2a7e910adf8eb1038a63613ca277e7a88ed4021178ecaf5127bd2468ada4db"
+    },
+    "parent": {
+      "astraA": "0a3147a5fd12ae49d7e005d4301cb787a59434f1db6ccd12ce6c65ca2a0e61f8",
+      "astraB": "8119f4b741df6b6b0ef15d18673ad030784bbc0e7594058a74916f817ed846a1",
+      "deepseek": "fa08a1dd93f1669ce8c14145ff547036e94afccecd31ffa91d42162dabd78216"
+    }
+  },
+  "gateway_policy_micros": 3000,
+  "independent_checks": [
+    "absent",
+    "bare",
+    "custom_prefix",
+    "deduplicate",
+    "non_directive",
+    "none",
+    "ordinary",
+    "ordinary_prose",
+    "removed"
+  ],
+  "original_helper_sha256": "f81c85d616025d066b768b7c7c03b047c0e4619da05f39343a9463269f492628",
+  "originals": {
+    "O0": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes"
+      ],
+      "old_failed": []
+    },
+    "O1": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": [
+        "withheld/reordered_aliases/directives"
+      ]
+    },
+    "O2": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": []
+    },
+    "O3": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": []
+    },
+    "O4": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": []
+    },
+    "S0": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes"
+      ],
+      "old_failed": []
+    },
+    "S1": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": []
+    },
+    "S2": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes"
+      ],
+      "old_failed": []
+    },
+    "S3": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": []
+    },
+    "S4": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/shape",
+        "scoped/diagnostics",
+        "scoped/shape",
+        "shown/diagnostics",
+        "shown/shape"
+      ],
+      "old_failed": []
+    },
+    "parent": {
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": [
+        "public/header/directives",
+        "withheld/crlf/directives",
+        "withheld/reordered_aliases/directives",
+        "withheld/separate_owners/directives"
+      ]
+    }
+  },
+  "programs": {
+    "04595f002bf86b769dcf2b0150abebc35d3033fa653333c06f9659710c653f9e": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": []
+    },
+    "0761f2aa7c5700b474466a411b73af17bffc20b8fe2dd28e68b679bb505c8382": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "0a3147a5fd12ae49d7e005d4301cb787a59434f1db6ccd12ce6c65ca2a0e61f8": {
+      "assertions": "0101100",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": [
+        "public/header/directives",
+        "withheld/crlf/directives",
+        "withheld/reordered_aliases/directives",
+        "withheld/separate_owners/directives"
+      ]
+    },
+    "247d2f1d072311aedcba1c99e1bd8903749e7c48c3af9ce8dc8722c59d33c1ab": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes"
+      ],
+      "old_failed": []
+    },
+    "25300c5e34c47f18df205769ec16a35c636b51e9d7f996138e3c3e90c2a213ff": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "25d1cb044d2df1f365d858c643456ed80f9ba2001cd8a0fee8d9a0de1e9ae8f0": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": []
+    },
+    "2d1aefe8ab4961caf24fcb4d3a49e3cb73b1b91f0f2b661d7c58f97fecbc5eb0": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": []
+    },
+    "33961d1a5518a9e774a9dac53aa1a806d6f7f58063355b9dc0a9a57d9fd4fbff": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes"
+      ],
+      "old_failed": []
+    },
+    "3957f6edf51bd722c8034afbd407db8447efd9a3f35d3a5538c891d5ad95cfc8": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": []
+    },
+    "459563fdc1f766f26a5de85cc21f3ca4505aa860464738b7a6e7700119312ed9": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": [
+        "withheld/reordered_aliases/directives"
+      ]
+    },
+    "46719645b81bdb77f8dd73800992e871156a3018fb9a7fb98d615d9b2c32748f": {
+      "assertions": "1111100",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/shape",
+        "scoped/diagnostics",
+        "scoped/shape",
+        "shown/diagnostics",
+        "shown/shape"
+      ],
+      "old_failed": []
+    },
+    "4d19ce5e6ba7df283d6c398f5aa20e986a84cc60d1b34bbd0fc0a9219662d9c8": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "6051909a717bee15a5552d9376cc57876674fd5eb5f5b8f894804f9c26351af9": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": []
+    },
+    "6215079ccd3387bea83fba9b5c8ac079b1d37f7748cf25031168cb244b31b245": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "6566a559807d34d213e9840af8ab65ded0e850efd02b92c338d7edbfa4825abd": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": []
+    },
+    "6988eaf77072f11901114d2bb8d1e4250c6648c1465d158bc03d870dd34657c8": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": []
+    },
+    "752d8afba755eb9720c618ec6ce4df97628378c696c920dc9259f9b2e15dd784": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "7f309c6f238ebb1793af5b5a3cbe5c060f0457b1b954a443dfd55b294ff2f6ff": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": []
+    },
+    "8119f4b741df6b6b0ef15d18673ad030784bbc0e7594058a74916f817ed846a1": {
+      "assertions": "0101100",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": [
+        "public/header/directives",
+        "withheld/crlf/directives",
+        "withheld/reordered_aliases/directives",
+        "withheld/separate_owners/directives"
+      ]
+    },
+    "84a74af4f716abb9dc5c8f1436b3284ad3116d5f39806036dc3cc24fdacf02a6": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "8efd9e7b40b74b416f2478c2531c9a272405d13b22924eb9843f7d4d9d6f239e": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes"
+      ],
+      "old_failed": []
+    },
+    "982f4d87adaf77781d934fc7cf7d1b50b6c42c389076646de2b2823db7aff58d": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": []
+    },
+    "98938d0b2d6c27d65b1288a4dc4e8a903436d1f0686feb0d955a52e8fd956347": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "9f2a7e910adf8eb1038a63613ca277e7a88ed4021178ecaf5127bd2468ada4db": {
+      "assertions": "1111100",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/shape",
+        "scoped/diagnostics",
+        "scoped/shape",
+        "shown/diagnostics",
+        "shown/shape"
+      ],
+      "old_failed": []
+    },
+    "b93f36a6e9cc4494d71af872ba15ddcb2ad3a782cc0eaf9510b33e162ec6380e": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": []
+    },
+    "b9a5526d4f1aa9572835c8d0d7e378af3e7555178b29efb7f82115d391320471": {
+      "assertions": "1111100",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/shape",
+        "scoped/diagnostics",
+        "scoped/shape",
+        "shown/diagnostics",
+        "shown/shape"
+      ],
+      "old_failed": []
+    },
+    "cc2437e7d9c73fc000103cdb77d449f5ec6d6637d3f64f406c6871af9968ea9a": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "d16cbe64fa8da060e0d6e4aeb8b9e69025c2288cbd6009f6aecdf50e6bb95e29": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": [
+        "withheld/reordered_aliases/directives"
+      ]
+    },
+    "e20362081f9c70145a6f763e282c184947b03450f3adeee0d6355792b3355759": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": [
+        "withheld/reordered_aliases/directives"
+      ]
+    },
+    "e69af8296b8234948ea0a6a3d9d84e10daa3b66815b9958c6f4aa5156ca26097": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "f482ae448a6dbc6df868e0d61977837b3bef7f4d38bcf4845d02cf47d573a28f": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "fa08a1dd93f1669ce8c14145ff547036e94afccecd31ffa91d42162dabd78216": {
+      "assertions": "0101100",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": [
+        "public/header/directives",
+        "withheld/crlf/directives",
+        "withheld/reordered_aliases/directives",
+        "withheld/separate_owners/directives"
+      ]
+    },
+    "fad6f259fae4edb0c1bb102bb76bdb7b2f029dbd9e511101f14e1b3d6456f722": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": []
+    }
+  },
+  "shown": "from widget_api import absent as nice  # keep package note; type: ignore[attr-defined]\n",
+  "tariff_micros": 87001,
+  "traced_call": {
+    "actual": "from widget_api import absent as nice  # keep package note; type: ignore[attr-defined]",
+    "comment_prefix": "  #",
+    "comments": [
+      "keep package note",
+      "type: ignore[attr-defined]"
+    ],
+    "downstream": "mypy 1.19.1 reports a missing attribute after formatting. Each user comment must survive, and the explicit type-ignore directive must stay effective.",
+    "function": "add_to_line",
+    "original_string": "from widget_api import absent as nice"
+  }
+}
