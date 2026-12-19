@@ -79,6 +79,25 @@ def contrast(rows, policy, fixed, unit):
             "paired_episode_wins_losses": [gains, losses]}
 
 
+def episode_costs(rows, policy):
+    costs = {m: mean(float(r[m + "_mean_agent_cost"]) for r in rows) for m in MODELS}
+    costs["domain_policy"] = mean(float(r[policy[r["domain"]] + "_mean_agent_cost"]) for r in rows)
+    return costs
+
+
+def cost_matched_fraction(costs, default):
+    gap = costs["opus"] - costs["gpt"]
+    if gap == 0:
+        return float(default == "opus")
+    return min(1.0, max(0.0, (costs["domain_policy"] - costs["gpt"]) / gap))
+
+
+def mixture(fraction, outcomes, costs):
+    return {"opus_probability": fraction,
+            "expected_successes": fraction * outcomes["opus"] + (1 - fraction) * outcomes["gpt"],
+            "expected_agent_cost": fraction * costs["opus"] + (1 - fraction) * costs["gpt"]}
+
+
 def evaluate(rows, unit):
     calibration, evaluation = split(rows, unit)
     global_choice, policy = fit(calibration)
@@ -87,15 +106,20 @@ def evaluate(rows, unit):
         scores = {m: sum(wins(r, m) for r in subset) for m in MODELS}
         return {"tasks": len(subset), "episodes": 4 * len(subset), **scores,
                 "domain_policy": sum(wins(r, policy[r["domain"]]) for r in subset)}
-    costs = {m: mean(float(r[m + "_mean_agent_cost"]) for r in evaluation) for m in MODELS}
-    costs["domain_policy"] = mean(float(r[policy[r["domain"]] + "_mean_agent_cost"]) for r in evaluation)
+    costs = episode_costs(evaluation, policy)
+    calibration_costs = episode_costs(calibration, policy)
+    evaluation_scores = summary(evaluation)
+    mixture_controls = {
+        "calibration_matched": mixture(cost_matched_fraction(calibration_costs, global_choice), evaluation_scores, costs),
+        "evaluation_cost_diagnostic": mixture(cost_matched_fraction(costs, global_choice), evaluation_scores, costs),
+    }
     by_domain = {d: summary([r for r in evaluation if r["domain"] == d]) for d in policy}
     seen_scenarios = {r["scenario_key"] for r in calibration}
     return {"calibration_scenarios": len(seen_scenarios),
             "evaluation_scenarios": len({r["scenario_key"] for r in evaluation}),
             "eval_tasks_with_seen_scenario": sum(r["scenario_key"] in seen_scenarios for r in evaluation),
             "global_choice": global_choice, "domain_choices": policy, "calibration": summary(calibration),
-            "evaluation": summary(evaluation), "per_domain": by_domain,
+            "evaluation": evaluation_scores, "per_domain": by_domain, "domain_blind_controls": mixture_controls,
             "vs_calibration_global": contrast(evaluation, policy, global_choice, unit),
             "vs_best_fixed_on_evaluation": contrast(evaluation, policy, best_single, unit),
             "posthoc_domain_ceiling": sum(max(b[m] for m in MODELS) for b in by_domain.values()),

@@ -2,7 +2,7 @@ import csv
 from pathlib import Path
 import unittest
 
-from score import fit, split
+from score import cost_matched_fraction, fit, mixture, split
 
 
 class DomainReplayTests(unittest.TestCase):
@@ -23,6 +23,15 @@ class DomainReplayTests(unittest.TestCase):
         training, evaluation = split(self.rows, "scenario_key")
         self.assertEqual((len(training), len(evaluation)), (130, 148))
         self.assertTrue({r["scenario_key"] for r in training}.isdisjoint(r["scenario_key"] for r in evaluation))
+
+    def test_blind_mixture_matches_cost_without_using_success_labels(self):
+        costs = {"opus": 3, "gpt": 1, "domain_policy": 1.5}
+        share = cost_matched_fraction(costs, "gpt")
+        self.assertEqual(share, 0.25)
+        result = mixture(share, {"opus": 60, "gpt": 40}, costs)
+        self.assertEqual((result["expected_successes"], result["expected_agent_cost"]), (45, 1.5))
+        self.assertEqual(cost_matched_fraction(dict(costs, domain_policy=0.5), "opus"), 0)
+        self.assertEqual(cost_matched_fraction(dict(costs, gpt=3), "opus"), 1)
 
     def test_duplicate_tasks_fail(self):
         with self.assertRaises(ValueError):
