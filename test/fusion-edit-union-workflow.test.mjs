@@ -218,3 +218,56 @@ test('rejects invalid file-pair recovery configuration before model dispatch', a
   ]) await assert.rejects(runEditUnionWorkflow({ ...input, invoke }), reason);
   assert.equal(calls, 0);
 });
+
+function candidatePanel(patches, overrides) {
+  return options({
+    models: Object.keys(patches).map(id => ({ id, model: 'provider/model', maxCostMicros: 1 })),
+    invoke: async ({ id }) => ({ edits: patches[id], costMicros: 1 }),
+    verify: async ({ files }) => files[0].content === 'a=1;\nb=2;\nc=0;\n',
+    tryCandidatePairsWithoutBase: true,
+    ...overrides,
+  });
+}
+
+test('recovers a complete pair when a third candidate breaks the full union', async () => {
+  const patches = { lead: small, distractor: [edit(2, 'b=0;', 'b=-1;')], worker: [large[0]] };
+  const pooled = await runEditUnionWorkflow(candidatePanel(patches, {
+    tryCandidatePairsWithoutBase: false, tryUnionWithoutBase: true,
+  }));
+  assert.equal(pooled.unionAttempt.status, 'overlap');
+  const result = await runEditUnionWorkflow(candidatePanel(patches));
+  assert.equal(result.candidatePairAttempt.status, 'accepted');
+  assert.deepEqual(result.contributors, ['lead', 'worker']);
+  assert.equal(result.files[0].content, 'a=1;\nb=2;\nc=0;\n');
+  assert.deepEqual(result.verifiedCandidates.map(row => row.passed), [false, false, false]);
+  assert.equal(result.costMicros, 3);
+  assert.equal(result.checks, 5);
+});
+
+test('skips conflicting and byte-identical pair programs within the verification allowance', async () => {
+  const patches = {
+    first: small, conflicting: [edit(1, 'a=0;', 'a=2;')], duplicate: small, last: [large[0]],
+  };
+  const verify = async () => false;
+  const done = await runEditUnionWorkflow(candidatePanel(patches, { verify, maxVerifications: 6 }));
+  assert.equal(done.checks, 6);
+  assert.equal(done.files, null);
+  assert.deepEqual(done.candidatePairAttempt, { status: 'no-passing-pair' });
+  assert.equal(done.budgetExhausted, false);
+  const capped = await runEditUnionWorkflow(candidatePanel(patches, { verify, maxVerifications: 5 }));
+  assert.equal(capped.checks, 5);
+  assert.equal(capped.files, null);
+  assert.equal(capped.candidatePairAttempt.status, 'budget-exhausted');
+  assert.equal(capped.budgetExhausted, true);
+});
+
+test('validates candidate-pair recovery before dispatch', async () => {
+  let calls = 0;
+  const invoke = async () => { calls++; throw Error('unexpected invocation'); };
+  for (const [input, reason] of [
+    [options({ tryCandidatePairsWithoutBase: 'true' }), /invalid_candidate_pair_option/],
+    [options({ tryCandidatePairsWithoutBase: true, tryUnionWithoutBase: true }), /conflicting_edit_recovery_options/],
+    [pairOptions({ tryCandidatePairsWithoutBase: true }), /conflicting_edit_recovery_options/],
+  ]) await assert.rejects(runEditUnionWorkflow({ ...input, invoke }), reason);
+  assert.equal(calls, 0);
+});

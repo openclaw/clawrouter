@@ -54,11 +54,47 @@ function editRejectionStatus(error) {
     : error.message === 'invalid_edit_path_or_size' ? 'file-limit' : null;
 }
 
-export async function mergeVerifiedEdits({ task, originals, expectedDigests, candidates, verify, maxVerifications = 32,
-  tryUnionWithoutBase = false, tryFilePairsWithoutBase = false }) {
-  assert.equal(typeof verify, 'function', 'missing_edit_verifier');
+export function validateEditUnionRecovery({ tryUnionWithoutBase, tryFilePairsWithoutBase, tryCandidatePairsWithoutBase }, task, originals) {
   assert.equal(typeof tryUnionWithoutBase, 'boolean', 'invalid_union_without_base_option');
+  assert.equal(typeof tryCandidatePairsWithoutBase, 'boolean', 'invalid_candidate_pair_option');
   validateFilePairRecovery(tryFilePairsWithoutBase, tryUnionWithoutBase, task, originals);
+  assert.ok(!tryCandidatePairsWithoutBase || (!tryUnionWithoutBase && !tryFilePairsWithoutBase),
+    'conflicting_edit_recovery_options');
+}
+
+function combineCandidates(group, apply) {
+  const edits = [], contributors = [], seen = new Set();
+  for (const candidate of group) {
+    for (const edit of candidate.edits) {
+      const identity = JSON.stringify([edit.path, edit.startLine, edit.search, edit.replace]);
+      if (seen.has(identity)) continue;
+      seen.add(identity);
+      edits.push(edit);
+      if (!contributors.includes(candidate.id)) contributors.push(candidate.id);
+    }
+  }
+  if (contributors.length < 2) return { status: 'insufficient-contributors', contributors };
+  if (edits.length > 8) return { status: 'edit-limit', contributors };
+  try { return { status: 'ready', contributors, edits, files: apply(edits) }; }
+  catch (error) {
+    const status = editRejectionStatus(error);
+    if (!status) throw error;
+    return { status, contributors };
+  }
+}
+
+function* candidatePairs(candidates) {
+  for (let left = 0; left < candidates.length; left++) {
+    for (let right = left + 1; right < candidates.length; right++) {
+      yield [candidates[left], candidates[right]];
+    }
+  }
+}
+
+export async function mergeVerifiedEdits({ task, originals, expectedDigests, candidates, verify, maxVerifications = 32,
+  tryUnionWithoutBase = false, tryFilePairsWithoutBase = false, tryCandidatePairsWithoutBase = false }) {
+  assert.equal(typeof verify, 'function', 'missing_edit_verifier');
+  validateEditUnionRecovery({ tryUnionWithoutBase, tryFilePairsWithoutBase, tryCandidatePairsWithoutBase }, task, originals);
   assert.ok(Array.isArray(candidates) && candidates.length > 0 && candidates.length <= 8, 'invalid_edit_candidates');
   assert.ok(Number.isSafeInteger(maxVerifications) && maxVerifications >= candidates.length && maxVerifications <= 128,
     'invalid_verification_limit');
@@ -111,27 +147,27 @@ export async function mergeVerifiedEdits({ task, originals, expectedDigests, can
       }
       return { ...empty(), filePairAttempt: { status: 'no-passing-pair' } };
     }
-    if (!tryUnionWithoutBase) return empty();
-    const edits = [], contributors = [], seen = new Set();
-    for (const candidate of prepared) {
-      for (const edit of candidate.edits) {
-        const identity = JSON.stringify([edit.path, edit.startLine, edit.search, edit.replace]);
-        if (seen.has(identity)) continue;
-        seen.add(identity);
-        edits.push(edit);
-        if (!contributors.includes(candidate.id)) contributors.push(candidate.id);
+    if (tryCandidatePairsWithoutBase) {
+      const fileKey = files => files.map(file => hash(file.content)).join('');
+      const seen = new Set(prepared.map(candidate => fileKey(candidate.files)));
+      for (const pair of candidatePairs(prepared)) {
+        const proposal = combineCandidates(pair, apply);
+        if (proposal.status !== 'ready') continue;
+        const key = fileKey(proposal.files);
+        if (seen.has(key)) continue;
+        if (checks === maxVerifications) {
+          return { ...empty(), budgetExhausted: true, candidatePairAttempt: { status: 'budget-exhausted' } };
+        }
+        seen.add(key);
+        if (await check(proposal.files)) return { ...empty(), files: proposal.files, edits: proposal.edits,
+          contributors: proposal.contributors, candidatePairAttempt: { status: 'accepted' } };
       }
+      return { ...empty(), candidatePairAttempt: { status: 'no-passing-pair' } };
     }
-    const rejected = status => ({ ...empty(), unionAttempt: { status, contributors } });
-    if (contributors.length < 2) return rejected('insufficient-contributors');
-    if (edits.length > 8) return rejected('edit-limit');
-    let files;
-    try { files = apply(edits); }
-    catch (error) {
-      const status = editRejectionStatus(error);
-      if (!status) throw error;
-      return rejected(status);
-    }
+    if (!tryUnionWithoutBase) return empty();
+    const { status, contributors, edits, files } = combineCandidates(prepared, apply);
+    const rejected = reason => ({ ...empty(), unionAttempt: { status: reason, contributors } });
+    if (status !== 'ready') return rejected(status);
     if (checks === maxVerifications) return { ...rejected('budget-exhausted'), budgetExhausted: true };
     if (!await check(files)) return rejected('verification-failed');
     return { ...empty(), files, edits, contributors, unionAttempt: { status: 'accepted', contributors } };
