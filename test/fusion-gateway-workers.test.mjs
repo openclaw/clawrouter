@@ -143,6 +143,18 @@ test('groups sharing a ledger queue behind unknown outcomes, including different
   assert.equal(calls, 1);
 });
 
+test('a missing OpenAI JSON instruction stops the whole group before pricing or reservation', async () => {
+  let quotes = 0, sends = 0;
+  const state = setup({quote: () => { quotes++; return 20; }, fetcher: async () => { sends++; return completion(); }});
+  const review = request('review', 'openai/reviewer', 'Return an object with a cases field.');
+  review.body.response_format = {type: 'json_object'};
+  await assert.rejects(state.invoke([request(), review]), /gateway_group_preflight_failed/);
+  assert.equal(quotes, 0);
+  assert.equal(sends, 0);
+  assert.deepEqual(state.ledger.attempts, []);
+  assert.equal(state.ledger.blocked, false);
+});
+
 test('request and quote failures happen before any reservation or dispatch', async () => {
   for (const requests of [[], [request(), request()], [request('bad id')], [request('first', 'clawrouter/fusion')]]) {
     const state = setup({ fetcher: () => assert.fail('no dispatch') });

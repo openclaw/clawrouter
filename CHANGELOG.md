@@ -1,5 +1,7 @@
 # Changelog
 
+- Catch missing JSON instructions in OpenAI Fusion benchmark calls before reserving their cost.
+
 - Recover an exact unique Fusion edit when its positive line hint falls past the end of the original file.
 
 - Let two-file Fusion benchmark jobs recover a passing combination from failed drafts within their existing verification budget.
