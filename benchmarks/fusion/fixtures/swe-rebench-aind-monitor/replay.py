@@ -76,6 +76,11 @@ def replay(archive, release_row):
                 text=True, timeout=300,
             )
             results = json.loads(output)
+            review = subprocess.check_output(
+                [sys.executable, "-I", "-B", HERE / "review.py", repo, artifacts, reference],
+                text=True, timeout=120,
+            )
+            results["reviewers"] = json.loads(review)
             if release_row:
                 row = json.loads(release_row.read_text())
                 labels = [row["FAIL_TO_PASS"], row["PASS_TO_PASS"]]

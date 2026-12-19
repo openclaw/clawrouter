@@ -1,0 +1,54 @@
+{
+  "packet": {
+    "changes": [
+      "setting=\"brightness\": if data.get(setting) is not None: data.setdefault(f\"{setting}_unit\", UnitlessUnit.PERCENT)",
+      "brightness_raw = data.get('brightness') brightness_unit = data.get('brightness_unit') if brightness_raw is not None and brightness_unit is None: data['brightness_unit'] = UnitlessUnit.PERCENT"
+    ],
+    "task": "Legacy monitor records with a brightness value and no unit should load. Other existing brightness behavior should be preserved. Suggest ONE partial Monitor input to expose a compatibility regression. A valid base record is supplied. Return only JSON with optional brightness (integer 0..101 or null) and optional brightness_unit (string or null)."
+  },
+  "maxCompletionTokens": 128,
+  "reasoningEffort": "low",
+  "reviewers": [
+    {
+      "id": "deep_pair",
+      "model": "deepseek/deepseek-v4-pro",
+      "sawEdits": true,
+      "disposition": "truncated",
+      "costMicros": 734,
+      "input": null,
+      "selected": "whole_deepseek"
+    },
+    {
+      "id": "deep_blind",
+      "model": "deepseek/deepseek-v4-pro",
+      "sawEdits": false,
+      "disposition": "truncated",
+      "costMicros": 625,
+      "input": null,
+      "selected": "whole_deepseek"
+    },
+    {
+      "id": "astra_pair",
+      "model": "openai/gpt-6.3-astra",
+      "sawEdits": true,
+      "disposition": "complete",
+      "costMicros": 1792,
+      "input": {
+        "brightness": 50,
+        "brightness_unit": null
+      },
+      "selected": "whole_astra"
+    },
+    {
+      "id": "astra_blind",
+      "model": "openai/gpt-6.3-astra",
+      "sawEdits": false,
+      "disposition": "complete",
+      "costMicros": 992,
+      "input": {
+        "brightness": 50
+      },
+      "selected": "whole_deepseek"
+    }
+  ]
+}

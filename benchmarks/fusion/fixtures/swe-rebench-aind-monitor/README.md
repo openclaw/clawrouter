@@ -21,6 +21,21 @@ The cross-family specialist workflow actually abstained. The forced join above m
 
 A second replay restricts selection to the original nine checks and varies only whether to preserve the parent on **all 24 brightness inputs with an explicitly supplied unit**. The router switches from DeepSeek to Astra. The selected patch goes from 27/30 to 30/30 on contrast, even though no contrast outcome enters that selection decision. This tests transfer to a sibling field within the same known issue. It was designed after observing both candidates. This is one repository and one draw per prompt.
 
+## Can a reviewer find the missing check?
+
+We asked four frontier calls for one JSON input each. The two Astra calls returned an input. Both whole-task writers passed the 12 public and adjacent checks and every released check. The cheaper draft scored 54/60 against the separate reference matrix. Each reviewer either saw the issue requirement alone or also saw anonymous excerpts of the two proposed fixes. Both models used low reasoning effort and a 128-token completion limit. No reviewer received the reference, test grades, or outputs from another reviewer.
+
+| Reviewer | Issue only | With both edits |
+| --- | --- | --- |
+| GPT-6.3 Astra | `{"brightness":50}` | `{"brightness":50,"brightness_unit":null}` |
+| DeepSeek V4 Pro | Truncated | Truncated |
+
+The issue explicitly changes how an *omitted* unit is handled. We preserved the parent's observed behavior for an *explicitly supplied* unit. Only the comparative Astra input distinguished the two fixes under that rule. The parent and the Astra fix rejected the explicit null. The cheaper fix silently converted it to percent. The selector chose the matching Astra fix and scored 60/60, including 30/30 on contrast. The other three arms kept the cheaper fix and scored 54/60, including 27/30 on contrast. No contrast input entered selection.
+
+The four reviewer calls cost $0.004143 at catalog rates. The two original writers cost $0.009952, so using those two writers and just the comparative Astra reviewer cost $0.011744. A single direct whole-task Astra writer already scored 60/60 for $0.008200. Both successful roles here came from the same family. The case and excerpts were chosen after earlier grading. The issue-only Astra control was collected separately after the other three calls settled. One draw per condition and two truncated responses do not establish a provider ranking.
+
+The ordinary offline replay replays both submitted inputs and both truncated attempts, then emits the actual outcomes, selected programs and sibling scores under `reviewers`. The prompt components, source excerpts, limits, observed statuses and costs are in `review-inputs.json`. Comparative Astra saw the excerpts in listed order, and comparative DeepSeek saw them reversed.
+
 ## Offline reproduction
 
 Use Node 22.16+ and Python 3.12 with the packages in `runtime-requirements.txt`. Supply the pinned [upstream source archive](https://codeload.github.com/AllenNeuralDynamics/aind-data-schema/tar.gz/c1d1457d99927bdf79dbbdc6194e6449561c57e9). The script verifies the archive SHA-256 before extraction, works on a temporary copy, and never calls a provider. Run from this fixture directory with the prepared Python interpreter.
