@@ -1,0 +1,30 @@
+{
+  "django__django-11138": {
+    "base": "c84b91b7603e488f7171fdff8f08368ef3d6b856",
+    "archive": "e26b5be45c361e3fdf6f9df474e94461f9430fd3977425fd346cd81dd910c25b",
+    "parentResult": "ec8a65dda880154851cefde78069ecb25d78957177f118e43dbfa9b6be28665d",
+    "probes": {
+      "control": 6,
+      "target": 36
+    },
+    "patches": {
+      "mini": "5967035b6018a0d5263d8eba16ec7932971b37edd33478f665853debb54b3394",
+      "opus": "3fa8e1fb0cd308b45ac77ae6dedf982ee1ac5981e4ad74b032feabbbd6c1f0e3",
+      "gpt": "de0f57f6001a3d988dce7960bc295642d2fcc60ac978486a35fbbcf8b278c871"
+    }
+  },
+  "django__django-13363": {
+    "base": "76e0151ea0e0f56dca66cee846a78b89346d2c4c",
+    "archive": "76e4fe8902aecc46022292d1ef251783766514b2106188a66a4d86b319fd0af7",
+    "parentResult": "0f44fdd8f28b0c509a0c5bee89fa41d8de9d6c481c586979bc213f92350bb6a3",
+    "probes": {
+      "control": 15,
+      "target": 24
+    },
+    "patches": {
+      "mini": "efbb47774f073d014b24a6f1cff838b8d663f7f215608145d7b77da6bf9353e7",
+      "opus": "f03ce1d915d9fda40a03a2a6ca1390a64427796024cf765ff2d2fec6e95797e7",
+      "gpt": "f03ce1d915d9fda40a03a2a6ca1390a64427796024cf765ff2d2fec6e95797e7"
+    }
+  }
+}
