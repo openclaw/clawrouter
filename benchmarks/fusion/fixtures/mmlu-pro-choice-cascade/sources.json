@@ -1,0 +1,15 @@
+{
+  "results/DeepSeek-V2-Chat-0628/results/business_result.json": "a08ab0e4671170e9f76363b4fd2b20356248f1fd1297c4c8bd075740e274e803",
+  "results/DeepSeek-V2-Chat-0628/results/economics_result.json": "767b32da16cda5863d4cb92447019b8ba8d01cf591a6acb4218dadeaea8da943",
+  "results/DeepSeek-V2-Chat-0628/results/history_result.json": "dd336774e35c8543b48ad3b78d0caa6e1555d14e70d96282f8ae1e0bfa3590d3",
+  "results/DeepSeek-V2-Chat-0628/results/philosophy_result.json": "b6d9794a6743e6761f18e87ad15615a2fade15da9e18547c67f4fd1ad55d2708",
+  "results/L3.1-70B-Hanami-x1-fp8-dynamic/business_result.json": "f7c8c5a9b50a2ce1c01fdc345f5d7af284c13e81a0383c91c1b3d5544e241277",
+  "results/L3.1-70B-Hanami-x1-fp8-dynamic/economics_result.json": "6096f361652802e7407634d5f84188779bbd98c2f6685860929051c3d26deebc",
+  "results/L3.1-70B-Hanami-x1-fp8-dynamic/history_result.json": "cf6aba7fd4d0d39228f73e60aa4ae6b6f381fbb7330b5cd7315e76c5321c62f5",
+  "results/L3.1-70B-Hanami-x1-fp8-dynamic/philosophy_result.json": "fbfde137b31ebeb4eae7cd207e24479f1c3bdae6feff5e7a65b30c78ea3034c1",
+  "results/Mistral-Large-2407/results/business_result.json": "d8584337adefe83ea8257707483218d788975cff5319f6679cb9dc6f059401ea",
+  "results/Mistral-Large-2407/results/economics_result.json": "3a78474d72148131e35afe308262fab22f016a28e3e8086f54f5bc6c12c063dc",
+  "results/Mistral-Large-2407/results/history_result.json": "8024f6b68a257041a85e50b5fa04193eb80457cc57876ef369b053a127157a0a",
+  "results/Mistral-Large-2407/results/philosophy_result.json": "837fb36116c4cada7548966a5103f5a71b21af8d939c85c4ce7b86d7e6dcddd5",
+  "official/data/test-00000-of-00001.parquet": "7be1cb1dc496f27b02b344523dc2abf8b2eedf6f38f69be7273db6c3db2dcf33"
+}
