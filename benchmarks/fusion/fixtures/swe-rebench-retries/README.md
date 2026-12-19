@@ -47,3 +47,5 @@ Dropping one repository at a time left the mixed ceiling 2.66–4.13 percentage 
 [Can the public checks identify a better frontier repair?](probe-collisions.md)
 
 [Replay frontier repairs through mypy and Chromium](../swe-rebench-consumers/README.md)
+
+[When workers report passing tests on competing frontier patches](terminal-outcomes.md)
