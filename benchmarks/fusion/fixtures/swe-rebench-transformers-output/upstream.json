@@ -1,0 +1,158 @@
+{
+  "labels": {
+    "tests/utils/test_generic.py::CanReturnTupleDecoratorTester::test_attribute_cleanup": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::CanReturnTupleDecoratorTester::test_decorator_compiled": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::CanReturnTupleDecoratorTester::test_decorator_eager": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::CanReturnTupleDecoratorTester::test_decorator_torch_export": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_expand_dims_numpy": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_expand_dims_torch": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_flatten_dict": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_model_output_subclass": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "fix",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "failed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_reshape_torch": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_squeeze_torch": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_to_py_obj_native": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_to_py_obj_numpy": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_to_py_obj_torch": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_transpose_numpy": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::GenericTester::test_transpose_torch": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::ValidationDecoratorTester::test_cases_no_warning": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    },
+    "tests/utils/test_generic.py::ValidationDecoratorTester::test_cases_with_warnings": {
+      "direct": "passed",
+      "fresh": "passed",
+      "group": "preserve",
+      "namerevision": "passed",
+      "neutralrevision": "passed",
+      "parent": "passed",
+      "reference": "passed"
+    }
+  },
+  "test_patch": "diff --git a/tests/utils/test_generic.py b/tests/utils/test_generic.py\nindex e99621d2d7ec..73d8fec05f23 100644\n--- a/tests/utils/test_generic.py\n+++ b/tests/utils/test_generic.py\n@@ -142,15 +142,27 @@ def test_to_py_obj_torch(self):\n     def test_model_output_subclass(self):\n         # testing with “dict-like init” case\n         out = CausalLMOutputWithPast({\"logits\": torch.ones(2, 3, 4)})\n-        self.assertTrue(out[\"logits\"] is not None)\n-        self.assertTrue(out.loss is None)\n-        self.assertTrue(len(out.to_tuple()) == 1)\n+        self.assertNotEqual(out[\"logits\"], None)\n+        self.assertEqual(out.loss, None)\n+        self.assertEqual(len(out.to_tuple()), 1)\n \n         # testing with dataclass init case\n         out = CausalLMOutputWithPast(logits=torch.ones(2, 3, 4))\n-        self.assertTrue(out[\"logits\"] is not None)\n-        self.assertTrue(out.loss is None)\n-        self.assertTrue(len(out.to_tuple()) == 1)\n+        self.assertNotEqual(out[\"logits\"], None)\n+        self.assertEqual(out.loss, None)\n+        self.assertEqual(len(out.to_tuple()), 1)\n+\n+        # testing with updating a previously-None key after init with attribute assignment\n+        out = CausalLMOutputWithPast(logits=torch.ones(2, 3, 4))\n+        out.loss = torch.tensor(0.5)\n+        self.assertEqual(out.loss, torch.tensor(0.5))\n+        self.assertEqual(len(out.to_tuple()), 2)\n+\n+        # testing with updating a previously-None key after init with dictionary assignment\n+        out = CausalLMOutputWithPast(logits=torch.ones(2, 3, 4))\n+        out[\"loss\"] = torch.tensor(0.5)\n+        self.assertEqual(out.loss, torch.tensor(0.5))\n+        self.assertEqual(len(out.to_tuple()), 2)\n \n \n class ValidationDecoratorTester(unittest.TestCase):\n"
+}
