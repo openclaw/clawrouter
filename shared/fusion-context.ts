@@ -1,3 +1,4 @@
+const TOOL_LABEL = "[Tool result]\n";
 const OMISSION = "\n[... middle of message omitted ...]\n";
 
 /** Instruction text alone cannot give text-only advisers the contents of media. */
@@ -28,9 +29,7 @@ export function boundedAdviserHistory(messages: ReadonlyArray<{ role: string; co
     const text = fusionContentText(message.content);
     if (message.role === "user") userIndex = text ? normalized.length : -1;
     if (!text) continue;
-    const role = message.role === "developer" ? "system"
-      : message.role === "system" || message.role === "assistant" ? message.role : "user";
-    normalized.push({ role, content: isToolResult(message.role) ? `[Tool result]\n${text}` : text });
+    normalized.push({ role: message.role, content: text });
   }
 
   // A tool result is evidence for the latest request. Keep room for both
@@ -41,9 +40,15 @@ export function boundedAdviserHistory(messages: ReadonlyArray<{ role: string; co
   let remaining = maxChars;
   for (let i = normalized.length - 1; i >= 0 && remaining > 0; i--) {
     const message = normalized[i];
-    const content = boundedFusionText(message.content, i > userIndex ? remaining - reserved : remaining);
-    if (!content) continue;
-    selected.push({ role: message.role, content });
+    const available = i > userIndex ? remaining - reserved : remaining;
+    const label = isToolResult(message.role) ? TOOL_LABEL : "";
+    if (available <= label.length) continue;
+    const text = boundedFusionText(message.content, available - label.length);
+    if (!text) continue;
+    const role = message.role === "developer" ? "system"
+      : message.role === "system" || message.role === "assistant" ? message.role : "user";
+    const content = label + text;
+    selected.push({ role, content });
     remaining -= content.length;
   }
   return selected.reverse();

@@ -86,7 +86,7 @@ test("competing oversized task and tool messages each retain their beginning and
   ], 1000);
   assert.equal(selected.length, 2);
   assert.equal(selected[0].content, boundedFusionText(request, 1000 - selected[1].content.length));
-  assert.equal(selected[1].content, boundedFusionText("[Tool result]\n" + result, 500));
+  assert.equal(selected[1].content, "[Tool result]\n" + boundedFusionText(result, 500 - "[Tool result]\n".length));
   assert.ok(selected.every(v => v.content.isWellFormed()));
 });
 
@@ -95,7 +95,7 @@ test("a later media-only request supersedes the previous text task", () => {
   for (const content of [null, "  ", [{ type: "image_url", image_url: { url: "https://images.example/fixture" } }]]) {
     const history = [{ role: "user", content: "old task" }, { role: "user", content }, tool];
     assert.deepEqual(boundedAdviserHistory(history, 1000), [
-      { role: "user", content: boundedFusionText("[Tool result]\n" + tool.content, 1000) },
+      { role: "user", content: "[Tool result]\n" + boundedFusionText(tool.content, 1000 - "[Tool result]\n".length) },
     ]);
   }
 });
@@ -111,4 +111,17 @@ test("fitting tool history keeps message order, role normalization and text part
     { role: "system", content: "instructions" }, { role: "user", content: "task" },
     { role: "user", content: "[Tool result]\nfirst\nsecond" }, { role: "user", content: "[Tool result]\nlast" },
   ]);
+});
+
+test("a partial older tool reply always has room for its label and some payload", () => {
+  const label = "[Tool result]\n";
+  const request = { role: "user", content: "q".repeat(500) };
+  for (const room of [6, label.length, label.length + 1]) {
+    const recent = { role: "tool", content: "z".repeat(500 - room - label.length) };
+    const older = { role: "function", content: "abcdef".repeat(100) };
+    const result = boundedAdviserHistory([request, older, recent], 1000);
+    const expected = [request, { role: "user", content: label + recent.content }];
+    if (room > label.length) expected.splice(1, 0, { role: "user", content: label + "f" });
+    assert.deepEqual(result, expected);
+  }
 });
