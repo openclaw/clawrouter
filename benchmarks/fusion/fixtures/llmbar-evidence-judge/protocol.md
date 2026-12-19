@@ -1,0 +1,12 @@
+# Evidence-conditioned judges after an order disagreement
+
+Prospective archive transfer following the 419-pair LLMBar study. Freeze before reading case-study JSONs. Source revision 900616bff90b6c6c8e1681f7d079250637c55992. Include the five extension splits, in fixed order Normal, Negation, Constraint, Base_10, Base_9. Do not reuse any instruction from the 419 main-study pairs. Deduplicate canonical pair identities within the new cohort and report clustered instruction counts and source/retained denominators per split. These designed case studies share generation mechanisms; do not treat them as independent task families.
+
+Canonical A/B and initial orientation use the earlier public protocol. The first votes are two recorded GPT-4 chain-of-thought judgments of the same pair shown in opposite orders, with canonical choices restored. Report first judge alone, all standalones below, and equal-weight majority with an early stop on agreement and priority tie rule on abstention. For a disputed case, alternatives fixed up front:
+1. Same-order GPT-4 repetition from stage zero of Swap, one logical call.
+2. A direct PaLM 2 chain-of-thought judgment, one call.
+3. A GPT-4 judgment conditioned on a checklist and reference answer, three calls.
+4. A PaLM 2 judgment conditioned on its own checklist and reference answer, three calls.
+5. An exploratory two-model routing policy: first GPT-4 as above, second PaLM 2 chain-of-thought in the same order; if disputed, use GPT-4 with the checklist and reference, three additional calls.
+
+Each checklist and reference is generated from the instruction alone before the judging model sees the candidates. Verify this against the source prompt placeholders and evaluator code. The two auxiliary calls plus the final judgment count even when an answer is incorrect or invalid. Compare conditional evidence against ALWAYS using the same evidence judge (three logical calls per pair) as well as the single GPT-4 baseline. Report the opposite initial orientation, per-split improvements/regressions and cases where initial matching judges were both wrong. A public gain requires the observed count to improve over the single primary in the named stratum; generalization, live latency, billing and sampling independence remain unmeasured. An exact paired test is descriptive and any selection among arms is exploratory. No model invocations or production promotion.
