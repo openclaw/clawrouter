@@ -1,0 +1,32 @@
+{
+  "issuesSha256": "fad0fdea4fc2315e9b78cdf80882a32e32393297052e502e0e63c79ad648fb85",
+  "statuses": {
+    "empty": [
+      "astropy__astropy-14096",
+      "astropy__astropy-14539",
+      "django__django-13121",
+      "django__django-13158",
+      "django__django-14500",
+      "django__django-15268",
+      "django__django-15563",
+      "django__django-15916",
+      "django__django-16032",
+      "django__django-16263",
+      "matplotlib__matplotlib-22865",
+      "matplotlib__matplotlib-24870",
+      "mwaskom__seaborn-3187",
+      "pylint-dev__pylint-4604",
+      "scikit-learn__scikit-learn-25973",
+      "sphinx-doc__sphinx-10435",
+      "sphinx-doc__sphinx-7757",
+      "sphinx-doc__sphinx-8621",
+      "sphinx-doc__sphinx-9230",
+      "sphinx-doc__sphinx-9602",
+      "sympy__sympy-19495",
+      "sympy__sympy-23413"
+    ],
+    "missing": [],
+    "unverified": []
+  },
+  "submission": "20260217_mini-v2.0.0_gpt-5-mini"
+}

@@ -30,3 +30,28 @@ python3 empty_patch.py opus.json gpt.json opus-feb.json gpt-feb.json
 ```
 
 Add `--collect` to regenerate the snapshot from public submission objects. The collector lists the two primary submissions and verifies zero-size entries with a conditional read. The SWE-bench harness writes the submitted model patch before running tests. Only labels for the selected historical attempts enter the final score. [Harness source](https://github.com/SWE-bench/SWE-bench/blob/02e7a74ffd0b707aab73d203fe87bdc7c76afc8e/swebench/harness/run_evaluation.py#L288-L293) · [November primary](https://github.com/SWE-bench/experiments/blob/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20251124_mini-v1.16.0_claude-opus-4-5-20251101/metadata.yaml) · [February primary](https://github.com/SWE-bench/experiments/blob/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260217_mini-v2.0.0_claude-4-6-opus/metadata.yaml)
+
+## Start with GPT-5 mini or use it for the retry
+
+The February GPT-5 mini submission used the same agent version and 500 issues as the two frontier submissions above. Its 22 present, zero-byte patches were confirmed by conditional reads before comparing donor outcomes. We froze both fallback directions and both frontier donors for this extension. Every attempt is charged at its published cost, including unsuccessful retries.
+
+| Policy | Second attempts | Solved / 500 | Recovered / lost vs first model | Extra historical USD | Total historical USD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GPT-5 mini alone | 0 | 281 | — | 0 | 23.60 |
+| Mini then GPT-5.2 high | 22 | 297 | 16 / 0 | 14.30 | 37.90 |
+| Mini then Opus 4.6 | 22 | 296 | 15 / 0 | 17.13 | 40.73 |
+| GPT-5.2 high alone | 0 | 364 | — | 0 | 236.78 |
+| Opus 4.6 alone | 0 | 378 | — | 0 | 275.76 |
+| Opus then mini | 8 | 380 | 2 / 0 | 0.52 | 276.28 |
+| Opus then GPT-5.2 high (existing comparator) | 8 | 384 | 6 / 0 | 9.60 | 285.36 |
+
+Mini followed by GPT-high gained six solves on the initial 239 issues and ten on the remaining 261. Mini followed by Opus gained six and nine respectively. Mini as the retry for Opus gained zero and two. These are independent saved attempts, one per model and issue. The rule can schedule a retry before grading because it only inspects the first patch. The cost totals exclude orchestration overhead. It misses failures in nonempty patches.
+
+The existing planner and merger in `scripts/fusion-swe-patch-fallback.mjs` can schedule the selected IDs and assemble a real prediction file. The offline comparison below uses the recorded statuses and outcome summaries. The optional collection flag refreshes only the mini snapshot; the two frontier sources reuse the pinned February inputs above.
+
+```sh
+python3 -B mini_fallback.py mini-feb.json opus-feb.json gpt-feb.json
+python3 -B mini_fallback.py mini-feb.json opus-feb.json gpt-feb.json --collect
+```
+
+Use the [same-release GPT-5 mini submission](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260217_mini-v2.0.0_gpt-5-mini) for the first file.
