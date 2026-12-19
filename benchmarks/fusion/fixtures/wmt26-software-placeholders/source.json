@@ -1,0 +1,13 @@
+{
+  "dataset": "wmt/wmt26-mteval-data",
+  "revision": "99e33155f88540c0c2855b810e42d5f3eab63fe7",
+  "file": "wmt26-grand.parquet",
+  "sha256": "a61675552cebb68fb8303cf08a23fbec31e5bb4e0bd26a1fdee1a9bfafc2fb7a",
+  "size": 453528490,
+  "columns": ["item_id", "src", "hyps", "ground_truth__record"],
+  "pairs": [
+    ["GPT OSS 120B", "GPT 5.5"],
+    ["GPT 5.5", "Gemini 3.1 Pro"],
+    ["Gemma 4 - 4B", "GPT 5.5"]
+  ]
+}
