@@ -1,0 +1,34 @@
+{
+  "sympy__sympy-13798": {
+    "base": "7121bdf1facdd90d05b6994b4c2e5b2865a4638a",
+    "source_sha256": "882db8997383c6bf7734116db642ccb15890bcb70acf40a8a991e27b17986f1d",
+    "patch_sha256": {
+      "opus": "4748d05773d9fddb2367c73ecff88619fcb29c6138241bd454787cc0bb4ca2b9",
+      "gpt": "31bd9ccbcf9d7cd5a9d7fa9c984aeacb4ae231ade9059ffb40580f8c212c006a"
+    }
+  },
+  "sympy__sympy-14248": {
+    "base": "9986b38181cdd556a3f3411e553864f11912244e",
+    "source_sha256": "1c0aec35806a63c3198334090f2baad4480d77dce2f17d23e6a18d704237af7e",
+    "patch_sha256": {
+      "opus": "5129a122b612ca0cec234a594952c8287e4f0eb19b9828893bc68d8fab72b33b",
+      "gpt": "22f6119b3418c110590a01123b53d55ed84c0f13ddfede8c0208000643278b7c"
+    }
+  },
+  "sympy__sympy-14531": {
+    "base": "205da797006360fc629110937e39a19c9561313e",
+    "source_sha256": "a745296dfdd079b0210dfdcbc2d6304fefa6ad981ce797052c68c8e63d0bcd91",
+    "patch_sha256": {
+      "opus": "6d8da96fab9d97a1684fe99bf3967ab785ec8453a6a643bc8f2823fa89401944",
+      "gpt": "e6d942d1ac71d352327d5b8d0dd057edd9764c9475fe8b77b340128827ed1c96"
+    }
+  },
+  "sympy__sympy-15976": {
+    "base": "701441853569d370506514083b995d11f9a130bd",
+    "source_sha256": "49627498facf43ff5778d547e9e208e284acc71a7cab92fc3b92cb1e2ee166a7",
+    "patch_sha256": {
+      "opus": "a5d3a8c002ab4c726301ea4a6d870ad815e07be044c73f3a619bab485a5f04bb",
+      "gpt": "84ce8679b72f3238a70a2ba974a928735212cffd97fb517f6026036148d0c39f"
+    }
+  }
+}
