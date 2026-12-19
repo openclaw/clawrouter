@@ -23,6 +23,12 @@ Of the fields on successfully delivered primary catalogs, 36 different GPT 5.5/G
 
 A second request is charged logically even if it fails. The 31B/120B pair requires 144 original document calls versus 72 for a fixed worker. These pre-existing submissions measure neither serving latency nor new inference cost. Only GPT 5.5/Gemini supplied comparable token triples on both sides across the primary cohort. The scorer reports input, output and thinking tokens separately, restricted to records with all six values. The archived peer received the original document. A peer prompted with only missing keys would be a different experiment.
 
+## Does the published ensemble deliver usable catalogs?
+
+Wayfinder, GPT 5.5 and Gemini 3.1 Pro all supplied 72/72 intact primary catalogs. Restricting to different translations of the same original key on the same human rating screen, Wayfinder averaged 84.25 versus GPT's 87.26 across 53 fields in four catalogs from two source families (15 wins, 18 ties, 20 losses). Against Gemini the means were 77.53 versus 76.56 on 154 fields in eight catalogs from three source families (45 wins, 54 ties, 55 losses). These small, different subsets measure field preference within usable outputs. They do not supply a full-document fluency grade. [Wayfinder paper](https://aclanthology.org/2026.wmt-main.78/) · [Recorded results](external.json)
+
+Rebuild this separate comparison with `python3 external.py /path/to/wmt26-general-mt /path/to/wmt26-grand.parquet`. It verifies the original submissions, reuses the same key-level structural and rendering checks, then joins field grades only when both full original catalogs passed.
+
 ## Use and reproduce
 
 ```js

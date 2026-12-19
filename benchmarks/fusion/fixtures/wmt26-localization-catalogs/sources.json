@@ -37,6 +37,10 @@
     "data/systems/Command A+ with-reasoning.jsonl": {
       "size": 22204849,
       "blob": "018a1f2d919b73fb0c0297d55dc27ebee248136a"
+    },
+    "data/systems/Wayfinder.jsonl": {
+      "size": 6910753,
+      "blob": "2419a34aad99917175c93621e6620773d23bd7ff"
     }
   },
   "pairs": [

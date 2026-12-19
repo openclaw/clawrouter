@@ -2,6 +2,7 @@ import unittest
 
 from build import read_lines
 from score import summarize
+from external import summarize as summarize_external
 
 
 def row(id_, usable, success, probed, peer_fields, tokens=None, human=None):
@@ -32,6 +33,12 @@ class ScoreTest(unittest.TestCase):
         r = summarize([row("a", [0, 2], True, True, 2)])
         self.assertIsNone(r["same_screen"]["selected_mean"])
         self.assertIsNone(r["token_counts"])
+
+    def test_external_comparison_reports_uncovered_and_unrated_catalogs(self):
+        x = summarize_external([{"covered": False}, {"covered": True, "intact": [False, True],
+                                "normalized": [False, True], "votes": []}])
+        self.assertEqual((x["eligible"], x["catalogs"], x["both_intact"], x["rated_fields"]), (2, 1, 0, 0))
+        self.assertIsNone(x["means"])
 
     def test_missing_duplicate_or_lost_complete_input(self):
         r = row("a", [2, 2], False, False, 0)

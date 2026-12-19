@@ -213,11 +213,16 @@ def run_mode(source, raw_first, raw_peer, a, b, rows, observed):
             "probed": bool(missing), "valid": passed, "peer_fields": result["peerUsed"], "human": human}
 
 
-def project(documents, segment_rows):
+def rows_by_document(segment_rows):
     segments_by_doc = defaultdict(list)
     for row in segment_rows:
         _, src, tgt, domain, doc, _ = row["item_id"].split("_###_")
         segments_by_doc["_###_".join(("WMT26", domain, src, tgt, doc))].append(row)
+    return segments_by_doc
+
+
+def project(documents, segment_rows):
+    segments_by_doc = rows_by_document(segment_rows)
     work, requests = [], []
     coverage = {"software_documents": len(documents), "eligible": 0}
     for doc_id, row in documents.items():
@@ -252,9 +257,9 @@ def project(documents, segment_rows):
     return sorted(cases, key=lambda r: (r["pair"], r["id"])), coverage
 
 
-def read_documents(path):
+def read_documents(path, models=MODEL_NAMES):
     documents = {}
-    for file in ["data/wmt26-genmt.jsonl"] + [f"data/systems/{name}.jsonl" for name in MODEL_NAMES]:
+    for file in ["data/wmt26-genmt.jsonl"] + [f"data/systems/{name}.jsonl" for name in models]:
         spec = META["files"][file]
         count = 0
         digest = hashlib.sha1(f'blob {spec["size"]}\0'.encode())
@@ -283,15 +288,19 @@ def read_documents(path):
     return documents
 
 
-if __name__ == "__main__":
+def verified_parquet(path):
     import pyarrow.parquet as pq
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != segments.SPEC["sha256"]:
+            raise ValueError("wrong grand release")
+    return pq.ParquetFile(path)
+
+
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("general_mt", type=Path)
     parser.add_argument("grand", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    with args.grand.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != segments.SPEC["sha256"]:
-            raise ValueError("wrong grand release")
-    cases, coverage = project(read_documents(args.general_mt), segments.software_rows(pq.ParquetFile(args.grand)))
+    cases, coverage = project(read_documents(args.general_mt), segments.software_rows(verified_parquet(args.grand)))
     segments.write_result(cases, coverage, args.output)
