@@ -51,6 +51,14 @@ class IsortComposition(unittest.TestCase):
         self.assertEqual(len(transfer["additional_pytest_nodes"]), 52)
         self.assertTrue(all(not failures for failures in adapted["additional_failures"].values()))
 
+    def test_diagnostics_before_formatting(self):
+        from caller import cases
+        baseline = load_json("unformatted.json")
+        self.assertEqual(set(baseline), set(cases()))
+        self.assertEqual({name: errors for name, errors in baseline.items() if errors}, {
+            "shown": ["absent"], "no_alias": ["absent"], "scoped": ["missing", "should_still_fail"],
+        })
+
     def test_edits_require_the_exact_source_and_result(self):
         start = b"a\nb\nc\n"
         end = b"a\nB\nC\n"
