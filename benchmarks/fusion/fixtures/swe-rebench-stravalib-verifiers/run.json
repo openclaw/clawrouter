@@ -1,0 +1,68 @@
+{
+  "issue": "stravalib__stravalib-709_interface",
+  "base": "9f68b6aeb75f5042e09851a1b817a99b762f096c",
+  "patch": "--- a/src/stravalib/util/limiter.py\n+++ b/src/stravalib/util/limiter.py\n@@ -178,8 +178,8 @@\n     def _get_wait_time(\n         self,\n         rates: RequestRate,\n-        seconds_until_short_limit: int,\n-        seconds_until_long_limit: int,\n+        seconds_until_short_limit: float,\n+        seconds_until_long_limit: float,\n     ) -> float:\n         \"\"\"Calculate how much time user has until they can make another\n         request\"\"\"\n@@ -193,14 +193,17 @@\n \n         if self.priority == \"high\":\n             return 0\n-        elif self.priority == \"medium\":\n-            return seconds_until_short_limit / (\n-                rates.short_limit - rates.short_usage\n-            )\n-        elif self.priority == \"low\":\n-            return seconds_until_long_limit / (\n-                rates.long_limit - rates.long_usage\n-            )\n+\n+        short_wait = seconds_until_short_limit / (\n+            rates.short_limit - rates.short_usage\n+        )\n+        if self.priority == \"medium\" and rates.long_usage < rates.long_limit / 2:\n+            return short_wait\n+\n+        long_wait = seconds_until_long_limit / (\n+            rates.long_limit - rates.long_usage\n+        )\n+        return max(short_wait, long_wait)\n \n     def __call__(\n         self, response_headers: dict[str, str], method: RequestMethod\n",
+  "patch_sha256": "b024c332d141f27228c940886287293ed8e1bf1669a63a16351a3621ac6fb193",
+  "source_sha256": {
+    "parent": "d03f0d8bb14fc40b670a43e9b4ca0b4a029e6dbc9af1202bf460c0272f6a4b74",
+    "direct": "e0d00d935559355743e04a1e52bcddf9e3aea34c1e6892b4f7430d5b51efdcdc",
+    "reference": "681b2100ce0981430eac421309a9515559e70619b78a1218822e7cc8189c05e6"
+  },
+  "observation_sha256": {
+    "parent": "4a665ce1068a7d52836172359ed560b1db15b354cbb8d5e776bd6c8a535880ee",
+    "direct": "d30768f010692ca28842248a023d84e69dfe7cc91a4f8caddf0885c109ef7509",
+    "reference": "d30768f010692ca28842248a023d84e69dfe7cc91a4f8caddf0885c109ef7509"
+  },
+  "writer": {
+    "arm": "direct",
+    "model": "openai/gpt-6.3-astra",
+    "reason": "applied",
+    "disposition": "complete",
+    "costMicros": 11888
+  },
+  "verifiers": {
+    "shared": {
+      "model": "openai/gpt-6.3-astra",
+      "available": true,
+      "outcome": "complete",
+      "cases": [
+        {
+          "priority": "low",
+          "short_used": 99,
+          "day_used": 100,
+          "clock": "near_midnight"
+        },
+        {
+          "priority": "medium",
+          "short_used": 50,
+          "day_used": 500,
+          "clock": "morning"
+        },
+        {
+          "priority": "medium",
+          "short_used": 50,
+          "day_used": 499,
+          "clock": "morning"
+        }
+      ],
+      "tariff_micros": 10232
+    },
+    "cross": {
+      "model": "deepseek/deepseek-v4-pro",
+      "available": false,
+      "outcome": "response exceeded reservation",
+      "cases": null,
+      "tariff_micros": 53810,
+      "reservation_micros": 8258,
+      "requested_output_cap": 650,
+      "gateway_reported_output_tokens": 13303
+    },
+    "retry": {
+      "model": "openai/gpt-6.3-astra",
+      "available": false,
+      "outcome": "ledger stopped before dispatch",
+      "cases": null,
+      "tariff_micros": 0
+    }
+  }
+}
