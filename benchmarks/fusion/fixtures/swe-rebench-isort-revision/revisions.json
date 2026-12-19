@@ -1,0 +1,311 @@
+{
+  "arms": {
+    "opusUnaided": {
+      "after": {
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6",
+        "isort/parse.py": "e660c324136035b46354247f3cb29698f81d4d613c41925a7c44d9499722c45d",
+        "isort/wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "anchor": "O0",
+      "before": {
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6",
+        "isort/parse.py": "e660c324136035b46354247f3cb29698f81d4d613c41925a7c44d9499722c45d",
+        "isort/wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "callers": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [
+          "diagnostics",
+          "notes"
+        ],
+        "scoped": [
+          "diagnostics",
+          "notes"
+        ],
+        "shown": [
+          "diagnostics",
+          "notes"
+        ],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "disposition": "truncated",
+      "earlier_callers": {
+        "public": [],
+        "withheld": []
+      },
+      "edits": [],
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "fresh_requests": 1,
+      "reason": "invalid_output",
+      "request_sha256": "2eb60818c5bf00338d6d02154b4a4eaebcc526ef1559ae8976a3e45e6aa474e3",
+      "tariff_micros": 325004,
+      "upstream_assertions": "1111110"
+    },
+    "opusWitness": {
+      "after": {
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6",
+        "isort/parse.py": "e660c324136035b46354247f3cb29698f81d4d613c41925a7c44d9499722c45d",
+        "isort/wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "anchor": "O0",
+      "before": {
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6",
+        "isort/parse.py": "e660c324136035b46354247f3cb29698f81d4d613c41925a7c44d9499722c45d",
+        "isort/wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "callers": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [
+          "diagnostics",
+          "notes"
+        ],
+        "scoped": [
+          "diagnostics",
+          "notes"
+        ],
+        "shown": [
+          "diagnostics",
+          "notes"
+        ],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "disposition": "truncated",
+      "earlier_callers": {
+        "public": [],
+        "withheld": []
+      },
+      "edits": [],
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "fresh_requests": 1,
+      "reason": "invalid_output",
+      "request_sha256": "2e09cf129c84310d845dc4d4e28bbd35a86852c477de3779659b4cb7819dada0",
+      "tariff_micros": 327344,
+      "upstream_assertions": "1111110"
+    },
+    "pristine": {
+      "after": {
+        "isort/output.py": "0bb4e76e57cbc868920d51ebe20079188d8faf2557c725ec575f6d1fa730030a",
+        "isort/parse.py": "8c030251662e57fc090162668fb30add42c914d3df99b0b4fbe0ae4b408ed556",
+        "isort/wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "anchor": "parent",
+      "before": {
+        "isort/output.py": "0bb4e76e57cbc868920d51ebe20079188d8faf2557c725ec575f6d1fa730030a",
+        "isort/parse.py": "8c030251662e57fc090162668fb30add42c914d3df99b0b4fbe0ae4b408ed556",
+        "isort/wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "callers": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [
+          "diagnostics",
+          "notes"
+        ],
+        "scoped": [
+          "diagnostics",
+          "notes"
+        ],
+        "shown": [
+          "diagnostics",
+          "notes"
+        ],
+        "valid_control": [],
+        "wrapped": [
+          "diagnostics",
+          "notes"
+        ]
+      },
+      "disposition": "truncated",
+      "earlier_callers": {
+        "public": [
+          "header"
+        ],
+        "withheld": [
+          "crlf",
+          "reordered_aliases",
+          "separate_owners"
+        ]
+      },
+      "edits": [],
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "fresh_requests": 1,
+      "reason": "invalid_output",
+      "request_sha256": "b1cf6e23c28ba5d5c5bf876d9433d23026e8c8d3cdb06de88d42b08fc376dcf0",
+      "tariff_micros": 306984,
+      "upstream_assertions": "0101100"
+    },
+    "solWitness": {
+      "after": {
+        "isort/output.py": "36236b58706fe5b033f4614b2de4e1ddee53be6e0bc90c4a77d9f99ba025e8d1",
+        "isort/parse.py": "bce88b6428e81e45237dde2c3ee2982c3440731abe8512e9b0d9ab2eefdd9cfa",
+        "isort/wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "anchor": "S0",
+      "before": {
+        "isort/output.py": "36236b58706fe5b033f4614b2de4e1ddee53be6e0bc90c4a77d9f99ba025e8d1",
+        "isort/parse.py": "bce88b6428e81e45237dde2c3ee2982c3440731abe8512e9b0d9ab2eefdd9cfa",
+        "isort/wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "callers": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [
+          "diagnostics",
+          "notes"
+        ],
+        "scoped": [
+          "diagnostics",
+          "notes"
+        ],
+        "shown": [
+          "diagnostics",
+          "notes"
+        ],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "disposition": "truncated",
+      "earlier_callers": {
+        "public": [],
+        "withheld": []
+      },
+      "edits": [],
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "fresh_requests": 1,
+      "reason": "invalid_output",
+      "request_sha256": "75f048883e2c3c6a39227b8057d1ea3bea523000b48109fcd5eb0b8b48b3af6e",
+      "tariff_micros": 319344,
+      "upstream_assertions": "1111110"
+    }
+  },
+  "caller_sha256": "4aa3814607f667be6c5668de0d2c49d849c731c50404b9fe99ba2caca6b26355",
+  "candidate_model": "openai/gpt-6.3-astra",
+  "catalog_tariff_micros": 1278676,
+  "gateway_policy_micros": 4000,
+  "max_completion_tokens": 3200,
+  "mypy_version": "1.19.1",
+  "originals": {
+    "O0": {
+      "callers": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [
+          "diagnostics",
+          "notes"
+        ],
+        "scoped": [
+          "diagnostics",
+          "notes"
+        ],
+        "shown": [
+          "diagnostics",
+          "notes"
+        ],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ]
+    },
+    "S0": {
+      "callers": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [
+          "diagnostics",
+          "notes"
+        ],
+        "scoped": [
+          "diagnostics",
+          "notes"
+        ],
+        "shown": [
+          "diagnostics",
+          "notes"
+        ],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ]
+    },
+    "parent": {
+      "callers": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [
+          "diagnostics",
+          "notes"
+        ],
+        "scoped": [
+          "diagnostics",
+          "notes"
+        ],
+        "shown": [
+          "diagnostics",
+          "notes"
+        ],
+        "valid_control": [],
+        "wrapped": [
+          "diagnostics",
+          "notes"
+        ]
+      },
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ]
+    },
+    "reference": {
+      "callers": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [
+          "diagnostics"
+        ],
+        "scoped": [],
+        "shown": [],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "failed_nodes": []
+    }
+  }
+}

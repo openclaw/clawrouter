@@ -1,0 +1,223 @@
+{
+  "additional_failures": {
+    "adapted-O0": [],
+    "adapted-alone": []
+  },
+  "edits_from_pristine": [
+    {
+      "end": 32,
+      "path": "isort/comments.py",
+      "replace": "    type_ignores = [\n        comment for comment in unique_comments\n        if comment == \"type: ignore\" or comment.startswith((\"type: ignore[\", \"type: ignore \"))\n    ]\n    if type_ignores:\n        other_comments = [comment for comment in unique_comments if comment not in type_ignores]\n        for index, directive in enumerate(type_ignores):\n            body, marker, note = directive.partition(\"#\")\n            head = body.rstrip()\n            complete = head == \"type: ignore\" or (head.startswith(\"type: ignore[\") and head.endswith(\"]\"))\n            if marker and body != head and note.startswith(\" \") and complete:\n                type_ignores[index] = head + (comment_prefix or \" #\") + note\n        comment_text = ((comment_prefix or \" #\") + \" \").join(type_ignores)\n        if other_comments:\n            comment_text += ((comment_prefix or \" #\") + \" \") + \"; \".join(other_comments)\n    else:\n        comment_text = \"; \".join(unique_comments)\n",
+      "start": 32
+    }
+  ],
+  "helper_control_failures": [],
+  "helper_sha256": "4904becadc646718c551b38ee2d9c8f98f6c22d453ac4bef48d37f11d31c69cf",
+  "normalized_choices": {
+    "results": {
+      "11": {
+        "bare_embedded": true,
+        "empty_prefix": true,
+        "four_caller": true,
+        "four_helper": true,
+        "four_repeat": true,
+        "mixed_caller": true,
+        "mixed_helper": true,
+        "mixed_repeat": true,
+        "non_directive_hash": true,
+        "ordinary_hash": true,
+        "tab_caller": true,
+        "tab_helper": true,
+        "tab_repeat": true,
+        "tight_caller": true,
+        "tight_helper": true,
+        "tight_repeat": true
+      }
+    },
+    "selected": "11"
+  },
+  "original_binding_choices": {
+    "results": {
+      "00": {
+        "empty_prefix": true,
+        "four_caller": false,
+        "four_helper": false,
+        "four_repeat": true,
+        "tab_caller": false,
+        "tab_helper": false,
+        "tab_repeat": true
+      },
+      "01": {
+        "empty_prefix": true,
+        "four_caller": true,
+        "four_helper": false,
+        "four_repeat": true,
+        "tab_caller": true,
+        "tab_helper": false,
+        "tab_repeat": false
+      },
+      "10": {
+        "empty_prefix": true,
+        "four_caller": false,
+        "four_helper": false,
+        "four_repeat": true,
+        "tab_caller": false,
+        "tab_helper": false,
+        "tab_repeat": true
+      },
+      "11": {
+        "empty_prefix": true,
+        "four_caller": true,
+        "four_helper": true,
+        "four_repeat": true,
+        "tab_caller": true,
+        "tab_helper": true,
+        "tab_repeat": false
+      }
+    },
+    "selected": null
+  },
+  "results": {
+    "O0": {
+      "assertions": "1111111",
+      "failed_nodes": [],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "O1": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/diagnostics",
+        "reversed/notes",
+        "scoped/diagnostics",
+        "scoped/notes",
+        "shown/diagnostics",
+        "shown/notes",
+        "wrapped/diagnostics",
+        "wrapped/notes"
+      ],
+      "old_failed": [
+        "withheld/reordered_aliases/directives"
+      ]
+    },
+    "O2": {
+      "assertions": "1101111",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "O3": {
+      "assertions": "1101111",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": []
+    },
+    "O4": {
+      "assertions": "1101111",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": []
+    },
+    "S0": {
+      "assertions": "1111111",
+      "failed_nodes": [],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "S1": {
+      "assertions": "1101111",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": []
+    },
+    "S2": {
+      "assertions": "1111111",
+      "failed_nodes": [],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "S3": {
+      "assertions": "1101111",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes"
+      ],
+      "old_failed": []
+    },
+    "S4": {
+      "assertions": "1111100",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "reversed/shape",
+        "scoped/diagnostics",
+        "scoped/shape",
+        "shown/diagnostics",
+        "shown/shape"
+      ],
+      "old_failed": []
+    },
+    "parent": {
+      "assertions": "0101101",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "new_failed": [
+        "no_alias/diagnostics",
+        "no_alias/notes",
+        "wrapped/diagnostics"
+      ],
+      "old_failed": [
+        "public/header/directives",
+        "withheld/crlf/directives",
+        "withheld/reordered_aliases/directives",
+        "withheld/separate_owners/directives"
+      ]
+    }
+  },
+  "starting_author": "astraB",
+  "starting_helper_sha256": "e65238c524f37e40213463beebb44f9b675e3792c64ecd188570b1aed16bdb5b"
+}

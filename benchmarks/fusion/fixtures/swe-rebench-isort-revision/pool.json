@@ -1,0 +1,249 @@
+{
+  "base": "ae91dadf34951e316d5a81ffe7ac086952f1da65",
+  "baselines": {
+    "O0": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6",
+        "parse.py": "e660c324136035b46354247f3cb29698f81d4d613c41925a7c44d9499722c45d",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "patch_sha256": "dc217fabe25386c1c55b95f409807a957b99ddacbe22bf7aa0326c75e2a640f7",
+      "trajectory": "1ca8941f-78ef-45d0-a65c-e5d5798df073"
+    },
+    "O1": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "4b5eb2286ec7f112ce51b9a5807dededf45d1da0d478d2c60d5a1dcf048562bf",
+        "parse.py": "103aac57e8570d6038f3ed6ff31d78779a1bd8d6c1236c23f58c63f78c1c251d",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "patch_sha256": "5531f2bec05518d0b4cc1f4bcb8fa170cb390089f7a7c4f3338ee63201405bf6",
+      "trajectory": "8ba7f0d5-01a2-4996-89f1-92dc2619303c"
+    },
+    "O2": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "eb0b24792f13aabf7311dca8c9ecff2eb10fb433b96bde7f2e39c38aff396424",
+        "parse.py": "57f8dbb64ade02cef3a4f87c33fbf177444aba50d85a1cf4cd20f5c25b98fd6b",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "patch_sha256": "c607959401a0f12c7af3ac0527ca9c9d146763b1716e8474dd86321256070067",
+      "trajectory": "9a9152cf-67a6-4fd9-a048-f7bfd206c109"
+    },
+    "O3": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "87741c378ee515ddf8b4cb16cbf40a34ece55ed15cdfab90a55c35c1bd7ee232",
+        "parse.py": "63db769c45aea6e31ad2cb6b15c821192758946e472ded0510ad3bd54d02a91a",
+        "wrap.py": "6b643a82a647dfc2b557d469b01b682a5c0e1f2c219ca32752b7b26c193f463e"
+      },
+      "patch_sha256": "9572bb6dcfe2fd8f56a90c4727fd1e8253da7b5f7852e5c44dded06f70619e14",
+      "trajectory": "602788da-8ff5-46c5-9713-9d349ffd1668"
+    },
+    "O4": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "cfefdd3d1250cb97eb61e6da2fa4c453701969d815f76c6c71dc5af79db441c4",
+        "parse.py": "0f918a70c86c22f6602274cbab1bff8acbf83eb1fcf1ac8b7f9aaa62749700e8",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "patch_sha256": "26d583ecc785b5a8db2e3ba413f21ff453ee971522ffbac59404cba41016e0b9",
+      "trajectory": "f4eaeb63-7d4c-4a77-8375-f4885aa7be6d"
+    },
+    "S0": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "36236b58706fe5b033f4614b2de4e1ddee53be6e0bc90c4a77d9f99ba025e8d1",
+        "parse.py": "bce88b6428e81e45237dde2c3ee2982c3440731abe8512e9b0d9ab2eefdd9cfa",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "patch_sha256": "44c4a7476062f77ec170d933d331080bc2b56896cfc32693d9d2cbeed7731f86",
+      "trajectory": "226ba78e-c220-4bf4-83c7-a1c005438f1a"
+    },
+    "S1": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "c252c839a8a97c7751cd94601a70f64665569ac5b83d524af5131de6192579cc",
+        "parse.py": "a16cb9d5c8670705cb36960a8b9d33640f068a3b8024928fc13f97eb73c99fcf",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "patch_sha256": "72ff5a075847827f0481fd60cc009143ae3acfafc41eeee3fc9cfffdfd436199",
+      "trajectory": "f041db87-52f8-457b-8ced-701d49553866"
+    },
+    "S2": {
+      "assertions": "1111110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "84f0975c5c356777048716cc3de72f02402b9ba1072242a4ea30f350d13d3a8f",
+        "parse.py": "0a6794c723e4d4343ac3b523ba8322c367e06e6281dd4d5cf14b28f284e9ffd5",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "patch_sha256": "f767aded9cafee698d45464114b5cb5ec2a5e43a8ce5c79d4265f0deccf58881",
+      "trajectory": "7c0a7e66-4354-44c7-8b40-d0d70d66941f"
+    },
+    "S3": {
+      "assertions": "1101110",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "847d95db8c2476a26f30c3925594dc4470185e5e95c4f8c71a7b55ec291bf3ba",
+        "parse.py": "9ffb24719e7d8781fa3af262c8e6fe842fd4f27a129bacbaec16536a98023702",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "patch_sha256": "994e247f7d989b337b3e9accecac2b903da9900055ecdeb25e26ef405dcc9eb8",
+      "trajectory": "5a3a9f6f-d2e2-4613-8171-996b7ed4c121"
+    },
+    "S4": {
+      "assertions": "1111100",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "be999db1db4f21e3c685981aa5d17bc6233c284e806f60a4797895c3c58075d1",
+        "parse.py": "079ed69813ea3ca6d0f6162c2015f48f0c126bb763fa15f33f409d4539ff461c",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      },
+      "patch_sha256": "a0498ee2b6eed835f4078339ddbf35f2fe833d8b1ce36053e5c8f79dc1255b95",
+      "trajectory": "ad0d119d-cd12-40fe-bddb-20340957a59e"
+    },
+    "parent": {
+      "assertions": "0101100",
+      "failed_nodes": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ],
+      "modules": {
+        "output.py": "0bb4e76e57cbc868920d51ebe20079188d8faf2557c725ec575f6d1fa730030a",
+        "parse.py": "8c030251662e57fc090162668fb30add42c914d3df99b0b4fbe0ae4b408ed556",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      }
+    },
+    "reference": {
+      "assertions": "1111111",
+      "failed_nodes": [],
+      "modules": {
+        "output.py": "f0b88ddcefdc7af8da5ca95a06f9182379b507f721be40060789c846c944a34a",
+        "parse.py": "8c030251662e57fc090162668fb30add42c914d3df99b0b4fbe0ae4b408ed556",
+        "wrap.py": "5bb59481af79e29f606a8e097b6960ae41c02d3c8a7a4d671a5c7845189ac275"
+      }
+    }
+  },
+  "module_order": [
+    "parent",
+    "O0",
+    "O1",
+    "O2",
+    "O3",
+    "O4",
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+  ],
+  "modules": [
+    "parse.py",
+    "output.py",
+    "wrap.py"
+  ],
+  "preservation": [
+    "tests/unit/test_regressions.py::test_isort_duplicating_comments_issue_1264",
+    "tests/unit/test_regressions.py::test_moving_comments_issue_726",
+    "tests/unit/test_regressions.py::test_blank_lined_removed_issue_1275",
+    "tests/unit/test_regressions.py::test_blank_lined_removed_issue_1283",
+    "tests/unit/test_regressions.py::test_extra_blank_line_added_nested_imports_issue_1290",
+    "tests/unit/test_regressions.py::test_add_imports_shouldnt_make_isort_unusable_issue_1297",
+    "tests/unit/test_regressions.py::test_no_extra_lines_for_imports_in_functions_issue_1277",
+    "tests/unit/test_regressions.py::test_no_extra_blank_lines_in_methods_issue_1293",
+    "tests/unit/test_regressions.py::test_force_single_line_shouldnt_remove_preceding_comment_lines_issue_1296",
+    "tests/unit/test_regressions.py::test_ensure_new_line_before_comments_mixed_with_ensure_newline_before_comments_1295",
+    "tests/unit/test_regressions.py::test_trailing_comma_doesnt_introduce_broken_code_with_comment_and_wrap_issue_1302",
+    "tests/unit/test_regressions.py::test_ensure_sre_parse_is_identified_as_stdlib_issue_1304",
+    "tests/unit/test_regressions.py::test_add_imports_shouldnt_move_lower_comments_issue_1300",
+    "tests/unit/test_regressions.py::test_windows_newline_issue_1277",
+    "tests/unit/test_regressions.py::test_windows_newline_issue_1278",
+    "tests/unit/test_regressions.py::test_check_never_passes_with_indented_headings_issue_1301",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_fail_on_long_from_with_dot_issue_1190",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_add_extra_new_line_when_fass_and_n_issue_1315",
+    "tests/unit/test_regressions.py::test_isort_doesnt_rewrite_import_with_dot_to_from_import_issue_1280",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_introduce_extra_lines_with_fass_issue_1322",
+    "tests/unit/test_regressions.py::test_comments_should_cause_wrapping_on_long_lines_black_mode_issue_1219",
+    "tests/unit/test_regressions.py::test_comment_blocks_should_stay_associated_without_extra_lines_issue_1156",
+    "tests/unit/test_regressions.py::test_comment_shouldnt_be_duplicated_with_fass_enabled_issue_1329",
+    "tests/unit/test_regressions.py::test_wrap_mode_equal_to_line_length_with_indendet_imports_issue_1333",
+    "tests/unit/test_regressions.py::test_isort_skipped_nested_imports_issue_1339",
+    "tests/unit/test_regressions.py::test_windows_diff_too_large_misrepresentative_issue_1348",
+    "tests/unit/test_regressions.py::test_combine_as_does_not_lose_comments_issue_1321",
+    "tests/unit/test_regressions.py::test_combine_as_does_not_lose_comments_issue_1381",
+    "tests/unit/test_regressions.py::test_incorrect_grouping_when_comments_issue_1396",
+    "tests/unit/test_regressions.py::test_reverse_relative_combined_with_force_sort_within_sections_issue_1395",
+    "tests/unit/test_regressions.py::test_isort_should_be_able_to_add_independent_of_doc_string_placement_issue_1420",
+    "tests/unit/test_regressions.py::test_comments_should_never_be_moved_between_imports_issue_1427",
+    "tests/unit/test_regressions.py::test_isort_doesnt_misplace_comments_issue_1431",
+    "tests/unit/test_regressions.py::test_isort_doesnt_misplace_add_import_issue_1445",
+    "tests/unit/test_regressions.py::test_isort_doesnt_mangle_code_when_adding_imports_issue_1444",
+    "tests/unit/test_regressions.py::test_isort_float_to_top_with_sort_on_off_tests",
+    "tests/unit/test_regressions.py::test_isort_doesnt_float_to_top_correctly_when_imports_not_at_top_issue_1382",
+    "tests/unit/test_regressions.py::test_empty_float_to_top_shouldnt_error_issue_1453",
+    "tests/unit/test_regressions.py::test_import_sorting_shouldnt_be_endless_with_headers_issue_1454",
+    "tests/unit/test_regressions.py::test_isort_should_leave_non_import_from_lines_alone_issue_1488",
+    "tests/unit/test_regressions.py::test_isort_float_to_top_correctly_identifies_single_line_comments_1499",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_mangle_from_multi_line_string_issue_1507",
+    "tests/unit/test_regressions.py::test_isort_should_keep_all_as_and_non_as_imports_issue_1523",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_introduce_syntax_error_issue_1539",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_split_skip_issue_1548",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_split_skip_issue_1556",
+    "tests/unit/test_regressions.py::test_isort_losing_imports_vertical_prefix_from_module_import_wrap_mode_issue_1542",
+    "tests/unit/test_regressions.py::test_isort_adding_second_comma_issue_1621",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_duplicate_comments_issue_1631",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_add_extra_new_lines_with_import_heading_issue_1670",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_add_extra_line_float_to_top_issue_1667",
+    "tests/unit/test_regressions.py::test_isort_shouldnt_move_noqa_comment_issue_1594",
+    "tests/unit/test_regressions.py::test_isort_correctly_handles_unix_vs_linux_newlines_issue_1566",
+    "tests/unit/test_regressions.py::test_isort_treats_src_paths_same_as_from_config_as_cli_issue_1711",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_hanging_line_mode_issue_1741",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[0]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[1]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[2]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[3]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[4]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[5]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[6]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[7]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[8]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[9]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[10]",
+    "tests/unit/test_regressions.py::test_isort_should_never_quietly_remove_imports_in_any_hangin_mode_issue_1741[11]",
+    "tests/unit/test_regressions.py::test_isort_should_keep_multi_noqa_with_star_issue_1744",
+    "tests/unit/test_regressions.py::test_isort_should_keep_multiple_noqa_comments_force_single_line_mode_issue_1721",
+    "tests/unit/test_regressions.py::test_isort_should_only_add_imports_to_valid_location_issue_1769",
+    "tests/unit/test_regressions.py::test_literal_sort_at_top_of_file_issue_1792",
+    "tests/unit/test_regressions.py::test_isort_should_produce_the_same_code_on_subsequent_runs_issue_1799",
+    "tests/unit/test_regressions.py::test_unrecoverable_exception_on_valid_input_ending_with_backslash_issue_1893"
+  ],
+  "target": "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+}
