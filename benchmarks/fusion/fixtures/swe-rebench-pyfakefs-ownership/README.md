@@ -39,3 +39,9 @@ python3 -B replay.py --verify trace --checkout "$PYFAKEFS_CHECKOUT"
 ```
 
 For the reference program apply the dataset row’s `patch`. For the native grade apply its `test_patch`, run `pytest --no-header -rA --tb=line --color=no -p no:cacheprovider pyfakefs/tests/fake_filesystem_vs_real_test.py`, and use the pinned harness’s `parse_log_pytest` scorer. The Linux/arm64 run used CPython 3.12.10 and the macOS run used 3.12.16, both with pytest 9.0.2. [Dataset revision](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard/tree/34d5a58864acf91613740a09ec5d205228dcfa39) · [Grader](https://github.com/nebius/SWE-bench-fork/tree/980d0cca8aa4e73f1d9f894e906370bef8c4de8a/swebench/harness) · [pyfakefs license](pyfakefs-LICENSE.txt)
+
+### Replay traceback-based source selection
+
+Run `node traceback-replay.mjs /path/to/pristine/pyfakefs` in this directory. Set `PYTHON` to the Python interpreter for the ownership probe if needed. The replay verifies the 16-module inventory digest, runs the parent, and passes its actual frame records through Fusion's locator and validated worker handoff.
+
+Eight of 16 public checks raised a message-free assertion on the parent. Message search abstained on all eight. With 44 source lines per failure, six traces exposed both of the original Astra edit spans in `fake_path.py`. Reapplying those edits through the line-edit resolver reproduces the recorded patch's module digest. The two OS-only traces localized `fake_os.py`, outside that patch. The eight failures represent two distinct trace shapes. This is a retrospective source-access comparison using an existing writer output. The original full-issue score and inference cost belong to the original run.

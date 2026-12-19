@@ -301,3 +301,25 @@ if (found.reason === 'matched' && editablePaths.includes(found.path)) {
 ```
 
 The helper runs Python 3 locally and parses source as syntax. The returned hashes identify the source revision, manifest, policy and matched file. The caller owns which paths a worker may edit. Name matching identifies possible callers; dynamic dispatch, messages assembled at runtime and external dependencies can leave the result empty. In the [Skrub comparison](https://github.com/openclaw/clawrouter/pull/2141), the three returned windows exposed the difference between finding the error string and seeing how the wrappers handled its return value.
+
+### Use a Python traceback
+
+Pass `frames` from an executed reproducer on the same source snapshot, in Python's outermost-to-innermost order. Each frame supplies a repository-relative `path` and one-based `line`. For example, an evaluator can collect these from `traceback.extract_tb(error.__traceback__)` and convert filenames under the evaluated checkout to relative paths. Supply the observed `message` even when it is empty.
+
+```js
+const found = locatePythonDiagnostic({...policy, message: error.message, frames: error.frames, maxLines: 44});
+if (found.evidence === 'traceback') {
+  const editPaths = found.paths.filter(path => editablePaths.includes(path));
+  const readOnlyPaths = found.paths.filter(path => !editablePaths.includes(path));
+  if (editPaths.length) {
+    const selection = new SourceDiscovery(policy).execute({
+      action: 'select', editPaths, readOnlyPaths, selectors: found.selectors,
+    });
+    const plan = createDiscoveryRepairPlan({
+      ...policy, selection, workerModel, readOnlyContext: 'selected-windows',
+    });
+  }
+}
+```
+
+The helper accepts up to 1,024 input frames. It takes the innermost three distinct in-snapshot Python locations and skips external frames by exact path. It includes the frame lines first, then grows context around them in rounds within the shared line and UTF-8 byte limits. Overlapping lines count once. Traceback matches include `paths`, `sourceHashes` and native selectors. Single-file matches also provide `path` and `sourceSha256`. A missing in-snapshot frame falls back to message search. A selected frame outside the supplied file, unsupported bare-CR line endings, or a budget too small to include all selected frame lines yields an empty selection with a reason.

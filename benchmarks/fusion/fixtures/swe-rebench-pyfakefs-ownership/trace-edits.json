@@ -1,0 +1,14 @@
+[
+  {
+    "path": "pyfakefs/fake_path.py",
+    "startLine": 116,
+    "endLine": 120,
+    "replace": "        self._filesystem = filesystem\n        self._os_path = self._OS_PATH_COPY\n        self.os = os_module\n        self._os_path.os = weakref.proxy(os_module)  # type: ignore[attr-defined]"
+  },
+  {
+    "path": "pyfakefs/fake_path.py",
+    "startLine": 125,
+    "endLine": 127,
+    "replace": "        return self._filesystem"
+  }
+]
