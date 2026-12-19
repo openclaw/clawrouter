@@ -1,0 +1,256 @@
+{
+  "base_commit": "6ff71712b3fcc7601af07a435a7ee685e2a7d2d6",
+  "baseline_patch_sha256": "408eef661e04d548caaa8705617d9a77c3cc0469d78abfb28b78e44c6d259a33",
+  "draws": [
+    {
+      "arm": "literal",
+      "cost_micros": 26184,
+      "draw": 1,
+      "edit_outcome": "no_edits",
+      "input_tokens": 1253,
+      "output_tokens": 29,
+      "program": "baseline"
+    },
+    {
+      "arm": "callers",
+      "cost_micros": 40484,
+      "draw": 1,
+      "edit_outcome": "applied",
+      "input_tokens": 1316,
+      "output_tokens": 355,
+      "program": "draw1-callers"
+    },
+    {
+      "arm": "callers",
+      "cost_micros": 16510,
+      "draw": 2,
+      "edit_outcome": "applied",
+      "input_tokens": 1316,
+      "output_tokens": 399,
+      "program": "draw2-callers"
+    },
+    {
+      "arm": "literal",
+      "cost_micros": 1684,
+      "draw": 2,
+      "edit_outcome": "no_edits",
+      "input_tokens": 1253,
+      "output_tokens": 29,
+      "program": "baseline"
+    },
+    {
+      "arm": "literal",
+      "cost_micros": 2564,
+      "draw": 3,
+      "edit_outcome": "no_edits",
+      "input_tokens": 1253,
+      "output_tokens": 51,
+      "program": "baseline"
+    },
+    {
+      "arm": "callers",
+      "cost_micros": 15750,
+      "draw": 3,
+      "edit_outcome": "applied",
+      "input_tokens": 1316,
+      "output_tokens": 380,
+      "program": "draw3-callers"
+    }
+  ],
+  "effort": "low",
+  "max_completion_tokens": 1300,
+  "model": "openai/gpt-6.3-astra",
+  "module": "skrub/_single_column_transformer.py",
+  "parent_module_sha256": "63b887e2115388d0181264854a066936a4b496dc18d2548d3b5b962e456c34f5",
+  "programs": {
+    "baseline": {
+      "combined_patch_sha256": "408eef661e04d548caaa8705617d9a77c3cc0469d78abfb28b78e44c6d259a33",
+      "grid_passed": [
+        "date.bare.apply",
+        "date.bare.vectorizer",
+        "date.nested-pass.apply",
+        "date.nested-pass.vectorizer",
+        "date.nested.apply",
+        "date.nested.vectorizer",
+        "date.none-first.apply",
+        "date.none-first.vectorizer",
+        "date.pass-first.apply",
+        "date.pass-first.vectorizer",
+        "date.pipeline.apply",
+        "date.pipeline.vectorizer",
+        "numeric.bare.apply",
+        "numeric.bare.vectorizer",
+        "numeric.nested-pass.apply",
+        "numeric.nested-pass.vectorizer",
+        "numeric.nested.apply",
+        "numeric.nested.vectorizer",
+        "numeric.none-first.apply",
+        "numeric.none-first.vectorizer",
+        "numeric.pass-first.apply",
+        "numeric.pass-first.vectorizer",
+        "numeric.pipeline.apply",
+        "numeric.pipeline.vectorizer"
+      ],
+      "grid_sha256": "6e41d30cb89271904ca5a2ad4c7535885c002b6228ed53ea5663142a15b1a2d0",
+      "module_sha256": "63b887e2115388d0181264854a066936a4b496dc18d2548d3b5b962e456c34f5",
+      "standalone_passed": [
+        "series.fit_transform",
+        "series.held_transform",
+        "two_column_frame.fit_transform",
+        "two_column_frame.held_transform"
+      ],
+      "standalone_sha256": "4099a245220c58d2724811c48e27b8c2f563d2541c3bc80f85ccda088d4b6817"
+    },
+    "draw1-callers": {
+      "combined_patch_sha256": "cd2d0796a2cb5fda1a9332a9601a98309517f7c9afdc8b3cb60187455fa17a41",
+      "grid_passed": [
+        "date.bare.apply",
+        "date.bare.vectorizer",
+        "date.nested-pass.apply",
+        "date.nested-pass.vectorizer",
+        "date.nested.apply",
+        "date.nested.vectorizer",
+        "date.none-first.apply",
+        "date.none-first.vectorizer",
+        "date.pass-first.apply",
+        "date.pass-first.vectorizer",
+        "date.pipeline.apply",
+        "date.pipeline.vectorizer",
+        "numeric.bare.apply",
+        "numeric.bare.vectorizer",
+        "numeric.nested-pass.apply",
+        "numeric.nested-pass.vectorizer",
+        "numeric.nested.apply",
+        "numeric.nested.vectorizer",
+        "numeric.none-first.apply",
+        "numeric.none-first.vectorizer",
+        "numeric.pass-first.apply",
+        "numeric.pass-first.vectorizer",
+        "numeric.pipeline.apply",
+        "numeric.pipeline.vectorizer"
+      ],
+      "grid_sha256": "6e41d30cb89271904ca5a2ad4c7535885c002b6228ed53ea5663142a15b1a2d0",
+      "module_sha256": "06f27bc1559efb04231e2d80da0f729071a30eb50ea695a80b5d763fd9e2d682",
+      "standalone_passed": [
+        "series.fit_transform",
+        "series.held_transform",
+        "two_column_frame.fit_transform",
+        "two_column_frame.held_transform"
+      ],
+      "standalone_sha256": "b7f3d3c616bf604a79684d7873220823f842b29205cb81445102233b75d35422"
+    },
+    "draw2-callers": {
+      "combined_patch_sha256": "f9909dbb5db0144e80caf66e7790ae7bec2a78226508701865d5a46f0dd37b4e",
+      "grid_passed": [
+        "date.bare.apply",
+        "date.bare.vectorizer",
+        "date.nested-pass.apply",
+        "date.nested-pass.vectorizer",
+        "date.nested.apply",
+        "date.nested.vectorizer",
+        "date.none-first.apply",
+        "date.none-first.vectorizer",
+        "date.pass-first.apply",
+        "date.pass-first.vectorizer",
+        "date.pipeline.apply",
+        "date.pipeline.vectorizer",
+        "numeric.bare.apply",
+        "numeric.bare.vectorizer",
+        "numeric.nested-pass.apply",
+        "numeric.nested-pass.vectorizer",
+        "numeric.nested.apply",
+        "numeric.nested.vectorizer",
+        "numeric.none-first.apply",
+        "numeric.none-first.vectorizer",
+        "numeric.pass-first.apply",
+        "numeric.pass-first.vectorizer",
+        "numeric.pipeline.apply",
+        "numeric.pipeline.vectorizer"
+      ],
+      "grid_sha256": "6e41d30cb89271904ca5a2ad4c7535885c002b6228ed53ea5663142a15b1a2d0",
+      "module_sha256": "dd1ecdc4c276bf7d49b0f5032373b27b49b3e28c00fffc94a716186a14186318",
+      "standalone_passed": [
+        "one_column_frame.fit_transform",
+        "one_column_frame.held_transform",
+        "series.fit_transform",
+        "series.held_transform",
+        "two_column_frame.fit_transform",
+        "two_column_frame.held_transform"
+      ],
+      "standalone_sha256": "ccd0f1fd18fae6c78a7ae1de705397688c3ebdf5314ef728fbea3adf13889e79"
+    },
+    "draw3-callers": {
+      "combined_patch_sha256": "ac6e0718676c7c9ca35b97a1493278b0ebda61282fdfb6306d78e6bb057b3f20",
+      "grid_passed": [
+        "date.bare.apply",
+        "date.bare.vectorizer",
+        "date.nested-pass.apply",
+        "date.nested-pass.vectorizer",
+        "date.nested.apply",
+        "date.nested.vectorizer",
+        "date.none-first.apply",
+        "date.none-first.vectorizer",
+        "date.pass-first.apply",
+        "date.pass-first.vectorizer",
+        "date.pipeline.apply",
+        "date.pipeline.vectorizer",
+        "numeric.bare.apply",
+        "numeric.bare.vectorizer",
+        "numeric.nested-pass.apply",
+        "numeric.nested-pass.vectorizer",
+        "numeric.nested.apply",
+        "numeric.nested.vectorizer",
+        "numeric.none-first.apply",
+        "numeric.none-first.vectorizer",
+        "numeric.pass-first.apply",
+        "numeric.pass-first.vectorizer",
+        "numeric.pipeline.apply",
+        "numeric.pipeline.vectorizer"
+      ],
+      "grid_sha256": "6e41d30cb89271904ca5a2ad4c7535885c002b6228ed53ea5663142a15b1a2d0",
+      "module_sha256": "88e0894353385df613bf55b0df8dd3988cfd3a30b6acf3542ce659821aa2422f",
+      "standalone_passed": [
+        "one_column_frame.fit_transform",
+        "one_column_frame.held_transform",
+        "series.fit_transform",
+        "series.held_transform",
+        "two_column_frame.fit_transform",
+        "two_column_frame.held_transform"
+      ],
+      "standalone_sha256": "ccd0f1fd18fae6c78a7ae1de705397688c3ebdf5314ef728fbea3adf13889e79"
+    }
+  },
+  "requests": {
+    "callers": {
+      "request_sha256": "b2e7c9cc7aac423b1312566db9fe3225020c7afb3dc1162e5528fb0d9b93c9cd",
+      "reservation_micros": 339120
+    },
+    "literal": {
+      "request_sha256": "fab5432f3da70e5fa888b2070b1e31f10258420590cd242dd44cc84c2bb2636c",
+      "reservation_micros": 326360
+    }
+  },
+  "tariff_micros": 103176,
+  "windows": {
+    "callers": [
+      [
+        14,
+        24
+      ],
+      [
+        100,
+        113
+      ],
+      [
+        150,
+        182
+      ]
+    ],
+    "literal": [
+      [
+        1,
+        58
+      ]
+    ]
+  }
+}
