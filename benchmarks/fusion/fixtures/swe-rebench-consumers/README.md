@@ -26,3 +26,5 @@ python3 -B probe.py wtforms --source "$WTFORMS_SOURCE" --python "$PROBE_PYTHON" 
 ```
 
 Pinned parents are [PyCQA/isort](https://github.com/PyCQA/isort/tree/ae91dadf34951e316d5a81ffe7ac086952f1da65) and [pallets-eco/wtforms](https://github.com/pallets-eco/wtforms/tree/22fb0dc9cc57327e5a7ce620f59d7f6da1788343). The issue-derived probes and scalar observations adapt Nebius SWE-rebench under CC BY 4.0. [Spring trajectories](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories/tree/ed7fa382d5a6bbdd1524a0fde184f76fc88982e8/data/python_spring2026) · [Task table](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard/blob/34d5a58864acf91613740a09ec5d205228dcfa39/data/test-00000-of-00001.parquet) · [Dataset license](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories/blob/ed7fa382d5a6bbdd1524a0fde184f76fc88982e8/LICENSE)
+
+[Replay reactive subscribers joining an in-flight computation](../swe-rebench-reactive/README.md)
