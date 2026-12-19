@@ -1,0 +1,391 @@
+{
+  "instance": "allenneuraldynamics__aind-data-schema-1677",
+  "base": "c1d1457d99927bdf79dbbdc6194e6449561c57e9",
+  "archiveSha256": "262602aa6e1b9af24841a61ee8a1ce0ca26cc1f2b31186dda76ca686fd613458",
+  "file": "src/aind_data_schema/components/devices.py",
+  "parentSha256": "8d9a35cfdf024d6dd2867f8741b72f945ee799dcaed4e95070a9a3bad8acdc65",
+  "testPatchSha256": "90b28e20c90988c1ecda52d5c432236beaeac20606c2052e7ccdd292ed4db14f",
+  "releaseLabelsSha256": "224d2378c4f81425102e88945bab0d13aa3decae490b82fbaf7da8571a3549b7",
+  "groups": {
+    "adjacent": [
+      "empty_unit",
+      "contrast_legacy",
+      "both_settings"
+    ],
+    "public": [
+      "import_identity",
+      "import_payload",
+      "legacy_brightness",
+      "legacy_roundtrip",
+      "explicit_percent",
+      "empty_brightness",
+      "out_of_range",
+      "bad_unit",
+      "zero_input"
+    ],
+    "withheld": [
+      "nested_import",
+      "store_percent",
+      "roundtrip_maximum",
+      "override_unit",
+      "negative"
+    ]
+  },
+  "actors": {
+    "direct": {
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 5024,
+      "disposition": "applied",
+      "edits": [
+        {
+          "start": 619,
+          "end": 619,
+          "replace": "    brightness_unit: Optional[UnitlessUnit] = Field(default=UnitlessUnit.PERCENT, title=\"Brightness unit\")"
+        }
+      ]
+    },
+    "independent": {
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 511,
+      "disposition": "no_edits",
+      "edits": []
+    },
+    "units": {
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 766,
+      "disposition": "unchanged",
+      "edits": []
+    },
+    "imports": {
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 337,
+      "disposition": "no_edits",
+      "edits": []
+    },
+    "neutral_astra": {
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 9664,
+      "disposition": "applied",
+      "edits": [
+        {
+          "start": 619,
+          "end": 619,
+          "replace": "    brightness_unit: Optional[UnitlessUnit] = Field(default=None, title=\"Brightness unit\")\n\n    @model_validator(mode=\"before\")\n    @classmethod\n    def default_brightness_unit(cls, data):\n        \"\"\"Assume percent for legacy brightness settings without a unit.\"\"\"\n        if isinstance(data, dict) and data.get(\"brightness\") is not None and \"brightness_unit\" not in data:\n            data = {**data, \"brightness_unit\": UnitlessUnit.PERCENT}\n        return data"
+        }
+      ]
+    },
+    "neutral_deepseek": {
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 757,
+      "disposition": "applied",
+      "edits": [
+        {
+          "start": 619,
+          "end": 619,
+          "replace": "    brightness_unit: Optional[UnitlessUnit] = Field(default=UnitlessUnit.PERCENT, title=\"Brightness unit\")"
+        }
+      ]
+    },
+    "guided_astra": {
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 10152,
+      "disposition": "applied",
+      "edits": [
+        {
+          "start": 619,
+          "end": 619,
+          "replace": "    brightness_unit: Optional[UnitlessUnit] = Field(default=None, title=\"Brightness unit\")\n\n    @model_validator(mode=\"before\")\n    @classmethod\n    def default_legacy_brightness_unit(cls, data):\n        \"\"\"Default legacy brightness values without a unit to percent.\"\"\"\n        if isinstance(data, dict) and data.get(\"brightness\") is not None and \"brightness_unit\" not in data:\n            data = {**data, \"brightness_unit\": UnitlessUnit.PERCENT}\n        return data"
+        }
+      ]
+    },
+    "guided_deepseek": {
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 571,
+      "disposition": "applied",
+      "edits": [
+        {
+          "start": 619,
+          "end": 619,
+          "replace": "    brightness_unit: Optional[UnitlessUnit] = Field(default=UnitlessUnit.PERCENT, title=\"Brightness unit\")"
+        }
+      ]
+    },
+    "whole_astra": {
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 8200,
+      "disposition": "applied",
+      "edits": [
+        {
+          "start": 619,
+          "end": 619,
+          "replace": "    brightness_unit: Optional[UnitlessUnit] = Field(default=None, title=\"Brightness unit\")\n\n    @model_validator(mode=\"before\")\n    @classmethod\n    def default_monitor_units(cls, data):\n        \"\"\"Default missing brightness and contrast units to percent.\"\"\"\n        if isinstance(data, dict):\n            data = data.copy()\n            for setting in (\"brightness\", \"contrast\"):\n                if data.get(setting) is not None:\n                    data.setdefault(f\"{setting}_unit\", UnitlessUnit.PERCENT)\n        return data"
+        }
+      ]
+    },
+    "whole_deepseek": {
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 1752,
+      "disposition": "applied",
+      "edits": [
+        {
+          "start": 611,
+          "end": 611,
+          "replace": "    contrast_unit: Optional[UnitlessUnit] = Field(default=None, title=\"Contrast unit\")\n    @model_validator(mode='before')\n    @classmethod\n    def validate_units(cls, data):\n        if isinstance(data, dict):\n            contrast_raw = data.get('contrast')\n            contrast_unit = data.get('contrast_unit')\n            if contrast_raw is not None and contrast_unit is None:\n                data['contrast_unit'] = UnitlessUnit.PERCENT\n            brightness_raw = data.get('brightness')\n            brightness_unit = data.get('brightness_unit')\n            if brightness_raw is not None and brightness_unit is None:\n                data['brightness_unit'] = UnitlessUnit.PERCENT\n        return data"
+        },
+        {
+          "start": 619,
+          "end": 619,
+          "replace": "    brightness_unit: Optional[UnitlessUnit] = Field(default=None, title=\"Brightness unit\")\n    @field_validator('contrast_unit', 'brightness_unit', mode='before')\n    @classmethod\n    def convert_percent_strings(cls, v):\n        if isinstance(v, str) and v.lower() == 'percent':\n            return UnitlessUnit.PERCENT\n        return v\n"
+        }
+      ]
+    },
+    "sibling_astra": {
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 6888,
+      "disposition": "applied",
+      "edits": [
+        {
+          "start": 611,
+          "end": 611,
+          "replace": "    contrast_unit: Optional[UnitlessUnit] = Field(default=None, title=\"Contrast unit\")\n\n    @model_validator(mode=\"before\")\n    @classmethod\n    def default_contrast_unit(cls, data):\n        if isinstance(data, dict) and data.get(\"contrast\") is not None and \"contrast_unit\" not in data:\n            data = {**data, \"contrast_unit\": UnitlessUnit.PERCENT}\n        return data"
+        }
+      ]
+    },
+    "sibling_deepseek": {
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 961,
+      "disposition": "applied",
+      "edits": [
+        {
+          "start": 611,
+          "end": 611,
+          "replace": "    contrast_unit: Optional[UnitlessUnit] = Field(default=None, title=\"Contrast unit\")\n    @model_validator(mode='after')\n    def _default_units(self):\n        if self.brightness is not None and self.brightness_unit is None:\n            self.brightness_unit = UnitlessUnit.PERCENT\n        if self.contrast is not None and self.contrast_unit is None:\n            self.contrast_unit = UnitlessUnit.PERCENT\n        return self"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "parent": {
+      "sha256": "8d9a35cfdf024d6dd2867f8741b72f945ee799dcaed4e95070a9a3bad8acdc65",
+      "public": 7,
+      "withheld": 3,
+      "adjacent": 1,
+      "matrixAgreement": 54,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "reference": {
+      "sha256": "37f32b8ff5b4347d7c49d834c1bf4e7f78c7f570eb18c1eba183b97cf1394751",
+      "public": 9,
+      "withheld": 5,
+      "adjacent": 3,
+      "matrixAgreement": 60,
+      "release": [
+        1,
+        68
+      ]
+    },
+    "direct": {
+      "sha256": "10d78d992760daf827af70189e6afe24ed992352bbb4777daaec2784aa2dd62b",
+      "public": 9,
+      "withheld": 5,
+      "adjacent": 0,
+      "matrixAgreement": 55,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "independent": {
+      "sha256": "8d9a35cfdf024d6dd2867f8741b72f945ee799dcaed4e95070a9a3bad8acdc65",
+      "public": 7,
+      "withheld": 3,
+      "adjacent": 1,
+      "matrixAgreement": 54,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "units": {
+      "sha256": "8d9a35cfdf024d6dd2867f8741b72f945ee799dcaed4e95070a9a3bad8acdc65",
+      "public": 7,
+      "withheld": 3,
+      "adjacent": 1,
+      "matrixAgreement": 54,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "imports": {
+      "sha256": "8d9a35cfdf024d6dd2867f8741b72f945ee799dcaed4e95070a9a3bad8acdc65",
+      "public": 7,
+      "withheld": 3,
+      "adjacent": 1,
+      "matrixAgreement": 54,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "neutral_astra": {
+      "sha256": "206ae6e9191c3ce46972177f1941defa8d887267d9fae96a82ccb7731ac5f50c",
+      "public": 9,
+      "withheld": 5,
+      "adjacent": 1,
+      "matrixAgreement": 57,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "neutral_deepseek": {
+      "sha256": "10d78d992760daf827af70189e6afe24ed992352bbb4777daaec2784aa2dd62b",
+      "public": 9,
+      "withheld": 5,
+      "adjacent": 0,
+      "matrixAgreement": 55,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "guided_astra": {
+      "sha256": "b7bd279b77a52b650d9b6afc48a232765be3a172eb56096c7ea53c1be0827b08",
+      "public": 9,
+      "withheld": 5,
+      "adjacent": 1,
+      "matrixAgreement": 57,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "guided_deepseek": {
+      "sha256": "10d78d992760daf827af70189e6afe24ed992352bbb4777daaec2784aa2dd62b",
+      "public": 9,
+      "withheld": 5,
+      "adjacent": 0,
+      "matrixAgreement": 55,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "whole_astra": {
+      "sha256": "e30709d6491e50e9afc5a27e4bbc6dfff46e77c287bfb06f2664fee14dd0d5e0",
+      "public": 9,
+      "withheld": 5,
+      "adjacent": 3,
+      "matrixAgreement": 60,
+      "release": [
+        1,
+        68
+      ]
+    },
+    "whole_deepseek": {
+      "sha256": "fbe0d76a9d08feab6f8094128a29188239803737eca0b7dc107e68979f89b23d",
+      "public": 9,
+      "withheld": 5,
+      "adjacent": 3,
+      "matrixAgreement": 54,
+      "release": [
+        1,
+        68
+      ]
+    },
+    "sibling_astra": {
+      "sha256": "58a2d9ced22f08ad48beba1d28df403447e5a05ab7ff430ee12d000eeadd151a",
+      "public": 7,
+      "withheld": 3,
+      "adjacent": 2,
+      "matrixAgreement": 57,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "sibling_deepseek": {
+      "sha256": "3a9daf2d4abca6e0b21f893ad819a139cbe6a91a9de99b269d0f7e8a5826cbbf",
+      "public": 7,
+      "withheld": 3,
+      "adjacent": 1,
+      "matrixAgreement": 54,
+      "release": [
+        0,
+        68
+      ]
+    },
+    "join_astra": {
+      "sha256": "eab8009ca961071aa1fd8bc70757629490785c18c3126dbd840c86c89d0016dd",
+      "public": 9,
+      "withheld": 5,
+      "adjacent": 3,
+      "matrixAgreement": 60,
+      "release": [
+        1,
+        68
+      ]
+    },
+    "join_deepseek": {
+      "sha256": "0e774890e81e769ffc6d7882d93363a372605bd4de704218e73d59463b7c48e2",
+      "public": 9,
+      "withheld": 5,
+      "adjacent": 1,
+      "matrixAgreement": 56,
+      "release": [
+        0,
+        68
+      ]
+    }
+  },
+  "policies": {
+    "initial": {
+      "base": "direct",
+      "contributors": [
+        "direct"
+      ],
+      "checks": 1,
+      "costMicros": 6638,
+      "selected": "10d78d992760daf827af70189e6afe24ed992352bbb4777daaec2784aa2dd62b"
+    },
+    "same_family": {
+      "base": null,
+      "contributors": [
+        "neutral_astra",
+        "sibling_astra"
+      ],
+      "checks": 3,
+      "costMicros": 16552,
+      "selected": "eab8009ca961071aa1fd8bc70757629490785c18c3126dbd840c86c89d0016dd"
+    },
+    "cross_family": {
+      "base": null,
+      "contributors": [],
+      "checks": 3,
+      "costMicros": 10625,
+      "selected": null
+    },
+    "whole": {
+      "base": "whole_deepseek",
+      "contributors": [
+        "whole_deepseek"
+      ],
+      "checks": 2,
+      "costMicros": 9952,
+      "selected": "fbe0d76a9d08feab6f8094128a29188239803737eca0b7dc107e68979f89b23d"
+    },
+    "whole_preserve": {
+      "base": "whole_astra",
+      "contributors": [
+        "whole_astra"
+      ],
+      "checks": 3,
+      "costMicros": 9952,
+      "selected": "e30709d6491e50e9afc5a27e4bbc6dfff46e77c287bfb06f2664fee14dd0d5e0"
+    }
+  }
+}

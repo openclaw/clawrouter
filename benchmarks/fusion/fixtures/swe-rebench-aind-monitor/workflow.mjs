@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { anchoredSourceLines, applyAnchoredEdits } from '../../../../scripts/fusion-anchored-edits.mjs';
+import { runEditUnionWorkflow } from '../../../../scripts/fusion-edit-union-workflow.mjs';
+
+const [repo, reference, artifacts, python] = process.argv.slice(2);
+const fixture = JSON.parse(readFileSync(new URL('./case.json', import.meta.url)));
+const { file, groups, actors, expected } = fixture;
+const target = join(repo, file);
+const original = readFileSync(target, 'utf8');
+const task = { editPaths: [file] };
+const originals = [{ path: file, content: original }];
+const digests = { [file]: fixture.parentSha256 };
+const lines = anchoredSourceLines(original);
+const edits = Object.fromEntries(Object.entries(actors).map(([id, actor]) => [id,
+  actor.edits.map(({ start, end, replace }) => {
+    const search = lines.slice(start - 1, end).join('');
+    if (replace && search.endsWith('\n') && !replace.endsWith('\n')) replace += '\n';
+    return { path: file, startLine: start, search, replace };
+  }),
+]));
+const programs = new Map();
+const observed = new Map();
+const sha256 = source => createHash('sha256').update(source).digest('hex');
+let members = null;
+function observe(source) {
+  const sha = sha256(source);
+  if (!observed.has(sha)) {
+    writeFileSync(target, source);
+    writeFileSync(join(artifacts, sha), source);
+    const output = execFileSync(python, ['-I', '-B', join(import.meta.dirname, 'observe.py'),
+      repo, JSON.stringify(members)], { encoding: 'utf8', timeout: 45000 });
+    observed.set(sha, JSON.parse(output));
+  }
+  return observed.get(sha);
+}
+programs.set('parent', original);
+const parent = observe(original);
+members = parent.members;
+assert.deepEqual(members, ['brightness', 'contrast']);
+const controls = members.flatMap(field => ['zero', 'interior', 'maximum'].map(value => field + '/' + value + '/null'));
+for (const [id, changes] of Object.entries(edits)) {
+  programs.set(id, changes.length ? applyAnchoredEdits(task, originals, digests, changes)[0].content : original);
+}
+for (const family of ['astra', 'deepseek']) {
+  const changes = [...edits.neutral_astra, ...edits['sibling_' + family]];
+  programs.set('join_' + family, applyAnchoredEdits(task, originals, digests, changes)[0].content);
+}
+const scenarios = {
+  initial: { ids: ['direct', 'independent', 'units', 'imports'], checks: groups.public },
+  same_family: { ids: ['neutral_astra', 'sibling_astra'] },
+  cross_family: { ids: ['neutral_astra', 'sibling_deepseek'] },
+  whole: { ids: ['whole_astra', 'whole_deepseek'] },
+  whole_preserve: { ids: ['whole_astra', 'whole_deepseek'], preserve: true },
+};
+const policies = {};
+for (const [name, { ids, checks = [...groups.public, ...groups.adjacent], preserve = false }] of Object.entries(scenarios)) {
+  const models = ids.map(id => ({ id, model: actors[id].model, maxCostMicros: actors[id].costMicros }));
+  const result = await runEditUnionWorkflow({
+    task, originals, expectedDigests: digests, models,
+    budgetMicros: models.reduce((sum, row) => sum + row.maxCostMicros, 0),
+    tryCandidatePairsWithoutBase: true, maxVerifications: 18,
+    invoke: async ({ id, maxCostMicros }) => ({ edits: edits[id].length ? edits[id] : null, costMicros: maxCostMicros }),
+    verify: async ({ files }) => {
+      const { consumers, cases } = observe(files[0].content);
+      return checks.every(key => consumers[key].passed) && (!preserve || controls.every(key => {
+        assert.ok(Object.hasOwn(cases, key) && Object.hasOwn(parent.cases, key));
+        return isDeepStrictEqual(cases[key], parent.cases[key]);
+      }));
+    },
+  });
+  policies[name] = { base: result.baseId, contributors: result.contributors, checks: result.checks,
+    costMicros: result.costMicros, selected: result.files ? sha256(result.files[0].content) : null };
+  if (result.files) programs.set(name, result.files[0].content);
+}
+// Reference behavior is available only to the scorer.
+const referenceSource = readFileSync(reference, 'utf8');
+programs.set('reference', referenceSource);
+const oracle = observe(referenceSource).cases;
+assert.equal(Object.keys(oracle).length, 60);
+const scores = {};
+for (const [id, source] of programs) {
+  const { consumers, cases } = observe(source);
+  assert.deepEqual(Object.keys(cases).sort(), Object.keys(oracle).sort());
+  const counts = Object.fromEntries(Object.entries(groups).map(([group, keys]) =>
+    [group, keys.filter(key => consumers[key].passed).length]));
+  const matrixAgreement = Object.keys(cases).filter(key => isDeepStrictEqual(cases[key], oracle[key])).length;
+  const score = { sha256: sha256(source), ...counts, matrixAgreement };
+  if (expected[id]) {
+    const { release, ...frozen } = expected[id];
+    assert.deepEqual(score, frozen, id);
+  }
+  scores[id] = score;
+}
+assert.ok(Object.keys(expected).every(name => programs.has(name)));
+assert.deepEqual(policies, fixture.policies);
+console.log(JSON.stringify({ programs: scores, policies }));
