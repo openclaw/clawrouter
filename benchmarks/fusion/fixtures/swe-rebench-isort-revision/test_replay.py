@@ -8,6 +8,7 @@ import unittest
 
 from replay import ROOT, load_json, replay_pool, scores, verified_patch
 from transfer import adaptation_results, replay as replay_transfer
+from writers import replay as replay_writers
 
 
 class IsortComposition(unittest.TestCase):
@@ -50,6 +51,38 @@ class IsortComposition(unittest.TestCase):
         self.assertTrue(all(adapted["normalized_choices"]["results"]["11"].values()))
         self.assertEqual(len(transfer["additional_pytest_nodes"]), 52)
         self.assertTrue(all(not failures for failures in adapted["additional_failures"].values()))
+
+    def test_model_authored_transfers_and_gate(self):
+        writers = load_json("writers.json")
+        transfer = load_json("transfer.json")
+        summaries = replay_writers(writers, self.pool, transfer)
+        self.assertEqual(len(writers["helpers"]), 6)
+        self.assertEqual(sum(row["tariff_micros"] for row in summaries.values()), 118488)
+        for summary in summaries.values():
+            self.assertEqual(summary["joint_solves"], ["O0", "S0", "S2"])
+            self.assertEqual(summary["lost_observations"], {})
+        primary = summaries[writers["primary"]]
+        self.assertTrue(primary["public_gate"])
+        self.assertEqual(primary["prefix_failures_on_O0"], [])
+        self.assertEqual(primary["caller_failures_on_O0"], ["no_alias/diagnostics", "no_alias/notes"])
+        self.assertEqual(summaries["roundtrip-parentTrace"]["prefix_failures_on_O0"], ["empty_prefix"])
+        self.assertFalse(summaries["roundtrip-borrowedPlain"]["public_gate"])
+        info = writers["arms"][writers["primary"]]
+        self.assertEqual(writers["helpers"][info["after"]]["O0"]["broader_failed"], [])
+
+    def test_writer_replay_rejects_incomplete_or_misbound_evidence(self):
+        transfer = load_json("transfer.json")
+        for error in ("matrix", "donor", "seal"):
+            data = load_json("writers.json")
+            primary = data["arms"][data["primary"]]
+            if error == "matrix":
+                del data["helpers"][primary["after"]]["S4"]
+            elif error == "donor":
+                primary["before"] = transfer["original_helper_sha256"]
+            else:
+                data["public_gate"]["borrowedTrace"]["accepted"] = False
+            with self.subTest(error=error), self.assertRaises(ValueError):
+                replay_writers(data, self.pool, transfer)
 
     def test_diagnostics_before_formatting(self):
         from caller import cases
