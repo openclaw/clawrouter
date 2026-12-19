@@ -1,0 +1,130 @@
+{
+  "base_commit": "50579559c7957f5350a5d2408e2827b355e1017c",
+  "calls": [
+    {
+      "arm": "trace",
+      "cost_micros": 13080,
+      "edit_outcome": "applied",
+      "input_tokens": 1020,
+      "model": "openai/gpt-6.3-astra",
+      "output_tokens": 123,
+      "patch_sha256": "5f1d697e1c2dc533cd05b143c9bec6a74f164854abd3d4d4bfe5b505c987b263",
+      "request_sha256": "7e3ae94d4aeb4ebb43717051b151f2ae7a396c902ccf76244a7f6ded4bbe1f55",
+      "source": [
+        {
+          "end": 131,
+          "path": "pyfakefs/fake_path.py",
+          "start": 110
+        },
+        {
+          "end": 607,
+          "path": "pyfakefs/fake_path.py",
+          "start": 586
+        }
+      ]
+    },
+    {
+      "arm": "owner",
+      "cost_micros": 20680,
+      "edit_outcome": "applied",
+      "input_tokens": 995,
+      "model": "openai/gpt-6.3-astra",
+      "output_tokens": 318,
+      "patch_sha256": "e11ebb7b143224f41cce3eebf246542dc9c167b5db78a9bdf8ee7e047ec12eae",
+      "request_sha256": "9c9cee8438d5bacc7c645f237a08e555b5c2a38d84a2bd8d596baeeed4abd8e3",
+      "source": [
+        {
+          "end": 131,
+          "path": "pyfakefs/fake_path.py",
+          "start": 110
+        },
+        {
+          "end": 171,
+          "path": "pyfakefs/fake_os.py",
+          "start": 150
+        }
+      ]
+    },
+    {
+      "arm": "peer",
+      "cost_micros": 2508,
+      "edit_outcome": "invalid_output",
+      "input_tokens": 1075,
+      "model": "deepseek/deepseek-v4-pro",
+      "output_tokens": 275,
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "09f0fa687ac84c7236ea02d9de6c26d84c72c05a9f17e7ae1cb174b75d10b653",
+      "source": [
+        {
+          "end": 131,
+          "path": "pyfakefs/fake_path.py",
+          "start": 110
+        },
+        {
+          "end": 171,
+          "path": "pyfakefs/fake_os.py",
+          "start": 150
+        }
+      ]
+    }
+  ],
+  "cohort_position": 9,
+  "instance_id": "jmcgeheeiv__pyfakefs-1286",
+  "linux": {
+    "image_id": "sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db",
+    "network": "none",
+    "platform": "linux/arm64",
+    "pytest": "9.0.2",
+    "python": "3.12.10"
+  },
+  "locator": {
+    "python_files": 40,
+    "reason": "no_match"
+  },
+  "mac": {
+    "pytest": "9.0.2",
+    "python": "3.12.16"
+  },
+  "program": {
+    "owner": "owner",
+    "peer": "parent",
+    "trace": "trace"
+  },
+  "selected": "trace",
+  "source_license": "Apache-2.0",
+  "source_sha256": {
+    "owner": {
+      "pyfakefs/fake_filesystem_shutil.py": "bf277ab4a3cf001fde6baae0307696d7d36f33fc22c944aceed633208ff15472",
+      "pyfakefs/fake_io.py": "14fc225c95fa8d412ffcb84b6f5a5603813e602cc80f6b1c0761f93b030e00a0",
+      "pyfakefs/fake_open.py": "a3fa88b2037f9dc79829c03545fca44daf7ba15e137607771f7c1f2923fea96c",
+      "pyfakefs/fake_os.py": "1d5ee5a65b7b13662ca5c657bf1123cc944f16fbb8e9d721b6bd8f51fd2c7d04",
+      "pyfakefs/fake_path.py": "2019b61b4a63ac5e57cc746c4772a4922056a1fb475e44d22049ed948b1eff5f",
+      "pyfakefs/fake_pathlib.py": "7132599a14317c8bdb24699eef576d2e8571093ba15891565edc4663f6efeb27"
+    },
+    "parent": {
+      "pyfakefs/fake_filesystem_shutil.py": "bf277ab4a3cf001fde6baae0307696d7d36f33fc22c944aceed633208ff15472",
+      "pyfakefs/fake_io.py": "14fc225c95fa8d412ffcb84b6f5a5603813e602cc80f6b1c0761f93b030e00a0",
+      "pyfakefs/fake_open.py": "a3fa88b2037f9dc79829c03545fca44daf7ba15e137607771f7c1f2923fea96c",
+      "pyfakefs/fake_os.py": "990cda3d133681ee9b4a042943a70b49d496f0d32425242438409b231fea48a6",
+      "pyfakefs/fake_path.py": "ab337a28846f6ac9689a550ffe03399e828d8aa45dd3823ec4af2496e1afc7dd",
+      "pyfakefs/fake_pathlib.py": "7132599a14317c8bdb24699eef576d2e8571093ba15891565edc4663f6efeb27"
+    },
+    "reference": {
+      "pyfakefs/fake_filesystem_shutil.py": "bf3e733e48903fa15e8e778290f4837e5aa7495a47ae88b71155aba55fb0fc65",
+      "pyfakefs/fake_io.py": "4acb49c630996f66d7d83cbf8f74a2e9732270198dbb34db4b252b9cb74a0b1f",
+      "pyfakefs/fake_open.py": "b83be91472fff270eda2b66f2a99da325324cfd74a383e8cfb79a01feaa00426",
+      "pyfakefs/fake_os.py": "dc9660d9e626e9206c6ced850a76455e467abad0d9e9e02cd0591f94020e744e",
+      "pyfakefs/fake_path.py": "1a5d0e3fd17a4f650bb4e30295c75ebc28e9af442f12b2f5bae7d7786d5a8b3a",
+      "pyfakefs/fake_pathlib.py": "90978a45ab8d2e0a04c4b8d95df682c803998e6fc68b714eb63678132531aafa"
+    },
+    "trace": {
+      "pyfakefs/fake_filesystem_shutil.py": "bf277ab4a3cf001fde6baae0307696d7d36f33fc22c944aceed633208ff15472",
+      "pyfakefs/fake_io.py": "14fc225c95fa8d412ffcb84b6f5a5603813e602cc80f6b1c0761f93b030e00a0",
+      "pyfakefs/fake_open.py": "a3fa88b2037f9dc79829c03545fca44daf7ba15e137607771f7c1f2923fea96c",
+      "pyfakefs/fake_os.py": "990cda3d133681ee9b4a042943a70b49d496f0d32425242438409b231fea48a6",
+      "pyfakefs/fake_path.py": "d22c86abfc10d2ef4c20f97390fc71c1b956a50787c7c1125ecc8af876aea8af",
+      "pyfakefs/fake_pathlib.py": "7132599a14317c8bdb24699eef576d2e8571093ba15891565edc4663f6efeb27"
+    }
+  },
+  "total_micros": 36268
+}

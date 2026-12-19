@@ -1,0 +1,525 @@
+{
+  "owner": {
+    "adjacent": {
+      "io.handle_only": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": "example"
+      },
+      "io.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "open.handle_only": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": "example"
+      },
+      "open.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "pathlib.handle_only": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "pathlib.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "shutil.handle_only": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": 1000000
+      },
+      "shutil.retained": {
+        "actual": 1000000,
+        "expected": 1000000
+      }
+    },
+    "public": {
+      "explicit.exists": {
+        "actual": true,
+        "expected": true
+      },
+      "explicit.join": {
+        "actual": "/specimen/alpha",
+        "expected": "/specimen/alpha"
+      },
+      "explicit.list": {
+        "actual": [
+          "alpha"
+        ],
+        "expected": [
+          "alpha"
+        ]
+      },
+      "explicit.missing": {
+        "actual": false,
+        "expected": false
+      },
+      "explicit.released": {
+        "actual": true,
+        "expected": true
+      },
+      "isolation": {
+        "actual": [
+          [
+            "one"
+          ],
+          [
+            "two"
+          ]
+        ],
+        "expected": [
+          [
+            "one"
+          ],
+          [
+            "two"
+          ]
+        ]
+      },
+      "isolation.released": {
+        "actual": true,
+        "expected": true
+      },
+      "os_handle.exists": {
+        "actual": true,
+        "expected": true
+      },
+      "os_handle.join": {
+        "actual": "/specimen/alpha",
+        "expected": "/specimen/alpha"
+      },
+      "os_handle.list": {
+        "actual": [
+          "alpha"
+        ],
+        "expected": [
+          "alpha"
+        ]
+      },
+      "os_handle.missing": {
+        "actual": false,
+        "expected": false
+      },
+      "os_handle.released": {
+        "actual": true,
+        "expected": true
+      },
+      "path_handle.exists": {
+        "actual": true,
+        "expected": true
+      },
+      "path_handle.join": {
+        "actual": "/specimen/alpha",
+        "expected": "/specimen/alpha"
+      },
+      "path_handle.missing": {
+        "actual": false,
+        "expected": false
+      },
+      "path_handle.released": {
+        "actual": true,
+        "expected": true
+      }
+    }
+  },
+  "parent": {
+    "adjacent": {
+      "io.handle_only": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": "example"
+      },
+      "io.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "open.handle_only": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": "example"
+      },
+      "open.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "pathlib.handle_only": {
+        "actual": {
+          "error": "AttributeError"
+        },
+        "expected": "example"
+      },
+      "pathlib.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "shutil.handle_only": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": 1000000
+      },
+      "shutil.retained": {
+        "actual": 1000000,
+        "expected": 1000000
+      }
+    },
+    "public": {
+      "explicit.exists": {
+        "actual": true,
+        "expected": true
+      },
+      "explicit.join": {
+        "actual": "/specimen/alpha",
+        "expected": "/specimen/alpha"
+      },
+      "explicit.list": {
+        "actual": [
+          "alpha"
+        ],
+        "expected": [
+          "alpha"
+        ]
+      },
+      "explicit.missing": {
+        "actual": false,
+        "expected": false
+      },
+      "explicit.released": {
+        "actual": true,
+        "expected": true
+      },
+      "isolation": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": [
+          [
+            "one"
+          ],
+          [
+            "two"
+          ]
+        ]
+      },
+      "isolation.released": {
+        "actual": true,
+        "expected": true
+      },
+      "os_handle.exists": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": true
+      },
+      "os_handle.join": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": "/specimen/alpha"
+      },
+      "os_handle.list": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": [
+          "alpha"
+        ]
+      },
+      "os_handle.missing": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": false
+      },
+      "os_handle.released": {
+        "actual": true,
+        "expected": true
+      },
+      "path_handle.exists": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": true
+      },
+      "path_handle.join": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": "/specimen/alpha"
+      },
+      "path_handle.missing": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": false
+      },
+      "path_handle.released": {
+        "actual": true,
+        "expected": true
+      }
+    }
+  },
+  "reference": {
+    "adjacent": {
+      "io.handle_only": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "io.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "open.handle_only": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "open.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "pathlib.handle_only": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "pathlib.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "shutil.handle_only": {
+        "actual": 1000000,
+        "expected": 1000000
+      },
+      "shutil.retained": {
+        "actual": 1000000,
+        "expected": 1000000
+      }
+    },
+    "public": {
+      "explicit.exists": {
+        "actual": true,
+        "expected": true
+      },
+      "explicit.join": {
+        "actual": "/specimen/alpha",
+        "expected": "/specimen/alpha"
+      },
+      "explicit.list": {
+        "actual": [
+          "alpha"
+        ],
+        "expected": [
+          "alpha"
+        ]
+      },
+      "explicit.missing": {
+        "actual": false,
+        "expected": false
+      },
+      "explicit.released": {
+        "actual": false,
+        "expected": true
+      },
+      "isolation": {
+        "actual": [
+          [
+            "one"
+          ],
+          [
+            "two"
+          ]
+        ],
+        "expected": [
+          [
+            "one"
+          ],
+          [
+            "two"
+          ]
+        ]
+      },
+      "isolation.released": {
+        "actual": false,
+        "expected": true
+      },
+      "os_handle.exists": {
+        "actual": true,
+        "expected": true
+      },
+      "os_handle.join": {
+        "actual": "/specimen/alpha",
+        "expected": "/specimen/alpha"
+      },
+      "os_handle.list": {
+        "actual": [
+          "alpha"
+        ],
+        "expected": [
+          "alpha"
+        ]
+      },
+      "os_handle.missing": {
+        "actual": false,
+        "expected": false
+      },
+      "os_handle.released": {
+        "actual": false,
+        "expected": true
+      },
+      "path_handle.exists": {
+        "actual": true,
+        "expected": true
+      },
+      "path_handle.join": {
+        "actual": "/specimen/alpha",
+        "expected": "/specimen/alpha"
+      },
+      "path_handle.missing": {
+        "actual": false,
+        "expected": false
+      },
+      "path_handle.released": {
+        "actual": false,
+        "expected": true
+      }
+    }
+  },
+  "trace": {
+    "adjacent": {
+      "io.handle_only": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": "example"
+      },
+      "io.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "open.handle_only": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": "example"
+      },
+      "open.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "pathlib.handle_only": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "pathlib.retained": {
+        "actual": "example",
+        "expected": "example"
+      },
+      "shutil.handle_only": {
+        "actual": {
+          "error": "AssertionError"
+        },
+        "expected": 1000000
+      },
+      "shutil.retained": {
+        "actual": 1000000,
+        "expected": 1000000
+      }
+    },
+    "public": {
+      "explicit.exists": {
+        "actual": true,
+        "expected": true
+      },
+      "explicit.join": {
+        "actual": "/specimen/alpha",
+        "expected": "/specimen/alpha"
+      },
+      "explicit.list": {
+        "actual": [
+          "alpha"
+        ],
+        "expected": [
+          "alpha"
+        ]
+      },
+      "explicit.missing": {
+        "actual": false,
+        "expected": false
+      },
+      "explicit.released": {
+        "actual": true,
+        "expected": true
+      },
+      "isolation": {
+        "actual": [
+          [
+            "one"
+          ],
+          [
+            "two"
+          ]
+        ],
+        "expected": [
+          [
+            "one"
+          ],
+          [
+            "two"
+          ]
+        ]
+      },
+      "isolation.released": {
+        "actual": true,
+        "expected": true
+      },
+      "os_handle.exists": {
+        "actual": true,
+        "expected": true
+      },
+      "os_handle.join": {
+        "actual": "/specimen/alpha",
+        "expected": "/specimen/alpha"
+      },
+      "os_handle.list": {
+        "actual": [
+          "alpha"
+        ],
+        "expected": [
+          "alpha"
+        ]
+      },
+      "os_handle.missing": {
+        "actual": false,
+        "expected": false
+      },
+      "os_handle.released": {
+        "actual": true,
+        "expected": true
+      },
+      "path_handle.exists": {
+        "actual": true,
+        "expected": true
+      },
+      "path_handle.join": {
+        "actual": "/specimen/alpha",
+        "expected": "/specimen/alpha"
+      },
+      "path_handle.missing": {
+        "actual": false,
+        "expected": false
+      },
+      "path_handle.released": {
+        "actual": true,
+        "expected": true
+      }
+    }
+  }
+}
