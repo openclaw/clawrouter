@@ -1,0 +1,63 @@
+{
+  "instance": "avaiga__taipy-2797",
+  "base_commit": "b340f8f971eb7c22e7dc7d7b628d166626e7b363",
+  "module_sha256": {
+    "parent": {
+      "frontend/taipy/src/DataNodeViewer.tsx": "88b2e405eed2ee4271ac999d79b5ae9ba1129af45dccbb9e12c80997936dec2b",
+      "taipy/gui_core/_adapters.py": "b61304de59125b324795c9e8ccc0598b3be7baa8c939728c85648d8cc7b742b5"
+    },
+    "direct": {
+      "frontend/taipy/src/DataNodeViewer.tsx": "7f9ca35b9aab864def4626806b6f373573e4f0dc4ef4099b78c43aa1f1d40ccc",
+      "taipy/gui_core/_adapters.py": "b61304de59125b324795c9e8ccc0598b3be7baa8c939728c85648d8cc7b742b5"
+    },
+    "reference": {
+      "frontend/taipy/src/DataNodeViewer.tsx": "99b3b447be89cd1c76ed629b8714a67a4ce2253ebba4b5e3e010eb5cbe6ee408",
+      "taipy/gui_core/_adapters.py": "689c5860d6e401a55fa153aa886d138bba6e3e0acf8ba1b751c07fa7272d6717"
+    },
+    "direct-ui-new-adapter": {
+      "frontend/taipy/src/DataNodeViewer.tsx": "7f9ca35b9aab864def4626806b6f373573e4f0dc4ef4099b78c43aa1f1d40ccc",
+      "taipy/gui_core/_adapters.py": "689c5860d6e401a55fa153aa886d138bba6e3e0acf8ba1b751c07fa7272d6717"
+    },
+    "reference-ui-old-adapter": {
+      "frontend/taipy/src/DataNodeViewer.tsx": "99b3b447be89cd1c76ed629b8714a67a4ce2253ebba4b5e3e010eb5cbe6ee408",
+      "taipy/gui_core/_adapters.py": "b61304de59125b324795c9e8ccc0598b3be7baa8c939728c85648d8cc7b742b5"
+    }
+  },
+  "issued_calls": [
+    {
+      "arm": "direct",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 79264
+    },
+    {
+      "arm": "shared",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 74884
+    },
+    {
+      "arm": "cross",
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 5698
+    }
+  ],
+  "proposals": {
+    "shared": {
+      "storage": "ordinary",
+      "value": false,
+      "display": "value",
+      "lock": true,
+      "source": "DataNodeViewer.tsx renders ordinary booleans as a disabled Switch and retains the enclosing value grid's onFocus handler, which requests an edit lock. The new showJsonViewer guards must preserve both behaviors."
+    },
+    "cross": {
+      "status": "invalid_json",
+      "finish": "stop"
+    }
+  },
+  "route": "accept_direct_no_revision",
+  "fixture_sha256": {
+    "cases.json": "3e104b08b42d2a97a82c18c974d9ed218183c0d26feb3e58e32cfe42bb6c56e2",
+    "observations.jsonl": "4d9683d6679debd4f36276642bf0fe15b3dda3667b798ac92efe745b2aeb0748",
+    "released.csv": "6b52685d649b9fa40105b74f38f1e08a96f0f525f9f4b7f0ca5c48f614cb2c97",
+    "writer.patch": "6b4ef6d20209e2c4e208ea402d3df4798ac2304c2d0471a9bb9f064f45ec28c6"
+  }
+}

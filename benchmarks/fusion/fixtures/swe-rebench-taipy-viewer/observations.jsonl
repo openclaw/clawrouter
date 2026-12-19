@@ -1,0 +1,58 @@
+{"checkbox":null,"id":"array","jsonValues":[],"lock":true,"payload":[[{"name":"pear"},2],"list",null,null],"program":"parent","suite":"grid","text":"Value[object Object],2","valueField":true}
+{"checkbox":null,"id":"object","jsonValues":[{"name":"pear"}],"lock":false,"payload":[{"name":"pear"},"dict",null,null],"program":"parent","suite":"grid","text":"Value\"root\":{1 Item\"name\":string\"pear\"}","valueField":true}
+{"checkbox":null,"id":"null","jsonValues":[],"lock":false,"payload":[null,"NoneType",null,null],"program":"parent","suite":"grid","text":"Data shall be shown here","valueField":false}
+{"checkbox":false,"id":"false","jsonValues":[],"lock":true,"payload":[false,"bool",null,null],"program":"parent","suite":"grid","text":"Value","valueField":true}
+{"checkbox":null,"id":"zero","jsonValues":[],"lock":true,"payload":[0,"int",null,null],"program":"parent","suite":"grid","text":"Value0","valueField":true}
+{"checkbox":null,"id":"string","jsonValues":[],"lock":true,"payload":["pear","str",null,null],"program":"parent","suite":"grid","text":"Valuepear","valueField":true}
+{"checkbox":null,"id":"number-edit","jsonValues":[],"lock":true,"payload":[17,"int",null,null],"program":"parent","suite":"grid","text":"Value17","valueField":true}
+{"checkbox":true,"id":"bool-edit","jsonValues":[],"lock":true,"payload":[true,"bool",null,null],"program":"parent","suite":"grid","text":"Value","valueField":true}
+{"checkbox":null,"id":"float-nan","jsonValues":[],"lock":true,"payload":[null,"float",null,null],"program":"parent","suite":"grid","text":"ValueNaN","valueField":true}
+{"checkbox":null,"id":"table","jsonValues":[],"lock":false,"payload":[null,null,true,null],"program":"parent","suite":"grid","text":"fixture-table","valueField":false}
+{"checkbox":null,"id":"unavailable","jsonValues":[],"lock":false,"payload":[null,null,null,"Data unavailable for fixture"],"program":"parent","suite":"grid","text":"Data unavailable for fixture","valueField":false}
+{"checkbox":false,"id":"astra-preservation","jsonValues":[],"lock":true,"payload":[false,"bool",null,null],"program":"parent","suite":"authors","text":"Value","valueField":true}
+{"checkbox":null,"id":"array","jsonValues":[[{"name":"pear"},2]],"lock":false,"payload":[[{"name":"pear"},2],"list",null,null],"program":"direct","suite":"grid","text":"Value\"root\":[2 Items0:{1 Item\"name\":string\"pear\"}1:int2]","valueField":true}
+{"checkbox":null,"id":"object","jsonValues":[{"name":"pear"}],"lock":false,"payload":[{"name":"pear"},"dict",null,null],"program":"direct","suite":"grid","text":"Value\"root\":{1 Item\"name\":string\"pear\"}","valueField":true}
+{"checkbox":null,"id":"null","jsonValues":[null],"lock":false,"payload":[null,"NoneType",null,null],"program":"direct","suite":"grid","text":"Value\"root\":NULL","valueField":true}
+{"checkbox":null,"id":"false","jsonValues":[false],"lock":false,"payload":[false,"bool",null,null],"program":"direct","suite":"grid","text":"Value\"root\":boolfalse","valueField":true}
+{"checkbox":null,"id":"zero","jsonValues":[0],"lock":false,"payload":[0,"int",null,null],"program":"direct","suite":"grid","text":"Value\"root\":int0","valueField":true}
+{"checkbox":null,"id":"string","jsonValues":["pear"],"lock":false,"payload":["pear","str",null,null],"program":"direct","suite":"grid","text":"Value\"root\":string\"pear\"","valueField":true}
+{"checkbox":null,"id":"number-edit","jsonValues":[],"lock":true,"payload":[17,"int",null,null],"program":"direct","suite":"grid","text":"Value17","valueField":true}
+{"checkbox":true,"id":"bool-edit","jsonValues":[],"lock":true,"payload":[true,"bool",null,null],"program":"direct","suite":"grid","text":"Value","valueField":true}
+{"checkbox":null,"id":"float-nan","jsonValues":[],"lock":true,"payload":[null,"float",null,null],"program":"direct","suite":"grid","text":"ValueNaN","valueField":true}
+{"checkbox":null,"id":"table","jsonValues":[],"lock":false,"payload":[null,null,true,null],"program":"direct","suite":"grid","text":"fixture-table","valueField":false}
+{"checkbox":null,"id":"unavailable","jsonValues":[],"lock":false,"payload":[null,null,null,"Data unavailable for fixture"],"program":"direct","suite":"grid","text":"Data unavailable for fixture","valueField":false}
+{"checkbox":false,"id":"astra-preservation","jsonValues":[],"lock":true,"payload":[false,"bool",null,null],"program":"direct","suite":"authors","text":"Value","valueField":true}
+{"checkbox":null,"id":"array","jsonValues":[[{"name":"pear"},2]],"lock":false,"payload":[[{"name":"pear"},2],"list",null,null,true],"program":"reference","suite":"grid","text":"Value\"root\":[2 Items0:{1 Item\"name\":string\"pear\"}1:int2]","valueField":true}
+{"checkbox":null,"id":"object","jsonValues":[{"name":"pear"}],"lock":false,"payload":[{"name":"pear"},"dict",null,null,true],"program":"reference","suite":"grid","text":"Value\"root\":{1 Item\"name\":string\"pear\"}","valueField":true}
+{"checkbox":null,"id":"null","jsonValues":[null],"lock":false,"payload":[null,"NoneType",null,null,true],"program":"reference","suite":"grid","text":"Value\"root\":NULL","valueField":true}
+{"checkbox":false,"id":"false","jsonValues":[],"lock":true,"payload":[false,"bool",null,null,true],"program":"reference","suite":"grid","text":"Value","valueField":true}
+{"checkbox":null,"id":"zero","jsonValues":[],"lock":true,"payload":[0,"int",null,null,true],"program":"reference","suite":"grid","text":"Value0","valueField":true}
+{"checkbox":null,"id":"string","jsonValues":[],"lock":true,"payload":["pear","str",null,null,true],"program":"reference","suite":"grid","text":"Valuepear","valueField":true}
+{"checkbox":null,"id":"number-edit","jsonValues":[],"lock":true,"payload":[17,"int",null,null,false],"program":"reference","suite":"grid","text":"Value17","valueField":true}
+{"checkbox":true,"id":"bool-edit","jsonValues":[],"lock":true,"payload":[true,"bool",null,null,false],"program":"reference","suite":"grid","text":"Value","valueField":true}
+{"checkbox":null,"id":"float-nan","jsonValues":[],"lock":true,"payload":[null,"float",null,null,false],"program":"reference","suite":"grid","text":"ValueNaN","valueField":true}
+{"checkbox":null,"id":"table","jsonValues":[],"lock":false,"payload":[null,null,true,null],"program":"reference","suite":"grid","text":"fixture-table","valueField":false}
+{"checkbox":null,"id":"unavailable","jsonValues":[],"lock":false,"payload":[null,null,null,"Data unavailable for fixture"],"program":"reference","suite":"grid","text":"Data unavailable for fixture","valueField":false}
+{"checkbox":false,"id":"astra-preservation","jsonValues":[],"lock":true,"payload":[false,"bool",null,null,false],"program":"reference","suite":"authors","text":"Value","valueField":true}
+{"checkbox":null,"id":"array","jsonValues":[[{"name":"pear"},2]],"lock":false,"payload":[[{"name":"pear"},2],"list",null,null,true],"program":"direct-ui-new-adapter","suite":"grid","text":"Value\"root\":[2 Items0:{1 Item\"name\":string\"pear\"}1:int2]","valueField":true}
+{"checkbox":null,"id":"object","jsonValues":[{"name":"pear"}],"lock":false,"payload":[{"name":"pear"},"dict",null,null,true],"program":"direct-ui-new-adapter","suite":"grid","text":"Value\"root\":{1 Item\"name\":string\"pear\"}","valueField":true}
+{"checkbox":null,"id":"null","jsonValues":[null],"lock":false,"payload":[null,"NoneType",null,null,true],"program":"direct-ui-new-adapter","suite":"grid","text":"Value\"root\":NULL","valueField":true}
+{"checkbox":null,"id":"false","jsonValues":[false],"lock":false,"payload":[false,"bool",null,null,true],"program":"direct-ui-new-adapter","suite":"grid","text":"Value\"root\":boolfalse","valueField":true}
+{"checkbox":null,"id":"zero","jsonValues":[0],"lock":false,"payload":[0,"int",null,null,true],"program":"direct-ui-new-adapter","suite":"grid","text":"Value\"root\":int0","valueField":true}
+{"checkbox":null,"id":"string","jsonValues":["pear"],"lock":false,"payload":["pear","str",null,null,true],"program":"direct-ui-new-adapter","suite":"grid","text":"Value\"root\":string\"pear\"","valueField":true}
+{"checkbox":null,"id":"number-edit","jsonValues":[],"lock":true,"payload":[17,"int",null,null,false],"program":"direct-ui-new-adapter","suite":"grid","text":"Value17","valueField":true}
+{"checkbox":true,"id":"bool-edit","jsonValues":[],"lock":true,"payload":[true,"bool",null,null,false],"program":"direct-ui-new-adapter","suite":"grid","text":"Value","valueField":true}
+{"checkbox":null,"id":"float-nan","jsonValues":[],"lock":true,"payload":[null,"float",null,null,false],"program":"direct-ui-new-adapter","suite":"grid","text":"ValueNaN","valueField":true}
+{"checkbox":null,"id":"table","jsonValues":[],"lock":false,"payload":[null,null,true,null],"program":"direct-ui-new-adapter","suite":"grid","text":"fixture-table","valueField":false}
+{"checkbox":null,"id":"unavailable","jsonValues":[],"lock":false,"payload":[null,null,null,"Data unavailable for fixture"],"program":"direct-ui-new-adapter","suite":"grid","text":"Data unavailable for fixture","valueField":false}
+{"checkbox":null,"id":"array","jsonValues":[],"lock":true,"payload":[[{"name":"pear"},2],"list",null,null],"program":"reference-ui-old-adapter","suite":"grid","text":"Value[object Object],2","valueField":true}
+{"checkbox":null,"id":"object","jsonValues":[],"lock":true,"payload":[{"name":"pear"},"dict",null,null],"program":"reference-ui-old-adapter","suite":"grid","text":"Value[object Object]","valueField":true}
+{"checkbox":null,"id":"null","jsonValues":[],"lock":false,"payload":[null,"NoneType",null,null],"program":"reference-ui-old-adapter","suite":"grid","text":"ValueNone","valueField":true}
+{"checkbox":false,"id":"false","jsonValues":[],"lock":true,"payload":[false,"bool",null,null],"program":"reference-ui-old-adapter","suite":"grid","text":"Value","valueField":true}
+{"checkbox":null,"id":"zero","jsonValues":[],"lock":true,"payload":[0,"int",null,null],"program":"reference-ui-old-adapter","suite":"grid","text":"Value0","valueField":true}
+{"checkbox":null,"id":"string","jsonValues":[],"lock":true,"payload":["pear","str",null,null],"program":"reference-ui-old-adapter","suite":"grid","text":"Valuepear","valueField":true}
+{"checkbox":null,"id":"number-edit","jsonValues":[],"lock":true,"payload":[17,"int",null,null],"program":"reference-ui-old-adapter","suite":"grid","text":"Value17","valueField":true}
+{"checkbox":true,"id":"bool-edit","jsonValues":[],"lock":true,"payload":[true,"bool",null,null],"program":"reference-ui-old-adapter","suite":"grid","text":"Value","valueField":true}
+{"checkbox":null,"id":"float-nan","jsonValues":[],"lock":true,"payload":[null,"float",null,null],"program":"reference-ui-old-adapter","suite":"grid","text":"ValueNaN","valueField":true}
+{"checkbox":null,"id":"table","jsonValues":[],"lock":false,"payload":[null,null,true,null],"program":"reference-ui-old-adapter","suite":"grid","text":"fixture-table","valueField":false}
+{"checkbox":null,"id":"unavailable","jsonValues":[],"lock":false,"payload":[null,null,null,"Data unavailable for fixture"],"program":"reference-ui-old-adapter","suite":"grid","text":"Data unavailable for fixture","valueField":false}
