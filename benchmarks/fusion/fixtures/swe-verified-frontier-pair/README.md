@@ -58,3 +58,5 @@ Sources at the pinned submission revision include the model metadata and per-ins
 The optional multilingual mode verifies both additional file digests, checks that the 300 issue IDs are disjoint from the original 500, and reports the frozen transfer and separate fit. [Multilingual Claude submission](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/multilingual/20260213_mini-v2.0.0a0_claude-4-6-opus) · [Multilingual GPT submission](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/multilingual/20260213_mini-v2.0.0a0_gpt-5-2-high)
 
 [Repeated attempts on xarray](xarray-repeated-runs.md) measure how much of a two-candidate ceiling a second run of the same model can recover. That cohort includes ten attempts per model and issue.
+
+[Claude Opus 5.5 and GPT-6.1 Sol](frontier-repeated-runs.md) have repeated outcomes on 89 development and 25 held-out issues. The extra attempt's cost and recovery rate differ depending on which model takes it.
