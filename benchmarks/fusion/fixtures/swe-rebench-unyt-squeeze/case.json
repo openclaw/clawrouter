@@ -1,0 +1,25 @@
+{
+  "instance": "yt-project__unyt-628",
+  "base": "6da943b912cb6769a18bd87d9a4d5abed0ca9f9a",
+  "archiveSha256": "ace0a866f44ce45fd0f2bd359ea14221d9650649bb1d19c064627c9b7dab3548",
+  "sourceSha256": {
+    "parent": "d5bcd8a1d0b25439519f55cce570e9d00301b0eca875f7fbef02919b5fbe282e",
+    "direct": "cf8c9c2efac22f53cf97737269a11a64d37395878e448e17ab6baab29e902a6a"
+  },
+  "writerEdit": {
+    "path": "unyt/array.py",
+    "start": 1824,
+    "end": 1824,
+    "replace": "    def squeeze(self, axis=None):\n        result = super().squeeze(axis=axis)\n        if result.ndim == 0:\n            return result.view(unyt_quantity)\n        return result\n\n    def __getitem__(self, item):"
+  },
+  "nomination": {
+    "route": "numpy",
+    "shape": [
+      1,
+      1
+    ],
+    "axis": null
+  },
+  "testPatchSha256": "548c6414d06771ee7cc3ed177fbd69720c4c587b43440518403f2f0afdfb8b82",
+  "labelsSha256": "a07dd0f3d343a88506ead8bd2e7033dd4cefcb1674eefc291e0d58a2968cb3c9"
+}

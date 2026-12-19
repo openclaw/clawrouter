@@ -1,0 +1,5 @@
+dask[array]==2026.11.0
+numpy==2.4.2
+packaging==26.4
+pytest==9.2.0
+sympy==1.14.0
