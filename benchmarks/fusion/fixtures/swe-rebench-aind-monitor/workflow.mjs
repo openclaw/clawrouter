@@ -84,6 +84,35 @@ for (const [name, { ids, checks = [...groups.public, ...groups.adjacent], preser
     costMicros: result.costMicros, selected: result.files ? sha256(result.files[0].content) : null };
   if (result.files) programs.set(name, result.files[0].content);
 }
+// Each roster has the same three patches and only one verification left after checking the workers.
+const roster = ['neutral_astra', 'sibling_astra', 'sibling_deepseek'];
+const pairOrders = { input: 0, 'public-coverage': 0 };
+for (const first of roster) {
+  for (const second of roster.filter(id => id !== first)) {
+    const third = roster.find(id => id !== first && id !== second);
+    const models = [first, second, third].map(id => ({ id, model: actors[id].model, maxCostMicros: actors[id].costMicros }));
+    for (const candidatePairOrder of Object.keys(pairOrders)) {
+      const result = await runEditUnionWorkflow({
+        task, originals, expectedDigests: digests, models,
+        budgetMicros: models.reduce((total, row) => total + row.maxCostMicros, 0),
+        maxVerifications: 4, tryCandidatePairsWithoutBase: true, candidatePairOrder,
+        invoke: ({ id, maxCostMicros }) => ({ edits: edits[id], costMicros: maxCostMicros }),
+        verify: ({ files }) => {
+          const { consumers } = observe(files[0].content);
+          const outcomes = Object.fromEntries([...groups.public, ...groups.adjacent].map(key => [key, consumers[key].passed]));
+          return candidatePairOrder === 'input' ? Object.values(outcomes).every(Boolean) : outcomes;
+        },
+      });
+      assert.equal(result.checks, 4);
+      assert.equal(result.costMicros, 17513);
+      if (result.files) {
+        assert.equal(sha256(result.files[0].content), expected.join_astra.sha256);
+        pairOrders[candidatePairOrder]++;
+      }
+    }
+  }
+}
+assert.deepEqual(pairOrders, { input: 3, 'public-coverage': 6 });
 // Reference behavior is available only to the scorer.
 const referenceSource = readFileSync(reference, 'utf8');
 programs.set('reference', referenceSource);
@@ -113,4 +142,4 @@ for (const id of ['reported_only', 'reported_preserve']) {
   contrastAgreement[id] = contrastKeys.filter(key => isDeepStrictEqual(cases[key], oracle[key])).length;
 }
 assert.deepEqual(contrastAgreement, fixture.contrastAgreement);
-console.log(JSON.stringify({ programs: scores, policies, contrastAgreement }));
+console.log(JSON.stringify({ programs: scores, policies, contrastAgreement, pairOrders }));

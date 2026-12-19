@@ -12,6 +12,8 @@
 
 ## Unreleased
 
+- Let Fusion benchmark callers prioritize pairs of patches that passed complementary public tests under a fixed verification budget.
+
 - Locate Fusion repair context from Python traceback frames when a reproduced exception has no useful message.
 
 - Locate the Python method behind a public benchmark error and propose source windows for its callers before a Fusion repair.

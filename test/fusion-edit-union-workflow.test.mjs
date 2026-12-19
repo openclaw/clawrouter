@@ -265,9 +265,76 @@ test('validates candidate-pair recovery before dispatch', async () => {
   let calls = 0;
   const invoke = async () => { calls++; throw Error('unexpected invocation'); };
   for (const [input, reason] of [
+    [options({ candidatePairOrder: 'public-coverage' }), /invalid_candidate_pair_order/],
+    [options({ tryCandidatePairsWithoutBase: true, candidatePairOrder: 'shuffle' }), /invalid_candidate_pair_order/],
     [options({ tryCandidatePairsWithoutBase: 'true' }), /invalid_candidate_pair_option/],
     [options({ tryCandidatePairsWithoutBase: true, tryUnionWithoutBase: true }), /conflicting_edit_recovery_options/],
     [pairOptions({ tryCandidatePairsWithoutBase: true }), /conflicting_edit_recovery_options/],
   ]) await assert.rejects(runEditUnionWorkflow({ ...input, invoke }), reason);
   assert.equal(calls, 0);
+});
+
+test('public coverage spends the last verification on complementary edits', async () => {
+  const patches = { lead: small, distractor: [edit(2, 'b=0;', 'b=-1;')], worker: [large[0]] };
+  const checks = ({ files }) => ({ a: files[0].content.includes('a=1;'), b: files[0].content.includes('b=2;') });
+  const inputOrder = await runEditUnionWorkflow(candidatePanel(patches, {
+    maxVerifications: 4, verify: proposal => Object.values(checks(proposal)).every(Boolean),
+  }));
+  assert.equal(inputOrder.files, null);
+  const ranked = await runEditUnionWorkflow(candidatePanel(patches, {
+    candidatePairOrder: 'public-coverage', maxVerifications: 4, verify: checks,
+  }));
+  assert.equal(ranked.checks, inputOrder.checks);
+  assert.equal(ranked.costMicros, inputOrder.costMicros);
+  assert.deepEqual(ranked.contributors, ['lead', 'worker']);
+  assert.equal(ranked.files[0].content, 'a=1;\nb=2;\nc=0;\n');
+});
+
+test('equal coverage retains input order and the joined program must pass independently', async () => {
+  const patches = { a: small, b: [large[0]], c: [edit(3, 'c=0;', 'c=3;')] };
+  const checked = [];
+  const result = await runEditUnionWorkflow(candidatePanel(patches, {
+    candidatePairOrder: 'public-coverage', maxVerifications: 5,
+    verify: ({ files }) => {
+      const content = files[0].content;
+      checked.push(content);
+      // A and B pass different tests on their own, but break together.
+      const conflict = content.includes('a=1;') && content.includes('b=2;');
+      return { left: content.includes('a=1;') && !conflict, right: content.includes('b=2;') || content.includes('c=3;') };
+    },
+  }));
+  assert.deepEqual(checked.slice(3), ['a=1;\nb=2;\nc=0;\n', 'a=1;\nb=0;\nc=3;\n']);
+  assert.deepEqual(result.contributors, ['a', 'c']);
+  assert.equal(result.checks, 5);
+});
+
+test('public checks require a stable nonempty boolean inventory through the final verification', async () => {
+  const patches = { a: small, b: [large[0]] };
+  for (const invalid of [true, null, {}, [], { a: 1 }, { '': false }, { a: true, [Symbol('hidden')]: false }]) {
+    await assert.rejects(runEditUnionWorkflow(candidatePanel(patches, {
+      candidatePairOrder: 'public-coverage', verify: () => invalid,
+    })), /invalid_public_check_verdict/);
+  }
+  let calls = 0;
+  await assert.rejects(runEditUnionWorkflow(candidatePanel(patches, {
+    candidatePairOrder: 'public-coverage', verify: () => {
+      calls++;
+      if (calls === 1) return { a: false, b: true };
+      if (calls === 2) return { b: false, a: true };
+      return { a: true };
+    },
+  })), /public_check_inventory_mismatch/);
+  assert.equal(calls, 3);
+});
+
+test('named outcomes verify the cheapest passing base and every donor edit', async () => {
+  const patches = { base: small, donor: [large[0]] };
+  const result = await runEditUnionWorkflow(candidatePanel(patches, {
+    candidatePairOrder: 'public-coverage', verify: ({ files }) => ({
+      required: files[0].content.includes('a=1;'), preserved: files[0].content.includes('b=0;'),
+    }),
+  }));
+  assert.equal(result.baseId, 'base');
+  assert.deepEqual(result.contributors, ['base']);
+  assert.equal(result.decisions[0].status, 'rejected');
 });

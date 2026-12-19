@@ -230,6 +230,38 @@ using it outside the benchmark.
 
 ### Search pairs of complete candidates
 
-Set `tryCandidatePairsWithoutBase: true` on `runEditUnionWorkflow` to try pairs when every individual worker fails verification. The workflow considers pairs in input order and applies both workers’ edits against the same original files. It skips overlapping or oversized edits and programs with file contents it has already checked. The first passing pair reports both contributors.
+Set `tryCandidatePairsWithoutBase: true` on `runEditUnionWorkflow` to try pairs when every individual worker fails verification. By default, the workflow considers pairs in input order and applies both workers’ edits against the same original files. It skips overlapping or oversized edits and programs with file contents it has already checked. The first passing pair reports both contributors.
 
 This mode shares the existing `maxVerifications` limit with individual checks and requires no additional model calls. Choose one recovery mode per run. Whole-pool union and two-file recovery remain available for callers with those contracts.
+
+With a tight verification budget, a caller with individual public test outcomes can set
+`candidatePairOrder: 'public-coverage'` as well. Return a plain object with the
+same nonempty set of named boolean checks on every call, including calls for a
+combined patch. A patch qualifies when every check passes.
+
+```js
+const result = await runEditUnionWorkflow({
+  ...options,
+  tryCandidatePairsWithoutBase: true,
+  candidatePairOrder: 'public-coverage',
+  verify: async ({ files }) => {
+    const { serializes, roundTrips } = await checkPublicBehavior(files);
+    return { serializes, roundTrips };
+  },
+});
+```
+
+When every individual fails, the workflow tries pairs in descending order of
+how many distinct checks at least one member passed. Ties retain roster order.
+A pair can lose behavior that either member preserved, so the verifier always
+runs on the materialized combination before acceptance. Keep hidden grades out
+of this callback. Input-order mode keeps its boolean verifier contract.
+
+On the [monitor fixture](../benchmarks/fusion/fixtures/swe-rebench-aind-monitor/README.md)
+and the [pyfakefs adapter fixture](../benchmarks/fusion/fixtures/swe-rebench-pyfakefs-ownership/composition/README.md),
+the three-worker rosters contained two Astra patches and one DeepSeek patch.
+With four verifier calls, input order found the passing Astra combination in
+three of six roster orders on each issue. Public-check ordering found it in all
+six. With six calls both policies recovered it in every order. These are two
+known repairs with fixed model outputs. Generalization to fresh issues and the
+cost of running a complete suite versus a fail-fast verifier remain unmeasured.
