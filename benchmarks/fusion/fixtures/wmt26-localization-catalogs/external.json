@@ -1,0 +1,110 @@
+{
+  "GPT 5.5": {
+    "all": {
+      "eligible": 76,
+      "catalogs": 76,
+      "intact": [
+        76,
+        76
+      ],
+      "normalized": [
+        76,
+        76
+      ],
+      "both_intact": 76,
+      "docs_with_votes": 4,
+      "distinct_families_with_votes": 2,
+      "targets_with_votes": 3,
+      "rated_fields": 53,
+      "means": [
+        84.24528301886792,
+        87.26415094339623
+      ],
+      "win_tie_loss": [
+        15,
+        18,
+        20
+      ]
+    },
+    "primary": {
+      "eligible": 72,
+      "catalogs": 72,
+      "intact": [
+        72,
+        72
+      ],
+      "normalized": [
+        72,
+        72
+      ],
+      "both_intact": 72,
+      "docs_with_votes": 4,
+      "distinct_families_with_votes": 2,
+      "targets_with_votes": 3,
+      "rated_fields": 53,
+      "means": [
+        84.24528301886792,
+        87.26415094339623
+      ],
+      "win_tie_loss": [
+        15,
+        18,
+        20
+      ]
+    }
+  },
+  "Gemini 3.1 Pro": {
+    "all": {
+      "eligible": 76,
+      "catalogs": 76,
+      "intact": [
+        76,
+        76
+      ],
+      "normalized": [
+        76,
+        76
+      ],
+      "both_intact": 76,
+      "docs_with_votes": 8,
+      "distinct_families_with_votes": 3,
+      "targets_with_votes": 6,
+      "rated_fields": 154,
+      "means": [
+        77.53246753246754,
+        76.55844155844156
+      ],
+      "win_tie_loss": [
+        45,
+        54,
+        55
+      ]
+    },
+    "primary": {
+      "eligible": 72,
+      "catalogs": 72,
+      "intact": [
+        72,
+        72
+      ],
+      "normalized": [
+        72,
+        72
+      ],
+      "both_intact": 72,
+      "docs_with_votes": 8,
+      "distinct_families_with_votes": 3,
+      "targets_with_votes": 6,
+      "rated_fields": 154,
+      "means": [
+        77.53246753246754,
+        76.55844155844156
+      ],
+      "win_tie_loss": [
+        45,
+        54,
+        55
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "repository": "wmt-conference/wmt26-general-mt",
+  "revision": "63aa5d24311a7e7e3e8173528f3771c7e8b4be78",
+  "files": {
+    "data/systems/GPT 5.5.jsonl": {
+      "blob": "38223c9131d462c1b73775eecd6e6b74bf2d2919",
+      "size": 7337278
+    },
+    "data/systems/GPT OSS 120B.jsonl": {
+      "blob": "7748d51972d2c4b4a21cee7c99d1e4d8dd76bf2e",
+      "size": 8690588
+    },
+    "data/systems/Gemini 3.1 Pro.jsonl": {
+      "blob": "41239f56a6ce9701118630ad8a1deb1b9f4eec92",
+      "size": 7537484
+    },
+    "data/systems/Gemma 4 - 4B.jsonl": {
+      "blob": "c35380cb57af3b34ae860a44281ea25ef68c21e4",
+      "size": 8750903
+    },
+    "data/wmt26-genmt.jsonl": {
+      "blob": "a6d21010b77a1bab78ae1c4e90ad0f975f31ae66",
+      "size": 21616765
+    },
+    "data/systems/Gemma 4 - 31B.jsonl": {
+      "size": 8903370,
+      "blob": "3d89b61df6b04d7747350b86e88e720374a8a03b"
+    },
+    "data/systems/Mistral Medium 3.5.jsonl": {
+      "size": 8696661,
+      "blob": "53266bf488dc271b3aaf27e03e7548bcf3e3ece5"
+    },
+    "data/systems/DeepSeek V4 Pro with-reasoning.jsonl": {
+      "size": 41446190,
+      "blob": "160b3931da0eb31fe45b37e4b092ef05cd3f74af"
+    },
+    "data/systems/Command A+ with-reasoning.jsonl": {
+      "size": 22204849,
+      "blob": "018a1f2d919b73fb0c0297d55dc27ebee248136a"
+    },
+    "data/systems/Wayfinder.jsonl": {
+      "size": 6910753,
+      "blob": "2419a34aad99917175c93621e6620773d23bd7ff"
+    }
+  },
+  "pairs": [
+    [
+      "GPT OSS 120B",
+      "GPT 5.5"
+    ],
+    [
+      "GPT 5.5",
+      "Gemini 3.1 Pro"
+    ],
+    [
+      "Gemma 4 - 4B",
+      "GPT 5.5"
+    ],
+    [
+      "Gemma 4 - 31B",
+      "GPT OSS 120B"
+    ],
+    [
+      "Mistral Medium 3.5",
+      "DeepSeek V4 Pro with-reasoning"
+    ],
+    [
+      "Command A+ with-reasoning",
+      "GPT OSS 120B"
+    ]
+  ]
+}

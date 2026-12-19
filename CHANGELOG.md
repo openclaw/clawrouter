@@ -12,6 +12,8 @@
 
 ## Unreleased
 
+- Let offline Fusion localization callers assemble a complete catalog from two translations by checking each original key and its placeholders.
+
 - Let offline Fusion localization callers request one checked alternative when a translation changes a named placeholder.
 
 - Let offline Fusion domain policies prefer cheaper workers within a caller-selected calibration success margin.
