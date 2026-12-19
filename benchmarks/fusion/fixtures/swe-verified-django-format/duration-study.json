@@ -1,0 +1,64 @@
+{
+  "programs": {
+    "CS": "fbfa8161132f6300b9c3b266d1c0b42c4017e7051fe086ee16d39dd7c130dec1",
+    "CA": "c4fdcf74ad46c1c0abb01731e8948195636dd67c4b5167ceb15cd8aa40c901d9",
+    "US": "24ab04119e69dbe26700130092e04956cec8b17e490ce751a2a33deaa4271ffb",
+    "UA": "0ff4e630f67c1742d9b8bd6add7d244617724f0190c925ec8137971dce6015e2",
+    "HS": "91cb5d9a9b7cfb46f7eb8dd3b244f116372c994e157ca9923855b4c8b3e8b343",
+    "HA": "2804a60b0c667c7a7f04a92f81754f3822bceedfcbb165a923f38d55f9aefa1a"
+  },
+  "arms": {
+    "astra-direct": "UA",
+    "astra-paired": "UA"
+  },
+  "prompts": {
+    "direct": "Choose Django parse_duration semantics for \"Fix parse_duration() for some negative durations\". Reporter proposes accepting signed hours:minutes:seconds components. Django also accepts ISO and PostgreSQL durations. JSON only {\"clock\":\"C|U|H\",\"iso\":\"S|A\"}. C signs each component. U one leading sign on whole clock, reject inner signs. H first U, allow component signs when later signs occur. ISO S signs only clock, A signs days and clock. Prefer coherent public behavior.",
+    "paired": "Choose Django parse_duration semantics for \"Fix parse_duration() for some negative durations\". Reporter proposes accepting signed hours:minutes:seconds components. Django also accepts ISO and PostgreSQL durations. JSON only {\"clock\":\"C|U|H\",\"iso\":\"S|A\"}. C signs each component. U one leading sign on whole clock, reject inner signs. H first U, allow component signs when later signs occur. ISO S signs only clock, A signs days and clock. Prefer coherent public behavior. Three donor repairs implement C/S. Executing them: -00:00:01 gives +1 second; -PT1S gives -1; -P1D gives +1 day. A legacy test expects -1:15:30 to mean -1 hour +15 minutes +30 seconds. Python \"-1 day, 23:59:59\" should stay -1 second."
+  },
+  "results": {
+    "parent": {
+      "f2p": 1,
+      "p2p": 10
+    },
+    "reference": {
+      "f2p": 2,
+      "p2p": 10
+    },
+    "mini": {
+      "f2p": 1,
+      "p2p": 10
+    },
+    "opus": {
+      "f2p": 1,
+      "p2p": 10
+    },
+    "gpt": {
+      "f2p": 1,
+      "p2p": 10
+    },
+    "CS": {
+      "f2p": 1,
+      "p2p": 10
+    },
+    "CA": {
+      "f2p": 1,
+      "p2p": 10
+    },
+    "US": {
+      "f2p": 2,
+      "p2p": 10
+    },
+    "UA": {
+      "f2p": 2,
+      "p2p": 10
+    },
+    "HS": {
+      "f2p": 1,
+      "p2p": 10
+    },
+    "HA": {
+      "f2p": 1,
+      "p2p": 10
+    }
+  }
+}
