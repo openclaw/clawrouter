@@ -1,0 +1,1081 @@
+{
+  "sync": [
+    {
+      "sources": [
+        "parent"
+      ],
+      "observations": {
+        "four": [
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 4,
+            "warmReadCalls": 0
+          }
+        ],
+        "one": [
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "warmReadCalls": 0
+          }
+        ],
+        "return": [
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 4,
+            "warmReadCalls": 0
+          },
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 4,
+            "warmReadCalls": 0
+          },
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 4,
+            "warmReadCalls": 0
+          }
+        ],
+        "reverse": [
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 4,
+            "warmReadCalls": 0
+          },
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 4,
+            "warmReadCalls": 0
+          }
+        ],
+        "two": [
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 4,
+            "independent": true,
+            "warmReadCalls": 0
+          },
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 4,
+            "independent": true,
+            "warmReadCalls": 0
+          },
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 4,
+            "independent": true,
+            "warmReadCalls": 0
+          }
+        ]
+      }
+    },
+    {
+      "sources": [
+        "reference",
+        "O0",
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "observations": {
+        "four": [
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "warmReadCalls": 0
+          }
+        ],
+        "one": [
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "warmReadCalls": 0
+          }
+        ],
+        "return": [
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "warmReadCalls": 0
+          },
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "warmReadCalls": 0
+          },
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "warmReadCalls": 0
+          }
+        ],
+        "reverse": [
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "warmReadCalls": 0
+          },
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "warmReadCalls": 0
+          }
+        ],
+        "two": [
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "independent": true,
+            "warmReadCalls": 0
+          },
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "independent": true,
+            "warmReadCalls": 0
+          },
+          {
+            "correctEvents": true,
+            "correctInputs": true,
+            "correctValues": true,
+            "dispatchCalls": 1,
+            "independent": true,
+            "warmReadCalls": 0
+          }
+        ]
+      }
+    }
+  ],
+  "async": [
+    {
+      "sources": [
+        "parent",
+        "O3"
+      ],
+      "observations": {
+        "callable/late": {
+          "cancelled": [],
+          "completed": [
+            2,
+            7
+          ],
+          "completedBeforeReads": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        },
+        "callable/overlap": {
+          "cancelled": [
+            2
+          ],
+          "completed": [
+            7
+          ],
+          "completedBeforeReads": [
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        },
+        "pipe/late": {
+          "cancelled": [],
+          "completed": [
+            2,
+            7,
+            7,
+            7,
+            7
+          ],
+          "completedBeforeReads": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              "_Undefined",
+              "_Undefined",
+              "_Undefined",
+              "_Undefined"
+            ],
+            [
+              "_Undefined",
+              "_Undefined",
+              "_Undefined",
+              "_Undefined"
+            ],
+            [
+              "_Undefined",
+              "_Undefined",
+              "_Undefined",
+              "_Undefined"
+            ],
+            [
+              "_Undefined",
+              "_Undefined",
+              "_Undefined",
+              "_Undefined"
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7,
+            7,
+            7,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        },
+        "pipe/overlap": {
+          "cancelled": [],
+          "completed": [
+            7,
+            7,
+            7,
+            7,
+            2
+          ],
+          "completedBeforeReads": [
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7,
+            7,
+            7,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "sources": [
+        "reference"
+      ],
+      "observations": {
+        "callable/late": {
+          "cancelled": [],
+          "completed": [
+            2,
+            7
+          ],
+          "completedBeforeReads": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        },
+        "callable/overlap": {
+          "cancelled": [
+            2
+          ],
+          "completed": [
+            7
+          ],
+          "completedBeforeReads": [
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        },
+        "pipe/late": {
+          "cancelled": [],
+          "completed": [
+            2,
+            7
+          ],
+          "completedBeforeReads": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              "_Undefined",
+              "_Undefined",
+              "_Undefined",
+              "_Undefined"
+            ],
+            [
+              "_Undefined",
+              "_Undefined",
+              "_Undefined",
+              "_Undefined"
+            ],
+            [
+              "_Undefined",
+              "_Undefined",
+              "_Undefined",
+              "_Undefined"
+            ],
+            [
+              "_Undefined",
+              "_Undefined",
+              "_Undefined",
+              "_Undefined"
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        },
+        "pipe/overlap": {
+          "cancelled": [],
+          "completed": [
+            7,
+            2
+          ],
+          "completedBeforeReads": [
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "sources": [
+        "O0",
+        "O1",
+        "O2",
+        "O4",
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "observations": {
+        "callable/late": {
+          "cancelled": [],
+          "completed": [
+            2,
+            7
+          ],
+          "completedBeforeReads": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        },
+        "callable/overlap": {
+          "cancelled": [
+            2
+          ],
+          "completed": [
+            7
+          ],
+          "completedBeforeReads": [
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        },
+        "pipe/late": {
+          "cancelled": [],
+          "completed": [
+            2,
+            7
+          ],
+          "completedBeforeReads": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ],
+            [
+              12,
+              6,
+              4,
+              98
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        },
+        "pipe/overlap": {
+          "cancelled": [],
+          "completed": [
+            7,
+            2
+          ],
+          "completedBeforeReads": [
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ]
+          ],
+          "finalValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "initialStarts": [
+            2
+          ],
+          "readsBeforeReleaseOrChange": [
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ],
+            [
+              17,
+              21,
+              49,
+              93
+            ]
+          ],
+          "stableValues": [
+            17,
+            21,
+            49,
+            93
+          ],
+          "starts": [
+            2,
+            7
+          ],
+          "waitingStarts": [
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

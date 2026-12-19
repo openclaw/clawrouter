@@ -1,0 +1,171 @@
+{
+  "issue": "holoviz__param-1117",
+  "repo": "holoviz/param",
+  "parent": "833c8f05f7a47fa1476620307ef7fd447c45e6fb",
+  "parent_archive_sha256": "4316f255c5a24104e1ed2df46bdc82c18a386fcfdaef7a3482956222883d3995",
+  "models": {
+    "O": "swelike-py/claude-opus-5-high-tools-2026",
+    "S": "swelike-py/gpt-56-sol-medium-tools-2026"
+  },
+  "archived": {
+    "O0": {
+      "trajectory": "e9e691fa-a301-42ea-b2be-1b8e460ee275",
+      "patch_sha256": "0dd2f2c315f0b849aa3f10e86c2c124cf121bcb0da6400a983ecc04760b6f00c"
+    },
+    "O1": {
+      "trajectory": "616e05c5-987e-4b03-af09-c8a37361809d",
+      "patch_sha256": "290097f763d9f8ef8bf152c66ede0e024bfde06ec42e6a80bd158ed7b96c3133"
+    },
+    "O2": {
+      "trajectory": "44ab00a7-b679-4b54-a9d7-eef1eec03c5c",
+      "patch_sha256": "bdb9b25bf6c87b5adff58cd9801a373a6f2eecbe9322e6aa18b96fe47aad654b"
+    },
+    "O3": {
+      "trajectory": "fbc84908-7125-4b25-aba4-65ee29a23a21",
+      "patch_sha256": "d09e74de2ab5a59fe7c26dff57f8c53439e6088b1ff476b99cd064fede325464"
+    },
+    "O4": {
+      "trajectory": "dd4c5354-e039-4e84-8ee2-6f213a12ab4a",
+      "patch_sha256": "add27424aa919d272dab0196a2ecf1d84f57df0f2e342a7c7ad9bc4496d6ea50"
+    },
+    "S0": {
+      "trajectory": "dc6dfda5-c3bd-4f61-aa26-834b8abab788",
+      "patch_sha256": "7888edea9ada4602cb5342a810b84900e8cefa063ed92b970daacb7840feb881"
+    },
+    "S1": {
+      "trajectory": "d7fa1fd2-a34b-46e6-a79f-21779062a6ef",
+      "patch_sha256": "64e74797c3be21638e02ff7fd8b1ba113e88ca1f309aaef086793463a3ed3f3b"
+    },
+    "S2": {
+      "trajectory": "ca0bc6d9-d849-4aea-9d58-367a8438570f",
+      "patch_sha256": "6811131042b54fe0995256323f1a92d104c882927b8ed23dfd3cb189380475af"
+    },
+    "S3": {
+      "trajectory": "728b7724-82da-49a2-ac38-307867b621ab",
+      "patch_sha256": "421b400ccae140bda797792ce02aec3f608d87f37c75f7863ed933c78a2d85f6"
+    },
+    "S4": {
+      "trajectory": "cb186afe-6fe3-47f5-b70f-99be3d8202c7",
+      "patch_sha256": "b4aed9792aa0703d5ad351deaafd20e39542f1fc15134a07be6bef259780bcbb"
+    }
+  },
+  "target": [
+    "tests/testreactive.py::test_shared_rx_only_triggers_once",
+    "tests/testreactive.py::test_async_shared_rx_only_triggers_once"
+  ],
+  "preservation": [
+    "tests/testreactive.py::test_reactive_numeric_binary_ops[add]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops[divmod]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops[floordiv]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops[mod]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops[mul]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops[pow]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops[sub]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops[truediv]",
+    "tests/testreactive.py::test_reactive_numeric_comparison_ops[eq]",
+    "tests/testreactive.py::test_reactive_numeric_comparison_ops[ge]",
+    "tests/testreactive.py::test_reactive_numeric_comparison_ops[gt]",
+    "tests/testreactive.py::test_reactive_numeric_comparison_ops[le]",
+    "tests/testreactive.py::test_reactive_numeric_comparison_ops[lt]",
+    "tests/testreactive.py::test_reactive_numeric_comparison_ops[ne]",
+    "tests/testreactive.py::test_reactive_numeric_unary_ops[abs]",
+    "tests/testreactive.py::test_reactive_numeric_unary_ops[ceil]",
+    "tests/testreactive.py::test_reactive_numeric_unary_ops[floor]",
+    "tests/testreactive.py::test_reactive_numeric_unary_ops[trunc]",
+    "tests/testreactive.py::test_reactive_numeric_unary_ops[neg]",
+    "tests/testreactive.py::test_reactive_numeric_unary_ops[pos]",
+    "tests/testreactive.py::test_reactive_numeric_unary_ops[round]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops_reverse[add]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops_reverse[divmod]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops_reverse[floordiv]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops_reverse[mod]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops_reverse[mul]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops_reverse[pow]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops_reverse[sub]",
+    "tests/testreactive.py::test_reactive_numeric_binary_ops_reverse[truediv]",
+    "tests/testreactive.py::test_reactive_logic_binary_ops[and_]",
+    "tests/testreactive.py::test_reactive_logic_binary_ops[or_]",
+    "tests/testreactive.py::test_reactive_logic_binary_ops[xor]",
+    "tests/testreactive.py::test_reactive_logic_unary_ops[inv]",
+    "tests/testreactive.py::test_reactive_logic_binary_ops_reverse[and_]",
+    "tests/testreactive.py::test_reactive_logic_binary_ops_reverse[or_]",
+    "tests/testreactive.py::test_reactive_logic_binary_ops_reverse[xor]",
+    "tests/testreactive.py::test_reactive_getitem_dict",
+    "tests/testreactive.py::test_reactive_getitem_list",
+    "tests/testreactive.py::test_reactive_getitem_list_with_slice",
+    "tests/testreactive.py::test_reactive_empty_construct",
+    "tests/testreactive.py::test_reactive_set_new_value_assignment",
+    "tests/testreactive.py::test_reactive_set_new_value_method",
+    "tests/testreactive.py::test_reactive_increment_value",
+    "tests/testreactive.py::test_reactive_multiply_value_inplace",
+    "tests/testreactive.py::test_reactive_pipeline_set_new_value",
+    "tests/testreactive.py::test_reactive_reflect_param_value",
+    "tests/testreactive.py::test_reactive_skip_value",
+    "tests/testreactive.py::test_reactive_skip_value_return",
+    "tests/testreactive.py::test_reactive_pipeline_reflect_param_value",
+    "tests/testreactive.py::test_reactive_reactive_reflect_other_rx",
+    "tests/testreactive.py::test_reactive_pipeline_reflect_other_reactive_expr",
+    "tests/testreactive.py::test_reactive_reflect_bound_method",
+    "tests/testreactive.py::test_reactive_pipeline_reflect_bound_method",
+    "tests/testreactive.py::test_reactive_reflect_bound_function",
+    "tests/testreactive.py::test_reactive_pipeline_reflect_bound_function",
+    "tests/testreactive.py::test_reactive_len",
+    "tests/testreactive.py::test_reactive_bool",
+    "tests/testreactive.py::test_reactive_not_",
+    "tests/testreactive.py::test_reactive_and_",
+    "tests/testreactive.py::test_reactive_or_",
+    "tests/testreactive.py::test_reactive_map",
+    "tests/testreactive.py::test_reactive_async_map",
+    "tests/testreactive.py::test_reactive_map_args",
+    "tests/testreactive.py::test_reactive_iter",
+    "tests/testreactive.py::test_reactive_multi_iter",
+    "tests/testreactive.py::test_reactive_is",
+    "tests/testreactive.py::test_reactive_in",
+    "tests/testreactive.py::test_reactive_is_not",
+    "tests/testreactive.py::test_reactive_where_expr",
+    "tests/testreactive.py::test_reactive_where_expr_refs",
+    "tests/testreactive.py::test_reactive_watch_on_set_input",
+    "tests/testreactive.py::test_reactive_watch_async_on_event",
+    "tests/testreactive.py::test_reactive_set_value_non_root_raises",
+    "tests/testreactive.py::test_reactive_clone_evaluates_once",
+    "tests/testreactive.py::test_reactive_when",
+    "tests/testreactive.py::test_reactive_when_initial",
+    "tests/testreactive.py::test_reactive_resolve",
+    "tests/testreactive.py::test_reactive_resolve_nested",
+    "tests/testreactive.py::test_reactive_resolve_recursive",
+    "tests/testreactive.py::test_reactive_async_func",
+    "tests/testreactive.py::test_reactive_pipe_async_func",
+    "tests/testreactive.py::test_reactive_gen",
+    "tests/testreactive.py::test_reactive_gen_pipe",
+    "tests/testreactive.py::test_reactive_gen_with_dep",
+    "tests/testreactive.py::test_reactive_gen_pipe_with_dep",
+    "tests/testreactive.py::test_reactive_async_gen",
+    "tests/testreactive.py::test_reactive_async_gen_pipe",
+    "tests/testreactive.py::test_reactive_async_gen_with_dep",
+    "tests/testreactive.py::test_reactive_async_gen_pipe_with_dep",
+    "tests/testreactive.py::test_root_invalidation",
+    "tests/testreactive.py::test_ensure_ref_can_update_by_watcher_of_same_parameter",
+    "tests/testreactive.py::test_reactive_dunder_len_error",
+    "tests/testreactive.py::test_reactive_dunder_bool",
+    "tests/testreactive.py::test_reactive_set_value_attributeerror"
+  ],
+  "failed": {
+    "parent": [
+      "tests/testreactive.py::test_async_shared_rx_only_triggers_once",
+      "tests/testreactive.py::test_shared_rx_only_triggers_once"
+    ],
+    "reference": [],
+    "O0": [],
+    "O1": [],
+    "O2": [],
+    "O3": [
+      "tests/testreactive.py::test_async_shared_rx_only_triggers_once"
+    ],
+    "O4": [],
+    "S0": [],
+    "S1": [],
+    "S2": [],
+    "S3": [],
+    "S4": []
+  }
+}
