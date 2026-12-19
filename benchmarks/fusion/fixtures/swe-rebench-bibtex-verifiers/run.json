@@ -1,0 +1,91 @@
+{
+  "actors": {
+    "direct": {
+      "observation_sha256": "0bfb5f4b6b71cb6e6b7811754e516e8b2efc9ff50bd43864f332fe14efb9a89e",
+      "source_sha256": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8"
+    },
+    "grounded": {
+      "observation_sha256": "1b2de07cc144cf95af0b4925344ec9503e6a81aebea3df6fd8a3e2f2352190ae",
+      "source_sha256": "1e97368e5c48c99b326fea9d5cd10e87cddcff9ed7b8b5ddcfc21de4470e0ba3"
+    },
+    "neutral": {
+      "observation_sha256": "0bfb5f4b6b71cb6e6b7811754e516e8b2efc9ff50bd43864f332fe14efb9a89e",
+      "source_sha256": "bf2093ba278d05ec8b0f4a06c89d42ffe1301c6d701f585bc1a249e6f7a43f16"
+    },
+    "parent": {
+      "observation_sha256": "9fb0769e05b4db62743fd0097a288e6c80ecb79d2e34464879677e43284fc20a",
+      "source_sha256": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244"
+    },
+    "reference": {
+      "observation_sha256": "89495c22c4343aa74252183a21fb582ffc952090c6ed2c5f5b8c7925e852ab19",
+      "source_sha256": "1c138692f278557711ed903241f3623453f7dc2ef30451f52b632b1a1cb523fb"
+    }
+  },
+  "base": "c015d35b8d89055eaadf992801aa6436ec783463",
+  "dataset_revision": "34d5a58864acf91613740a09ec5d205228dcfa39",
+  "generation_cost_micros": {
+    "direct": 31044,
+    "grounded": 42524,
+    "neutral": 35584
+  },
+  "instance": "sciunto-org__python-bibtexparser-515",
+  "patches": {
+    "direct": "--- a/bibtexparser/splitter.py\n+++ b/bibtexparser/splitter.py\n@@ -250,7 +250,7 @@\n             The library with the added blocks.\n         \"\"\"\n         self._markiter = re.finditer(\n-            r\"(?<!\\\\)[\\{\\}\\\",=\\n]|@[\\w]*( |\\t)*(?={)\", self.bibstr, re.MULTILINE\n+            r\"(?<!\\\\)[\\{\\}\\\",=\\n]|@[\\w]+( |\\t)*(?={)\", self.bibstr, re.MULTILINE\n         )\n \n         if library is None:\n",
+    "grounded": "--- a/bibtexparser/splitter.py\n+++ b/bibtexparser/splitter.py\n@@ -122,7 +122,11 @@\n                     return m.start()\n                 else:\n                     num_additional_brackets -= 1\n-            elif m.group(0).startswith(\"@\"):\n+            elif (\n+                m.group(0).startswith(\"@\")\n+                and len(m.group(0).rstrip()) > 1\n+                and not self.bibstr[self.bibstr.rfind(\"\\n\", 0, m.start()) + 1 : m.start()].strip()\n+            ):\n                 self._unaccepted_mark = m\n                 raise BlockAbortedException(\n                     abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n@@ -170,7 +174,13 @@\n                 return next_mark.start()\n \n             # Sanity-check: If new block is starting, we abort\n-            elif next_mark.group(0).startswith(\"@\"):\n+            elif (\n+                next_mark.group(0).startswith(\"@\")\n+                and len(next_mark.group(0).rstrip()) > 1\n+                and not self.bibstr[\n+                    self.bibstr.rfind(\"\\n\", 0, next_mark.start()) + 1 : next_mark.start()\n+                ].strip()\n+            ):\n                 self._unaccepted_mark = next_mark\n \n                 if currently_quote_escaped:\n",
+    "neutral": "--- a/bibtexparser/splitter.py\n+++ b/bibtexparser/splitter.py\n@@ -250,7 +250,7 @@\n             The library with the added blocks.\n         \"\"\"\n         self._markiter = re.finditer(\n-            r\"(?<!\\\\)[\\{\\}\\\",=\\n]|@[\\w]*( |\\t)*(?={)\", self.bibstr, re.MULTILINE\n+            r\"(?<!\\\\)[\\{\\}\\\",=\\n]|@\\w+[ \\t]*(?=\\{)\", self.bibstr, re.MULTILINE\n         )\n \n         if library is None:\n"
+  },
+  "released_csv_sha256": "fd99ef520dda035be1aa41724439110b7ef475ae0803e9d475df4a019a09e32f",
+  "suites": {
+    "fixed_six": [
+      "braced.inline.spaced",
+      "comment.inline.record",
+      "recover.field.column0",
+      "quoted.continuation.record",
+      "recover.comment.indented",
+      "preserve.adjacent"
+    ],
+    "fixed_three": [
+      "braced.inline.spaced",
+      "comment.inline.record",
+      "recover.field.column0"
+    ]
+  },
+  "trigger": "comment.inline.record",
+  "verifiers": {
+    "cross": {
+      "case_ids": null,
+      "cost_micros": 3340,
+      "disposition": "truncated",
+      "elapsed_ms": 8093,
+      "finish": "length",
+      "model": "deepseek/deepseek-v4-pro",
+      "output_tokens": 650
+    },
+    "retry": {
+      "case_ids": [
+        "braced.continuation.record",
+        "comment.inline.record",
+        "recover.field.indented"
+      ],
+      "cost_micros": 4568,
+      "disposition": "complete",
+      "elapsed_ms": 1971,
+      "finish": "stop",
+      "model": "openai/gpt-6.3-astra",
+      "output_tokens": 23
+    },
+    "shared": {
+      "case_ids": [
+        "braced.continuation.record",
+        "comment.inline.record",
+        "recover.field.indented"
+      ],
+      "cost_micros": 4568,
+      "disposition": "complete",
+      "elapsed_ms": 2151,
+      "finish": "stop",
+      "model": "openai/gpt-6.3-astra",
+      "output_tokens": 23
+    }
+  }
+}
