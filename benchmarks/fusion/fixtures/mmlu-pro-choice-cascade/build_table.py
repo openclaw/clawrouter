@@ -26,7 +26,7 @@ def key(record):
     return hashlib.sha256(data).hexdigest()
 
 
-def table(root, pins):
+def table(root, pins, allow_label_mismatch):
     for name, expected in pins.items():
         if hashlib.sha256((root / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"source digest mismatch: {name}")
@@ -42,7 +42,7 @@ def table(root, pins):
             digest = key(record)
             n = len(record["options"])
             answer = record["answer"]
-            if not (2 <= n <= 10 and answer in string.ascii_uppercase[:n]
+            if not (2 <= n <= 10 and len(answer) == 1 and answer in string.ascii_uppercase[:n]
                     and record["answer_index"] == string.ascii_uppercase.index(answer)):
                 raise ValueError("invalid official answer")
             row = dict(key=digest, subject=subject, options=n, answer=answer)
@@ -68,7 +68,8 @@ def table(root, pins):
                     raise ValueError("subject mismatch")
                 if record["answer"] != row["answer"] or record["answer_index"] != ord(row["answer"]) - ord("A"):
                     counts[f"{model}_label_mismatch"] += 1
-                    continue
+                    if not allow_label_mismatch:
+                        continue
                 raw = record["pred"]
                 letter = raw.strip().upper() if isinstance(raw, str) else ""
                 if len(letter) == 1 and letter in string.ascii_uppercase[:row["options"]]:
@@ -82,9 +83,11 @@ def table(root, pins):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
+    parser.add_argument("--allow-label-mismatch", action="store_true",
+                        help="keep aligned predictions when the archive and official answer keys differ")
     args = parser.parse_args()
     pins = json.loads(Path(__file__).with_name("sources.json").read_bytes())
-    rows, inventory = table(args.root, pins)
+    rows, inventory = table(args.root, pins, args.allow_label_mismatch)
     print(json.dumps(inventory, sort_keys=True), file=sys.stderr)
     writer = csv.DictWriter(sys.stdout, ["key", "subject", "options", "answer", *MODELS],
                             lineterminator="\n")

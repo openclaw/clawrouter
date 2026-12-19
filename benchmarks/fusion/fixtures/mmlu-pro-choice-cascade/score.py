@@ -1,5 +1,6 @@
 """Replay disagreement-triggered answer fusion on held-out multiple-choice items."""
 
+import argparse
 import csv
 import json
 import math
@@ -90,5 +91,7 @@ def run(rows):
 
 
 if __name__ == "__main__":
-    with Path(__file__).with_name("choices.csv").open() as source:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("table", nargs="?", type=Path, default=Path(__file__).with_name("choices.csv"))
+    with parser.parse_args().table.open() as source:
         print(json.dumps(run(list(csv.DictReader(source))), indent=2))
