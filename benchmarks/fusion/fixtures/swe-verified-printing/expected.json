@@ -1,0 +1,152 @@
+{
+  "sympy__sympy-13798": {
+    "parent": {
+      "targets": [
+        false,
+        false
+      ],
+      "controls": [
+        "3 x^{2} y",
+        "3 \\cdot x^{2} \\cdot y",
+        "3 \\times x^{2} \\times y",
+        "3 \\,.\\, x^{2} \\,.\\, y"
+      ]
+    },
+    "opus": {
+      "targets": [
+        true,
+        true
+      ],
+      "controls": [
+        "3 x^{2} y",
+        "3 \\cdot x^{2} \\cdot y",
+        "3 \\times x^{2} \\times y",
+        "3 \\,.\\, x^{2} \\,.\\, y"
+      ]
+    },
+    "gpt": {
+      "targets": [
+        true,
+        true
+      ],
+      "controls": [
+        "3 x^{2} y",
+        "3 \\cdot x^{2} \\cdot y",
+        "3 \\times x^{2} \\times y",
+        "3 \\,.\\, x^{2} \\,.\\, y"
+      ]
+    },
+    "selected": "opus"
+  },
+  "sympy__sympy-14248": {
+    "parent": {
+      "targets": [
+        false,
+        false,
+        false
+      ],
+      "controls": [
+        "A + B",
+        "A + B",
+        "A + B"
+      ]
+    },
+    "opus": {
+      "targets": [
+        true,
+        true,
+        true
+      ],
+      "controls": [
+        "A + B",
+        "A + B",
+        "A + B"
+      ]
+    },
+    "gpt": {
+      "targets": [
+        true,
+        true,
+        true
+      ],
+      "controls": [
+        "A + B",
+        "A + B",
+        "A + B"
+      ]
+    },
+    "selected": "opus"
+  },
+  "sympy__sympy-14531": {
+    "parent": {
+      "targets": [
+        false,
+        false,
+        false
+      ],
+      "controls": [
+        "Eq(x, 1/2)",
+        "Limit(x, x, 1/2)",
+        "x + S(1)/2"
+      ]
+    },
+    "opus": {
+      "targets": [
+        true,
+        true,
+        true
+      ],
+      "controls": [
+        "Eq(x, 1/2)",
+        "Limit(x, x, 1/2)",
+        "x + S(1)/2"
+      ]
+    },
+    "gpt": {
+      "targets": [
+        true,
+        true,
+        true
+      ],
+      "controls": [
+        "Eq(x, 1/2)",
+        "Limit(x, x, 1/2)",
+        "x + S(1)/2"
+      ]
+    },
+    "selected": "opus"
+  },
+  "sympy__sympy-15976": {
+    "parent": {
+      "targets": [
+        false,
+        false
+      ],
+      "controls": [
+        "<mi>x</mi>",
+        "<ci>x</ci>"
+      ]
+    },
+    "opus": {
+      "targets": [
+        true,
+        true
+      ],
+      "controls": [
+        "<mi>x</mi>",
+        "<ci>x</ci>"
+      ]
+    },
+    "gpt": {
+      "targets": [
+        true,
+        true
+      ],
+      "controls": [
+        "<mi>x</mi>",
+        "<ci>x</ci>"
+      ]
+    },
+    "selected": "opus"
+  }
+}
