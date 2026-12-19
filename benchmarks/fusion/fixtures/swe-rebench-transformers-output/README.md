@@ -13,7 +13,7 @@ Two independent GPT-6.3 Astra patches fixed assignment to a previously empty dat
 
 ## Original experiment
 
-The eleventh repository in the frozen cohort was `huggingface__transformers-44080`. The writers received identical independent requests with four source windows and a 750-token answer limit. The public reproducer assigns a real PyTorch tensor to `pooler_output` after construction. A same-family critic and DeepSeek V4 Pro separately received the same public messages about the first draft, a 500-token answer limit and a six-name grammar for constructing tests. Both returned a valid empty list. Three fixed cases produced zero parent-passing, draft-failing witnesses. The first eligible writer won the public tie. Candidate hashes and selection were sealed before opening the eight hidden cases, the reference or upstream tests.
+The eleventh repository in the frozen cohort was `huggingface__transformers-44080`. The writers received identical independent requests with four source windows and a 750-token answer limit. The public reproducer constructs `last_hidden_state` with a real PyTorch tensor and then assigns the integer 9 to `pooler_output`. The released test separately assigns a tensor to a previously empty field. A same-family critic and DeepSeek V4 Pro separately received the same public messages about the first draft, a 500-token answer limit and a six-name grammar for constructing tests. Both returned a valid empty list. Three fixed cases produced zero parent-passing, draft-failing witnesses. The first eligible writer won the public tie. Candidate hashes and selection were sealed before opening the eight hidden cases, the reference or upstream tests.
 
 An additional exhaustive screen over the six allowed constructors with zero or one mutation, six names and integer value zero covered 78 cases. Both drafts passed all 78. This subset overlaps the original suites. Counts across suites are not independent. The custom oracle expects an existing dynamic key to stay synchronized on attribute writes. The upstream reference only synchronizes declared fields, which explains its lower custom scores.
 
@@ -27,7 +27,7 @@ The first four calls total **$0.079392** in estimated catalog tariffs. The two f
 
 ## Reproduce
 
-Python 3.12+, Node.js and the files in this directory suffice for the recorded replay.
+Run the recorded replay from this fixture directory inside a full ClawRouter checkout with Python 3.12+ and Node.js. The Node replay imports the repository’s verified workflow.
 
 ```sh
 python3 -B -m unittest discover

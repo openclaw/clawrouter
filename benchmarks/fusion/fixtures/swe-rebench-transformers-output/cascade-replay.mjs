@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runVerifiedWorkflow} from '../../../../scripts/fusion-verified-workflow.mjs';
 
 const load = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
-const {calls, supplied_witness: witness} = load('run.json');
+const {calls, supplied_witness: witness, neutral_control: neutral} = load('run.json');
 const patches = load('patches.json');
 const observations = load('observations.json');
 
@@ -21,7 +21,12 @@ for (const revision of [null, 'neutralrevision', 'namerevision']) {
       assert.equal(stage, used.length ? 'strong-fallback' : 'draft');
       if (used.length) {
         assert.equal(draft, patches.direct);
-        assert.deepEqual(feedback.witness, witness);
+        if (revision === 'neutralrevision') {
+          assert.deepEqual(feedback.reviewContext, neutral);
+          assert.equal(Object.hasOwn(feedback.reviewContext, 'construction'), false);
+        } else {
+          assert.deepEqual(feedback.reviewContext, witness);
+        }
       }
       assert.equal(createHash('sha256').update(patches[arm]).digest('hex'), call.patch_sha256);
       used.push(arm);
@@ -33,7 +38,7 @@ for (const revision of [null, 'neutralrevision', 'namerevision']) {
       const rows = observations[arm];
       const regression = Boolean(revision && rows.names[0] !== 'pass');
       return {compilerPassed: true, runtimePassed: !rows.public.includes('0') && !regression,
-        ...(regression ? {witness} : {})};
+        ...(regression ? {reviewContext: revision === 'neutralrevision' ? neutral : witness} : {})};
     },
   });
   assert.deepEqual(used, sequence);
