@@ -1,6 +1,6 @@
 # Escalation across Django timezone contracts
 
-We froze the two previously unused SWE-bench Verified Django issues whose titles contained `tzinfo` or `timezone-aware`. The cases exercise different choices of timezone. On 11138 a database stores local wall-clock times; a date lookup, hour lookup or time truncation should return the instant in the active timezone. On 13363 an explicit timezone on a truncation expression should override the active one.
+We froze the two SWE-bench Verified Django issues outside the earlier eight-issue formatting cohort whose titles contained `tzinfo` or `timezone-aware`. The cases exercise different choices of timezone. On 11138 a database stores local wall-clock times; a date lookup, hour lookup or time truncation should return the instant in the active timezone. On 13363 an explicit timezone on a truncation expression should override the active one.
 
 The fixture creates a real in-memory SQLite database through each pinned Django revision, inserts UTC instants around day and DST boundaries, and checks ORM results against independent timezone conversions. There are 36 targeted observations and six controls on 11138, and 24 targeted observations and 15 controls on 13363. On the original parents 10/36 and 6/24 targets passed. Both passed every control. We froze these parent results before acquiring the six donor patches. We then froze both primary cascades’ selections before joining the published evaluation results.
 
