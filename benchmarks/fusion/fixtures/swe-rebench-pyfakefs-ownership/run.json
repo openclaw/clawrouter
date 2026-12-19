@@ -78,8 +78,11 @@
     "python": "3.12.10"
   },
   "locator": {
+    "package_modules": 16,
+    "pytest_files": 24,
     "python_files": 40,
-    "reason": "no_match"
+    "reason": "no_match",
+    "source_manifest_sha256": "ba2767875057c1c40ea6db370a23c4b95aca9590064835ad7f7ac9bb9ab1ea55"
   },
   "mac": {
     "pytest": "9.0.2",
