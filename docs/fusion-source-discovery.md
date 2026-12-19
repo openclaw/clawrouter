@@ -280,3 +280,24 @@ Misspelled paths still fail, and read-only files cannot become editable.
 Receipts record the included count, omitted count and a hash of included entries;
 they do not add source text. This option is off by default. A menu can reduce
 copying mistakes, but does not establish a benchmark improvement.
+
+## Locate a Python error from an executed reproducer
+
+The local benchmark helper searches a caller-verified source snapshot for the text of a public exception. It ranks raising functions by distinct matching five-word phrases from literal strings and module-level message bindings. It includes the raising method, relevant bindings and nearby direct call sites in up to three source windows. Its defaults are 80 lines and 65,536 UTF-8 source bytes. Pass the same `maxSelectedBytes` to the helper and the native selector when using a custom allowance. It returns no selectors when there is no matching raise, a tie between functions, or the raising statement exceeds either allowance.
+
+```js
+import {locatePythonDiagnostic} from '../scripts/fusion-python-diagnostic-windows.mjs';
+import {SourceDiscovery} from '../scripts/fusion-source-discovery.mjs';
+
+const policy = {files, sourceRevision, readOnlyPaths};
+const found = locatePythonDiagnostic({...policy, message: publicException});
+if (found.reason === 'matched' && editablePaths.includes(found.path)) {
+  const discovery = new SourceDiscovery(policy);
+  const selection = discovery.execute({
+    action: 'select', editPaths: [found.path], selectors: found.selectors,
+  });
+  // Pass the selection and the same policy to createDiscoveryRepairPlan.
+}
+```
+
+The helper runs Python 3 locally and parses source as syntax. The returned hashes identify the source revision, manifest, policy and matched file. The caller owns which paths a worker may edit. Name matching identifies possible callers; dynamic dispatch, messages assembled at runtime and external dependencies can leave the result empty. In the [Skrub comparison](https://github.com/openclaw/clawrouter/pull/2141), the three returned windows exposed the difference between finding the error string and seeing how the wrappers handled its return value.
