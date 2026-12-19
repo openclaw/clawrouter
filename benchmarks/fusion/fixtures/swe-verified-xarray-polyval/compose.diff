@@ -1,0 +1,50 @@
+diff --git a/xarray/core/computation.py b/xarray/core/computation.py
+--- a/xarray/core/computation.py
++++ b/xarray/core/computation.py
+@@ -1905,11 +1905,31 @@
+     coeffs = coeffs.reindex(
+         {degree_dim: np.arange(max_deg + 1)}, fill_value=0, copy=False
+     )
+-    coord = _ensure_numeric(coord)  # type: ignore # https://github.com/python/mypy/issues/1533 ?
++    from .dataarray import DataArray
++
++    use_elapsed_index = (
++        isinstance(coord, DataArray)
++        and coord.ndim == 1
++        and coord.name == coord.dims[0]
++        and coord.name in coord.coords
++        and coord.dtype.kind == "M"
++        and coord.coords[coord.name].dtype.kind == "m"
++    )
++    if use_elapsed_index:
++        from .missing import get_clean_interp_index
++
++        x = get_clean_interp_index(coord, coord.name, strict=False)
++        coord = coord.copy(data=x.data).assign_coords({coord.name: coord})
++    else:
++        coord = _ensure_numeric(coord)  # type: ignore # https://github.com/python/mypy/issues/1533 ?
+
+     # using Horner's method
+     # https://en.wikipedia.org/wiki/Horner%27s_method
+-    res = coeffs.isel({degree_dim: max_deg}, drop=True) + zeros_like(coord)
++    leading = coeffs.isel({degree_dim: max_deg}, drop=True)
++    if use_elapsed_index:
++        res = zeros_like(coord) + leading
++    else:
++        res = leading + zeros_like(coord)
+     for deg in range(max_deg - 1, -1, -1):
+         res *= coord
+         res += coeffs.isel({degree_dim: deg}, drop=True)
+@@ -1937,7 +1957,11 @@
+             return x.copy(
+                 data=datetime_to_numeric(
+                     x.data,
+-                    offset=np.datetime64("1970-01-01"),
++                    offset=(
++                        np.datetime64("1970-01-01")
++                        if x.dtype.kind == "M"
++                        else np.timedelta64(0, "ns")
++                    ),
+                     datetime_unit="ns",
+                 ),
+             )
