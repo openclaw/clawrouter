@@ -1,0 +1,28 @@
+{
+  "files": {
+    "split_indices.json": {
+      "url": "https://huggingface.co/datasets/SangforAI/CodeRouteBench/resolve/2f7e5b5acafcbf0a78e7c5e75459844eaa723e81/split_indices.json",
+      "sha256": "b194194321d0fe5d3fcbeae4807bfa48a0a08b91303b84c19a3aa7391c50a42e"
+    },
+    "benchmark_metadata.json": {
+      "url": "https://huggingface.co/datasets/SangforAI/CodeRouteBench/resolve/2f7e5b5acafcbf0a78e7c5e75459844eaa723e81/benchmark_metadata.json",
+      "sha256": "619d138a29f2e3b9b022f58255723110a82d1b041b6cd4c9435e1b25af4afcfe"
+    },
+    "price.yaml": {
+      "url": "https://huggingface.co/datasets/SangforAI/CodeRouteBench/resolve/2f7e5b5acafcbf0a78e7c5e75459844eaa723e81/price.yaml",
+      "sha256": "b3eb3f5fb6c1dc71c41ae617cf4ed5d2db7952f45f17852716b6e7736a745774"
+    },
+    "0000.parquet": {
+      "url": "https://huggingface.co/datasets/SangforAI/CodeRouteBench/resolve/79bb937e41859e63c72d038d3b479236af6c3715/default/benchmark/0000.parquet",
+      "sha256": "172c2df606ce21b91888aa980164906e8878d781671c8076cd859f145d2abf3b"
+    }
+  },
+  "candidates": [
+    "deepseek-v4-flash",
+    "moonshot-kimi-k2.5",
+    "openrouter-qwen3-coder",
+    "openrouter-glm-5.1",
+    "deepseek-v4-pro"
+  ],
+  "reference": "anthropic-claude-opus-4-8"
+}
