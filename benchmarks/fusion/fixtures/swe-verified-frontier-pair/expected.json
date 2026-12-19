@@ -1,0 +1,84 @@
+{
+  "effortPolicies": {
+    "cascade": {
+      "threshold": null,
+      "train": {
+        "resolved": 235,
+        "publishedRunCostUSD": "157.329746",
+        "switched": 0,
+        "recovered": 0,
+        "lost": 0
+      },
+      "test": {
+        "resolved": 143,
+        "publishedRunCostUSD": "118.431577",
+        "switched": 0,
+        "recovered": 0,
+        "lost": 0
+      }
+    },
+    "paired": {
+      "threshold": null,
+      "train": {
+        "resolved": 235,
+        "publishedRunCostUSD": "289.278061",
+        "switched": 0,
+        "recovered": 0,
+        "lost": 0
+      },
+      "test": {
+        "resolved": 143,
+        "publishedRunCostUSD": "223.266770",
+        "switched": 0,
+        "recovered": 0,
+        "lost": 0
+      }
+    }
+  },
+  "all": {
+    "n": 500,
+    "both": 335,
+    "opusOnly": 43,
+    "gptOnly": 29,
+    "neither": 93
+  },
+  "train": {
+    "n": 300,
+    "both": 209,
+    "opusOnly": 26,
+    "gptOnly": 11,
+    "neither": 54
+  },
+  "test": {
+    "n": 200,
+    "both": 126,
+    "opusOnly": 17,
+    "gptOnly": 18,
+    "neither": 39
+  },
+  "default": "opus",
+  "trainedSwitches": {},
+  "heldOut": {
+    "opus": {
+      "resolved": 143,
+      "publishedRunCostUSD": "118.431577",
+      "switched": 0,
+      "recovered": 0,
+      "lost": 0
+    },
+    "gpt": {
+      "resolved": 144,
+      "publishedRunCostUSD": "104.835193",
+      "switched": 200,
+      "recovered": 18,
+      "lost": 17
+    },
+    "repositoryRule": {
+      "resolved": 143,
+      "publishedRunCostUSD": "118.431577",
+      "switched": 0,
+      "recovered": 0,
+      "lost": 0
+    }
+  }
+}
