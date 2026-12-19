@@ -42,7 +42,7 @@ programs.set('parent', original);
 const parent = observe(original);
 members = parent.members;
 assert.deepEqual(members, ['brightness', 'contrast']);
-const controls = members.flatMap(field => ['zero', 'interior', 'maximum'].map(value => field + '/' + value + '/null'));
+const explicitNulls = members.flatMap(field => ['zero', 'interior', 'maximum'].map(value => field + '/' + value + '/null'));
 for (const [id, changes] of Object.entries(edits)) {
   programs.set(id, changes.length ? applyAnchoredEdits(task, originals, digests, changes)[0].content : original);
 }
@@ -50,15 +50,22 @@ for (const family of ['astra', 'deepseek']) {
   const changes = [...edits.neutral_astra, ...edits['sibling_' + family]];
   programs.set('join_' + family, applyAnchoredEdits(task, originals, digests, changes)[0].content);
 }
+const reportedUnits = Object.keys(parent.cases).filter(key => {
+  const [field, , unit] = key.split('/');
+  return field === 'brightness' && unit !== 'absent';
+});
+assert.equal(reportedUnits.length, 24);
 const scenarios = {
   initial: { ids: ['direct', 'independent', 'units', 'imports'], checks: groups.public },
   same_family: { ids: ['neutral_astra', 'sibling_astra'] },
   cross_family: { ids: ['neutral_astra', 'sibling_deepseek'] },
   whole: { ids: ['whole_astra', 'whole_deepseek'] },
-  whole_preserve: { ids: ['whole_astra', 'whole_deepseek'], preserve: true },
+  reported_only: { ids: ['whole_astra', 'whole_deepseek'], checks: groups.public },
+  reported_preserve: { ids: ['whole_astra', 'whole_deepseek'], checks: groups.public, preserve: reportedUnits },
+  whole_preserve: { ids: ['whole_astra', 'whole_deepseek'], preserve: explicitNulls },
 };
 const policies = {};
-for (const [name, { ids, checks = [...groups.public, ...groups.adjacent], preserve = false }] of Object.entries(scenarios)) {
+for (const [name, { ids, checks = [...groups.public, ...groups.adjacent], preserve = [] }] of Object.entries(scenarios)) {
   const models = ids.map(id => ({ id, model: actors[id].model, maxCostMicros: actors[id].costMicros }));
   const result = await runEditUnionWorkflow({
     task, originals, expectedDigests: digests, models,
@@ -67,10 +74,10 @@ for (const [name, { ids, checks = [...groups.public, ...groups.adjacent], preser
     invoke: async ({ id, maxCostMicros }) => ({ edits: edits[id].length ? edits[id] : null, costMicros: maxCostMicros }),
     verify: async ({ files }) => {
       const { consumers, cases } = observe(files[0].content);
-      return checks.every(key => consumers[key].passed) && (!preserve || controls.every(key => {
+      return checks.every(key => consumers[key].passed) && preserve.every(key => {
         assert.ok(Object.hasOwn(cases, key) && Object.hasOwn(parent.cases, key));
         return isDeepStrictEqual(cases[key], parent.cases[key]);
-      }));
+      });
     },
   });
   policies[name] = { base: result.baseId, contributors: result.contributors, checks: result.checks,
@@ -98,4 +105,12 @@ for (const [id, source] of programs) {
 }
 assert.ok(Object.keys(expected).every(name => programs.has(name)));
 assert.deepEqual(policies, fixture.policies);
-console.log(JSON.stringify({ programs: scores, policies }));
+const contrastKeys = Object.keys(oracle).filter(key => key.startsWith('contrast/'));
+assert.equal(contrastKeys.length, 30);
+const contrastAgreement = {};
+for (const id of ['reported_only', 'reported_preserve']) {
+  const cases = observe(programs.get(id)).cases;
+  contrastAgreement[id] = contrastKeys.filter(key => isDeepStrictEqual(cases[key], oracle[key])).length;
+}
+assert.deepEqual(contrastAgreement, fixture.contrastAgreement);
+console.log(JSON.stringify({ programs: scores, policies, contrastAgreement }));

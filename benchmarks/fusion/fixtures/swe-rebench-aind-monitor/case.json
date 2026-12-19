@@ -343,6 +343,24 @@
     }
   },
   "policies": {
+    "reported_only": {
+      "base": "whole_deepseek",
+      "contributors": [
+        "whole_deepseek"
+      ],
+      "checks": 2,
+      "costMicros": 9952,
+      "selected": "fbe0d76a9d08feab6f8094128a29188239803737eca0b7dc107e68979f89b23d"
+    },
+    "reported_preserve": {
+      "base": "whole_astra",
+      "contributors": [
+        "whole_astra"
+      ],
+      "checks": 3,
+      "costMicros": 9952,
+      "selected": "e30709d6491e50e9afc5a27e4bbc6dfff46e77c287bfb06f2664fee14dd0d5e0"
+    },
     "initial": {
       "base": "direct",
       "contributors": [
@@ -387,5 +405,9 @@
       "costMicros": 9952,
       "selected": "e30709d6491e50e9afc5a27e4bbc6dfff46e77c287bfb06f2664fee14dd0d5e0"
     }
+  },
+  "contrastAgreement": {
+    "reported_only": 27,
+    "reported_preserve": 30
   }
 }
