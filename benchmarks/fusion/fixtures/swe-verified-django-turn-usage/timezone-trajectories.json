@@ -1,0 +1,12 @@
+{
+  "django__django-11138": {
+    "mini": "424772d08473a26d260e1bd1b0a555b96dcb5f55681621ad8b32e7002d5bea01",
+    "opus": "9b31e88a335e13a92badd39fd6daebbb782a30795e1e87264ff05f077b15f6b7",
+    "gpt": "aeabc268732a8b330d4d365576f7df618cc8f8d07c3072b8c87b24146a1c02e2"
+  },
+  "django__django-13363": {
+    "mini": "e5088deea12226a472dae2cb545c4c4e14c2d35bb18a68bcc24d28abe2ddb4f4",
+    "opus": "00b76deec0b88aa9846932775392d960cab8d3b2988dfe1d48d8343c15346570",
+    "gpt": "1d988710c53380ed011bf560751a0041dd4d2d24b6328d4efcaa11db1ef63549"
+  }
+}
