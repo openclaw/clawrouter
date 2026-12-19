@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 const label = value => typeof value === 'string' && value.trim() === value && value.length > 0;
 
 export function fitDomainPolicy({ models, cases }) {
-  if (!Array.isArray(models) || !models.length || !models.every(label) || new Set(models).size !== models.length
+  if (!Array.isArray(models) || !models.length || !Array.from(models).every(label) || new Set(models).size !== models.length
       || !Array.isArray(cases) || !cases.length) throw new Error('invalid_domain_calibration');
   const totals = models.map(() => 0);
   const domains = new Map();
@@ -14,7 +14,7 @@ export function fitDomainPolicy({ models, cases }) {
     if (!entry || !label(entry.id) || !label(entry.domain) || seen.has(entry.id)
         || !Array.isArray(entry.successes) || entry.successes.length !== models.length
         || !Number.isSafeInteger(entry.attempts) || entry.attempts < 1
-        || !entry.successes.every(n => Number.isSafeInteger(n) && n >= 0 && n <= entry.attempts)) {
+        || !Array.from(entry.successes).every(n => Number.isSafeInteger(n) && n >= 0 && n <= entry.attempts)) {
       throw new Error('invalid_domain_case');
     }
     seen.add(entry.id);
@@ -27,12 +27,9 @@ export function fitDomainPolicy({ models, cases }) {
     }
   }
   function winner(scores) {
-    let best = 0;
-    for (let i = 1; i < scores.length; i++) {
-      const tolerance = 1e-12 * Math.max(1, scores[best], scores[i]);
-      if (scores[i] - scores[best] > tolerance) best = i;
-    }
-    return models[best];
+    const maximum = scores.reduce((largest, score) => Math.max(largest, score), 0);
+    const tolerance = 1e-12 * Math.max(1, maximum);
+    return models[scores.findIndex(score => maximum - score <= tolerance)];
   }
   return { defaultModel: winner(totals), domains: Object.fromEntries(
     Array.from(domains, ([domain, scores]) => [domain, winner(scores)])) };

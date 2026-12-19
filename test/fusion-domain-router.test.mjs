@@ -36,3 +36,17 @@ test('equivalent fractional success rates preserve model priority', () => {
   ]});
   assert.equal(policy.defaultModel, 'first');
 });
+
+test('priority is measured against the maximum score for three-way near ties', () => {
+  const policy = fitDomainPolicy({models: ['a', 'b', 'c'], cases: [
+    {id: '1', domain: 'retail', attempts: 10 ** 13, successes: [0, 9, 18]},
+  ]});
+  assert.equal(policy.defaultModel, 'b');
+  assert.equal(modelForDomain(policy, 'retail'), 'b');
+});
+
+test('sparse model or result vectors cannot enter the calibration table', () => {
+  const row = {id: '1', domain: 'sales', attempts: 1, successes: [1, 0]};
+  assert.throws(() => fitDomainPolicy({models: ['a', ,], cases: [row]}), /invalid_domain_calibration/);
+  assert.throws(() => fitDomainPolicy({models: ['a', 'b'], cases: [{...row, successes: [1, ,]}]}), /invalid_domain_case/);
+});
