@@ -227,3 +227,9 @@ The first combination that passes the existing verifier is returned with
 includes the original draft checks. Exhaustion returns no files. Choose one
 recovery option per run. Verify the selected source on held-back tests before
 using it outside the benchmark.
+
+### Search pairs of complete candidates
+
+Set `tryCandidatePairsWithoutBase: true` on `runEditUnionWorkflow` to try pairs when every individual worker fails verification. The workflow considers pairs in input order and applies both workers’ edits against the same original files. It skips overlapping or oversized edits and programs with file contents it has already checked. The first passing pair reports both contributors.
+
+This mode shares the existing `maxVerifications` limit with individual checks and requires no additional model calls. Choose one recovery mode per run. Whole-pool union and two-file recovery remain available for callers with those contracts.

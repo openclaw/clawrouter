@@ -4,6 +4,8 @@
 
 - Recover an exact unique Fusion edit when its positive line hint falls past the end of the original file.
 
+- Let Fusion benchmarks verify pairs of complete worker patches when an extra candidate masks a working combination.
+
 - Let two-file Fusion benchmark jobs recover a passing combination from failed drafts within their existing verification budget.
 
 - Require one additive changelog description with commit and content hashes when building offline Fusion tasks from local Git history.
