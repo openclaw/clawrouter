@@ -15,15 +15,18 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 BASE = "50579559c7957f5350a5d2408e2827b355e1017c"
 ARCHIVE_SHA256 = "f9c66daf97b92b27c9bd4a38bafd8cbf8c0694e98ac3ee60926f433b3ef6d805"
-PROBES = [HERE.parent / "ownership_probe.py", HERE.parent / "adapter_probe.py", HERE / "handles.py"]
-# Counts in the frozen run for ownership, adjacent adapters and two-store lifetimes.
+PROBES = [
+    HERE.parent / "ownership_probe.py", HERE.parent / "adapter_probe.py",
+    HERE / "handles.py", HERE / "paths.py",
+]
+# Counts in the frozen run for ownership, adjacent adapters two-store lifetimes and interleaved paths.
 ARMS = {
-    "parent": ([], (8, 4, 6)),
-    "lead": (["lead"], (16, 5, 6)),
-    "same": (["same"], (8, 7, 15)),
-    "cross": (["cross"], (8, 0, 6)),
-    "lead_same": (["lead", "same"], (16, 8, 15)),
-    "lead_cross": (["lead", "cross"], (16, 0, 6)),
+    "parent": ([], (8, 4, 6, 12)),
+    "lead": (["lead"], (16, 5, 6, 12)),
+    "same": (["same"], (8, 7, 15, 12)),
+    "cross": (["cross"], (8, 0, 6, 12)),
+    "lead_same": (["lead", "same"], (16, 8, 15, 12)),
+    "lead_cross": (["lead", "cross"], (16, 0, 6, 12)),
 }
 
 
@@ -47,7 +50,7 @@ def replay(archive):
                     cwd=checkout, text=True, env=env, check=True,
                 )
             outcomes = {}
-            for script, size in zip(PROBES, (16, 8, 15), strict=True):
+            for script, size in zip(PROBES, (16, 8, 15, 12), strict=True):
                 output = subprocess.check_output(
                     [sys.executable, "-I", "-B", script, checkout], text=True, timeout=60,
                 )

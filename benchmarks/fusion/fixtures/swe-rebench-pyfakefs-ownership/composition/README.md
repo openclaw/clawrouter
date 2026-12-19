@@ -1,6 +1,6 @@
 # Composing two frontier repairs on pyfakefs
 
-The original GPT-6.3 Astra patch fixed directly retained OS and path handles. Three other adapters still failed after the caller released its filesystem. Two new writers each received the same 33 numbered lines from those adapters, the same observed failures and an 850-token output allowance. Each saw the original source. The lead patch and upstream solution were withheld from both. We accepted complete JSON edits inside the supplied ranges. Both replies parsed as plain JSON.
+The original GPT-6.3 Astra patch fixed directly retained OS and path handles. Three other adapters still failed after the caller released its filesystem. Two new writers each received the same 33 numbered lines from those adapters, the same observed failures and an 850-token output allowance. Each saw the original source. The investigator selected those lines after studying the adjacent failures and which upstream edit locations earlier windows exposed. The writers received the lead’s failure symptoms and parent source. Neither saw a candidate patch or upstream solution. We accepted complete JSON edits inside the supplied ranges. Both replies parsed as plain JSON.
 
 | Program | OS and path | Adjacent adapters | Two-store lifetimes | Released targets on macOS |
 | --- | ---: | ---: | ---: | ---: |
@@ -19,7 +19,7 @@ This development case was chosen after the adjacent failures were known. Both fa
 
 ## Replay
 
-Use Python 3.12 and Git with the [pinned upstream archive](https://codeload.github.com/pytest-dev/pyfakefs/tar.gz/50579559c7957f5350a5d2408e2827b355e1017c). Pass an existing copy to the command below. It verifies the archive digest, applies each patch combination in a temporary directory, executes 39 consumer observations per program and recomputes the acceptance decision. The release-grade column was measured separately using the [original fixture's grading procedure](../README.md).
+Use Python 3.12 and Git with the [pinned upstream archive](https://codeload.github.com/pytest-dev/pyfakefs/tar.gz/50579559c7957f5350a5d2408e2827b355e1017c). Pass an existing copy to the command below. It verifies the archive digest, applies each patch combination in a temporary directory, executes 51 consumer observations per program and recomputes the acceptance decision. The release-grade column was measured separately using the [original fixture's grading procedure](../README.md).
 
 ```sh
 python3 -B replay.py /path/to/pyfakefs-source.tar.gz
