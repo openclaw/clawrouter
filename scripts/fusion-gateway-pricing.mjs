@@ -138,18 +138,28 @@ export function createGatewayCatalogPricing({ catalog, models }) {
       || !routes[0].methods.includes('POST') || routes[0].requestPricing != null) {
       fail('gateway_catalog_protocol_unqualified');
     }
+    const limit = routes[0].outputTokenLimit;
+    if (limit !== undefined && (!object(limit) || !['max_tokens', 'max_completion_tokens'].includes(limit.field)
+      || !Number.isSafeInteger(limit.minimum) || limit.minimum < 1
+      || !Number.isSafeInteger(limit.maximum) || limit.maximum < limit.minimum)) {
+      fail('gateway_catalog_protocol_unqualified');
+    }
     const card = Object.hasOwn(model.endpointPricing ?? {}, endpoints[0]) ? model.endpointPricing[endpoints[0]] : model;
     if (!token(card?.pricing_ref)) fail('gateway_pricing_missing');
     validatePricing(card.pricing);
     const price = card.pricing;
     const pin = Object.freeze({ model: id, provider: provider.id, upstream: model.upstream, endpoint: endpoints[0],
+      ...(limit ? { outputTokenLimit: Object.freeze({ field: limit.field, minimum: limit.minimum, maximum: limit.maximum }) } : {}),
       pricingRef: card.pricing_ref, effectiveAt: price.effectiveAt, source: price.source,
       catalogObservedAt: snapshot.observedAt, sha256: createHash('sha256').update(JSON.stringify(card)).digest('hex') });
     selected.set(id, { price, pin });
   }
   const entry = model => selected.get(model) ?? fail('gateway_pricing_model_unpinned');
   const quote = handle => {
-    const { price } = entry(handle?.model);
+    const { price, pin } = entry(handle?.model);
+    const limit = pin.outputTokenLimit;
+    if (limit && (handle.outputTokenField !== limit.field || handle.maxCompletionTokens < limit.minimum
+      || handle.maxCompletionTokens > limit.maximum)) fail('gateway_pricing_request_unqualified');
     if (!count(handle.requestBytes) || !count(handle.maxCompletionTokens) || !handle.maxCompletionTokens
       || handle.maxCompletionTokens > price.defaultMaxOutputTokens) fail('gateway_pricing_request_unqualified');
     const input = Math.min(price.maxRequestInputTokens ?? price.maxInputTokens,

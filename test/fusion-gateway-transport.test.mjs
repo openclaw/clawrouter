@@ -270,6 +270,7 @@ test('explicit max_tokens endpoints receive one bounded output field with exact 
   input.max_completion_tokens = 99999;
   await transport.send(handle);
   const wire = calls[0].options.body, body = JSON.parse(wire);
+  assert.equal(handle.outputTokenField, 'max_tokens');
   assert.equal(body.max_tokens, 4096);
   assert.equal(Object.hasOwn(body, 'max_completion_tokens'), false);
   assert.equal(handle.maxCompletionTokens, 4096);

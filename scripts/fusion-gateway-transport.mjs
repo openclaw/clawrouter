@@ -73,7 +73,7 @@ export function createGatewayTransport({ baseUrl, apiKey, fetcher = fetch,
     catch { throw new Error('invalid_gateway_request'); }
     const requestBytes = Buffer.byteLength(serialized);
     if (requestBytes > maxRequestBytes) throw new Error('gateway_request_limit');
-    const handle = Object.freeze({ model: body.model, maxCompletionTokens: body.max_completion_tokens,
+    const handle = Object.freeze({ model: body.model, outputTokenField, maxCompletionTokens: body.max_completion_tokens,
       requestBytes, requestSha256: createHash('sha256').update(serialized).digest('hex') });
     prepared.set(handle, serialized);
     return handle;

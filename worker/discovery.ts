@@ -49,7 +49,7 @@ function staticProviderProjection(provider: CompiledProvider) {
       anthropic: Object.freeze({ id: model.id, type: "model", display_name, ...availability, created_at: "1970-01-01T00:00:00Z", capabilities: null, max_input_tokens: model.pricing?.unit != null ? null : model.pricing?.maxInputTokens ?? null, max_tokens: model.pricing?.unit != null ? null : model.pricing?.defaultMaxOutputTokens ?? null }),
     }];
   }));
-  const routes = new Map(provider.endpoints.map(endpoint => [endpoint.id, Object.freeze({ ...(endpoint.inputProfile ? { inputProfile: endpoint.inputProfile } : {}), endpoint: endpoint.id, methods: Object.freeze([...endpoint.methods]) as unknown as string[], path: endpoint.path, requestFormat: endpoint.request_format, responseFormat: endpoint.response_format, streaming: endpoint.streaming, ...(endpoint.requestPricing ? { requestPricing: structuredClone(endpoint.requestPricing) } : {}) })]));
+  const routes = new Map(provider.endpoints.map(endpoint => [endpoint.id, Object.freeze({ ...(endpoint.inputProfile ? { inputProfile: endpoint.inputProfile } : {}), endpoint: endpoint.id, methods: Object.freeze([...endpoint.methods]) as unknown as string[], path: endpoint.path, requestFormat: endpoint.request_format, responseFormat: endpoint.response_format, streaming: endpoint.streaming, ...(endpoint.outputTokenLimit ? { outputTokenLimit: Object.freeze({ ...endpoint.outputTokenLimit }) } : {}), ...(endpoint.requestPricing ? { requestPricing: structuredClone(endpoint.requestPricing) } : {}) })]));
   return { models, routes, connectionTypes: Object.freeze(connectionTypes(provider)) as unknown as string[] };
 }
 const compiledProjections = new WeakMap(snapshot.providers.map(provider => [provider, staticProviderProjection(provider)]));

@@ -306,16 +306,18 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   try {
     const ordinary = new Map();
     for (const model of ordinaryModels) {
-      const outputTokenField = config.outputTokenFields?.[model] ?? 'max_completion_tokens';
-      if (!ordinary.has(outputTokenField)) ordinary.set(outputTokenField,
-        createGatewayTransport({baseUrl, apiKey, fetcher, outputTokenField}));
+      const declared = pricing.pins.find(pin => pin.model === model).outputTokenLimit?.field;
+      const configured = config.outputTokenFields?.[model];
+      if (declared && configured && configured !== declared) fail('invalid_scoped_gateway');
+      ordinary.set(model, createGatewayTransport({baseUrl, apiKey, fetcher,
+        outputTokenField: declared ?? configured ?? 'max_completion_tokens'}));
     }
     const native = nativeModels.length ? createGatewayMessagesTransport({baseUrl, apiKey, fetcher, catalog, models: nativeModels}) : null;
     const handles = new WeakMap();
     transport = {
       prepare(body) {
         const adapter = nativeModels.includes(body.model) ? native
-          : ordinary.get(config.outputTokenFields?.[body.model] ?? 'max_completion_tokens');
+          : ordinary.get(body.model);
         if (!adapter) fail('invalid_scoped_gateway');
         const handle = adapter.prepare(body);
         handles.set(handle, adapter);
