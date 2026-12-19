@@ -11,6 +11,8 @@ On 136 English-source speech segments rated by people, selecting between GPT 5.5
 
 The individual evaluators keep GPT on a tied or missing judgment. Both GPT-5.6 evaluators used medium reasoning. The last column starts from Gemini, the stronger fixed worker on the software calibration sample, and selects GPT only when Sol and COMET both strictly prefer it. On the previously unopened social domain, that rule switched 22 of 225 rated items. Its difference versus Gemini was −0.04, with a document-clustered interval of −0.28 to +0.14. Sol supplied comparable scores on 63 of those items. The report also compares both individual evaluators with the same Gemini default. On news, for example, Sol alone with that default scored 85.17.
 
+The scorer separates model switches from changes to the delivered text. On software, Terra switched models 14 times and changed 10 translations. Keeping the anchor grade on identical text gives 79.21 instead of the submitted-system score of 79.16.
+
 Coverage matters. On speech Sol and Terra each supplied paired scores for only 35 of 136 rated frontier items. On those 35, the original GPT, Gemini and Terra-selected means were 80.00, 77.00 and 82.43. The all-item result includes the first-model fallback on the remaining 101. On the GPT OSS 120B/GPT 5.5 scale control, using GPT 5.5 directly outscored the initial COMET selector in every domain. On the social transfer those means were 72.00 and 59.82; unanimity retained GPT 5.5 on all 55 rated items. The full report includes both model pairs, missing scores, fixed workers, random selection and the hindsight ceiling.
 
 ## Compare an actual four-model ensemble

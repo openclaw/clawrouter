@@ -38,6 +38,13 @@ class Checks(unittest.TestCase):
         self.assertEqual(s["judges"]["sol_first"]["both_scored"], 3)
         self.assertEqual(s["judges"]["comet_peer"]["mean"], 70)
 
+    def test_identical_text_switch_gets_an_anchor_grade_sensitivity(self):
+        item = case("a", [75, 60], {"comet": 1, "sol": 1})
+        item["equal"] = True
+        rule = summarize([item])["judges"]["sol_first"]
+        self.assertEqual((rule["switches"], rule["text_changes"]), (1, 0))
+        self.assertEqual((rule["mean"], rule["mean_keeping_anchor_grade_on_equal_text"]), (60, 75))
+
     def test_fixed_comparison_cannot_double_count_an_item(self):
         row = case("a", [75, 90], {})
         self.assertEqual(summarize([row])["external"]["delta_vs_fixed"], [0, -15])

@@ -38,6 +38,13 @@ def estimate_grades(rows, choices, *, cluster_against=None):
     return result
 
 
+def switch_counts(rows, choices, anchor):
+    switches = [(r, i) for r, i in zip(rows, choices, strict=True) if i != anchor]
+    return {"switches": len(switches), "text_changes": sum(not r["equal"] for r, _ in switches),
+            "mean_keeping_anchor_grade_on_equal_text": mean(r["grades"][anchor if r["equal"] else i]
+                                                            for r, i in zip(rows, choices, strict=True))}
+
+
 def summarize(rows):
     if not rows or len({r["id"] for r in rows}) != len(rows):
         raise ValueError("empty or duplicate matched set")
@@ -59,7 +66,8 @@ def summarize(rows):
             target = 1 if anchor == 0 else -1
             decisions = [1 - anchor if v == target else anchor for v in votes]
             stats = estimate_grades(rows, decisions, cluster_against=anchor)
-            stats.update({"both_scored": len(paired), "switches": decisions.count(1 - anchor),
+            stats.update(switch_counts(rows, decisions, anchor))
+            stats.update({"both_scored": len(paired),
                           "means_on_scored": ([mean(r["grades"][i] for r in paired) for i in (0, 1)] +
                               [mean(r["grades"][1 - anchor if r["votes"][key] == target else anchor] for r in paired)])
                               if paired else None})
@@ -67,8 +75,8 @@ def summarize(rows):
     # The second worker in PAIRS was selected as anchor on the software calibration slice.
     choices = [0 if r["votes"]["comet"] == r["votes"]["sol"] == -1 else 1 for r in rows]
     result["unanimous"] = estimate_grades(rows, choices, cluster_against=1)
-    result["unanimous"].update({"both_scored": sum(None not in (r["votes"]["comet"], r["votes"]["sol"]) for r in rows),
-                                "switches": choices.count(0)})
+    result["unanimous"].update(switch_counts(rows, choices, 1))
+    result["unanimous"]["both_scored"] = sum(None not in (r["votes"]["comet"], r["votes"]["sol"]) for r in rows)
     result["judges"] = rules
     return result
 
