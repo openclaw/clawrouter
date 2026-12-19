@@ -88,3 +88,14 @@ test('mean costs stay finite for large finite prices and unequal case trial coun
   }));
   assert.equal(fitDomainPolicy({ models, cases, maxSuccessRateDrop: 0 }).defaultModel, 'cheaper');
 });
+
+test('equal means preserve success priority in either calibration order', () => {
+  const cases = [[1, 0], [0, 0], [0, 1]].map((meanCosts, i) => ({
+    id: String(i), domain: 'test', attempts: 100, successes: [100, 99], meanCosts,
+  }));
+  for (const rows of [cases, cases.toReversed()]) {
+    const p = fitDomainPolicy({ models: ['better', 'other'], cases: rows, maxSuccessRateDrop: 0.02 });
+    assert.equal(p.defaultModel, 'better');
+    assert.equal(modelForDomain(p, 'test'), 'better');
+  }
+});

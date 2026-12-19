@@ -41,7 +41,8 @@ export function fitDomainPolicy({ models, cases, maxSuccessRateDrop }) {
     const gap = maxSuccessRateDrop * caseCount + tolerance;
     const eligible = scores.map((score, i) => i).filter(i => maximum - scores[i] <= gap);
     const minimumCost = eligible.reduce((lowest, i) => Math.min(lowest, meanCosts[i]), Infinity);
-    const cheapest = eligible.filter(i => meanCosts[i] === minimumCost);
+    const costTolerance = 1e-12 * minimumCost;
+    const cheapest = eligible.filter(i => meanCosts[i] - minimumCost <= costTolerance);
     const bestScore = cheapest.reduce((highest, i) => Math.max(highest, scores[i]), 0);
     return models[cheapest.find(i => bestScore - scores[i] <= tolerance)];
   }
