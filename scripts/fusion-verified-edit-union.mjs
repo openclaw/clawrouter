@@ -86,6 +86,16 @@ function combineCandidates(group, apply) {
   }
 }
 
+function isCheckRecord(value) {
+  if (!value || typeof value !== 'object') return false;
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype === null || prototype === Object.prototype) return true;
+  // A verifier in another realm has its own built-in Object constructor.
+  const ctor = Object.getOwnPropertyDescriptor(prototype, 'constructor')?.value;
+  return Object.getPrototypeOf(prototype) === null && typeof ctor === 'function'
+    && Function.prototype.toString.call(ctor) === Function.prototype.toString.call(Object);
+}
+
 function candidatePairs(candidates, passedChecks) {
   const proposals = [];
   for (let left = 0; left < candidates.length; left++) {
@@ -135,8 +145,7 @@ export async function mergeVerifiedEdits({ task, originals, expectedDigests, can
       assert.equal(typeof verdict, 'boolean', 'invalid_edit_verdict');
       return verdict;
     }
-    assert.ok(verdict && typeof verdict === 'object' && (Object.getPrototypeOf(verdict) === Object.prototype || Object.getPrototypeOf(verdict) === null),
-      'invalid_public_check_verdict');
+    assert.ok(isCheckRecord(verdict), 'invalid_public_check_verdict');
     const names = Object.keys(verdict).sort();
     assert.ok(names.length && names.length === Reflect.ownKeys(verdict).length, 'invalid_public_check_verdict');
     if (checkNames) assert.deepEqual(names, checkNames, 'public_check_inventory_mismatch');

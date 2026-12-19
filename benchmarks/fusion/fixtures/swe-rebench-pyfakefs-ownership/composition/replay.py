@@ -36,6 +36,11 @@ def replay(archive):
         raise ValueError("expected the pinned pyfakefs source archive")
     patches = json.loads((HERE / "patches.json").read_bytes())
     patches["lead"] = json.loads((HERE.parent / "patches.json").read_bytes())["trace"]
+    # Reconstruct the recorded JSON edit boundaries from the already published patches.
+    spans = json.loads((HERE / "worker-spans.json").read_bytes())
+    lead_edits = json.loads((HERE.parent / "trace-edits.json").read_bytes())
+    paths = sorted(set(spans["same"]) | set(spans["cross"]) | {edit["path"] for edit in lead_edits})
+    originals, edits, programs = {}, {}, {}
     results = {}
     for arm, (components, expected) in ARMS.items():
         with tempfile.TemporaryDirectory() as tmp:
@@ -49,6 +54,30 @@ def replay(archive):
                     ["git", "apply", "--no-index", "-"], input=patches[component],
                     cwd=checkout, text=True, env=env, check=True,
                 )
+            sources = {path: (checkout / path).read_text() for path in paths}
+            if arm == "parent":
+                originals = sources
+            if arm in ("same", "cross", "lead"):
+                edits[arm] = []
+                for path in paths:
+                    old = originals[path].splitlines(keepends=True)
+                    new = sources[path].splitlines(keepends=True)
+                    if arm == "lead":
+                        spans_for_path = [(e["startLine"], e["endLine"], len(e["replace"].splitlines()))
+                                          for e in lead_edits if e["path"] == path]
+                    else:
+                        spans_for_path = spans[arm].get(path, [])
+                    offset = 0
+                    reconstructed = old.copy()
+                    for start, end, size in spans_for_path:
+                        pos = start - 1 + offset
+                        replace = new[pos:pos + size]
+                        edits[arm].append({"path": path, "startLine": start,
+                                           "search": "".join(old[start - 1:end]), "replace": "".join(replace)})
+                        reconstructed[pos:end + offset] = replace
+                        offset += size - (end - start + 1)
+                    if reconstructed != new:
+                        raise ValueError(f"recorded edit spans do not reconstruct {arm}/{path}")
             outcomes = {}
             for script, size in zip(PROBES, (16, 8, 15, 12), strict=True):
                 output = subprocess.check_output(
@@ -64,6 +93,11 @@ def replay(archive):
             if counts != expected:
                 raise ValueError(f"{arm}: observed {counts}, expected {expected}")
             results[arm] = outcomes
+            programs[arm] = {
+                "key": "".join(hashlib.sha256(sources[path].encode()).hexdigest() for path in paths),
+                "checks": {suite + "/" + name: passed for suite, rows in outcomes.items()
+                           for name, passed in rows.items()},
+            }
 
     lead = results["lead"]
     accepted = []
@@ -82,7 +116,12 @@ def replay(archive):
             accepted.append(arm)
     if accepted != ["lead_same"]:
         raise ValueError(f"unexpected composition decision {accepted}")
-    return {"accepted": accepted, "scores": {
+    payload = {"originals": [{"path": path, "content": originals[path]} for path in paths],
+               "edits": edits, "programs": programs}
+    pair_orders = subprocess.check_output(
+        ["node", HERE / "pair-orders.mjs"], input=json.dumps(payload), text=True, timeout=60,
+    )
+    return {"accepted": accepted, "pairOrders": json.loads(pair_orders), "scores": {
         arm: {suite: sum(rows.values()) for suite, rows in suites.items()}
         for arm, suites in results.items()
     }}

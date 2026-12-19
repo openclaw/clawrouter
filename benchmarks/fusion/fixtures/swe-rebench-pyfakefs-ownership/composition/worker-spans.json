@@ -1,0 +1,12 @@
+{
+  "same": {
+    "pyfakefs/fake_io.py": [[74, 76, 1], [82, 84, 1]],
+    "pyfakefs/fake_open.py": [[132, 134, 1], [140, 142, 1]],
+    "pyfakefs/fake_filesystem_shutil.py": [[79, 81, 1], [87, 89, 1]]
+  },
+  "cross": {
+    "pyfakefs/fake_io.py": [[74, 76, 4], [81, 84, 4]],
+    "pyfakefs/fake_open.py": [[132, 134, 4], [139, 142, 4]],
+    "pyfakefs/fake_filesystem_shutil.py": [[79, 81, 4], [86, 89, 4]]
+  }
+}

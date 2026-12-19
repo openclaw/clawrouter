@@ -19,8 +19,10 @@ This development case was chosen after the adjacent failures were known. Both fa
 
 ## Replay
 
-Use Python 3.12 and Git with the [pinned upstream archive](https://codeload.github.com/pytest-dev/pyfakefs/tar.gz/50579559c7957f5350a5d2408e2827b355e1017c). Pass an existing copy to the command below. It verifies the archive digest, applies each patch combination in a temporary directory, executes 51 consumer observations per program and recomputes the acceptance decision. The release-grade column was measured separately using the [original fixture's grading procedure](../README.md).
+Use Node 22.16+, Python 3.12 and Git with the [pinned upstream archive](https://codeload.github.com/pytest-dev/pyfakefs/tar.gz/50579559c7957f5350a5d2408e2827b355e1017c). Pass an existing copy to the command below. It verifies the archive digest, applies each patch combination in a temporary directory, executes 51 consumer observations per program and recomputes the acceptance decision. The release-grade column was measured separately using the [original fixture's grading procedure](../README.md).
 
 ```sh
 python3 -B replay.py /path/to/pyfakefs-source.tar.gz
 ```
+
+The replay also applies the original edit spans and compares both native pair-order policies over all six roster permutations at limits of four and six checks. The verifier looks up executed probe results by the complete materialized program digest. An unmeasured program fails the replay.

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import { anchoredSources } from '../scripts/fusion-anchored-edits.mjs';
 import { runEditUnionWorkflow } from '../scripts/fusion-edit-union-workflow.mjs';
@@ -337,4 +338,12 @@ test('named outcomes verify the cheapest passing base and every donor edit', asy
   assert.equal(result.baseId, 'base');
   assert.deepEqual(result.contributors, ['base']);
   assert.equal(result.decisions[0].status, 'rejected');
+});
+
+test('a verifier in another realm can return named outcomes', async () => {
+  const result = await runEditUnionWorkflow(candidatePanel({ a: small, b: [large[0]] }, {
+    candidatePairOrder: 'public-coverage',
+    verify: () => runInNewContext('({ roundTrip: true })'),
+  }));
+  assert.ok(result.files);
 });
