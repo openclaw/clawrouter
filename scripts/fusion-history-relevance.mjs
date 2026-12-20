@@ -1,4 +1,4 @@
-function* sourceTerms(text) {
+export function* sourceTerms(text) {
   const runs = text.normalize('NFC').toLowerCase().matchAll(/\p{Script=Han}+|(?:(?!\p{Script=Han})[\p{L}\p{M}\p{N}])+/gu);
   for (const [run] of runs) {
     if (!/^\p{Script=Han}/u.test(run)) {

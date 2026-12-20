@@ -1,11 +1,7 @@
-import { rankHistoryExamples } from './fusion-history-relevance.mjs';
+import { rankHistoryExamples, sourceTerms } from './fusion-history-relevance.mjs';
 
 function normalize(text) {
   return text.normalize('NFC').toLowerCase().replace(/\s+/gu, ' ').trim();
-}
-
-function words(text) {
-  return normalize(text).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 }
 
 function validateExample(example) {
@@ -18,7 +14,7 @@ export function createExampleRetriever(examples) {
   if (!Array.isArray(examples)) throw new TypeError('Provide an array of bilingual examples.');
   const entries = [];
   const seen = new Set();
-  const documentFrequency = new Map();
+  const postings = new Map();
   let totalLength = 0;
   for (const example of examples) {
     validateExample(example);
@@ -26,36 +22,37 @@ export function createExampleRetriever(examples) {
     const key = JSON.stringify([normalize(source), normalize(target)]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const tokens = words(source);
+    const tokens = [...sourceTerms(source)];
     const frequencies = new Map();
     for (const term of tokens) frequencies.set(term, (frequencies.get(term) ?? 0) + 1);
-    for (const term of frequencies.keys()) documentFrequency.set(term, (documentFrequency.get(term) ?? 0) + 1);
-    entries.push({ example: { source, target }, frequencies, length: tokens.length });
+    for (const [term, frequency] of frequencies) {
+      if (!postings.has(term)) postings.set(term, []);
+      postings.get(term).push({ index: entries.length, frequency });
+    }
+    entries.push({ example: { source, target }, length: tokens.length });
     totalLength += tokens.length;
   }
-  const averageLength = totalLength / entries.length;
+  const averageLength = totalLength ? totalLength / entries.length : 1;
+  const lengthPenalties = entries.map(entry => 1.2 * (0.25 + 0.75 * entry.length / averageLength));
   return function retrieve(source, maxExamples = 2, maxUnits = Infinity) {
     if (typeof source !== 'string') throw new TypeError('Provide source text to retrieve examples.');
     if (!Number.isSafeInteger(maxExamples) || maxExamples < 0) throw new RangeError('maxExamples must be a nonnegative integer.');
     if (maxExamples === 0 || maxUnits === 0 || totalLength === 0) return [];
-    const query = new Set(words(source));
-    const matches = [];
-    for (const [index, entry] of entries.entries()) {
-      let score = 0;
-      const lengthPenalty = 1.2 * (0.25 + 0.75 * entry.length / averageLength);
-      for (const term of query) {
-        const frequency = entry.frequencies.get(term);
-        if (!frequency) continue;
-        const df = documentFrequency.get(term);
-        const idf = Math.log1p((entries.length - df + 0.5) / (df + 0.5));
-        score += idf * frequency * 2.2 / (frequency + lengthPenalty);
+    const scores = new Map();
+    for (const term of new Set(sourceTerms(source))) {
+      const matches = postings.get(term);
+      if (!matches) continue;
+      const df = matches.length;
+      const idf = Math.log1p((entries.length - df + 0.5) / (df + 0.5));
+      for (const { index, frequency } of matches) {
+        const weight = idf * frequency * 2.2 / (frequency + lengthPenalties[index]);
+        scores.set(index, (scores.get(index) ?? 0) + weight);
       }
-      if (score > 0) matches.push({ index, score });
     }
-    matches.sort((a, b) => b.score - a.score || a.index - b.index);
+    const matches = [...scores.keys()].sort((a, b) => scores.get(b) - scores.get(a) || a - b);
     const selected = [];
     let remaining = maxUnits;
-    for (const { index } of matches) {
+    for (const index of matches) {
       const example = entries[index].example;
       const units = example.source.length + example.target.length;
       if (units > remaining) continue;
