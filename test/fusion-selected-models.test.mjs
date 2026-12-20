@@ -9,11 +9,12 @@ const expected = {
   panel: [models.cheap, models.strong, models.critic], cascade: [models.cheap, models.strong],
   planned: [models.cheap, models.critic], critique: [models.strong, models.critic],
   handoff: [models.strong, models.critic], 'candidate-ensemble': [models.strong, models.critic],
+  'candidate-ensemble-source': [models.strong, models.critic],
 };
 test('selected strategy admission includes all executors, advisers and fallbacks', () => {
   for (const [strategy, ids] of Object.entries(expected)) {
     assert.deepEqual(experimentModels([strategy]), ids);
-    if (strategy !== 'candidate-ensemble') {
+    if (!strategy.startsWith('candidate-ensemble')) {
       for (const turn of [0, 1, 2, 10]) for (const forced of [false, true]) {
         assert.ok(ids.includes(executorModel(strategy, turn, forced)));
       }

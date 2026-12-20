@@ -47,7 +47,7 @@ test('both contract executors isolate source handoff and independently check the
         return { valid: true, passed, assertionFailed: !passed, feedback: passed ? '' : 'required value not returned' };
       },
     } });
-    const { runAgent } = await import(new URL('fusion-agent-benchmark.mjs', scripts));
+    const { runAgent, agentFailureTrace } = await import(new URL('fusion-agent-benchmark.mjs', scripts));
     const { runContractAgent, runSingleDraft } = await import(new URL('fusion-contract-agent.mjs', scripts));
     const { models } = await import(new URL('fusion-benchmark-accounting.mjs', scripts));
     for (const agent of [runAgent, runSingleDraft]) for (const handoffCandidate of [false, true]) {
@@ -89,6 +89,41 @@ test('both contract executors isolate source handoff and independently check the
       assert.deepEqual(checks.map(check => check.content), [original, original.replace('0', '1'), original.replace('0', '2')]);
       assert.equal(new Set(checks.map(check => check.box)).size, 3);
       assert.equal(boxes[0].files.get(path), original);
+    }
+    const { runCandidateEnsemble } = await import(new URL('fusion-candidate-ensemble.mjs', scripts));
+    for (const completeCandidateSource of [false, true]) {
+      boxes = []; checks = [];
+      const pair = [1, 2].map(value => [{path, content: original.replace('0', String(value))}]);
+      let phase = 0, calls = 0;
+      const invoke = async (_id, model, body) => {
+        calls++;
+        assert.equal(model, models.critic);
+        const prompt = body.messages[1].content;
+        assert.ok(prompt.includes('MUST use compare'));
+        if (completeCandidateSource) {
+          const payload = JSON.parse(prompt.slice(prompt.lastIndexOf('\n') + 1));
+          assert.deepEqual([payload.candidate1, payload.candidate2], pair);
+        } else assert.match(prompt, /Bounded change summaries/);
+        const action = { action: 'candidate', query: '2', paths: [], edits: [], memory: '' };
+        return { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(action) } }] };
+      };
+      const result = await runCandidateEnsemble(task, 'offline-fixture', 'ensemble-handoff',
+        { maxTurns: 3, outputTokens: 256, deadlineMs: 10000 }, invoke, {}, async (...args) => {
+          if (phase === 2) return runAgent(...args);
+          return { files: pair[phase++], actions: [], turns: 1, invalidActions: 0, adviserFailures: 0, toolMs: 0 };
+        }, { completeCandidateSource });
+      assert.equal(calls, 1);
+      assert.equal(result.candidateHandoffMode, completeCandidateSource ? 'complete-source' : undefined);
+      assert.deepEqual(result.files, pair[1]);
+      if (completeCandidateSource) {
+        const interrupted = new Error('unknown_cost');
+        await assert.rejects(runAgent(task, 'offline-fixture', 'claude', 'interrupted',
+          {maxTurns: 1, outputTokens: 256, deadlineMs: 10000}, async () => { throw interrupted; }, {},
+          {candidates: pair, completeCandidateSource}), error => error === interrupted);
+        const trace = agentFailureTrace(interrupted);
+        assert.equal(trace.candidateHandoffMode, 'complete-source');
+        assert.ok(!JSON.stringify(trace).includes('export const value'));
+      }
     }
   };
   const result = spawnSync(process.execPath, ['--experimental-test-module-mocks', '--input-type=module', '--eval',

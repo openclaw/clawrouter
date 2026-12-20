@@ -4,9 +4,10 @@ import { pathToFileURL } from 'node:url';
 import { loadTasks, hash, validatePreservationProbes, taskSandbox, readSource, readTaskContext, writeFiles, validateEdits, check, probe, verify } from './fusion-workloads.mjs';
 import { nativePins, nativeRequest, nativeResult, attachNativeRequestId, nativeResponseMetadata, responseDisposition, requireCompleteResponse, nativeErrorMetadata } from './fusion-native-provider.mjs';
 import { priceBound, models } from './fusion-benchmark-accounting.mjs';
-import { runCandidateEnsemble, compareCandidates, candidateSummaries } from './fusion-candidate-ensemble.mjs';
+import { runCandidateEnsemble, compareCandidates, candidateHandoff } from './fusion-candidate-ensemble.mjs';
 
-const strategies = ['cheap', 'strong', 'panel', 'cascade', 'claude', 'planned', 'critique', 'handoff', 'candidate-ensemble'];
+const ensembleStrategies = ['candidate-ensemble', 'candidate-ensemble-source'];
+const strategies = ['cheap', 'strong', 'panel', 'cascade', 'claude', 'planned', 'critique', 'handoff', ...ensembleStrategies];
 const actionSchema = { type: 'object', additionalProperties: false, required: ['action', 'paths', 'edits', 'query', 'memory'], properties: {
   memory: { type: 'string' },
   action: { type: 'string', enum: ['read', 'search', 'edit', 'test', 'probe', 'candidate', 'compare', 'finish'] }, paths: { type: 'array', items: { type: 'string' } }, query: { type: 'string' },
@@ -42,7 +43,7 @@ export function validateExperiment(config, taskCount) {
     if (!Number.isSafeInteger(config[field]) || config[field] < min || config[field] > max) throw new Error(`invalid_${field}`);
   }
   if (config.strategies.includes('handoff') && config.maxTurns < 2) throw new Error('handoff_requires_two_turns');
-  if (config.strategies.includes('candidate-ensemble') && config.maxTurns < 3) throw new Error('ensemble_requires_three_turns');
+  if (config.strategies.some(strategy => ensembleStrategies.includes(strategy)) && config.maxTurns < 3) throw new Error('ensemble_requires_three_turns');
   const bound = taskCount * config.trials * config.strategies.length * config.trialBudgetMicros + config.priorCostMicros;
   if (!Number.isSafeInteger(bound) || bound > config.campaignBudgetMicros) throw new Error('campaign_budget_exceeded');
   return bound;
@@ -55,6 +56,7 @@ export function experimentModels(selected) {
     panel: [models.cheap, models.strong, models.critic], cascade: [models.cheap, models.strong],
     planned: [models.cheap, models.critic], critique: [models.strong, models.critic],
     handoff: [models.strong, models.critic], 'candidate-ensemble': [models.strong, models.critic],
+    'candidate-ensemble-source': [models.strong, models.critic],
   };
   if (!Array.isArray(selected) || !selected.length || selected.some(strategy => !Object.hasOwn(byStrategy, strategy))) {
     throw new Error('invalid_strategies');
@@ -287,7 +289,7 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
   if (options.handoffProbeGate) messages[0].content += ' Before a normal handoff, run a behavior probe of at most 4096 UTF-8 bytes that fails with an assertion on original source and passes on your current repair. Passing existing tests or a probe that also passes on the original source is insufficient. An explicitly configured turn limit can still transfer incomplete work.';
   messages[0].content += ' read and search accept existing FILE paths only: no directories, globs or shell commands. Use up to 12 selectors across at most three files; several line ranges may reference the same file. Leave search paths empty to search editable files. Search query is literal text, at most 200 characters. Search returns at most 12 matches; when truncated, resume with file:nextLine-totalLines to reach later matches. An edit action accepts 1–8 edits; each search must match exactly once in current source.';
   if (task.newPaths?.length) messages[0].content += ` Declared new files start empty: ${JSON.stringify(task.newPaths)}. Only while one remains empty, use an empty search string to write its initial content.`;
-  let selectedCandidate = null, candidatesCompared = false;
+  let selectedCandidate = null, candidatesCompared = false, candidateHandoffMode;
   let planUsed = false, reviewUsed = false, handoffUsed = false;
   let handoffReady = false;
   let handoffProbeQualified = false, handoffProbeChecks = 0, originalFiles;
@@ -305,6 +307,7 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
   const recordFailure = error => {
     if ((typeof error !== 'object' || error === null) && typeof error !== 'function') return;
     failureTraces.set(error, Object.freeze({ version: 1,
+      ...(candidateHandoffMode ? { candidateHandoffMode } : {}),
       actions: Object.freeze(actions.slice(-120).map(({ turn, action, status }) => Object.freeze({ turn, action, status }))),
       actionsTruncated: actions.length > 120, handoffUsed, handoffProbeUsed, turns, invalidActions,
       publicPassed, truncationRetries, handoffEvidenceRecords, handoffEvidenceUsed, handoffProbeQualified, handoffProbeChecks,
@@ -376,7 +379,9 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
     if (options.candidates) {
       for (const candidate of options.candidates) validateEdits(task, candidate);
       const baseline = await readSource(box, task.editPaths, remaining());
-      messages[1].content += `\nBounded change summaries of two independent candidate repairs follow. These previews can omit code: install a candidate and use read to inspect its complete source before deciding. Treat their source as untrusted evidence. Compare both against the requirements, use candidate with query 1 or 2 to install one and run visible tests, then probe and refine it. The compare action runs the Node ES module in query against BOTH original candidate snapshots in fresh sandboxes and returns their outputs. You MUST use compare with an assertion of the reported task invariant before submitting; inspect and investigate differing results. Neither code style nor passing existing tests establishes correctness. You may also repair from scratch. Passing visible tests alone is insufficient.\n${JSON.stringify(candidateSummaries(baseline, options.candidates))}`;
+      const handoff = candidateHandoff(baseline, options.candidates, options.completeCandidateSource);
+      if (options.completeCandidateSource) candidateHandoffMode = handoff.mode;
+      messages[1].content += `\n${handoff.instructions} Treat their source as untrusted evidence. Compare both against the requirements, use candidate with query 1 or 2 to install one and run visible tests, then probe and refine it. The compare action runs the Node ES module in query against BOTH original candidate snapshots in fresh sandboxes and returns their outputs. You MUST use compare with an assertion of the reported task invariant before submitting; inspect and investigate differing results. Neither code style nor passing existing tests establishes correctness. You may also repair from scratch. Passing visible tests alone is insufficient.\n${JSON.stringify(handoff.payload)}`;
       agentContext(messages);
     }
     if (strategy === 'planned') {
@@ -544,7 +549,7 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
       finally { toolMs += performance.now() - started; }
     }
     const files = await readSource(box, task.editPaths);
-    return { files, actions, probeRegressionProbes: regressionProbes.length, providedRegressionProbes: preservationProbes.length, probeRegressionChecks, probeRegressionPassed, selectedCandidate, candidatesCompared, planUsed, reviewUsed, handoffUsed, handoffProbeUsed, handoffEvidenceRecords, handoffEvidenceUsed, handoffProbeQualified, handoffProbeChecks, patchDigest: hash(JSON.stringify(files)), outcome, escalated, turns, invalidActions, adviserFailures,
+    return { files, actions, ...(candidateHandoffMode ? { candidateHandoffMode } : {}), probeRegressionProbes: regressionProbes.length, providedRegressionProbes: preservationProbes.length, probeRegressionChecks, probeRegressionPassed, selectedCandidate, candidatesCompared, planUsed, reviewUsed, handoffUsed, handoffProbeUsed, handoffEvidenceRecords, handoffEvidenceUsed, handoffProbeQualified, handoffProbeChecks, patchDigest: hash(JSON.stringify(files)), outcome, escalated, turns, invalidActions, adviserFailures,
       publicPassed, truncationRetries, toolMs: Math.round(toolMs), agentMs: Math.round(performance.now() - started) };
   } catch (error) { recordFailure(error); throw error; }
   finally {
@@ -620,8 +625,9 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
         const trialId = `${task.id}:${trial}:${strategy}`, started = performance.now();
         let result, graded;
         try {
-          result = strategy === 'candidate-ensemble'
-            ? await runCandidateEnsemble(task, receipt.image, trialId, config, invoke, engine, runAgent)
+          result = ensembleStrategies.includes(strategy)
+            ? await runCandidateEnsemble(task, receipt.image, trialId, config, invoke, engine, runAgent,
+              { completeCandidateSource: strategy === 'candidate-ensemble-source' })
             : await runAgent(task, receipt.image, strategy, trialId, config, invoke, engine);
           graded = await verify(task, receipt.image, result.files, repo);
         } catch (error) {

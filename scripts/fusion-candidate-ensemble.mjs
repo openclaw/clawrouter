@@ -1,7 +1,14 @@
+import { compactCandidateContext } from './fusion-candidate-context.mjs';
 import { taskSandbox, validateEdits, writeFiles, probe, hash, command } from './fusion-workloads.mjs';
 
+function checkCompleteSource(value) {
+  if (typeof value !== 'boolean') throw new Error('invalid_complete_candidate_source');
+}
+
 // Candidate source stays in memory; every phase charges the same trial ledger.
-export async function runCandidateEnsemble(task, image, trialId, config, invoke, engine, runAgent) {
+export async function runCandidateEnsemble(task, image, trialId, config, invoke, engine, runAgent,
+  { completeCandidateSource = false } = {}) {
+  checkCompleteSource(completeCandidateSource);
   const started = performance.now();
   const signal = AbortSignal.timeout(config.deadlineMs);
   const workerTurns = Math.floor(config.maxTurns / 3);
@@ -17,7 +24,7 @@ export async function runCandidateEnsemble(task, image, trialId, config, invoke,
   const used = results.reduce((sum, result) => sum + result.turns, 0);
   const final = await runAgent(task, image, 'claude', trialId,
     { ...config, maxTurns: config.maxTurns - used, deadlineMs: remaining() }, invoke, engine,
-    { signal, candidates: results.map(result => result.files) });
+    { signal, candidates: results.map(result => result.files), completeCandidateSource });
   return { ...final, turns: used + final.turns,
     actions: [...results.flatMap((result, candidate) => result.actions.map(action => ({ ...action, phase: `candidate-${candidate + 1}` }))),
       ...final.actions.map(action => ({ ...action, phase: 'synthesis' }))],
@@ -62,7 +69,8 @@ export async function compareCandidates(task, image, candidates, script, timeout
   return results;
 }
 
-// Previews guide inspection; they are not patches and can omit changed source.
+const candidateContextBytes = 24000;
+
 export function candidateSummaries(baseline, candidates) {
   const originals = new Map(baseline.map(file => [file.path, file.content]));
   const count = candidates.reduce((sum, files) => sum + files.length, 0);
@@ -86,8 +94,28 @@ export function candidateSummaries(baseline, candidates) {
     return { ...metadata, changeStartLine: before.slice(0, start).split('\n').length,
       before: preview(before.slice(contextStart, endBefore + 120)), after: preview(after.slice(contextStart, endAfter + 120)) };
   }) }));
-  if (Buffer.byteLength(JSON.stringify(summaries)) > 24000) summaries = summaries.map(summary => ({ ...summary,
+  if (Buffer.byteLength(JSON.stringify(summaries)) > candidateContextBytes) summaries = summaries.map(summary => ({ ...summary,
     files: summary.files.map(({ before, after, ...metadata }) => ({ ...metadata, previewOmitted: true })) }));
-  if (Buffer.byteLength(JSON.stringify(summaries)) > 24000) throw new Error('candidate_summary_too_large');
+  if (Buffer.byteLength(JSON.stringify(summaries)) > candidateContextBytes) throw new Error('candidate_summary_too_large');
   return summaries;
+}
+
+export function candidateHandoff(baseline, candidates, completeSource = false) {
+  checkCompleteSource(completeSource);
+  if (completeSource && candidates.length === 2) {
+    const paths = new Set(baseline.map(file => file.path));
+    const complete = candidates.every(files => files.length === paths.size
+      && new Set(files.map(file => file.path)).size === paths.size && files.every(file => paths.has(file.path)));
+    if (complete) {
+      const [candidate1, second] = candidates.map(files => files.map(({ path, content }) => ({ path, content })));
+      if (Buffer.byteLength(JSON.stringify(candidate1)) <= candidateContextBytes) {
+        const payload = { candidate1, candidate2: compactCandidateContext(candidate1, second) };
+        if (Buffer.byteLength(JSON.stringify(payload)) <= candidateContextBytes) {
+          return { mode: 'complete-source', payload, instructions: 'The two candidate repairs follow. Candidate 1 includes every editable file. Candidate 2 is either a full file list or exact edits to candidate 1. For each edit, replace search at offsetUtf16 in its original file with replace. Other content is identical.' };
+        }
+      }
+    }
+  }
+  return { mode: completeSource ? 'summary-fallback' : 'summary', payload: candidateSummaries(baseline, candidates),
+    instructions: 'Bounded change summaries of two independent candidate repairs follow. These previews can omit code: install a candidate and use read to inspect its complete source before deciding.' };
 }
