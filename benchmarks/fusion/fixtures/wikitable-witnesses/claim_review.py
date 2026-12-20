@@ -69,6 +69,14 @@ def cell_evidence(context, selection):
     return result
 
 
+def all_column_evidence(context):
+    columns = []
+    for col in range(1, len(context["table"][0]) + 1):
+        summary = cell_evidence(context, {"rows": [], "column": col})
+        columns.append({k: v for k, v in summary.items() if k not in ("data_rows", "selected_rows")})
+    return {"data_rows": len(context["table"]) - 1, "columns": columns}
+
+
 def final_request(context, evidence, model):
     payload = {**source_message(context), "audit": evidence}
     return call_body(model, "Decide if the table supports the claim. The audit highlights source rows and "
@@ -106,10 +114,12 @@ def verdict(value, *, scout=False):
     return vote if vote in ("true", "false") else None
 
 
-def review(context, scout, reader, send=invoke):
+def review(context, scout, reader, send=invoke, *, all_columns=False):
     if scout is None:
-        final = parsed(send(final_request(context, None, reader)), reader)
-        return {"first": None, "audit": None, "final": verdict(final)}
+        source_message(context)
+        audit = all_column_evidence(context) if all_columns else None
+        final = parsed(send(final_request(context, audit, reader)), reader)
+        return {"first": None, "audit": audit, "final": verdict(final)}
     first = parsed(send(first_request(context, scout)), scout)
     audit = cell_evidence(context, first)
     final = parsed(send(final_request(context, audit, reader)), reader)
@@ -121,6 +131,8 @@ if __name__ == "__main__":
     mode = args.add_mutually_exclusive_group()
     mode.add_argument("--scout", default=QWEN)
     mode.add_argument("--reader-only", action="store_true", help="one call with the full table and a null audit")
+    mode.add_argument("--column-stats", action="store_true", help="one call with statistics for every column")
     args.add_argument("--reader", default=LLAMA)
     opts = args.parse_args()
-    print(compact(review(json.load(sys.stdin), None if opts.reader_only else opts.scout, opts.reader)))
+    scout = None if opts.reader_only or opts.column_stats else opts.scout
+    print(compact(review(json.load(sys.stdin), scout, opts.reader, all_columns=opts.column_stats)))

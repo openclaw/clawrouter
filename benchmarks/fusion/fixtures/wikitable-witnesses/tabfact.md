@@ -10,7 +10,7 @@ printf '%s\n' '{"title":"Scores","question":"Two players tied on points.","table
   python3 -B claim_review.py --scout qwen3-coder-next:q4_K_M --reader llama3.3:70b-instruct-q4_K_M
 ```
 
-Pass `--reader-only` to run the same final reader once with the original table and a null audit.
+Pass `--reader-only` to run the same final reader once with the original table and a null audit. Pass `--column-stats` for one call with statistics from every column.
 
 The response includes the scout verdict, computed audit and final verdict. A malformed or unfinished selection yields a null audit, and the final reader still receives the whole table. A malformed or unfinished verdict yields null. A transport or model identity error fails the request. The caller bounds each rendered input to 7,600 UTF-8 bytes for an 8K context window.
 
@@ -18,11 +18,11 @@ The response includes the scout verdict, computed audit and final verdict. A mal
 
 The [TabFact release](https://github.com/wenhuchen/Table-Fact-Checking/tree/2ab782ba42b5808076ac91fec846473aa5315a79) includes human positive/negative contrast pairs. We selected 24 distinct sports and entertainment pages from its test split using a frozen hash over unordered claim texts and the table ID. Selection requires a page title matching the topic screen, a rectangular table with 2–27 data rows, 2–12 columns, serialized length at most 3,800 characters, and claims of at most 240 characters. Each model sees one claim at a time, the page title and the original table. No contrast partner, condition label or expected answer enters the model input.
 
-Llama 3.3 70B (dense) and Qwen3-Coder-Next (79.7B total, approximately 3B active) each selected evidence and independently returned a verdict on all 48 claims. Llama then answered with its own evidence, with Qwen's evidence or with an empty audit. Both evidence conditions use identical final instructions and anonymous source content. A request with the exact same model and complete body is run once and charged at full native token and time cost to each policy that uses it. Invalid verdicts score as incorrect. The primary test counts pages for which both claims are correct and evaluates the discordant page counts using a two-sided exact sign test.
+Llama 3.3 70B (dense) and Qwen3-Coder-Next (79.7B total, approximately 3B active) each selected evidence and independently returned a verdict on all 48 claims. Llama then answered with its own evidence, with Qwen's evidence with an empty audit, or with statistics for all columns. The last control was added before opening the labels after reviewing [TableRouter](https://arxiv.org/abs/2611.32006). Both evidence conditions use identical final instructions and anonymous source content. A request with the exact same model and complete body is run once and charged at full native token and time cost to each policy that uses it. Invalid verdicts score as incorrect. The primary test counts pages for which both claims are correct and evaluates the discordant page counts using a two-sided exact sign test.
 
 ## Reproduce
 
-Run these commands in this fixture directory. Source JSON and table files are fetched individually from the pinned dataset on the first sample or label pass. Use an empty private cache directory for a fresh run. The label pass checks the frozen case digest and replays all five stage receipts offline before consulting the collected source labels. Inference requires the two pinned model builds. Source downloads and live prediction use POSIX file locks. The default prediction command replays existing native receipts offline; `--run-local` enables new calls for missing requests.
+Run these commands in this fixture directory. Source JSON and table files are fetched individually from the pinned dataset on the first sample or label pass. Use an empty private cache directory for a fresh run. The label pass checks the frozen case digest and replays all six stage receipts offline before consulting the collected source labels. Inference requires the two pinned model builds. Source downloads and live prediction use POSIX file locks. The default prediction command replays existing native receipts offline; `--run-local` enables new calls for missing requests.
 
 ```sh
 python3 -B tabfact_sample.py "$cache" > cases.json

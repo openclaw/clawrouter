@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from claim_review import QWEN, cell_evidence, first_request, final_request, parsed, review, verdict
+from claim_review import QWEN, all_column_evidence, cell_evidence, first_request, final_request, parsed, review, verdict
 from tabfact_bench import MANIFESTS, STAGES, join_labels, native_call, paired, validate_stages
 from table_witness import context_id
 
@@ -21,6 +21,19 @@ class ClaimReviewTests(unittest.TestCase):
         self.assertNotIn("verdict", evidence)
         mixed = {**CONTEXT, "table": [*CONTEXT["table"], ["D", "—"]]}
         self.assertNotIn("sum", cell_evidence(mixed, {"rows": [], "column": 2}))
+
+    def test_column_stats_use_full_source_without_a_scout(self):
+        audit = all_column_evidence(CONTEXT)
+        self.assertEqual(audit["data_rows"], 3)
+        self.assertEqual(audit["columns"][0]["distinct_nonempty_literals"], 3)
+        self.assertNotIn("sum", audit["columns"][0])
+        self.assertEqual(audit["columns"][1]["max"], {"value": 25, "row_ids": [1, 2]})
+        self.assertNotIn("selected_rows", audit["columns"][1])
+        def send(body):
+            self.assertEqual(body, final_request(CONTEXT, audit, "reader"))
+            return {"model": "reader", "done": True, "done_reason": "stop",
+                    "message": {"role": "assistant", "content": '{"verdict":"true"}'}}
+        self.assertEqual(review(CONTEXT, None, "reader", send, all_columns=True)["final"], "true")
 
     def test_invalid_coordinates_and_incomplete_generations(self):
         for rows, col in [([0], 1), ([1, 1], 1), ([True], 1), ([1], True), ([4], 1), ([1], 0)]:

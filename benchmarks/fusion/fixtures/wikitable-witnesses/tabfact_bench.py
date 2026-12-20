@@ -8,12 +8,12 @@ from pathlib import Path
 import time
 from urllib.request import urlopen
 
-from claim_review import LLAMA, QWEN, cell_evidence, compact, final_request, first_request, invoke, parsed, verdict
+from claim_review import LLAMA, QWEN, all_column_evidence, cell_evidence, compact, final_request, first_request, invoke, parsed, verdict
 from table_witness import context_id
 from tabfact_sample import CASES_SHA256, cache_writer, digest, source
 
-STAGES = ("qwen", "llama", "bare", "qwen_review", "llama_review")
-POLICIES = {"qwen": ["qwen"], "llama": ["llama"], "bare": ["bare"],
+STAGES = ("qwen", "llama", "bare", "column_stats", "qwen_review", "llama_review")
+POLICIES = {"qwen": ["qwen"], "llama": ["llama"], "bare": ["bare"], "column_stats": ["column_stats"],
             "qwen_review": ["qwen", "qwen_review"], "llama_review": ["llama", "llama_review"]}
 
 
@@ -69,9 +69,10 @@ def collect(cases, cache, allow_inference):
             audits[c["id"], name] = cell_evidence(c["context"], value)
     for c in cases:
         order = ["qwen", "llama"] if int(c["id"], 16) % 2 else ["llama", "qwen"]
-        for arm in [*order, "bare"]:
-            name = arm + "_review" if arm != "bare" else arm
-            _, rec = native_call(final_request(c["context"], audits.get((c["id"], arm)), LLAMA), cache, allow_inference)
+        views = [(arm + "_review", audits[c["id"], arm]) for arm in order]
+        views.extend([("bare", None), ("column_stats", all_column_evidence(c["context"]))])
+        for name, evidence in views:
+            _, rec = native_call(final_request(c["context"], evidence, LLAMA), cache, allow_inference)
             rows[c["id"]]["stages"][name] = rec
     return list(rows.values())
 
@@ -161,7 +162,7 @@ def scores(rows):
 def join_labels(cases, predictions, sources, receipts):
     validate_stages(predictions)
     if predictions != predict(cases, receipts, allow_inference=False):
-        raise ValueError("predictions do not match the five native stages on the frozen cases")
+        raise ValueError("predictions do not match the native stages on the frozen cases")
     gold = label_cases(cases, sources)
     return [{**row, "gold": gold[row["id"]]} for row in predictions]
 
