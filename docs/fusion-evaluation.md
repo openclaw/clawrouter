@@ -192,3 +192,7 @@ Each saved selection and grade includes `modeOrder` and `sourceOccurrence`.
 These fields describe cyclic order only: they do not establish independent
 samples, randomized execution, cold caches, or comparable provider load. All
 selections still precede full grading.
+
+The [Mini Crosswords replay](../benchmarks/fusion/fixtures/mini-crossword-crossings/README.md)
+compares mixed and single-model pools using the same four clue-generation
+calls and an answer-independent crossing check.
