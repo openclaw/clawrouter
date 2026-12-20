@@ -1,0 +1,52 @@
+# Pick a translation system after reviewing the opening
+
+On 2,338 later segments, a router using human scores for two opening translations averaged **82.27** on the organizers’ 0–100 human quality scale. Choosing by language direction alone averaged **81.76**. The paired difference was **+0.51** points (95% source-document bootstrap interval −0.33 to +1.45). The strongest fixed system, Gemini 3.1 Pro, scored **80.85**. The trial supports keeping direction routing as the default for these model versions. A customer who already reviews a sample can try the opening policy.
+
+The policy retrieves the two systems with the highest expected quality for this direction on development documents. The editor scores each opening translation from 0 to 100. Add each opening score to its development expectation and choose the higher sum for the rest of the document. Ties preserve the development ranking. The caller can request the pair first. It returns a system label and makes no model request.
+
+```sh
+python3 prefix_choice.py eng_Latn---deu_Latn
+python3 prefix_choice.py eng_Latn---deu_Latn --scores '{"GPT 5.5":55,"Gemini 3.1 Pro":85}'
+```
+
+The example selects Gemini. An unseen direction uses global development estimates. System labels refer to the WMT submissions. A serving integration must map them to provider model IDs.
+
+## What early feedback predicts
+
+We froze the decision rule before comparing opening ratings with later scores. The original evaluation had already reported aggregate results on this human corpus. Development used 1,921 fully rated segments. Held-out evaluation required all four systems rated at index zero and on at least one later segment. The test contains 337 document–direction pairs, representing 107 source documents and 23 directions. Every decision uses only the opening, and quality excludes that opening for every method. The outcome measures the quality of later archived translations. The original systems each translated the **whole document** in a request. The archive measures neither live streaming nor the spend or latency of generating just a sample. [Organizer descriptions](https://github.com/wmt-conference/wmt26-general-mt/blob/63aa5d24311a7e7e3e8173528f3771c7e8b4be78/wmt26_participants.jsonl)
+
+| Policy | Later human score ↑ | Mean major spans ↓ | Groups switched vs direction |
+| --- | ---: | ---: | ---: |
+| Gemini 3.1 Pro | 80.85 | .337 | 35 |
+| GPT 5.5 | 78.78 | .322 | 302 |
+| DeepSeek V4 Pro with reasoning | 73.19 | .528 | 337 |
+| GPT OSS 120B | 56.85 | 1.067 | 337 |
+| Direction alone | 81.76 | .280 | 0 |
+| Switch if the incumbent opening has a major span | 81.29 | .307 | 76 |
+| Review two openings | 82.27 | .263 | 89 |
+| Review all four openings | 82.37 | .266 | 124 |
+| Use two opening ratings from a different document in the same direction | 81.05 | .284 | 89 |
+
+The primary policy removed a major-error flag on 56 segments and introduced one on 36. Comparing it with the same-direction rotated-opening control gave +1.22 points (95% interval +0.24 to +2.14). Comparing it with fixed Gemini gave +1.42 (+0.32 to +2.78). Each interval resamples the 107 source documents together across all their directions. Extra choices and secondary intervals are descriptive.
+
+The primary choice takes 674 opening scores from 337 pairs. Those scores average **811 historical human assessments**. If an application generates by segment, the protocol would consume 3,012 candidate-segments including the opening, versus 2,675 for direction alone. These are workload units. The release contains no historical API bill for this policy. All 2,338 later segments lost complete two-system coverage when we excluded editors who had rated either opening candidate. The benefit to a second editor remains unmeasured.
+
+## Can an independent model review the opening?
+
+We tested the same two-candidate rule on the release’s source-based GPT-5.6 Sol medium and Terra judgments. The score joins require the same original candidate string displayed to the human and a common source across all four systems. We used only opening model judgments and retained every human-rated suffix in a qualifying group. The two usable judges cover 106 groups, 74 source documents, eight directions and 706 later segments. Both require 212 candidate scores. The archived xHigh run emits a constant placeholder. [Pinned evaluation release and caveats](https://huggingface.co/datasets/wmt/wmt26-mteval-data/blob/99e33155f88540c0c2855b810e42d5f3eab63fe7/README.md)
+
+| Opening policy on the same 706 suffixes | Human score ↑ | Mean major spans ↓ | 95% interval for score gain vs direction |
+| --- | ---: | ---: | --- |
+| Direction | 82.13 | .226 | — |
+| Strongest fixed, Gemini | 82.39 | .212 | −0.13 to +0.80 |
+| Human | 82.45 | .226 | −1.64 to +2.57 |
+| Sol medium | 82.18 | .227 | −1.48 to +1.59 |
+| Terra | 82.24 | .225 | −1.44 to +1.73 |
+
+The automated opening scores provided no clear gain. The earlier direction result and these opening rules can be reproduced separately. Use the pinned human archive and upstream builder in the [release replay instructions](README.md#reproduce-the-human-evaluation). The optional judge replay also needs PyArrow and the ten files in `opening-judge-sources.json` under their original `data/baselines` and `data/pairs` directories. The reader verifies their content digests before use.
+
+```sh
+python3 reviewed_prefix.py annotations.json 07-build_synthetic_references.py --independent-editors
+python3 reviewed_prefix.py annotations.json 07-build_synthetic_references.py --judge-inputs /path/to/wmt26-mteval-data
+python3 -m unittest discover
+```

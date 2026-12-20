@@ -22,7 +22,7 @@ def verify(path, expected):
             raise ValueError("Unexpected release file: " + path.name)
 
 
-def project(annotations, builder):
+def filtered_release(annotations, builder):
     verify(builder, BUILDER_SHA)
     verify(annotations, ANNOTATIONS_SHA)
     official = runpy.run_path(str(builder))
@@ -32,6 +32,10 @@ def project(annotations, builder):
     content = official["apply_resets_and_remove_noncontent"](lines)
     valid, _ = official["remove_non_displayed_annotations"](content)
     filtered, _, _ = official["remove_low_reliability_users"](valid)
+    return official, filtered
+
+
+def project_filtered(official, filtered):
     scores, translations, rejected = official["extract_item_system_evidence"](filtered)
     if any(rejected.values()):
         raise ValueError("Retained rating lacks a displayed translation")
@@ -40,7 +44,8 @@ def project(annotations, builder):
         if model in MODELS:
             key = direction, doc, segment
             items[key][model] = dict(score=score["score"], major=score["major_errors"],
-                                     text=translations[direction, doc, segment, model])
+                                     text=translations[direction, doc, segment, model],
+                                     assessments=int(score["n_annotations"]))
     rows = []
     for (direction, doc, segment), answers in sorted(items.items()):
         group = hashlib.sha256(("wmt26-fusion-v1/" + doc).encode()).hexdigest()
@@ -48,18 +53,28 @@ def project(annotations, builder):
     return rows
 
 
-def fit(dev):
+def project(annotations, builder):
+    return project_filtered(*filtered_release(annotations, builder))
+
+
+def fit_priors(dev):
     global_means = {m: mean(row["answers"][m]["score"] for row in dev) for m in MODELS}
     rank = sorted(MODELS, key=lambda m: -global_means[m])
     groups = defaultdict(list)
     for row in dev:
         groups[row["direction"]].append(row["answers"])
-    overrides = {}
+    priors = {}
     for direction, answers in sorted(groups.items()):
-        def shrunk_score(model):
-            total = sum(a[model]["score"] for a in answers)
-            return (total + 30 * global_means[model]) / (len(answers) + 30)
-        winner = max(rank, key=shrunk_score)
+        priors[direction] = {m: (sum(a[m]["score"] for a in answers) + 30 * global_means[m]) /
+                             (len(answers) + 30) for m in rank}
+    return rank, global_means, priors
+
+
+def fit(dev):
+    rank, _, priors = fit_priors(dev)
+    overrides = {}
+    for direction, scores in priors.items():
+        winner = max(rank, key=scores.get)
         if winner != rank[0]:
             overrides[direction] = winner
     return rank, {"defaultModel": rank[0], "domains": overrides}

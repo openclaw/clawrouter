@@ -52,3 +52,5 @@ python3 -m unittest test_replay
 ```
 
 Of 12,504 segments with at least one of the four systems rated, 5,244 had all four. A stable hash places the whole domain/document identifier, across all its segments and directions, into one split. There were 1,921 development segments and 3,323 held-out segments across 276 held-out document identifiers and 23 language directions. The replay verifies the fitted table against the bundled policy. It needs no model calls, source prompts or human ratings at route time.
+
+[Select a system after reviewing the opening](reviewed-prefix.md) compares human and frontier-model feedback with this direction table on later segments.

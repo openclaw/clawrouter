@@ -1,0 +1,12 @@
+{
+  "data/baselines/evaluation-gpt56_terra_no_ref-official.parquet": "f14b66e11396777710aedcdc8866c25294463fe0dade1f73285f0c0eaa60eba9",
+  "data/baselines/evaluation-gpt_56_sol_medium_no_ref-official.parquet": "d2912c9a802afe5700c0ec1b6dea6e9b875f23dc2b196e71846763c804ce68b7",
+  "data/pairs/evaluation-ces-deu.parquet": "3ab322311d0045f7f3c5144742ced623aa0685d910ec3568210eedb9c5ad4e30",
+  "data/pairs/evaluation-ces-vie.parquet": "a72ac862eb2757ac6659e322575e9e48dc1a6b81275f7b2b255100c38a1b8511",
+  "data/pairs/evaluation-eng-arz.parquet": "c181a885242597ebd77bc42e13d667ecbaa44e32fc9e18571bf9be3b96d262f6",
+  "data/pairs/evaluation-eng-ekk.parquet": "cdcd884c562220c575059143236f38dc04ea57390c938e0c8d3e09242a6b6f4f",
+  "data/pairs/evaluation-eng-ind.parquet": "3e9fa9adda6473bce321e47124719a7383686649ea859454573d6779af1aa5ef",
+  "data/pairs/evaluation-eng-isl.parquet": "6ee064a54c20017489f0010d0656e49a099ba59f5b62a20016d18891f8fb5fad",
+  "data/pairs/evaluation-eng-sme.parquet": "116455ae327c36c10870d5fe63e3837602e70726ee50de01442954c5672bd2b0",
+  "data/pairs/evaluation-zho-jpn.parquet": "719b91f356f41e29d818df6594707f220b8183f5bb6c9336a20acd3b26f5a54f"
+}
