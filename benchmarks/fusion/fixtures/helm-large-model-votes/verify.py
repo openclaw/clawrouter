@@ -24,9 +24,11 @@ def path_for(directory, r):
     return directory / (r["model"] + "-" + r["task"] + "-" + r["file"])
 
 
-def download(directory):
+def download(directory, records=None):
     directory.mkdir(exist_ok=True, parents=True)
-    for r in sources():
+    if records is None:
+        records = sources()
+    for r in records:
         path = path_for(directory, r)
         if path.exists():
             require(digest(path.read_bytes()) == r["sha256"], "existing source differs: " + path.name)
@@ -48,7 +50,7 @@ def by_id(items, key):
     return indexed
 
 
-def project_run(subject, files):
+def project_run(subject, files, *, distinguish_instances=False):
     instances = by_id(files["instances.json"], "id")
     display = by_id(files["display_predictions.json"], "instance_id")
     stats = by_id(files["per_instance_stats.json"], "instance_id")
@@ -80,6 +82,8 @@ def project_run(subject, files):
         require(not any(token.get("top_logprobs") for token in outputs[0].get("tokens", [])),
                 "alternative token scores now present; review the probability-substudy contract")
         ident = identity(subject, instance["input"]["text"], options)
+        if distinguish_instances:
+            ident = (i, ident)
         require(ident not in aligned, "duplicate question and option sequence")
         aligned[ident] = (gold, answer)
     require(seen_ids == instances.keys() == display.keys() == stats.keys(), "run denominator differs")
