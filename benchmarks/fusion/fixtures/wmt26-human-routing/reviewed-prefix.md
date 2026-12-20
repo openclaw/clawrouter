@@ -29,7 +29,7 @@ We froze the decision rule before comparing opening ratings with later scores. T
 
 The primary policy removed a major-error flag on 56 segments and introduced one on 36. Comparing it with the same-direction rotated-opening control gave +1.22 points (95% interval +0.24 to +2.14). Comparing it with fixed Gemini gave +1.42 (+0.32 to +2.78). Each interval resamples the 107 source documents together across all their directions. Extra choices and secondary intervals are descriptive.
 
-The primary choice takes 674 opening scores from 337 pairs. Those scores average **811 historical human assessments**. If an application generates by segment, the protocol would consume 3,012 candidate-segments including the opening, versus 2,675 for direction alone. These are workload units. The release contains no historical API bill for this policy. All 2,338 later segments lost complete two-system coverage when we excluded editors who had rated either opening candidate. The benefit to a second editor remains unmeasured.
+The primary choice takes 674 opening scores from 337 pairs. Those scores average **811 historical human assessments**. If an application generates by segment, the protocol would consume 3,012 candidate-segments including the opening, versus 2,675 for direction alone. These are workload units. The release contains no historical API bill for this policy. All 2,338 later segments lost complete two-system coverage when we excluded editors who had rated either opening candidate. The follow-up below selects just one opening editor to preserve independent later ratings.
 
 ## Can an independent model review the opening?
 
@@ -72,3 +72,24 @@ Download the three original `mqm_generalMT2024_*.tsv` files from the pinned sour
 ```sh
 python3 mqm_openings.py /path/to/generalMT2024
 ```
+
+## Does the opening choice transfer to another editor?
+
+The primary replay picks one editor who saw the two proposed translations together on the opening screen. On later segments, it uses only scores from other editors who saw both candidates together. Unlike the four-system study above, each included segment only needs the two proposed systems. The two-system opening and a subsequent pair existed in 622 document–direction groups. Of those, 122 had a joint opening screen and 500 had only separate opening screens. Only 7 and 14 groups, respectively, had later segments graded independently. Every independently graded joint-screen group came from a document with multiple eligible opening reviewers.
+
+| Opening condition | Independently graded segments | Groups switched / independently graded groups | Direction score | Reviewed score | 95% paired interval for difference | Major spans, direction → reviewed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Same screen | 16 | 2 / 7 | 91.88 | 91.25 | −2.14 to 0.00 | .188 → .188 |
+| Separate screens only | 128 | 6 / 14 | 84.10 | 85.04 | −5.59 to +9.36 | .508 → .547 |
+
+Across all joint openings the review changed 29/122 choices, and across separate openings it changed 161/500. On the independently graded segments only GPT 5.5 and Gemini 3.1 Pro supplied selected translations. The joint-screen choice changed 5/16 segments. Scored by the opening editor on those same 16 segments, the two routes averaged 79.38 and 70.63. For the 128 separate-screen segments, the respective opening editors gave 81.29 and 87.27. Restricting to four-system coverage at the opening and later segment leaves 12 and 84 independently graded segments. The 95% intervals resample source documents and are descriptive given the seven and fourteen documents. These samples establish neither a reliable independent-review gain nor performance on unreviewed documents.
+
+One hindsight check distinguishes information lost in the opening from information lost by committing to one model for an entire document. On the 16 primary segments, choosing the best candidate per document with access to all later independent scores could have gained 1.88 points over direction. Choosing separately per segment could have gained 3.44. Neither value is a serving result.
+
+Reproduce with the two pinned release files used above:
+
+```sh
+python3 split_editors.py annotations.json 07-build_synthetic_references.py
+```
+
+We select the smallest SHA-256 of the compact UTF-8 JSON array `["wmt26-opening-editor-v1", direction, document, editor]`, preserving non-ASCII characters. For separate screens, insert the candidate name before the editor and exclude both opening editors from all later independent grades. Repeated ratings are averaged within each person before taking an equal-weight mean over people for that candidate. The replay fingerprints choices before scoring the later segments. The organizer's reliability filter applies to the full release and each generator saw the whole source document. The reported scores measure archived translations under those conditions.
