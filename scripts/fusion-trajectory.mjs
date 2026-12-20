@@ -1,7 +1,29 @@
+import { createHash } from 'node:crypto';
+
 // Caller-side bounded tool trajectories. The caller owns model billing,
 // tool isolation and the accuracy of each tool's read/write declaration.
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value)
   && Object.getPrototypeOf(value) === Object.prototype;
+
+export function checkedRepairFilesHash(files) {
+  if (!Array.isArray(files) || !files.length || files.some(file => !plain(file)
+    || Object.keys(file).length !== 2 || typeof file.path !== 'string' || !file.path
+    || typeof file.content !== 'string') || new Set(files.map(file => file.path)).size !== files.length) {
+    throw new Error('invalid_checked_repair_files');
+  }
+  return createHash('sha256').update(JSON.stringify(files.map(({ path, content }) => ({ path, content })))).digest('hex');
+}
+
+function checkedEditHash(history, registry) {
+  const last = history.at(-1);
+  if (last?.action.name !== 'run_tests' || Object.keys(last.action.arguments).length !== 0
+    || last.observation?.passed !== true
+    || typeof last.observation.filesHash !== 'string' || !/^[a-f0-9]{64}$/.test(last.observation.filesHash)) return;
+  if (history.some(step => ['edit_source', 'edit_sources'].includes(step.action.name)
+    && registry.get(step.action.name)?.effect === 'write' && step.observation?.applied === true)) {
+    return last.observation.filesHash;
+  }
+}
 
 function copy(value, limit) {
   const encoded = JSON.stringify(value, (_key, item) => {
@@ -25,7 +47,7 @@ export const runSingleTrajectory = options => runController(options, false);
 async function runController({ task, tools, draft, verify, repair,
   chunkSize = 4, maxModelCalls = 32, maxToolCalls = 32, maxContextBytes = 131072,
   deadlineMs = 120000, signal, finalCheckTool, reviewSnapshot, nextAction, onCheckpoint,
-  reviewAfterCorrection = false, initialFinalAnswer } = {}, reviewDrafts) {
+  reviewAfterCorrection = false, initialFinalAnswer, checkedRepairFiles } = {}, reviewDrafts) {
   for (const [value, max] of [[chunkSize, 16], [maxModelCalls, 128], [maxToolCalls, 128],
     [maxContextBytes, 1048576], [deadlineMs, 600000]]) {
     if (!Number.isSafeInteger(value) || value < 1 || value > max) throw new Error('invalid_trajectory_limit');
@@ -46,6 +68,8 @@ async function runController({ task, tools, draft, verify, repair,
     throw new Error('invalid_trajectory_scheduler');
   }
   if (onCheckpoint !== undefined && typeof onCheckpoint !== 'function') throw new Error('invalid_trajectory_checkpoint');
+  if (checkedRepairFiles !== undefined && (reviewDrafts !== false || finalCheckTool !== 'run_tests'
+    || typeof checkedRepairFiles !== 'function')) throw new Error('invalid_checked_repair_config');
   const registry = new Map();
   for (const tool of tools) {
     if (!plain(tool) || typeof tool.name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(tool.name)
@@ -128,6 +152,19 @@ async function runController({ task, tools, draft, verify, repair,
         if (action.type !== 'tool') throw new Error('invalid_trajectory_scheduled_action');
         await commit([await execute(action)]);
         continue;
+      }
+      if (checkedRepairFiles) {
+        const expected = checkedEditHash(history, registry);
+        if (expected) {
+          const snapshot = await bounded(() => checkedRepairFiles(active));
+          active.throwIfAborted();
+          if (snapshot != null) {
+            const artifact = owned({ files: snapshot });
+            if (checkedRepairFilesHash(artifact.files) === expected) {
+              return { ...finish({ content: JSON.stringify(artifact) }), finishReason: 'checked_repair' };
+            }
+          }
+        }
       }
       const action = checkedAction(await call(draft, context({ segment: [] })));
       if (action.type === 'final') { const result = await checkedFinish(action); if (result) return result; else continue; }

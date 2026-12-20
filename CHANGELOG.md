@@ -14,6 +14,8 @@
 
 - Let Fusion benchmark callers request a second prose answer when the first omits the requested writing system.
 
+- Let opt-in Fusion source-repair benchmarks return the exact files that passed their public check before paying for another model turn.
+
 - Let offline Fusion localization callers assemble a complete catalog from two translations by checking each original key and its placeholders.
 
 - Let offline Fusion localization callers request one checked alternative when a translation changes a named placeholder.
