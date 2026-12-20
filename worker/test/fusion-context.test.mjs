@@ -26,6 +26,19 @@ test("system and developer instructions do not turn media-only messages into tex
   }
 });
 
+test("older conversation text does not qualify a later user turn with no text", () => {
+  const earlier = [{ role: "system", content: "Help with the timetable." },
+    { role: "user", content: "Summarize the April timetable." }, { role: "tool", content: "Weekdays only." },
+    { role: "assistant", content: "April runs on weekdays." }];
+  for (const content of [null, "  ", [{ type: "image_url", image_url: { url: "https://images.example/may.png" } }]]) {
+    const turn = [...earlier, { role: "user", content }];
+    assert.equal(hasFusionText(turn), false);
+    assert.equal(hasFusionText([...turn, { role: "developer", content: "Keep it short." }]), false);
+    assert.equal(hasFusionText([...turn, { role: "tool", content: "Extracted May schedule." }]), true);
+    assert.equal(hasFusionText([...turn, { role: "user", content: "Compare the two months." }]), true);
+  }
+});
+
 test("oversized adviser messages keep task instructions and the source tail", () => {
   const content = "TASK: preserve the public API.\n" + "x".repeat(3000) + "\nEND OF SOURCE";
   const bounded = boundedFusionText(content, 1000);
