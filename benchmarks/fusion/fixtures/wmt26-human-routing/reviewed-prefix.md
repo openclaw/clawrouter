@@ -50,3 +50,25 @@ python3 reviewed_prefix.py annotations.json 07-build_synthetic_references.py --i
 python3 reviewed_prefix.py annotations.json 07-build_synthetic_references.py --judge-inputs /path/to/wmt26-mteval-data
 python3 -m unittest discover
 ```
+
+## A separate GPT and Claude comparison
+
+WMT24 provides professional human error annotations for GPT-4 and Claude 3.5 in English→German, English→Spanish and Japanese→Chinese. We evaluated the two actual submissions with a binary opening signal: did a reviewer mark at least one major or critical target error? A language-direction prior fitted on 633 development pairs and the opening flag each get equal weight. The selected system supplies the later translations in that document. Source issues are excluded. The outcome here is the number of segments with a major/critical target error; no conversion to the WMT26 quality scale is needed. [Pinned Google MQM files](https://github.com/google/wmt-mqm-human-evaluation/tree/29acd6999aaea3586378c9dcb58d8cc4820cede3/generalMT2024)
+
+| Policy | Later segments flagged / 737 ↓ | Major/critical target errors ↓ |
+| --- | ---: | ---: |
+| Fixed GPT-4 | 43 | 55 |
+| Fixed Claude 3.5 | 50 | 74 |
+| Language direction | 41 | 65 |
+| Review both opening translations | 38 | 50 |
+| Rotate opening ratings within language direction | 41 | 65 |
+
+The 92 eligible document–direction groups cover 68 source-document identifiers. Reviewing 184 opening translations changed three document choices and removed five later flags while introducing two. The entire net reduction came from one English→German document. The 95% paired source-document interval for the reduction versus direction was **0.00 to 1.30 percentage points**. Each submitted system/segment has one recorded editor. Requiring different editors from both opening reviewers leaves zero complete later pairs. This second archive also cannot establish transfer to a different editor. Rater aliases are compared only within direction and document.
+
+The 68 named identifiers correspond to 62 parent works after collapsing explicitly numbered literary chunks. The original identifier split puts chunks of six literary works on both sides. A sensitivity analysis drops all 88 suffixes from those works and keeps the fitted decisions fixed. The opening policy flags 34/649 versus 37/649 for the direction route. The replay also reports an interval clustered by parent work on this restricted sample.
+
+Download the three original `mqm_generalMT2024_*.tsv` files from the pinned source and use Python's standard library from this directory. The replay verifies all three original Git blobs before reading annotations.
+
+```sh
+python3 mqm_openings.py /path/to/generalMT2024
+```

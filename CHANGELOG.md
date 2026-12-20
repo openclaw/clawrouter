@@ -4,6 +4,8 @@
 
 - Add a fresh-page replication of the Fusion table evidence benchmark with corroborated labels and balanced reader order.
 
+- Add a held-out GPT-4 and Claude 3.5 comparison for the reviewed-opening translation benchmark.
+
 - Let translation benchmark operators choose a system after reviewing two opening samples and compare that choice with routing by language alone.
 
 - Let Fusion benchmark operators compare which table evidence two models select while keeping the final reader and claim fixed.
