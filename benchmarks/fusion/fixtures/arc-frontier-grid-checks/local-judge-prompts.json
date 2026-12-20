@@ -1,0 +1,59 @@
+{
+  "evidence": {
+    "system": "Judge two proposed answers to a visual pattern puzzle. Each digit is a color and each line is a grid row. Infer the transformation from the training pairs. Check the candidates against that transformation on the test input. Give a short concrete observation in evidence. Pick A or B only if it better satisfies the demonstrated rule; otherwise pick abstain. Do not infer the winner from presentation order.",
+    "schema": {
+      "type": "object",
+      "required": [
+        "evidence",
+        "pick"
+      ],
+      "properties": {
+        "evidence": {
+          "type": "string"
+        },
+        "pick": {
+          "type": "string",
+          "enum": [
+            "A",
+            "B",
+            "abstain"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "num_predict": 192
+  },
+  "compact": {
+    "system": "Judge two candidate answers to a visual pattern puzzle. Each row is a sequence of color digits. Infer the rule from every demonstration. Check geometry, object positions and colors against the test input. Return the label of the candidate better supported by the demonstrations. Use abstain if they are equally plausible. Labels do not indicate model identity or reliability.",
+    "schema": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "abstain"
+      ]
+    },
+    "num_predict": 32
+  },
+  "choice": {
+    "system": "Infer the mapping from the worked grid examples. Each line is one grid row and each digit is one color. Two alternatives are shown for the test input. Decide which proposed grid better matches the transformation. Return the JSON object with choice 1 for the first candidate or 2 for the second candidate.",
+    "schema": {
+      "type": "object",
+      "required": [
+        "choice"
+      ],
+      "properties": {
+        "choice": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "num_predict": 32
+  }
+}

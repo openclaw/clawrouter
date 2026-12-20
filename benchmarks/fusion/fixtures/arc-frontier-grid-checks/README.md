@@ -26,6 +26,8 @@ The one-answer check accepted all 14 wrong GPT grids and queried an alternate on
 
 With two answers allowed, a second GPT guess recovered seven boards. Claude recovered four and Gemini recovered five. Against GPT twice, the GPT/Gemini pair improved four puzzles and regressed five, despite using about 6.5% fewer reported tokens. The GPT/Claude pair improved two and regressed four. These are recorded guesses from an independent second run. Neither peer received the primary's output or a critique. GPT's cost metadata is zero throughout this panel, so the dollar cost of any policy using it is unknown. Token totals use each provider's own accounting and do not measure latency or equivalent dollars.
 
+A subsequent [blinded 79.7B judge study](local-judge.md) scored order-reversed votes on three disjoint sets of frontier disagreements.
+
 ## Reproduce
 
 Run the replay with Python 3.10 or later. The CSV contains alignment keys, two boolean observations per attempt, and the organizer's token and cost fields. It excludes prompts, generated grids and reasoning traces.
