@@ -163,3 +163,24 @@ test('replay freezes the panel and all cases before invoking a selector', async 
   } });
   assert.deepEqual(actual, expected);
 });
+
+test('an unseen higher-priority voter, including a zero-weight voter, can still settle a tie', async () => {
+  const input = { version: 1, choices, workers: [
+    { id: 'first', weight: 1, priority: 1 },
+    { id: 'second', weight: 0, priority: 0 },
+    { id: 'third', weight: 1, priority: 2 },
+  ] };
+  const answers = { first: 'A', second: 'B', third: 'B' };
+  const result = await runExactVote(input, id => answers[id]);
+  assert.equal(result.answer, 'B');
+  assert.deepEqual(result.called, ['first', 'second', 'third']);
+});
+
+test('fractional weights retain the conservative lead check', async () => {
+  const input = { version: 1, choices, workers: [
+    { id: 'first', weight: 0.5, priority: 0 }, { id: 'second', weight: 0.5, priority: 1 },
+  ] };
+  const result = await runExactVote(input, id => id === 'first' ? 'A' : 'B');
+  assert.equal(result.answer, 'A');
+  assert.deepEqual(result.called, ['first', 'second']);
+});

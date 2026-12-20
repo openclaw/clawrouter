@@ -50,17 +50,17 @@ async function main(args) {
       throw new Error(`option_count must be an integer from 2 to 10 for ${id}`);
     }
     const answers = { first: letter(first, count, id), second: letter(second, count, id) };
-    if (mode === 'plan') {
-      if (answers.first === null || answers.first !== answers.second) needed.push(id);
-      continue;
-    }
     const panel = { version: 1, choices: [...'ABCDEFGHIJ'.slice(0, count)], workers };
     const result = await runExactVote(panel, worker => {
       if (worker !== 'third') return answers[worker];
+      if (mode === 'plan') {
+        needed.push(id);
+        return null;
+      }
       if (!thirds.has(id)) throw new Error(`missing third answer for ${id}`);
       return letter(thirds.get(id).third, count, id);
     });
-    results.push({ id, answer: result.answer, votes_used: result.called.length });
+    if (mode === 'apply') results.push({ id, answer: result.answer, votes_used: result.called.length });
   }
   if (mode === 'plan') return JSON.stringify(needed) + '\n';
   return results.map(row => JSON.stringify(row) + '\n').join('');

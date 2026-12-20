@@ -22,12 +22,12 @@ test('sparse third answers reproduce a full vote with stable tie priority', asyn
   const pairs = [], thirds = [], expected = [];
   for (const first of values) for (const second of values) for (const third of values) {
     const id = String(pairs.length);
-    const agreed = first !== null && first === second;
+    const decided = new Set([first, second].filter(Boolean)).size === 1;
     pairs.push({ id, option_count: 3, first: first?.toLowerCase() ?? null, second });
-    if (!agreed) thirds.push({ id, third });
+    if (!decided) thirds.push({ id, third });
     const votes = [first, second, third].filter(Boolean);
     const majority = votes.find(v => votes.filter(x => x === v).length >= 2);
-    expected.push({ id, answer: majority ?? votes[0] ?? null, votes_used: agreed ? 2 : 3 });
+    expected.push({ id, answer: majority ?? votes[0] ?? null, votes_used: decided ? 2 : 3 });
   }
   await writeFile(pairsFile, jsonl(pairs));
   const plan = run('plan', pairsFile);

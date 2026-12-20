@@ -187,6 +187,13 @@ competitor even if all remaining workers vote against it. A rounding margin
 makes near ties continue. This certificate preserves the full panel's chosen
 answer; it does not estimate correctness or repair correlated model errors.
 
+With nonnegative safe-integer weights and a safe-integer total, the runner
+also stops when every possible tie favors the current answer under the
+declared worker priorities. In a two-worker, equal-weight panel, the
+higher-priority worker's valid first answer settles the vote. An abstention
+still leaves the second worker a chance to answer. See the [large-model
+replay](../benchmarks/fusion/fixtures/helm-large-model-votes/README.md).
+
 ```js
 import { runExactVote } from './scripts/fusion-exact-vote.mjs';
 

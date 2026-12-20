@@ -240,3 +240,20 @@ test('CLI loads a bound table before dispatch and follows its worker order', asy
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test('a two-model vote skips the second request after a decisive answer and calls it after an abstention', async () => {
+  for (const first of ['A', null]) {
+    const panel = input();
+    panel.workers = panel.workers.slice(0, 2);
+    const sent = [];
+    const result = await runFusionVote(panel, { ...options, fetcher: async (_url, request) => {
+      const model = JSON.parse(request.body).model;
+      sent.push(model);
+      return Response.json(envelope(model === 'provider/one' ? first : 'B'));
+    } });
+    assert.equal(result.status, 'ok');
+    assert.equal(result.answer, first ?? 'B');
+    assert.deepEqual(sent, first ? ['provider/one'] : ['provider/one', 'provider/two']);
+    assert.equal(result.calls.length, sent.length);
+  }
+});
