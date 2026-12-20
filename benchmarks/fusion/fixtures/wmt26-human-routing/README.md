@@ -40,6 +40,8 @@ node scripts/fusion-domain-router.mjs route benchmarks/fusion/fixtures/wmt26-hum
 
 This prints the organizer's system label, `"GPT 5.5"`. A caller choosing to use the table must bind the labels to its provider model IDs. The fixture does not install a gateway default.
 
+[Compare finished frontier translation workflows](submitted-workflows.md) evaluates submitted outputs against solo models on the same human grading screens.
+
 ## Reproduce the human evaluation
 
 Download the final `annotations.json` asset and the pinned `07-build_synthetic_references.py` program. The replay checks both SHA-256 digests, then uses the organizers' content, reset, displayed-candidate and annotator-reliability filters. The organizers determine annotator reliability across the whole archive before our document split. Our inference applies to that filtered archive. The replay averages repeated human observations of the same displayed translation. The organizer calls its translation submission “DeepSeek V4 Pro with-reasoning” and labels it “DeepSeek V4 Pro” on the human screens. [Final annotation release](https://github.com/wmt-conference/wmt26-general-mt/releases/tag/humeval) · [Pinned organizer program](https://github.com/wmt-conference/wmt26-general-mt/blob/63aa5d24311a7e7e3e8173528f3771c7e8b4be78/humeval/07-build_synthetic_references.py)
