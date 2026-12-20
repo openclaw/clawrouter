@@ -629,6 +629,12 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
         const strategy = config.strategies[(index + trial - 1 + offset) % config.strategies.length];
         const trialId = `${task.id}:${trial}:${strategy}`, started = performance.now();
         let result, graded, submittedCandidates;
+        const gradeOriginals = async detail => {
+          if (!submittedCandidates || !result) return;
+          await snapshot();
+          detail.candidateGrading = await gradeSubmittedCandidates(submittedCandidates, result.files, graded, receipt.oracle,
+            proposal => verify(task, receipt.image, proposal, repo));
+        };
         try {
           result = ensembles.has(strategy)
             ? await runCandidateEnsemble(task, receipt.image, trialId, config, invoke, engine, runAgent,
@@ -636,14 +642,16 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
             : await runAgent(task, receipt.image, strategy, trialId, config, invoke, engine);
           graded = await verify(task, receipt.image, result.files, repo);
         } catch (error) {
-          details.push({ trialId, outcome: 'interrupted', errorClass: ledger.blocked ? 'unknown_cost' : 'execution_failure',
+          const interrupted = { trialId, outcome: 'interrupted', errorClass: ledger.blocked ? 'unknown_cost' : 'execution_failure',
             failureCode: toolErrorCode(error),
             ...(agentFailureTrace(error) ? { failureTrace: agentFailureTrace(error) } : {}),
-            costIncludesReservation: ledger.attempts.some(attempt => attempt.trialId === trialId && attempt.costMicros === null) });
+            costIncludesReservation: ledger.attempts.some(attempt => attempt.trialId === trialId && attempt.costMicros === null) };
+          details.push(interrupted);
           records.push({ caseId: task.id, domain: 'repository-regression-development', trial, strategy,
             configurationId: hash(JSON.stringify({ strategy, config })), score: 0, costMicros: ledger.total(trialId),
             latencyMs: Math.round(performance.now() - started),
             callCount: ledger.attempts.filter(attempt => attempt.trialId === trialId).length, status: 'error' });
+          await gradeOriginals(interrupted);
           await snapshot();
           if (error.message === 'provider_refused') console.log(JSON.stringify({ trialId, notice: 'Provider refused the request; this trial stopped without retry or fallback.' }));
           if (ledger.blocked || error.message === 'provider_refused') throw error;
@@ -658,11 +666,7 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
           configurationId: hash(JSON.stringify({ strategy, config })), score: passed ? 1 : 0,
           costMicros: ledger.total(trialId), latencyMs: Math.round(performance.now() - started),
           callCount: ledger.attempts.filter(attempt => attempt.trialId === trialId).length, status: 'completed' });
-        if (submittedCandidates) {
-          await snapshot();
-          receiptDetail.candidateGrading = await gradeSubmittedCandidates(submittedCandidates, files, graded, receipt.oracle,
-            proposal => verify(task, receipt.image, proposal, repo));
-        }
+        await gradeOriginals(receiptDetail);
         await snapshot(); console.log(JSON.stringify({ completed: records.length, total: tasks.length * config.trials * config.strategies.length,
           spentOrReservedMicros: ledger.total() + config.priorCostMicros }));
       }

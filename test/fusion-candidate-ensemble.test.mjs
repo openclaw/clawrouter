@@ -209,3 +209,17 @@ test('an unavailable parent grade never counts as evidence that its repair faile
   await assert.rejects(runCandidateEnsemble({}, 'image', 'trial', defaultExperiment, null, {},
     () => assert.fail('unexpected worker'), { onSubmittedCandidates: false }), /invalid_candidate_observer/);
 });
+
+test('submission observers finish before an ensemble result is delivered', async () => {
+  const calls = [];
+  const phase = async (_task, _image, strategy) => {
+    calls.push(strategy);
+    return { files: [], actions: [], turns: 1 };
+  };
+  await assert.rejects(runCandidateEnsemble({}, 'image', 'trial', defaultExperiment, null, {}, phase,
+    { onSubmittedCandidates: async proposals => {
+      assert.deepEqual(calls, ['strong', 'claude', 'claude']);
+      assert.equal(proposals.length, 2);
+      throw new Error('observer_failed');
+    } }), /observer_failed/);
+});

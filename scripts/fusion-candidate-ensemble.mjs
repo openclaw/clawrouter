@@ -28,14 +28,15 @@ export async function runCandidateEnsemble(task, image, trialId, config, invoke,
   const final = await runAgent(task, image, 'claude', trialId,
     { ...config, maxTurns: config.maxTurns - used, deadlineMs: remaining() }, invoke, engine,
     { signal, candidates: results.map(result => result.files), completeCandidateSource });
-  onSubmittedCandidates?.(results.map(result => result.files));
+  const agentMs = Math.round(performance.now() - started);
+  await onSubmittedCandidates?.(results.map(result => result.files));
   return { ...final, turns: used + final.turns,
     actions: [...results.flatMap((result, candidate) => result.actions.map(action => ({ ...action, phase: `candidate-${candidate + 1}` }))),
       ...final.actions.map(action => ({ ...action, phase: 'synthesis' }))],
     invalidActions: final.invalidActions + results.reduce((sum, result) => sum + result.invalidActions, 0),
     adviserFailures: final.adviserFailures + results.reduce((sum, result) => sum + result.adviserFailures, 0),
     toolMs: final.toolMs + results.reduce((sum, result) => sum + result.toolMs, 0),
-    agentMs: Math.round(performance.now() - started),
+    agentMs,
     candidates: results.map((result, index) => ({ strategy: workers[index],
       outcome: result.outcome, turns: result.turns, patchDigest: result.patchDigest, publicPassed: result.publicPassed })) };
 }
