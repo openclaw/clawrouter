@@ -1,0 +1,1 @@
+"Review and finish this English five-by-five crossword. The proposed rows are a fallible draft. Check each Across and Down clue and its crossing letters. Preserve entries that fit and repair mistakes. Return only JSON {\"rows\":[\"ABCDE\",\"...\"]} containing exactly five complete five-letter rows."
