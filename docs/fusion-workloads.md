@@ -237,6 +237,12 @@ any unfinished candidate unavailable. An inconclusive execution leaves the compa
 requirement outstanding unless an earlier comparison satisfied it. The agent can
 also submit a custom comparison script.
 
+When a workload supplies preservation probes, the synthesizer can also use
+`compare` with `@preservation:1` for the first probe, `@preservation:2`
+for the second, and so on in task order. Each comparison records a verdict
+for each original candidate. The reported issue still requires its own
+comparison, and the final delivery still replays the pinned preservation probes.
+
 Add `candidate-ensemble-source` to the experiment's `strategies` to give the
 synthesizer both complete editable file sets in its first turn. Candidate 1
 contains the full source. Candidate 2 contains the full files or exact edits

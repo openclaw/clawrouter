@@ -257,6 +257,18 @@ export function actionFeedback(code, action, task, error) {
   return `Tool error: ${code}. Check allowed paths, line ranges and exact unique search text.`;
 }
 
+function suppliedComparison(query, task, preservationProbes) {
+  if (query === '@reproducer') {
+    if (task.reproducer === undefined) throw new Error('invalid_probe');
+    return { source: 'task.reproducer', script: validateReproducer(task.reproducer) };
+  }
+  if (typeof query !== 'string' || !/^@preservation(?::|$)/.test(query)) return null;
+  const ordinal = /^@preservation:([1-9]\d*)$/.exec(query);
+  const index = ordinal ? Number(ordinal[1]) - 1 : -1;
+  if (preservationProbes[index] === undefined) throw new Error('invalid_probe');
+  return { source: `task.preservationProbes[${index}]`, script: preservationProbes[index] };
+}
+
 export async function runAgent(task, image, strategy, trialId, config, invoke, engine, options = {}) {
   const initialFiles = options.initialFiles === undefined ? null : validateEdits(task, options.initialFiles);
   if (options.showActionBudget !== undefined && typeof options.showActionBudget !== 'boolean') throw new Error('invalid_action_budget');
@@ -399,6 +411,10 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
       if (task.reproducer !== undefined) {
         messages[0].content += ' Use compare with query "@reproducer" to run the supplied regression probe unchanged on each original candidate. Inspect its results and investigate any inconclusive execution.';
       }
+      if (preservationProbes.length) {
+        const aliases = preservationProbes.map((_, i) => `@preservation:${i + 1}`).join(', ');
+        messages[0].content += ` Use compare with a supplied preservation check (${aliases}) to inspect both original candidates. You still need to compare the reported task invariant.`;
+      }
       if (candidateSnapshots.length === 2) {
         messages[0].content += ' Use read_candidates with explicit editable paths (optionally file:START-END) to inspect the same lines in both original candidate snapshots, preserving your workspace. Use an empty query for source or a literal string to search. Plain reads show up to 60 lines per range; narrow the range if the combined result exceeds 24,000 bytes. A read does not satisfy the compare requirement.';
       }
@@ -486,11 +502,10 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
           messages.push({ role: 'user', content: observation });
         } else if (action.action === 'compare') {
           if (!candidateSnapshots) throw new Error('invalid_action');
-          const supplied = action.query === '@reproducer';
-          if (supplied && task.reproducer === undefined) throw new Error('invalid_probe');
-          const script = supplied ? validateReproducer(task.reproducer) : action.query;
+          const supplied = suppliedComparison(action.query, task, preservationProbes);
+          const script = supplied?.script ?? action.query;
           if (supplied) {
-            event.probeSource = 'task.reproducer';
+            event.probeSource = supplied.source;
             event.verdicts = candidateSnapshots.map(() => 'unavailable');
           }
           const results = await compareCandidates(task, image, candidateSnapshots, script, remaining(), supplied ? {
@@ -501,7 +516,7 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
             },
           } : {});
           event.passed = results.map(result => result.passed);
-          if (!supplied || !event.verdicts.includes('inconclusive')) candidatesCompared = true;
+          if (!supplied || (action.query === '@reproducer' && !event.verdicts.includes('inconclusive'))) candidatesCompared = true;
           messages.push({ role: 'user', content: `Same probe on both candidate snapshots:\n${JSON.stringify(results)}` });
         } else if (action.action === 'candidate') {
           if (!candidateSnapshots || !['1', '2'].includes(action.query)) throw new Error('invalid_action');

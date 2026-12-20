@@ -157,6 +157,36 @@ test('both contract executors isolate source handoff and independently check the
       }
       assert.deepEqual(result.files, [{ path, content: original }]);
     }
+    const preservationProbes = ['assert.equal(value, 1);', 'assert.equal(value, 2);'];
+    for (const order of [[1, 2], [2, 1]]) {
+      boxes = []; checks = [];
+      const candidates = order.map(n => [{ path, content: original.replace('0', String(n)) }]);
+      const result = await runAgent({ ...task, preservationProbes }, 'offline-fixture', 'claude', 'preserve-compare',
+        { maxTurns: 1, outputTokens: 256, deadlineMs: 10000 }, async (_id, _role, body) => {
+          assert.ok(body.messages[0].content.includes('@preservation:1, @preservation:2'));
+          return { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({
+            action: 'compare', paths: [], edits: [], query: '@preservation:2', memory: '',
+          }) } }] };
+        }, {}, { candidates, probeRegressionGate: true });
+      assert.equal(result.actions[0].probeSource, 'task.preservationProbes[1]');
+      assert.deepEqual(result.actions[0].verdicts, order.map(n => n === 2 ? 'passed' : 'assertion_failed'));
+      assert.deepEqual(checks.slice(0, 2).map(check => check.source), Array(2).fill(preservationProbes[1]));
+      assert.equal(result.candidatesCompared, false);
+      assert.deepEqual(result.files, [{ path, content: original }]);
+    }
+    for (const query of ['@preservation', '@preservation:0', '@preservation:01', '@preservation:3']) {
+      boxes = []; checks = [];
+      const result = await runAgent({ ...task, preservationProbes }, 'offline-fixture', 'claude', 'missing-check',
+        { maxTurns: 1, outputTokens: 256, deadlineMs: 10000 }, async () => ({
+          choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({
+            action: 'compare', paths: [], edits: [], query, memory: '',
+          }) } }],
+        }), {}, { candidates: [[], []], probeRegressionGate: true });
+      assert.equal(result.invalidActions, 1);
+      assert.equal(result.candidatesCompared, false);
+      assert.equal(result.actions[0].probeSource, undefined);
+      assert.ok(checks.every(check => check.source !== query));
+    }
     boxes = []; checks = []; failSandboxAt = 2;
     const interruptedPair = [1, 2].map(n => [{ path, content: original.replace('0', String(n)) }]);
     const interruptedComparison = await runAgent({ ...task, reproducer: 'assert.equal(value, 2);' },
