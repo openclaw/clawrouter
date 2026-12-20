@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { SpendLedger, defaultExperiment, validateExperiment, replaceEdits, sourceReadPaths, sourceView, editableSourceView, escalateSubmission, toolErrorCode, finishReason, agentContext, appendHandoffEvidence, retainRegressionProbe, executorModel, advisoryBody, actionFeedback, repositoryActionSchema, runAgent, agentFailureTrace } from '../scripts/fusion-agent-benchmark.mjs';
+import { SpendLedger, defaultExperiment, validateExperiment, replaceEdits, sourceReadPaths, sourceView, editableSourceView, escalateSubmission, toolErrorCode, finishReason, agentContext, appendHandoffEvidence, retainRegressionProbe, executorModel, advisoryBody, actionFeedback, repositoryActionSchema, runAgent, agentFailureTrace, agentDeliveryPassed } from '../scripts/fusion-agent-benchmark.mjs';
 import { nativeRequest } from '../scripts/fusion-native-provider.mjs';
 
 test('a predecessor cannot modify visible tests or inject duplicate source paths', async () => {
@@ -11,6 +11,18 @@ test('a predecessor cannot modify visible tests or inject duplicate source paths
     await assert.rejects(runAgent(task, 'invalid-image', 'strong', 'fixture', {}, async () => {}, undefined,
       { initialFiles }), /invalid_edit/);
   }
+});
+
+test('campaign scoring requires both independent acceptance and the final supplied checks', () => {
+  const task = { preservationProbes: ['assert.ok(kept)'] };
+  const oracle = { tests: 35, skipped: 0 }, accepted = { ...oracle, valid: true, passed: true };
+  for (const probeRegressionPassed of [false, undefined]) {
+    assert.equal(agentDeliveryPassed(task, { probeRegressionPassed }, accepted, oracle), false);
+  }
+  assert.equal(agentDeliveryPassed(task, { probeRegressionPassed: true }, accepted, oracle), true);
+  assert.equal(agentDeliveryPassed(task, { probeRegressionPassed: true }, { ...accepted, passed: false }, oracle), false);
+  assert.equal(agentDeliveryPassed(task, { probeRegressionPassed: true }, { ...accepted, tests: 34 }, oracle), false);
+  assert.equal(agentDeliveryPassed({}, {}, accepted, oracle), true);
 });
 
 test('both contract executors isolate source handoff and independently check the final repair offline', () => {

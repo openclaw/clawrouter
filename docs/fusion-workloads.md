@@ -243,6 +243,14 @@ for the second, and so on in task order. Each comparison records a verdict
 for each original candidate. The reported issue still requires its own
 comparison, and the final delivery still replays the pinned preservation probes.
 
+On the OpenRouter music fixture, a local Qwen3-Coder-Next Q4 smoke test compared
+the historical reference and a missing-header control in both orders. Inline
+comparisons used 1,840 output tokens across the two two-turn runs. Showing
+the selector beside the caller script used 799, and invoked the exact pinned
+check in both orders. Merely listing the name in the system prompt yielded
+zero named comparisons. None of the three interfaces installed the reference
+within two turns. These figures measure probe use on one constructed pair.
+
 Add `candidate-ensemble-source` to the experiment's `strategies` to give the
 synthesizer both complete editable file sets in its first turn. Candidate 1
 contains the full source. Candidate 2 contains the full files or exact edits

@@ -621,6 +621,11 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
   }
 }
 
+export function agentDeliveryPassed(task, result, graded, oracle) {
+  return graded.passed === true && graded.tests === oracle.tests && graded.skipped === oracle.skipped
+    && (task.preservationProbes === undefined || result.probeRegressionPassed === true);
+}
+
 export async function runExperiment({ qualificationPath, out, repo, config = defaultExperiment, env = process.env, taskManifest, gradeCandidates = false }) {
   if (typeof gradeCandidates !== 'boolean') throw new Error('invalid_grade_candidates');
   const tasks = await loadTasks(taskManifest ?? resolve(repo, 'benchmarks/fusion/workloads.json'));
@@ -718,8 +723,7 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
           if (ledger.blocked || error.message === 'provider_refused') throw error;
           continue;
         }
-        // Exact non-skipped test counts must match the qualified known repair.
-        const passed = graded.passed && graded.tests === receipt.oracle.tests && graded.skipped === receipt.oracle.skipped;
+        const passed = agentDeliveryPassed(task, result, graded, receipt.oracle);
         const { files, ...detail } = result;
         const receiptDetail = { trialId, ...detail, verifier: graded, falsePublicAcceptance: result.publicPassed && !passed };
         details.push(receiptDetail);
