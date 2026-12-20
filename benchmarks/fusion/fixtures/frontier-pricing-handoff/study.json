@@ -1,0 +1,357 @@
+{
+  "task": "google-image-opaque-pricing",
+  "base": "c52965a07c09e4b68227a7806a676ee48942e24f",
+  "oracle": "994c37377bc25fcfd11feb3e54eaa33c6fcb99c1",
+  "path": "worker/pricing.ts",
+  "sourceSha256": "93621f4d12d39d473180cbf366cd31e0da35ee0e006eb9de326965914b306e6c",
+  "drafts": [
+    {
+      "model": "openai/gpt-6-luna",
+      "fileSetDigest": "39805dfd0c1d552959a5e6f9567a4a6c01ea2792736ffe4ce97b6b7a0df2eb15",
+      "edits": [
+        {
+          "search": "export function requestPricingGap(pricing: ModelPricing | null | undefined, body: Record<string, unknown>, requestFormat: string, parentTools?: ToolKnowledge): PricingGap | null {\n  if (requestFormat === \"openai.standalone_search\") return \"hosted_tool_usage\";\n  const compact = requestFormat === \"openai.responses_compact\";\n  if (compact) requestFormat = \"openai.responses\";\n",
+          "replace": "export function requestPricingGap(pricing: ModelPricing | null | undefined, body: Record<string, unknown>, requestFormat: string, parentTools?: ToolKnowledge): PricingGap | null {\n  if (requestFormat === \"openai.standalone_search\") return \"hosted_tool_usage\";\n  if (requestFormat === \"google.image_generate\") return \"opaque_input_bound\";\n  const compact = requestFormat === \"openai.responses_compact\";\n  if (compact) requestFormat = \"openai.responses\";\n"
+        },
+        {
+          "search": "\nexport function actualModelCost(pricing: ModelPricing, tokens: PricedTokens, requestFormat?: string): number | null {\n  if (pricing.unit === \"image_token\") return requestFormat === \"openai.images_generations\" ? actualImageCost(pricing, tokens) : null;\n  if (pricing.unit === \"character\") return null;\n",
+          "replace": "\nexport function actualModelCost(pricing: ModelPricing, tokens: PricedTokens, requestFormat?: string): number | null {\n  if (requestFormat === \"google.image_generate\") return null;\n  if (pricing.unit === \"image_token\") return requestFormat === \"openai.images_generations\" ? actualImageCost(pricing, tokens) : null;\n  if (pricing.unit === \"character\") return null;\n"
+        }
+      ],
+      "historicalCostMicros": 3059
+    },
+    {
+      "model": "openai/gpt-6.1-sol",
+      "fileSetDigest": "f97a39836a07ed3ba04937cd9f9f6f48a53249f86519cec21ceb62c253139e1c",
+      "edits": [
+        {
+          "search": "\nexport function requestPricingGap(pricing: ModelPricing | null | undefined, body: Record<string, unknown>, requestFormat: string, parentTools?: ToolKnowledge): PricingGap | null {\n  if (requestFormat === \"openai.standalone_search\") return \"hosted_tool_usage\";\n  const compact = requestFormat === \"openai.responses_compact\";\n",
+          "replace": "\nexport function requestPricingGap(pricing: ModelPricing | null | undefined, body: Record<string, unknown>, requestFormat: string, parentTools?: ToolKnowledge): PricingGap | null {\n  // Native Google image generation has no qualified token tariff or bound.\n  if (requestFormat === \"google.image_generate\") return \"opaque_input_bound\";\n  if (requestFormat === \"openai.standalone_search\") return \"hosted_tool_usage\";\n  const compact = requestFormat === \"openai.responses_compact\";\n"
+        },
+        {
+          "search": "\nexport function estimateModelCost(pricing: ModelPricing, body: Record<string, unknown>, endpoint?: PricingEndpoint, requestPricing?: OutcomeRequestPricing): CostEstimate {\n  if (requestPricing && (!qualifiedOutcome(requestPricing) || pricing.unit != null || endpoint?.request_format !== \"openai.responses\"))\n    return { reserveMicros: 0, inputTokens: null, outputTokens: null, pricingAvailable: false };\n",
+          "replace": "\nexport function estimateModelCost(pricing: ModelPricing, body: Record<string, unknown>, endpoint?: PricingEndpoint, requestPricing?: OutcomeRequestPricing): CostEstimate {\n  // Neither text cards nor OpenAI image cards qualify this native protocol.\n  if (endpoint?.request_format === \"google.image_generate\")\n    return { reserveMicros: 0, inputTokens: null, outputTokens: null, pricingAvailable: false };\n  if (requestPricing && (!qualifiedOutcome(requestPricing) || pricing.unit != null || endpoint?.request_format !== \"openai.responses\"))\n    return { reserveMicros: 0, inputTokens: null, outputTokens: null, pricingAvailable: false };\n"
+        },
+        {
+          "search": "\nexport function actualModelCost(pricing: ModelPricing, tokens: PricedTokens, requestFormat?: string): number | null {\n  if (pricing.unit === \"image_token\") return requestFormat === \"openai.images_generations\" ? actualImageCost(pricing, tokens) : null;\n  if (pricing.unit === \"character\") return null;\n",
+          "replace": "\nexport function actualModelCost(pricing: ModelPricing, tokens: PricedTokens, requestFormat?: string): number | null {\n  // Usage counters and billable:false cannot attest a native image invoice.\n  if (requestFormat === \"google.image_generate\") return null;\n  if (pricing.unit === \"image_token\") return requestFormat === \"openai.images_generations\" ? actualImageCost(pricing, tokens) : null;\n  if (pricing.unit === \"character\") return null;\n"
+        }
+      ],
+      "historicalCostMicros": 63944
+    }
+  ],
+  "initialPairs": [
+    {
+      "task": "google-image-opaque-pricing",
+      "models": [
+        "GPT-6 Luna",
+        "GPT-6.1 Sol"
+      ],
+      "source": [
+        "39805dfd0c1d552959a5e6f9567a4a6c01ea2792736ffe4ce97b6b7a0df2eb15",
+        "f97a39836a07ed3ba04937cd9f9f6f48a53249f86519cec21ceb62c253139e1c"
+      ],
+      "verdicts": [
+        "passed",
+        "passed"
+      ],
+      "hint": false,
+      "grades": [
+        {
+          "passed": false,
+          "tests": 80,
+          "failures": 1,
+          "expected": 80,
+          "valid": true,
+          "skipped": 0
+        },
+        {
+          "passed": true,
+          "tests": 80,
+          "failures": 0,
+          "expected": 80,
+          "valid": true,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "task": "voyage-native-usage-split",
+      "models": [
+        "GPT-6 Luna",
+        "GPT-6.1 Sol"
+      ],
+      "source": [
+        "f8cfa8b93fd9d709e5025e89a432f9f0be77531a0a8d36dca65f50504969f5c1",
+        "f2a3d0ce7f56f61dca8726e16e59b21941468af83e760c9cd5dfa4071e6728f8"
+      ],
+      "verdicts": [
+        "assertion_failed",
+        "inconclusive"
+      ],
+      "hint": false,
+      "grades": [
+        {
+          "passed": false,
+          "tests": 45,
+          "expected": 45,
+          "valid": true,
+          "failures": 6,
+          "skipped": 0
+        },
+        {
+          "passed": null,
+          "tests": 15,
+          "expected": 45,
+          "valid": true,
+          "failures": 2,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "task": "responses-literal-upstream-path",
+      "models": [
+        "GPT-6 Luna",
+        "GPT-6.1 Sol"
+      ],
+      "source": [
+        "a64138bf29281cd4ec1b8e3b8d9a412c6cc84761133a9d01985702282decc08f",
+        "c1c832a9ff16e0e93557c1ca6c6a2275b9e257c1a6adc59ffbb20022c604db47"
+      ],
+      "verdicts": [
+        "passed",
+        "passed"
+      ],
+      "hint": false,
+      "grades": [
+        {
+          "passed": false,
+          "tests": 28,
+          "expected": 28,
+          "valid": true,
+          "failures": 1,
+          "skipped": 0
+        },
+        {
+          "passed": true,
+          "tests": 28,
+          "expected": 28,
+          "valid": true,
+          "failures": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ],
+  "checkAttempts": [
+    {
+      "task": "google-image-opaque-pricing",
+      "author": 17,
+      "output": 1200,
+      "stop": "length",
+      "status": "truncated"
+    },
+    {
+      "task": "google-image-opaque-pricing",
+      "author": 41,
+      "output": 873,
+      "stop": "stop",
+      "digest": "bbcef89b4255f9f8d00baa373c5b4258551358d9fa091a00da3598635f1169e3",
+      "controls": [
+        "assertion_failed",
+        "assertion_failed"
+      ],
+      "status": "unqualified"
+    },
+    {
+      "task": "google-image-opaque-pricing",
+      "author": "contract-grid",
+      "digest": "fa927ac667e1b1ba121d8c6976b881008810e4d255cedecc2d7674c3fa396bc0",
+      "controls": [
+        "assertion_failed",
+        "passed"
+      ],
+      "status": "regression",
+      "candidates": [
+        "assertion_failed",
+        "passed"
+      ]
+    },
+    {
+      "task": "voyage-native-usage-split",
+      "author": 17,
+      "output": 878,
+      "stop": "stop",
+      "digest": "7ba1892ddb3f94ced7f2a24817625bb9cd4153b38433a18ec8aa97c642867343",
+      "controls": [
+        "inconclusive",
+        "inconclusive"
+      ],
+      "status": "unqualified"
+    },
+    {
+      "task": "voyage-native-usage-split",
+      "author": 41,
+      "output": 823,
+      "stop": "stop",
+      "digest": "368693c3c4e9367cfd65f82c05bc82c6e110cd981ded02bb27c08f2c1c0f4c9a",
+      "controls": [
+        "inconclusive",
+        "inconclusive"
+      ],
+      "status": "unqualified"
+    },
+    {
+      "task": "responses-literal-upstream-path",
+      "author": 17,
+      "output": 1191,
+      "stop": "stop",
+      "status": "not-executed-route-rejection-cases"
+    },
+    {
+      "task": "responses-literal-upstream-path",
+      "author": 41,
+      "output": 1200,
+      "stop": "length",
+      "status": "truncated"
+    }
+  ],
+  "decisions": [
+    {
+      "task": "google-image-opaque-pricing",
+      "reversed": false,
+      "arm": "original",
+      "selected": null,
+      "source": "ee67a607197d0b1cc9262383d0ff517f39b23e019b6b783b4aaf61e87f72ba6f",
+      "actions": [
+        "compare",
+        "read"
+      ],
+      "issueCompared": true,
+      "tests": 80,
+      "usage": {
+        "input": 4297,
+        "output": 323,
+        "ns": 12560299625
+      },
+      "outcome": "turn_limit",
+      "combinedSuitePassed": false,
+      "solInstalled": false
+    },
+    {
+      "task": "google-image-opaque-pricing",
+      "reversed": false,
+      "arm": "grid",
+      "selected": 2,
+      "source": "f97a39836a07ed3ba04937cd9f9f6f48a53249f86519cec21ceb62c253139e1c",
+      "actions": [
+        "compare",
+        "candidate"
+      ],
+      "issueCompared": true,
+      "tests": 80,
+      "usage": {
+        "input": 5127,
+        "output": 99,
+        "ns": 4805401209
+      },
+      "outcome": "turn_limit",
+      "combinedSuitePassed": true,
+      "solInstalled": true
+    },
+    {
+      "task": "google-image-opaque-pricing",
+      "reversed": true,
+      "arm": "grid",
+      "selected": 1,
+      "source": "f97a39836a07ed3ba04937cd9f9f6f48a53249f86519cec21ceb62c253139e1c",
+      "actions": [
+        "compare",
+        "candidate"
+      ],
+      "issueCompared": true,
+      "tests": 80,
+      "usage": {
+        "input": 5126,
+        "output": 130,
+        "ns": 11881701042
+      },
+      "outcome": "turn_limit",
+      "combinedSuitePassed": true,
+      "solInstalled": true
+    },
+    {
+      "task": "google-image-opaque-pricing",
+      "reversed": true,
+      "arm": "original",
+      "selected": null,
+      "source": "ee67a607197d0b1cc9262383d0ff517f39b23e019b6b783b4aaf61e87f72ba6f",
+      "actions": [
+        "compare",
+        "read_candidates"
+      ],
+      "issueCompared": true,
+      "tests": 80,
+      "usage": {
+        "input": 4297,
+        "output": 116,
+        "ns": 10229815083
+      },
+      "outcome": "turn_limit",
+      "combinedSuitePassed": false,
+      "solInstalled": false
+    },
+    {
+      "task": "google-image-opaque-pricing",
+      "reversed": false,
+      "arm": "grid-no-hint",
+      "selected": null,
+      "source": "ee67a607197d0b1cc9262383d0ff517f39b23e019b6b783b4aaf61e87f72ba6f",
+      "actions": [
+        "compare",
+        "read"
+      ],
+      "issueCompared": true,
+      "tests": 80,
+      "usage": {
+        "input": 5083,
+        "output": 144,
+        "ns": 25091844959
+      },
+      "outcome": "turn_limit",
+      "combinedSuitePassed": false,
+      "solInstalled": false
+    },
+    {
+      "task": "google-image-opaque-pricing",
+      "reversed": true,
+      "arm": "grid-no-hint",
+      "selected": null,
+      "source": "ee67a607197d0b1cc9262383d0ff517f39b23e019b6b783b4aaf61e87f72ba6f",
+      "actions": [
+        "compare",
+        "read"
+      ],
+      "issueCompared": true,
+      "tests": 80,
+      "usage": {
+        "input": 5082,
+        "output": 136,
+        "ns": 11068132167
+      },
+      "outcome": "turn_limit",
+      "combinedSuitePassed": false,
+      "solInstalled": false
+    }
+  ],
+  "selectorModel": "qwen3-coder-next:q4_K_M",
+  "modelDigest": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074",
+  "selectorOptions": {
+    "seed": 17,
+    "temperature": 0,
+    "contextTokens": 16384,
+    "maxNewTokens": 900
+  },
+  "combinedCheckSha256": "e5c45a02f7a941a7127ce7af1c4ead842eb872f452fcb70265b837b8e7999234"
+}
