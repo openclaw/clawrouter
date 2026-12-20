@@ -10,7 +10,7 @@ printf '%s\n' '{"question":"How many points are there in total?","type":"number"
 python3 -B query_repair.py question.json --sample sample.sqlite --full full.sqlite --receipts receipts --run-local
 ```
 
-Use `--repair self` for a Qwen correction or `--repair none` for one proposed calculation. Results include the selected SQL, its local relation name, the full execution result, how many model calls the policy requires, and whether the example passed. The models run on local Ollama. The caller reads matching receipts offline by default. Live mode requires the two pinned builds for their respective stages and writes native responses, which can contain generated SQL, to the supplied directory.
+Use `--repair self` for a Qwen correction, `--repair independent` for a fresh Llama solution without seeing the failed SQL, or `--repair none` for one proposed calculation. Results include the selected SQL, its local relation name, the full execution result, how many model calls the policy requires, and whether the example passed. The models run on local Ollama. The caller reads matching receipts offline by default. Live mode requires the two pinned builds for their respective stages and writes native responses, which can contain generated SQL, to the supplied directory.
 
 The question's type can be `number`, `boolean`, `category`, `list[number]` or `list[category]`. Queries return one column. List results are compared without regard to order and retain duplicate counts. Numeric comparison truncates to two decimal places. A valid missing result is distinct from an execution error. Passing one example can still select an incorrect full-table result.
 
@@ -32,3 +32,28 @@ python3 -B databench_review.py grade --root "$cache" --receipts "$cache/calls" -
 python3 -B databench_review.py score --observations observations.json
 python3 -B databench_review.py verify --root "$cache" --receipts "$original_receipts"
 ```
+
+## Results on two disjoint groups of tables
+
+Both direct models scored **18/30** on confirmation. Giving Qwen’s failing SQL and execution feedback to Llama scored **18/30**. Letting Qwen correct itself and letting Llama work independently each scored **19/30**, recovering different questions. All second-call policies used 38 logical calls on this split. These outcomes cover just three confirmation tables. They apply to callers with a reviewed example for the same calculation.
+
+| Query policy | Initial correct / 30 | Confirmation correct / 30 | Confirmation calls | Input / output tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Copy the supplied example answer | 4 | 4 | 0 | 0 / 0 |
+| Qwen3-Coder-Next, 79.7B total | 24 | 18 | 30 | 10,897 / 1,193 |
+| Llama 3.3 70B | 25 | 18 | 30 | 10,055 / 1,488 |
+| Qwen repairs its own SQL | 24 | 19 | 38 | 14,516 / 1,756 |
+| Llama repairs Qwen’s SQL | 24 | 18 | 38 | 14,279 / 1,750 |
+| Independent Llama fallback | 25 | 19 | 38 | 13,579 / 1,684 |
+
+Of 26 confirmation questions whose true answer changed from sample to full table, the fixed models and peer repair each scored 15, self-repair and independent fallback each scored 16. The peer produced two acceptable example repairs across eight triggers, with zero full-target rescues and zero harms versus Qwen. Six untriggered example passes were wrong on the full table. Both direct models missed ten confirmation questions, and each alone solved two that the other missed. Even perfect selection between their original queries could only reach 20/30.
+
+| Confirmation table | Qwen | Llama | Self-repair | Informed peer | Independent fallback |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| IMDb | 5 | 5 | 5 | 5 | 6 |
+| Olympic athletes | 4 | 5 | 5 | 4 | 4 |
+| Pokémon | 9 | 8 | 9 | 9 | 9 |
+
+The self-repair added a missing `IS NOT NULL` filter. Both direct programs had counted unknown height as one of the most common heights. Qwen’s revised query returned the three recorded values 180, 170 and 178 on the full table. The independent fallback’s IMDb point has a different interpretation. The released answer of **650** counts distinct language-field strings in exact-USA rows. Splitting comma-separated values in those same rows yields 135 distinct nonempty tokens, including the literal marker `None`. Even on the supplied sample the released answer is three field strings covering four language tokens. This point demonstrates agreement with the supplied example and reference. It does not establish an accurate count of individual languages.
+
+The experiment produced 144 distinct native study responses (60 independent generations per model and 12 matched repair prompts per model). There were 59 additional completed responses from qualifying the caller’s table-name binding and one interrupted dispatch without a receipt. All calls ran on existing local weights. Each final query was re-executed after correcting the caller’s handling of named input views and aggregate reads; all 60 original Qwen triggers were preserved. The audited predictions were sealed before reading full reference answers. The [authors’ pinned comparator](https://github.com/jorses/databench_eval/blob/f8f21a48d247febc648f0cad851c225ef895dbdf/src/databench_eval/eval.py) agreed on every selected full-table grade across the five model policies. Its sample comparison rejected four stage outputs accepted by our typed comparator, both models on two roller-coaster lists with escaped quotation marks. Changing the gate would require different repair requests. The reported policy uses the frozen typed comparison.

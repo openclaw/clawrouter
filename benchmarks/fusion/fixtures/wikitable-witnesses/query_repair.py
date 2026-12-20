@@ -164,6 +164,7 @@ def attempt(case, paths, body, receipts, live):
     sql = value["sql"] if set(value) == {"sql"} and isinstance(value["sql"], str) else None
     return {**calculate(case, paths, sql), "usage": usage}
 
+
 def feedback(first):
     actual = first["sample"]
     if len(compact(actual).encode()) > 768:
@@ -220,7 +221,7 @@ def main():
     ap.add_argument("--sample", type=Path, required=True)
     ap.add_argument("--full", type=Path, required=True)
     ap.add_argument("--receipts", type=Path, required=True)
-    ap.add_argument("--repair", choices=("self", "peer", "none"), default="peer")
+    ap.add_argument("--repair", choices=("self", "peer", "independent", "none"), default="peer")
     ap.add_argument("--run-local", action="store_true", help="generate missing receipts on local Ollama")
     opts = ap.parse_args()
     paths = {"sample": opts.sample, "full": opts.full}
@@ -230,7 +231,8 @@ def main():
         second = None
         if not first["passes"] and opts.repair != "none":
             model = QWEN if opts.repair == "self" else LLAMA
-            second = attempt(case, paths, request(case, model, feedback(first)), opts.receipts, opts.run_local)
+            hint = None if opts.repair == "independent" else feedback(first)
+            second = attempt(case, paths, request(case, model, hint), opts.receipts, opts.run_local)
     chosen = select(first, second)
     print(compact({"answer": chosen["full"], "sql": chosen["sql"], "relation": chosen["relation"], "example_passed": chosen["passes"],
                    "calls": 1 + int(second is not None)}))

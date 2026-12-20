@@ -43,10 +43,7 @@ def answer_digest(c, value):
     return hash_value([c["id"], answer_key(c["type"], value)])
 
 
-def project(cases, sealed, root):
-    import pyarrow.parquet as pq
-    truth = {name: pq.read_table(root / "data" / name / "qa.parquet", columns=["answer"])["answer"].to_pylist()
-             for name in {c["dataset"] for c in cases}}
+def predicted_rows(cases, sealed):
     rows = []
     for c in cases:
         stages = {}
@@ -56,7 +53,21 @@ def project(cases, sealed, root):
                 answer = record[view]
                 stages[k][view] = answer_digest(c, answer["value"]) if answer["status"] == "ok" else None
         rows.append({"id": c["id"], "split": c["split"], "type": c["type"], "stages": stages,
-                     "example": answer_digest(c, c["example"]), "target": answer_digest(c, truth[c["dataset"]][c["index"]])})
+                     "example": answer_digest(c, c["example"])})
+    return rows
+
+
+def project(cases, sealed, root, published=None):
+    rows = predicted_rows(cases, sealed)
+    if published is not None:
+        projections = [{k: v for k, v in row.items() if k != "target"} for row in published]
+        if projections != rows:
+            raise ValueError("native replay differs from published predictions")
+    import pyarrow.parquet as pq
+    truth = {name: pq.read_table(root / "data" / name / "qa.parquet", columns=["answer"])["answer"].to_pylist()
+             for name in {c["dataset"] for c in cases}}
+    for row, c in zip(rows, cases, strict=True):
+        row["target"] = answer_digest(c, truth[c["dataset"]][c["index"]])
     return rows
 
 
@@ -90,6 +101,7 @@ def summarize(rows):
     comparisons = {"self_repair": [0, 0], "primary": [0, 0], "large": [0, 0], "independent": [0, 0]}
     triggered = 0
     passed_but_wrong = failed_but_right = 0
+    pair = dict(both=0, primary_only=0, large_only=0, neither=0, untriggered_large_only=0)
     for row in rows:
         chosen = choices(row)
         needs_repair = "self_repair" in row["stages"]
@@ -106,11 +118,15 @@ def summarize(rows):
             totals["calls"] += len(calls)
             for key in ("input", "output", "native_ns"):
                 totals[key] += sum(c[key] for c in calls)
+        category = {(True, True): "both", (True, False): "primary_only",
+                    (False, True): "large_only", (False, False): "neither"}[correct["primary"], correct["large"]]
+        pair[category] += 1
+        pair["untriggered_large_only"] += int(category == "large_only" and not needs_repair)
         for name, count in comparisons.items():
             count[0] += int(correct["peer_repair"] and not correct[name])
             count[1] += int(correct[name] and not correct["peer_repair"])
     return {"questions": len(rows), "triggered": triggered, "passed_but_wrong": passed_but_wrong,
-            "failed_but_right": failed_but_right, "policies": stats, "peer_rescues_harms": comparisons}
+            "failed_but_right": failed_but_right, "direct_pair": pair, "policies": stats, "peer_rescues_harms": comparisons}
 
 
 def score(rows):
@@ -160,11 +176,15 @@ def main():
         return
     if args.mode == "grade" and (args.predictions is None or json.loads(args.predictions.read_bytes()) != sealed):
         raise ValueError("sealed predictions must match the complete offline receipt replay")
-    observed = project(cases, sealed, args.root)
+    published = None
+    if args.mode == "verify":
+        published = json.loads(PUBLISHED.read_bytes())
+        score(published)
+    observed = project(cases, sealed, args.root, published)
     if args.mode == "grade":
         print(compact(observed))
         return
-    if observed != json.loads(PUBLISHED.read_bytes()):
+    if observed != published:
         raise ValueError("replayed native outputs or source labels differ from the published study")
     print(compact(score(observed)))
 

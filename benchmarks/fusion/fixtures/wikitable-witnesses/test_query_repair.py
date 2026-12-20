@@ -1,9 +1,10 @@
 from pathlib import Path
+import json
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 
-from databench_review import choices, summarize
+from databench_review import PUBLISHED, choices, project, score, summarize
 from query_repair import LLAMA, QWEN, answer_key, calculate, context_from_tables, feedback, matches, request, select
 
 
@@ -90,7 +91,12 @@ class ExampleQueryTests(unittest.TestCase):
         row["stages"] = {"primary": stage("known", "wrong"), "large": stage("known", "held")}
         report = summarize([row])
         self.assertEqual(report["passed_but_wrong"], 1)
+        self.assertEqual(report["direct_pair"]["untriggered_large_only"], 1)
         self.assertEqual(report["policies"]["peer_repair"]["calls"], 1)
+
+    def test_verify_requires_matching_predictions_before_reading_targets(self):
+        with self.assertRaisesRegex(ValueError, "published predictions"):
+            project([], {}, Path("absent-source"), [{"id": "unexpected", "target": "secret"}])
 
     def test_scalar_and_list_shapes(self):
         scalar = calculate(self.case, self.paths, "SELECT points FROM records")
@@ -99,3 +105,15 @@ class ExampleQueryTests(unittest.TestCase):
         result = calculate(case, self.paths, "SELECT points FROM records")
         self.assertTrue(result["passes"])
         self.assertEqual(result["full"]["value"], [4,5,6])
+
+
+    def test_published_predictions_and_conditional_usage(self):
+        report = score(json.loads(PUBLISHED.read_bytes()))
+        confirmation = report["confirm"]
+        counts = {k: (v["correct"], v["calls"]) for k, v in confirmation["policies"].items()}
+        self.assertEqual(counts, {"copy": (4, 0), "primary": (18, 30), "large": (18, 30),
+                                  "peer_repair": (18, 38), "independent": (19, 38), "self_repair": (19, 38)})
+        self.assertEqual(confirmation["direct_pair"]["neither"], 10)
+        self.assertEqual(confirmation["peer_rescues_harms"]["primary"], [0, 0])
+        self.assertEqual(report["confirm_changed"]["questions"], 26)
+        self.assertEqual(report["dev"]["triggered"], 4)
