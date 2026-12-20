@@ -230,3 +230,22 @@ test("ambiguous calls and text outside the current request cannot supply paralle
     assert.deepEqual(projected.slice(-2), tools.map(m => ({ role: "user", content: "[Tool result]\n" + m.content })));
   }
 });
+
+test("attribution preserves the complete user turn and compares shared options without rounding", () => {
+  const task = { role: "user", content: "x".repeat(570) + " Compare Paris and Berlin." };
+  const tool = (i, city, options) => ({ id: String(i), type: "function", function: {
+    name: "lookup", arguments: `{"city":"${city}","options":${options}}`,
+  } });
+  const project = (left, right, content = null) => boundedAdviserHistory([task,
+    { role: "assistant", content, tool_calls: [tool(0, "Paris", left), tool(1, "Berlin", right)] },
+    { role: "tool", tool_call_id: "1", content: "4" }, { role: "tool", tool_call_id: "0", content: "5" },
+  ], 1000);
+  const named = project('{"a":12,"b":[3,2]}', '{"b":[3,2],"a":12}');
+  assert.deepEqual(named[0], task);
+  assert.equal(named[1].content, '[Tool result for "Berlin"]\n4');
+  assert.equal(named[2].content, '[Tool result for "Paris"]\n5');
+  for (const history of [project("9007199254740992", "9007199254740993"),
+    project("1.0000000000000001", "1"), project("0", "0", "t".repeat(700))]) {
+    assert.deepEqual(history.slice(-2).map(m => m.content), ["[Tool result]\n4", "[Tool result]\n5"]);
+  }
+});

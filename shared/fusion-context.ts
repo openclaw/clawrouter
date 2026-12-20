@@ -68,7 +68,11 @@ function parallelSubjectLabels(messages: ReadonlyArray<HistoryMessage>, start: n
         typeof fn.arguments !== "string" || fn.arguments.length > 4096) return;
     name = fn.name;
     try {
-      const parsed = JSON.parse(fn.arguments);
+      const parsed = JSON.parse(fn.arguments, (_key, value, context?: { source?: string }) => {
+        if (typeof value === "number" && String(value) !== context?.source) throw new Error("inexact number");
+        if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+        return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]));
+      });
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
       args.push(parsed);
     } catch { return; }
@@ -128,10 +132,9 @@ export function boundedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, m
   const reserved = task && /\S/.test(task.content) ? Math.min(task.content.length, Math.floor(maxChars / 2)) : 0;
   const batch = firstParallel < 0 ? [] : normalized.slice(firstParallel);
   const limits = parallelToolLimits(batch, maxChars - reserved);
-  const labels = task && reserved === task.content.length && batch.length >= 2 &&
-    batch.length === messages.length - batchStart && !limits
-    ? parallelSubjectLabels(messages, batchStart, task.content,
-      maxChars - reserved - batch.reduce((sum, m) => sum + TOOL_LABEL.length + m.content.length, 0))
+  const labels = task && batch.length >= 2 && batch.length === messages.length - batchStart && !limits
+    ? parallelSubjectLabels(messages, batchStart, task.content, maxChars - normalized.slice(userIndex).reduce(
+      (sum, m) => sum + m.content.length + (isToolResult(m.role) ? TOOL_LABEL.length : 0), 0))
     : undefined;
   const selected: typeof normalized = [];
   let remaining = maxChars;

@@ -210,7 +210,7 @@ Direct public, native, and manifest routes retain their protocol passthrough.
   its subject, such as `[Tool result for "Denver"]`. Calls must differ on
   exactly one top-level argument, with a distinct string literally present in
   the current user request for each result. Fusion uses these labels when the
-  complete request, results and labels have room. Ambiguous calls retain the
+  complete current turn and labels have room. Ambiguous calls retain the
   generic label. Advisers receive no raw argument objects or call IDs.
 - Requests without nonblank text bypass advisers and go directly to the
   synthesizer with the original messages. The configured strategy stays the
