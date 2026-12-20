@@ -12,6 +12,8 @@
 
 ## Unreleased
 
+- Let Fusion benchmark refiners inspect both candidate repairs in one turn while preserving their in-progress edits.
+
 - Let Fusion benchmark refiners inspect both complete candidate repairs in their first turn when the source fits.
 
 - Let Fusion benchmark operators prepare two model turns from the same checked repair and estimate their combined reservation before dispatch.
