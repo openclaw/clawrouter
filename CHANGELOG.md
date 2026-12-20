@@ -2,6 +2,8 @@
 
 - Let Fusion benchmark operators test a generated query on a known example before asking a second model to repair it.
 
+- Add a translation benchmark that limits which models can supply an answer and skips witness calls when they cannot affect the choice.
+
 - Add a fresh-page replication of the Fusion table evidence benchmark with corroborated labels and balanced reader order.
 
 - Measure whether translation choices made by one editor hold up when another editor grades later segments.
