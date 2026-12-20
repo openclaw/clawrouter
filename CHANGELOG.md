@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion benchmark operators compare independent 8B, 70B and 405B adjudicators on matched frontier disagreements.
+
 - Let Fusion benchmark operators check a named table cell locally and confirm it with one model call.
 
 - Let Fusion benchmark operators run two local models on a table, compare their calculated answers and inspect the rows behind an agreement.

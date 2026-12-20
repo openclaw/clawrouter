@@ -82,3 +82,5 @@ letter. The all-official sensitivity includes it, increasing every total by
 one. No sample supplies alternative-token log probabilities, so this archive
 can test categorical voting only. The generation and checksums for every source
 file are in [the manifest](sources.jsonl).
+
+The [same-prompt adjudicator comparison](dense-peer/archive.md) measures what changes on GPT/Claude disagreements when the independent third model grows from 8B to 70B to 405B.
