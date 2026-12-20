@@ -12,7 +12,7 @@ python3 run_local.py --first-model qwen3-coder-next:q4_K_M --peer-model qwen3-co
 
 To inspect source selections, add `--format tagged` for operation-specific fields or `--format uniform` to require a column on every response. Both default to exact evidence matching. An accepted evidence match includes the agreed operation and row indices. Look these up in the original table to see what both workers counted. An accepted value match reports the integer alone because the workers may have used different rows.
 
-For a question that explicitly names one row and one numeric column, try the [one-call source-cell check](lookup.md).
+For a question that explicitly names one row and one numeric column, try the [one-call source-cell check](lookup.md). For a true/false claim, use the [blinded source-evidence reader](tabfact.md).
 
 ## Bring your own row witnesses
 
