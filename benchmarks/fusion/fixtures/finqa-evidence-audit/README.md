@@ -76,3 +76,17 @@ python3 -m unittest -v test_handoff
 The heterogeneous handoff rescued four answers and spoiled one versus direct 80B (two-sided exact paired sign test, p = 0.375). On confirmation it rescued two and spoiled none. Across 48 questions, it reduced 80B input from 52,808 to 15,700 tokens and 80B output from 4,578 to 3,699. The 30B selector consumed another 60,639 input and 929 output tokens. The path used 96 calls against 48 for direct 80B. These counts allow model-specific pricing; the experiment does not measure hosted dollar cost or interactive latency.
 
 The 30B selector fell back to full evidence four times. It touched every annotated source location on 39/48 questions, including the four fallbacks; eight of those 39 answers were wrong. BM25 touched every location on 36/48 and was wrong on 14 of those. Eight annotated rows across the lexical runs were touched through column zero alone. The observed gain is specific to source-grounded filing calculations with these two same-family models. The public development set and five discordant cases against direct 80B leave broader transfer unresolved.
+
+### What changed in the five discordant answers?
+
+The official scores above stay fixed. Inspecting the five cases after grading narrows the interpretation.
+
+| Filing | Change against direct 80B |
+| --- | --- |
+| LLY, 2018 | The handoff used reported inventories of 4,111.8 as the denominator. Direct used the 4,122.8 replacement-cost subtotal. This changes the source fact. |
+| JPM, 2007 | Direct returned the third-party amount of 19,636 million. The handoff divided it by the total, 20,048 million. The reference requests that interpretation of “how much”; the wording also permits an amount. |
+| VRTX, 2003 | Both used 249 and 22,203. Only the handoff returned the fraction requested by the experiment; direct multiplied by 100. |
+| MAS, 2018 | Both used 15.7% and 15.1%. Direct gave a 0.6-point difference, as the experiment explicitly requested. The handoff gave 0.006, which matches the executable reference. |
+| BLL, 2010 | The handoff lost this official grade. It divided the ending index difference by 111.99. The reference computes the difference in cumulative returns from the common starting index of 100, which direct used. |
+
+VRTX and MAS account for both official confirmation rescues. Scoring only MAS according to the experiment's percentage-point convention makes confirmation **18/24 each** and the combined comparison **33/48 versus 32/48**. This post-hoc single-case sensitivity leaves all other grades alone. It does not establish an independently replicated improvement in finding the right source facts. The reduction in 80B input holds under either grading convention. [Source questions, tables and executable references](https://github.com/czyssrs/FinQA/blob/0f16e2867befa6840783e58be38c9efb9229d742/dataset/dev.json)
