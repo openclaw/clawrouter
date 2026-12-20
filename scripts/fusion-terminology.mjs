@@ -48,7 +48,11 @@ export function translationRequest(input) {
   }
   const lines = terms.map(entry => `${entry.source} = ${entry.targets.join(' OR ')}`);
   const glossary = lines.length ? `${input.product} glossary: ${lines.join('\n')}\n\n` : '';
-  const system = `Translate ${input.product} user-interface text from ${input.from} into ${input.to}. Preserve HTML tags and attributes exactly. Output only the translated text.`;
+  const { textType = 'ui' } = input;
+  if (textType !== 'ui' && textType !== 'document') throw new Error('textType must be ui or document.');
+  const system = textType === 'document'
+    ? `Translate ${input.product} documents from ${input.from} into ${input.to}. Preserve paragraph breaks, numerical values and markup. Output only the translated text.`
+    : `Translate ${input.product} user-interface text from ${input.from} into ${input.to}. Preserve HTML tags and attributes exactly. Output only the translated text.`;
   const task = glossary + input.source;
   let exampleUnits;
   if (input.adviserMaxInputChars !== undefined) {

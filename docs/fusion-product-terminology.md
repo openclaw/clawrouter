@@ -1,4 +1,4 @@
-# Translate product strings with a glossary
+# Translate product strings and documents with a glossary
 
 `scripts/fusion-terminology.mjs` builds an OpenAI-compatible chat request using the terms that occur in a source string. Give it your provider's model ID, product, language pair, source text and approved glossary. The caller chooses the endpoint and makes the request. The builder runs locally.
 
@@ -21,6 +21,8 @@ node scripts/fusion-terminology.mjs check input.json translation.txt
 Send `request.json` to your chat completions endpoint. Save the assistant's text in `translation.txt`. The second command reports the number of applicable entries, the number matched and any missing target terms. An empty glossary produces the direct translation request. To compare a direct answer fairly, check it against the same glossary as the guided answer.
 
 Matching uses literal phrases with Unicode letter, mark, number and connector boundaries. It ignores case and repeated whitespace and normalizes Unicode to NFC. Both commands use the same source matching rule. The check measures the presence of approved terminology. Inflected forms, semantic correctness, markup preservation, and segmentation for scripts without word delimiters need their own evaluation.
+
+For a report or manual, set `"textType": "document"` and use the product or domain name in `product`. The model receives instructions to preserve paragraph breaks, numerical values and markup. Both `request` and `panel-request` use those instructions. Omitting `textType` selects the existing UI translation prompt. The adviser character allowance includes the selected instruction.
 
 ## Choose between two translations with exact wording requirements
 
