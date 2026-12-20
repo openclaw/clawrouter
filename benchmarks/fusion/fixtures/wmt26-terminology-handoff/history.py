@@ -1,4 +1,4 @@
-"""Grade four released WMT workflows on aligned, fresh Polish or Basque paragraphs."""
+"""Grade four released WMT workflows on aligned, fresh Basque, Polish or English translations."""
 import argparse
 from collections import Counter
 import json
@@ -15,7 +15,8 @@ HERE = Path(__file__).resolve().parent
 
 
 DATASETS = {"enpl": ("laniqo", ("mechanical-engineering", "medical")),
-            "eseu": ("vicomtech", ("machine-tool", "railways"))}
+            "eseu": ("vicomtech", ("machine-tool", "railways")),
+            "zhen": ("hkma", ("finance",))}
 SYSTEMS = {
     "dictionary": ("cuni-ufal-gpt-56-sol-dict-llm", "cuni-ufal-gpt-56-sol-dict-llm"),
     "history": ("cuni-ufal-gpt-56-sol-e2e", "cuni-ufal-gpt-56-sol-e2e"),
@@ -32,6 +33,10 @@ def norm(s):
     return " ".join(unicodedata.normalize("NFC", s).split())
 
 
+def split_paragraphs(text, delimiter):
+    return [text] if delimiter is None else text.split(delimiter)
+
+
 def evaluate_domain(domain, pair, provider, read, patterns):
     suffix = f"{domain}.{pair}.json"
     inputs = read("data/public/track2/text." + suffix)
@@ -39,7 +44,7 @@ def evaluate_domain(domain, pair, provider, read, patterns):
                for key, (folder, submission) in SYSTEMS.items() for mode in ("sample", "noterm")}
     gold = read(f"data/unified/{provider}.{domain}.{pair}.track2.json")
     delimiter = gold["paragraph_delimiter"]
-    if not delimiter or gold["pair"] != pair or any(len(files) != len(inputs) for files in outputs.values()):
+    if delimiter == "" or gold["pair"] != pair or any(len(files) != len(inputs) for files in outputs.values()):
         raise ValueError("Unexpected release or incomplete output")
     rows = []
     misaligned = Counter()
@@ -47,9 +52,9 @@ def evaluate_domain(domain, pair, provider, read, patterns):
     ungraded = 0
     for i, (source, document) in enumerate(zip(inputs, gold["documents"], strict=True)):
         paragraphs = document["paragraphs"]
-        if source.split(delimiter) != [p["source"] for p in paragraphs]:
+        if split_paragraphs(source, delimiter) != [p["source"] for p in paragraphs]:
             raise ValueError("Document source differs from reference")
-        trans = {k: docs[i].split(delimiter) for k, docs in outputs.items()}
+        trans = {k: split_paragraphs(docs[i], delimiter) for k, docs in outputs.items()}
         bad = [k for k, parts in trans.items() if len(parts) != len(paragraphs)]
         misaligned.update(bad)
         if bad:
@@ -62,10 +67,10 @@ def evaluate_domain(domain, pair, provider, read, patterns):
         if not kept:
             ungraded += 1
             continue
-        ref = delimiter.join(paragraphs[j]["reference"] for j in kept)
+        ref = (delimiter or "").join(paragraphs[j]["reference"] for j in kept)
         grades = {}
         for key, parts in trans.items():
-            text = delimiter.join(parts[j] for j in kept)
+            text = (delimiter or "").join(parts[j] for j in kept)
             scores = [realized(paragraphs[j], parts[j]) for j in kept]
             grades[key] = dict(chrf=CHRF.sentence_score(text, [ref]).score, hits=sum(x for x, _ in scores),
                                total=sum(n for _, n in scores))
@@ -91,6 +96,22 @@ def summarize(rows):
     return dict(documents=len(rows), paragraphs=sum(r["paragraphs"] for r in rows), systems=systems, paired=pairs)
 
 
+def release_reader(cache, pair, fetch):
+    sources = {name: meta for manifest in ("bitext-sources.json", "history-sources.json", "finance-sources.json")
+               for name, meta in json.loads((HERE / manifest).read_bytes()).items() if "." + pair + "." in name}
+    representatives = {}
+    for name, meta in sources.items():
+        if meta["blob"] not in representatives or (cache / name).is_file():
+            representatives[meta["blob"]] = name
+    if fetch:
+        fetch_missing(cache, {n: sources[n] for n in representatives.values()})
+
+    def read(name):
+        return load(cache, representatives[sources[name]["blob"]], sources)
+
+    return read
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("cache", type=Path)
@@ -98,18 +119,7 @@ def main():
     ap.add_argument("--fetch", action="store_true", help="fetch missing release files for the selected language pair")
     cfg = ap.parse_args()
     provider, domains = DATASETS[cfg.pair]
-    sources = {name: meta for manifest in ("bitext-sources.json", "history-sources.json")
-               for name, meta in json.loads((HERE / manifest).read_bytes()).items() if "." + cfg.pair + "." in name}
-    representatives = {}
-    for name, meta in sources.items():
-        if meta["blob"] not in representatives or (cfg.cache / name).is_file():
-            representatives[meta["blob"]] = name
-    if cfg.fetch:
-        fetch_missing(cfg.cache, {n: sources[n] for n in representatives.values()})
-
-    def read(name):
-        return load(cfg.cache, representatives[sources[name]["blob"]], sources)
-
+    read = release_reader(cfg.cache, cfg.pair, cfg.fetch)
     examples = {norm(row[cfg.pair[:2]]) for d in domains for row in read(f"data/public/track2/sample.{d}.{cfg.pair}.json")}
     if "" in examples:
         raise ValueError("Empty public sample")

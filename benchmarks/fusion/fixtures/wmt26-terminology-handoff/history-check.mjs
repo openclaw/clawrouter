@@ -3,7 +3,16 @@ import { readFileSync } from 'node:fs';
 import { translationRequest } from '../../../../scripts/fusion-terminology.mjs';
 
 const { examples, documents } = JSON.parse(readFileSync(0, 'utf8'));
-const expected = examples.flatMap(({ source, target }) => [
+const selected = [];
+let characters = 0;
+for (const example of examples) {
+  const size = Array.from(example.source).length + Array.from(example.target).length;
+  if (characters + size <= 80_000) {
+    selected.push(example);
+    characters += size;
+  }
+}
+const expected = selected.flatMap(({ source, target }) => [
   { role: 'user', content: source }, { role: 'assistant', content: target },
 ]);
 for (const source of documents) {
@@ -14,5 +23,4 @@ for (const source of documents) {
   assert.deepEqual(messages.slice(1, -1), expected);
   assert.deepEqual(messages.at(-1), { role: 'user', content: source });
 }
-const characters = examples.reduce((sum, e) => sum + Array.from(e.source).length + Array.from(e.target).length, 0);
-process.stdout.write(JSON.stringify({ documents: documents.length, pairs: examples.length, characters }));
+process.stdout.write(JSON.stringify({ documents: documents.length, pairs: selected.length, characters }));

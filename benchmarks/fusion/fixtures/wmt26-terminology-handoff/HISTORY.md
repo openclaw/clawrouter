@@ -37,3 +37,5 @@ python benchmarks/fusion/fixtures/wmt26-terminology-handoff/history.py /path/to/
 ```
 
 The [two-example retrieval comparison](BITEXT.md) evaluates a shorter prompt and reports term availability. The archived gains above belong to the full-history workflow.
+
+The [Chinese→English finance transfer](FINANCE.md) covers the fifth domain, where the example pool exceeds the character budget.
