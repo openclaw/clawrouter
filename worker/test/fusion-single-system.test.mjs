@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildAdviserBody, buildAggregatorBody, normalizeFusionConfig, prepareAdviserBody, prepareFusionAccounting } from "../fusion.ts";
+import { translationRequest } from "../../scripts/fusion-terminology.mjs";
 import { admitAccountingJson } from "../json-body.ts";
 
 const models = ["local/first", "local/second"];
@@ -72,4 +73,28 @@ test("fragmented privileged history charges separators to the same caller budget
   const extra = body.messages[0].content.slice(base.messages[0].content.length);
   assert.ok(extra.length + 1 <= settings.maxInputChars);
   assert.match(extra, /\0/);
+});
+
+test("translation history preserves the source, glossary and complete examples across both Fusion legs", () => {
+  const endpoint = { id: "chat_completions", request_format: "openai_chat_completions" };
+  const base = { model: "clawrouter/fusion", product: "Example", from: "English", to: "French",
+    source: "Search the index.", glossary: [{ source: "index", target: "index" }], exampleMode: "relevant-history" };
+  const workerMaximum = normalizeFusionConfig({ maxInputChars: Number.MAX_SAFE_INTEGER }).maxInputChars;
+  assert.doesNotThrow(() => translationRequest({ ...base, adviserMaxInputChars: workerMaximum }));
+  assert.throws(() => translationRequest({ ...base, adviserMaxInputChars: workerMaximum + 1 }), /Worker maximum/);
+  const initial = translationRequest(base);
+  const limit = 1000;
+  const remaining = limit - initial.messages.reduce((n, m) => n + m.content.length, 2);
+  const example = { source: "index", target: "é".repeat(remaining - 5) };
+  const request = translationRequest({ ...base, examples: [{ source: "Long index", target: "x".repeat(4000) }, example],
+    adviserMaxInputChars: limit });
+  assert.equal(request.messages.length, 4);
+  const settings = normalizeFusionConfig({ adviserModels: models, maxInputChars: limit });
+  const adviser = buildAdviserBody(request, models[0], settings, 0);
+  assert.deepEqual(adviser.messages.slice(1), request.messages);
+  const single = prepareAdviserBody(adviser, null, endpoint, settings, "ollama");
+  assert.equal(single.messages[0].content, adviser.messages[0].content + "\n\n" + request.messages[0].content);
+  assert.deepEqual(single.messages.slice(1), request.messages.slice(1));
+  const final = buildAggregatorBody(request, settings, proposals, "ollama");
+  assert.deepEqual(final.messages.filter(message => !evidence(message)), request.messages);
 });

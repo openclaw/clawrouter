@@ -34,10 +34,10 @@ export function createExampleRetriever(examples) {
     totalLength += tokens.length;
   }
   const averageLength = totalLength / entries.length;
-  return function retrieve(source, maxExamples = 2) {
+  return function retrieve(source, maxExamples = 2, maxUnits = Infinity) {
     if (typeof source !== 'string') throw new TypeError('Provide source text to retrieve examples.');
     if (!Number.isSafeInteger(maxExamples) || maxExamples < 0) throw new RangeError('maxExamples must be a nonnegative integer.');
-    if (maxExamples === 0 || totalLength === 0) return [];
+    if (maxExamples === 0 || maxUnits === 0 || totalLength === 0) return [];
     const query = new Set(words(source));
     const matches = [];
     for (const [index, entry] of entries.entries()) {
@@ -53,7 +53,17 @@ export function createExampleRetriever(examples) {
       if (score > 0) matches.push({ index, score });
     }
     matches.sort((a, b) => b.score - a.score || a.index - b.index);
-    return matches.slice(0, maxExamples).map(({ index }) => ({ ...entries[index].example }));
+    const selected = [];
+    let remaining = maxUnits;
+    for (const { index } of matches) {
+      const example = entries[index].example;
+      const units = example.source.length + example.target.length;
+      if (units > remaining) continue;
+      selected.push({ ...example });
+      remaining -= units;
+      if (selected.length >= maxExamples || remaining === 0) break;
+    }
+    return selected;
   };
 }
 
@@ -68,24 +78,28 @@ function historyPairSize(example, remaining) {
   return size;
 }
 
-function relevantHistoryOrder(source, examples, limit, budget) {
+function relevantHistoryOrder(source, examples, limit, budget, maxUnits) {
   const eligible = [];
   let total = 0;
+  let totalUnits = 0;
   for (const [index, example] of examples.entries()) {
+    const units = example.source.length + example.target.length;
+    if (units > maxUnits) continue;
     const size = historyPairSize(example, budget);
     if (size <= budget) {
       eligible.push(index);
       total += size;
+      totalUnits += units;
     }
   }
-  if (eligible.length <= limit && total <= budget) return eligible;
+  if (eligible.length <= limit && total <= budget && totalUnits <= maxUnits) return eligible;
   return rankHistoryExamples(source, examples, eligible);
 }
 
-export function translationExamples({ source, examples = [], exampleMode = 'retrieve', maxExamples, historyCharacterBudget }) {
+export function translationExamples({ source, examples = [], exampleMode = 'retrieve', maxExamples, historyCharacterBudget }, maxUnits = Infinity) {
   if (exampleMode === 'retrieve') {
     if (historyCharacterBudget !== undefined) throw new Error('historyCharacterBudget requires a history mode.');
-    return createExampleRetriever(examples)(source, maxExamples);
+    return createExampleRetriever(examples)(source, maxExamples, maxUnits);
   }
   const relevant = exampleMode === 'relevant-history';
   if (!relevant && exampleMode !== 'history') throw new Error('exampleMode must be retrieve, history, or relevant-history.');
@@ -95,17 +109,21 @@ export function translationExamples({ source, examples = [], exampleMode = 'retr
   if (!Number.isSafeInteger(limit) || limit < 0) throw new RangeError('maxExamples must be a nonnegative integer.');
   if (!Number.isSafeInteger(budget) || budget < 0) throw new RangeError('historyCharacterBudget must be a nonnegative integer.');
   for (const example of examples) validateExample(example);
-  if (limit === 0 || budget === 0) return [];
-  const order = relevant ? relevantHistoryOrder(source, examples, limit, budget) : examples.keys();
+  if (limit === 0 || budget === 0 || maxUnits === 0) return [];
+  const order = relevant ? relevantHistoryOrder(source, examples, limit, budget, maxUnits) : examples.keys();
   const chosen = [];
   let remaining = budget;
+  let remainingUnits = maxUnits;
   for (const index of order) {
-    if (chosen.length >= limit || remaining === 0) break;
+    if (chosen.length >= limit || remaining === 0 || remainingUnits === 0) break;
     const example = examples[index];
+    const units = example.source.length + example.target.length;
+    if (units > remainingUnits) continue;
     const size = historyPairSize(example, remaining);
     if (size > remaining) continue;
     chosen.push(index);
     remaining -= size;
+    remainingUnits -= units;
   }
   if (relevant) chosen.sort((a, b) => a - b);
   return chosen.map(index => ({ source: examples[index].source, target: examples[index].target }));

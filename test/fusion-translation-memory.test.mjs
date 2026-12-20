@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createExampleRetriever } from '../scripts/fusion-translation-memory.mjs';
+import { boundedAdviserHistory } from '../shared/fusion-context.ts';
 import { translationRequest } from '../scripts/fusion-terminology.mjs';
 
 const examples = [
@@ -121,4 +122,37 @@ test('equivalent source frequency vectors keep input order even when words appea
   const examples = ['a b c', 'a c b', 'a', 'a', 'b'].map(source => ({ source, target: 'x' }));
   const result = translationRequest({ ...input, source: 'a b c', examples, maxExamples: 1, exampleMode: 'relevant-history' });
   assert.equal(result.messages[1].content, 'a b c');
+});
+
+test('the adviser allowance reserves instructions, glossary and final source before complete example pairs', () => {
+  const fixed = { ...input, source: 'Viewer 🔎', glossary: [{ source: 'Viewer', target: 'Lecteur' }] };
+  const bare = translationRequest(fixed);
+  const mandatory = bare.messages.reduce((sum, m) => sum + m.content.length, 2);
+  const examples = [{ source: 'Viewer', target: '🔎'.repeat(40) }, { source: 'Viewer menu', target: 'Menu 🔎' }];
+  const fit = examples[1].source.length + examples[1].target.length;
+  for (const exampleMode of ['retrieve', 'history', 'relevant-history']) {
+    const request = translationRequest({ ...fixed, examples, exampleMode, adviserMaxInputChars: mandatory + fit });
+    assert.deepEqual(request.messages.slice(1, -1).map(m => m.content), [examples[1].source, examples[1].target]);
+    assert.deepEqual(boundedAdviserHistory(request.messages, mandatory + fit), request.messages);
+    assert.deepEqual(translationRequest({ ...fixed, examples, exampleMode, adviserMaxInputChars: mandatory + fit - 1 }), bare);
+    assert.deepEqual(translationRequest({ ...fixed, examples, exampleMode, adviserMaxInputChars: mandatory }), bare);
+  }
+  assert.throws(() => translationRequest({ ...fixed, adviserMaxInputChars: mandatory - 1 }), /exceed adviserMaxInputChars/);
+  for (const exampleMode of ['retrieve', 'history', 'relevant-history']) {
+    assert.throws(() => translationRequest({ ...fixed, exampleMode, adviserMaxInputChars: 220_000 }), /Worker maximum/);
+  }
+  for (const invalid of [null, -1, 3.5, '24000']) {
+    assert.throws(() => translationRequest({ ...fixed, adviserMaxInputChars: invalid }), /nonnegative integer/);
+  }
+});
+
+test('the source ranking still matters when only the adviser budget is binding', () => {
+  const fixed = { ...input, source: 'blue' };
+  const mandatory = translationRequest(fixed).messages.reduce((n, m) => n + m.content.length, 2);
+  const examples = [{ source: 'snow', target: 'A' }, { source: 'blue', target: 'B' }];
+  const request = translationRequest({ ...fixed, examples, exampleMode: 'relevant-history',
+    historyCharacterBudget: 100, adviserMaxInputChars: mandatory + 5 });
+  assert.equal(request.messages[1].content, 'blue');
+  assert.deepEqual(translationRequest({ ...fixed, examples, exampleMode: 'relevant-history',
+    historyCharacterBudget: 4, adviserMaxInputChars: mandatory + 100 }), translationRequest(fixed));
 });

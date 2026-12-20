@@ -1,5 +1,7 @@
 # Changelog
 
+- Fit complete translation examples, the glossary and source into the configured Fusion adviser input limit.
+
 - Choose source-relevant bilingual examples when a translation history exceeds its character budget.
 
 - Replay translation history and percentage-triggered handoffs on the WMT Chinese-to-English finance release.
