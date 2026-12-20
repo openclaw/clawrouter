@@ -301,6 +301,48 @@
       "outcome": "turn_limit",
       "combinedSuitePassed": false,
       "solInstalled": false
+    },
+    {
+      "task": "google-image-opaque-pricing",
+      "reversed": false,
+      "arm": "grid-no-hint",
+      "selected": null,
+      "source": "ee67a607197d0b1cc9262383d0ff517f39b23e019b6b783b4aaf61e87f72ba6f",
+      "actions": [
+        "compare",
+        "read"
+      ],
+      "issueCompared": true,
+      "tests": 80,
+      "usage": {
+        "input": 5083,
+        "output": 144,
+        "ns": 25091844959
+      },
+      "outcome": "turn_limit",
+      "combinedSuitePassed": false,
+      "solInstalled": false
+    },
+    {
+      "task": "google-image-opaque-pricing",
+      "reversed": true,
+      "arm": "grid-no-hint",
+      "selected": null,
+      "source": "ee67a607197d0b1cc9262383d0ff517f39b23e019b6b783b4aaf61e87f72ba6f",
+      "actions": [
+        "compare",
+        "read"
+      ],
+      "issueCompared": true,
+      "tests": 80,
+      "usage": {
+        "input": 5082,
+        "output": 136,
+        "ns": 11068132167
+      },
+      "outcome": "turn_limit",
+      "combinedSuitePassed": false,
+      "solInstalled": false
     }
   ],
   "selectorModel": "qwen3-coder-next:q4_K_M",

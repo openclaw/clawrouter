@@ -35,7 +35,7 @@ for (const decision of study.decisions) {
   const key = JSON.stringify([decision.arm, decision.reversed]);
   assert.ok(!seen.has(key));
   seen.add(key);
-  assert.ok(['grid', 'original'].includes(decision.arm) && typeof decision.reversed === 'boolean');
+  assert.ok(['grid', 'grid-no-hint', 'original'].includes(decision.arm) && typeof decision.reversed === 'boolean');
   const order = decision.reversed ? [...grades.source].reverse() : grades.source;
   assert.ok([null, 1, 2].includes(decision.selected));
   assert.equal(decision.source, decision.selected === null ? baseDigest : order[decision.selected - 1]);
@@ -43,7 +43,7 @@ for (const decision of study.decisions) {
   assert.equal(decision.combinedSuitePassed, results.get(decision.source));
   console.log(decision.arm, order[0] === grades.source[0] ? 'Luna first' : 'Sol first', decision.actions.join(' → '), decision.combinedSuitePassed ? 'pass' : 'fail');
 }
-assert.equal(seen.size, 4);
+assert.equal(seen.size, 6);
 const grid = await readFile(here('pricing-check.mjs.txt'), 'utf8');
 const witness = study.checkAttempts.find(row => row.author === 'contract-grid');
 assert.equal(hash(grid), witness.digest);
