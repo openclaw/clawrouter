@@ -1,0 +1,96 @@
+{"arm":"direct_large","duration_ns":16903936750,"expression":"(110.59 - 126.23) / 126.23","id":"L/2015/page_59.pdf-4","input":695,"output":98,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":2179581292,"expression":"(110.59 - 126.23) / 126.23","id":"L/2015/page_59.pdf-4","input":838,"output":50,"reason":"stop","span":[651,15,"32faa57bf5aac18c0050c1b4cc5fbebd2efa47be87024225e5da09904bd7d899"]}
+{"arm":"direct_peer","duration_ns":6537558958,"expression":"(126.23 - 110.59) / 126.23","id":"L/2015/page_59.pdf-4","input":695,"output":79,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":682419625,"id":"L/2015/page_59.pdf-4","input":838,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":3529575000,"expression":"(116 + 95 + 110 + 75 + 109) / 5","id":"AAP/2012/page_12.pdf-3","input":1057,"output":100,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":1812435000,"id":"AAP/2012/page_12.pdf-3","input":1203,"output":6,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":869114750,"expression":"((116 + 95 + 110 + 75 + 109) / 5)","id":"AAP/2012/page_12.pdf-3","input":1057,"output":66,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":1113904709,"id":"AAP/2012/page_12.pdf-3","input":1203,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":4127291041,"expression":"(1891 - 2383) / 2383","id":"MAS/2012/page_70.pdf-1","input":1387,"output":111,"reason":"stop"}
+{"action":"replace","arm":"audit_large","duration_ns":3904150666,"expression":"(1891 - 2383) / 2383","id":"MAS/2012/page_70.pdf-1","input":1543,"output":100,"reason":"stop","span":[1147,102,"5226b285175b2654beaf69bf26eb11a7292fd8b4d9c05d68fda09092787723b3"]}
+{"arm":"direct_peer","duration_ns":3023451000,"expression":"(1891 - 2383) / 2383","id":"MAS/2012/page_70.pdf-1","input":1387,"output":78,"reason":"stop"}
+{"action":"replace","arm":"audit_peer","duration_ns":2672341708,"expression":"(1891 - 2383) / 2383","id":"MAS/2012/page_70.pdf-1","input":1543,"output":98,"reason":"stop"}
+{"arm":"direct_large","duration_ns":3005060417,"expression":"(4.2 - 2.9) / 2.9","id":"FBHS/2017/page_43.pdf-1","input":914,"output":82,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":2027008125,"id":"FBHS/2017/page_43.pdf-1","input":1042,"output":6,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":1440527333,"expression":"(4.2 - 2.9) / 2.9","id":"FBHS/2017/page_43.pdf-1","input":914,"output":57,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":713998167,"id":"FBHS/2017/page_43.pdf-1","input":1042,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":3509575625,"expression":"275.1 / 521.3","id":"AOS/2004/page_11.pdf-1","input":1553,"output":65,"reason":"stop"}
+{"action":"replace","arm":"audit_large","duration_ns":3532707458,"expression":"275.1 / 521.3","id":"AOS/2004/page_11.pdf-1","input":1663,"output":75,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":2281590334,"expression":"275.1 / 521.3","id":"AOS/2004/page_11.pdf-1","input":1553,"output":84,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":1357616375,"id":"AOS/2004/page_11.pdf-1","input":1663,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":2636163959,"expression":"(503 + 974) / 2","id":"DISH/2013/page_138.pdf-3","input":1010,"output":58,"reason":"stop"}
+{"action":"replace","arm":"audit_large","duration_ns":3447840750,"expression":"(503 + 974) / 2","id":"DISH/2013/page_138.pdf-3","input":1113,"output":84,"reason":"stop","span":[2547,175,"06f64ab9de0175086b308bedd717e6aaa2c941570064cd5b30924b8edd2efe09"]}
+{"arm":"direct_peer","duration_ns":1754404583,"expression":"(503 + 974) / 2","id":"DISH/2013/page_138.pdf-3","input":1010,"output":62,"reason":"stop"}
+{"action":"replace","arm":"audit_peer","duration_ns":1999055333,"expression":"(503 + 974) / 2","id":"DISH/2013/page_138.pdf-3","input":1113,"output":84,"reason":"stop","span":[2547,175,"06f64ab9de0175086b308bedd717e6aaa2c941570064cd5b30924b8edd2efe09"]}
+{"arm":"direct_large","duration_ns":2902822708,"expression":"59 - 60","id":"MRO/2009/page_139.pdf-4","input":1267,"output":67,"reason":"stop"}
+{"action":"replace","arm":"audit_large","duration_ns":2937508250,"expression":"59 - 60","id":"MRO/2009/page_139.pdf-4","input":1379,"output":77,"reason":"stop","span":[1873,237,"268981b0fd6a2af354bb14f278fe217e3537592bd169cdab02a447d4c0aafc93"]}
+{"arm":"direct_peer","duration_ns":1708803625,"expression":"59 - 60","id":"MRO/2009/page_139.pdf-4","input":1267,"output":65,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":1000289500,"id":"MRO/2009/page_139.pdf-4","input":1379,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":3719944750,"expression":"384.3 / 527.7","id":"ZBH/2003/page_58.pdf-3","input":1565,"output":70,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":3063225292,"expression":"384.3 / 527.7","id":"ZBH/2003/page_58.pdf-3","input":1680,"output":21,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":2027428667,"expression":"( 384.3 + 90.8 + 52.6 ) / 527.7","id":"ZBH/2003/page_58.pdf-3","input":1565,"output":67,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":1314913542,"id":"ZBH/2003/page_58.pdf-3","input":1680,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":3096402167,"expression":"(2996337 / 3450152)","id":"ETFC/2007/page_126.pdf-3","input":776,"output":84,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":2565177708,"expression":"(2996337 / 3450152)","id":"ETFC/2007/page_126.pdf-3","input":907,"output":59,"reason":"stop","span":[2270,80,"bb1f33fb99b0fc4d1e9e2aba84110a65dcfecd6633f733ea2aeb1568a9653e86"]}
+{"arm":"direct_peer","duration_ns":1411256084,"expression":"((2996337) / (3450152))","id":"ETFC/2007/page_126.pdf-3","input":776,"output":71,"reason":"stop"}
+{"action":"replace","arm":"audit_peer","duration_ns":993991125,"expression":"(2996337 / 3450152)","id":"ETFC/2007/page_126.pdf-3","input":907,"output":41,"reason":"stop","span":[2270,20,"89517c0469bb6178339d13142f0dde43f1e5e660d2a6b7b31cb0af63392d4d9f"]}
+{"arm":"direct_large","duration_ns":2853194250,"expression":"(81.52 - 100.00) / 100.00","id":"CDNS/2006/page_30.pdf-3","input":783,"output":101,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":1415662084,"id":"CDNS/2006/page_30.pdf-3","input":930,"output":6,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":1825572875,"expression":"(81.52 - 100.00) / 100.00","id":"CDNS/2006/page_30.pdf-3","input":783,"output":103,"reason":"stop"}
+{"action":"replace","arm":"audit_peer","duration_ns":1094922917,"expression":"(81.52 - 100.00) / 100.00","id":"CDNS/2006/page_30.pdf-3","input":930,"output":45,"reason":"stop"}
+{"arm":"direct_large","duration_ns":3455408250,"expression":"(-4190 + -6826 + -9402) / 3","id":"PM/2015/page_127.pdf-3","input":1091,"output":87,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":1537875708,"id":"PM/2015/page_127.pdf-3","input":1223,"output":6,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":1611714292,"expression":"(( -4190 ) + ( -6826 ) + ( -9402 )) / 3","id":"PM/2015/page_127.pdf-3","input":1091,"output":71,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":957672000,"id":"PM/2015/page_127.pdf-3","input":1223,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":3895371292,"expression":"(891 - 1271) / 1271","id":"AES/2015/page_117.pdf-1","input":1581,"output":88,"reason":"stop"}
+{"action":"replace","arm":"audit_large","duration_ns":3515786292,"expression":"(891 - 1271) / 1271","id":"AES/2015/page_117.pdf-1","input":1715,"output":73,"reason":"stop","span":[3952,78,"aec591f92b5e03b6b4bf596c993ff23f1aa4c18a809b0f0ddf97af1f11f057fb"]}
+{"arm":"direct_peer","duration_ns":2326009500,"expression":"(891 - 1271) / 1271","id":"AES/2015/page_117.pdf-1","input":1581,"output":79,"reason":"stop"}
+{"action":"replace","arm":"audit_peer","duration_ns":1976548292,"expression":"(891 - 1271) / 1271","id":"AES/2015/page_117.pdf-1","input":1715,"output":47,"reason":"stop"}
+{"arm":"direct_large","duration_ns":3994004750,"expression":"513782 / 310919","id":"STZ/2006/page_68.pdf-1","input":1667,"output":71,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":2873838917,"id":"STZ/2006/page_68.pdf-1","input":1783,"output":6,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":2143119084,"expression":"(513782) / (310919)","id":"STZ/2006/page_68.pdf-1","input":1667,"output":66,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":1295825208,"id":"STZ/2006/page_68.pdf-1","input":1783,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":4162671833,"expression":"40.2 / 69.8","id":"MS/2017/page_74.pdf-1","input":1575,"output":93,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":5030756250,"expression":"40.2 / 69.8","id":"MS/2017/page_74.pdf-1","input":1713,"output":129,"reason":"stop","span":[375,198,"cf2632e3559bd01cccc2be1c9f7984bee35bdc8b0e38831cb3df48484d6ac452"]}
+{"arm":"direct_peer","duration_ns":2195517541,"expression":"(40.2 / 69.8)","id":"MS/2017/page_74.pdf-1","input":1575,"output":76,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":1180087625,"id":"MS/2017/page_74.pdf-1","input":1713,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":3889598333,"id":"SYY/2019/page_9.pdf-1","input":1161,"output":116,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":2813890625,"id":"SYY/2019/page_9.pdf-1","input":1323,"output":54,"reason":"stop","span":[206,56,"efc5b35fcf119504ad38d6fc976b131e3927451894e79fac603f4b785994fcc7"]}
+{"arm":"direct_peer","duration_ns":1656167458,"expression":"0.62 - 0.61","id":"SYY/2019/page_9.pdf-1","input":1161,"output":50,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":966083084,"id":"SYY/2019/page_9.pdf-1","input":1323,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":2819418208,"expression":"339235 - 338240","id":"CME/2017/page_97.pdf-5","input":1047,"output":56,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":1714437250,"id":"CME/2017/page_97.pdf-5","input":1148,"output":6,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":1052248916,"expression":"339235 - 338240","id":"CME/2017/page_97.pdf-5","input":1047,"output":37,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":776401625,"id":"CME/2017/page_97.pdf-5","input":1148,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":2894260584,"expression":"((217.01 - 117.18) / 117.18) * 1","id":"TSCO/2018/page_34.pdf-1","input":639,"output":87,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":1332760208,"id":"TSCO/2018/page_34.pdf-1","input":772,"output":6,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":1412842583,"expression":"((217.01 - 100.00) / 100.00) - ((117.18 - 100.00) / 100.00)","id":"TSCO/2018/page_34.pdf-1","input":639,"output":86,"reason":"stop"}
+{"action":"replace","arm":"audit_peer","duration_ns":894693042,"expression":"((217.01 - 117.18) / 117.18) * 1","id":"TSCO/2018/page_34.pdf-1","input":772,"output":44,"reason":"stop"}
+{"arm":"direct_large","duration_ns":4002339667,"expression":"125 / 22203 * 100","id":"VRTX/2003/page_71.pdf-2","input":1038,"output":136,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":1922456208,"id":"VRTX/2003/page_71.pdf-2","input":1219,"output":6,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":1523982334,"expression":"125 / 22203","id":"VRTX/2003/page_71.pdf-2","input":1038,"output":67,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":969305834,"id":"VRTX/2003/page_71.pdf-2","input":1219,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":2824413000,"expression":"246 - 183","id":"DISCA/2012/page_39.pdf-1","input":1100,"output":46,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":1817359292,"id":"DISCA/2012/page_39.pdf-1","input":1192,"output":6,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":1249684292,"expression":"246 - 183","id":"DISCA/2012/page_39.pdf-1","input":1100,"output":44,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":1097518292,"id":"DISCA/2012/page_39.pdf-1","input":1192,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":2707314083,"expression":"142.1 / 182.2","id":"EW/2017/page_82.pdf-1","input":990,"output":72,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":2028346875,"expression":"142.1 / 182.2","id":"EW/2017/page_82.pdf-1","input":1107,"output":50,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":1294320292,"expression":"142.1 / 182.2","id":"EW/2017/page_82.pdf-1","input":990,"output":58,"reason":"stop"}
+{"action":"replace","arm":"audit_peer","duration_ns":1430803792,"expression":"142.1 / 182.2","id":"EW/2017/page_82.pdf-1","input":1107,"output":50,"reason":"stop"}
+{"arm":"direct_large","duration_ns":5922501459,"id":"C/2010/page_223.pdf-2","input":844,"output":240,"reason":"length"}
+{"action":"keep","arm":"audit_large","duration_ns":2693131125,"expression":"77 / (392 + 77)","id":"C/2010/page_223.pdf-2","input":901,"output":82,"reason":"stop","span":[1098,181,"672ff0408c41d9f0cd58ae080103880f954426832aee0f980e24733b3eb9c23c"]}
+{"arm":"direct_peer","duration_ns":1286408167,"expression":"77 / 920","id":"C/2010/page_223.pdf-2","input":844,"output":53,"reason":"stop"}
+{"action":"replace","arm":"audit_peer","duration_ns":1722690375,"expression":"77 / 392","id":"C/2010/page_223.pdf-2","input":901,"output":76,"reason":"stop","span":[1098,179,"2b9814abd51f6484fcd8cd31e8c515800e1c90deb2b89c0adc28ca7ca399e6fa"]}
+{"arm":"direct_large","duration_ns":3529735875,"expression":"(1734 + 2040 + 1923) / 3","id":"IP/2005/page_19.pdf-3","input":1409,"output":92,"reason":"stop"}
+{"action":"keep","arm":"audit_large","duration_ns":2026165125,"id":"IP/2005/page_19.pdf-3","input":1546,"output":6,"reason":"stop"}
+{"arm":"direct_peer","duration_ns":2014511583,"expression":"((1734 + 2040 + 1923) / 3)","id":"IP/2005/page_19.pdf-3","input":1409,"output":87,"reason":"stop"}
+{"action":"keep","arm":"audit_peer","duration_ns":1314227375,"id":"IP/2005/page_19.pdf-3","input":1546,"output":6,"reason":"stop"}
+{"arm":"direct_large","duration_ns":5728267667,"expression":"47 + 54","id":"PNC/2011/page_78.pdf-4","input":1293,"output":184,"reason":"stop"}
+{"action":"replace","arm":"audit_large","duration_ns":3117370375,"expression":"47","id":"PNC/2011/page_78.pdf-4","input":1523,"output":58,"reason":"stop","span":[2628,144,"a87fad0638c16a19fbe2462ed1ca5f92312d0aa7f1a047ff83537273f79cc890"]}
+{"arm":"direct_peer","duration_ns":1870758292,"expression":"47 + 54","id":"PNC/2011/page_78.pdf-4","input":1293,"output":62,"reason":"stop"}
+{"action":"replace","arm":"audit_peer","duration_ns":1771452958,"expression":"47 + 54","id":"PNC/2011/page_78.pdf-4","input":1523,"output":62,"reason":"stop","span":[2628,144,"a87fad0638c16a19fbe2462ed1ca5f92312d0aa7f1a047ff83537273f79cc890"]}
+{"arm":"direct_large","duration_ns":2624263375,"expression":"26 / (43 + 3 + 11 + 26)","id":"KHC/2016/page_23.pdf-3","input":1015,"output":66,"reason":"stop"}
+{"action":"replace","arm":"audit_large","duration_ns":1979155875,"expression":"26 / 83","id":"KHC/2016/page_23.pdf-3","input":1127,"output":30,"reason":"stop","span":[612,46,"5361b97231246ccb49f2381988cdf7ff2b702f8abc60f61d842a9a9bcbde8e01"]}
+{"arm":"direct_peer","duration_ns":1451557333,"expression":"26 / (43 + 3 + 11 + 26)","id":"KHC/2016/page_23.pdf-3","input":1015,"output":65,"reason":"stop"}
+{"action":"replace","arm":"audit_peer","duration_ns":1305804375,"expression":"26 / (43 + 3 + 11 + 26)","id":"KHC/2016/page_23.pdf-3","input":1127,"output":47,"reason":"stop"}
