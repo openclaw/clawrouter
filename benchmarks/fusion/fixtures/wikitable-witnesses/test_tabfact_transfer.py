@@ -2,7 +2,7 @@ import json
 from unittest import TestCase
 from unittest.mock import patch
 
-from tabfact_transfer import collect, corroborated, score
+from tabfact_transfer import PUBLISHED, collect, corroborated, fits, score
 
 
 class TransferTests(TestCase):
@@ -36,6 +36,21 @@ class TransferTests(TestCase):
         self.assertEqual(len(set(orders)), 6)
         for row in rows:
             self.assertEqual(set(row["stages"]), {"qwen", "bare", "column_stats", "qwen_review"})
+
+    def test_size_bound_includes_multi_digit_row_ids(self):
+        context = {"title": "race", "question": "twelve entries", "table": [["points"], *[["4"] for _ in range(12)]]}
+        with patch("tabfact_transfer.final_request") as final:
+            self.assertTrue(fits(context))
+        evidence = final.call_args.args[1]
+        self.assertEqual([i for i, _ in evidence["selected_rows"]], [10, 11, 12])
+
+    def test_published_replication_and_paired_changes(self):
+        result = score(json.loads(PUBLISHED.read_bytes()))
+        self.assertEqual(result["native_calls"], 192)
+        expected = {"bare": (34, 11), "column_stats": (34, 11), "qwen_review": (33, 10), "qwen": (35, 11)}
+        self.assertEqual({k: (v["claims"], v["pairs"]) for k, v in result["policies"].items()}, expected)
+        self.assertEqual(result["column_stats_vs"]["bare"], {"claims_rescued": 3, "claims_harmed": 3,
+                         "pages": {"rescued": 1, "harmed": 1, "two_sided_p": 1}})
 
     def test_reject_incomplete_transfer(self):
         with self.assertRaisesRegex(ValueError, "24 complete"):

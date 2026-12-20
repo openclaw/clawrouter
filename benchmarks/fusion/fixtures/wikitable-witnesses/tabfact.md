@@ -69,3 +69,12 @@ python3 -B tabfact_transfer.py score
 python3 -B tabfact_transfer.py verify --sources "$cache" --receipts "$receipts"
 python3 -B tabfact_transfer.py replicate --sources "$cache" --receipts "$new_receipts"
 ```
+
+| Policy | Correct claims / 48 | Both correct / 24 pages | Native input / output tokens |
+| --- | ---: | ---: | ---: |
+| Qwen scout verdict | 35 | 11 | 24,430 / 957 |
+| Llama reader, table only | 34 | 11 | 22,121 / 430 |
+| Llama reader, statistics for every column | 34 | 11 | 29,647 / 428 |
+| Qwen-selected evidence → Llama reader | 33 | 10 | 51,406 / 1,386 |
+
+Whole-column statistics rescued three claims and harmed three relative to the table alone. They rescued one complete page and harmed one (paired exact p=1). The first block's two-claim lead did not replicate. Statistics cost 34% more prompt tokens than the table-only control here. Against the two-model workflow they rescued three claims and harmed two (two complete pages gained, one lost). All 192 distinct native calls completed. Both labels on all 24 pages were corroborated. The current results favor using one reader on this workload; accuracy on larger tables or other domains remains open.

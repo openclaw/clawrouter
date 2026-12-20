@@ -35,7 +35,7 @@ def corroborated(annotations, key, positive, negative):
 
 def fits(context):
     table = context["table"]
-    largest = sorted(range(1, len(table)), key=lambda i: len(compact(table[i]).encode()), reverse=True)[:3]
+    largest = sorted(range(1, len(table)), key=lambda i: len(compact([i, table[i]]).encode()), reverse=True)[:3]
     try:
         first_request(context, QWEN)
         final_request(context, None, LLAMA)
