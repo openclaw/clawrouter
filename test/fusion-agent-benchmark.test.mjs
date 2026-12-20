@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { SpendLedger, defaultExperiment, validateExperiment, replaceEdits, sourceReadPaths, sourceView, editableSourceView, escalateSubmission, toolErrorCode, finishReason, agentContext, appendHandoffEvidence, retainRegressionProbe, executorModel, advisoryBody, actionFeedback, repositoryActionSchema, runAgent, agentFailureTrace } from '../scripts/fusion-agent-benchmark.mjs';
+import { SpendLedger, defaultExperiment, validateExperiment, replaceEdits, sourceReadPaths, sourceView, editableSourceView, escalateSubmission, toolErrorCode, finishReason, agentContext, appendHandoffEvidence, retainRegressionProbe, executorModel, advisoryBody, actionFeedback, repositoryActionSchema, runAgent, agentFailureTrace, agentDeliveryPassed } from '../scripts/fusion-agent-benchmark.mjs';
 import { nativeRequest } from '../scripts/fusion-native-provider.mjs';
 
 test('a predecessor cannot modify visible tests or inject duplicate source paths', async () => {
@@ -11,6 +11,18 @@ test('a predecessor cannot modify visible tests or inject duplicate source paths
     await assert.rejects(runAgent(task, 'invalid-image', 'strong', 'fixture', {}, async () => {}, undefined,
       { initialFiles }), /invalid_edit/);
   }
+});
+
+test('campaign scoring requires both independent acceptance and the final supplied checks', () => {
+  const task = { preservationProbes: ['assert.ok(kept)'] };
+  const oracle = { tests: 35, skipped: 0 }, accepted = { ...oracle, valid: true, passed: true };
+  for (const probeRegressionPassed of [false, undefined]) {
+    assert.equal(agentDeliveryPassed(task, { probeRegressionPassed }, accepted, oracle), false);
+  }
+  assert.equal(agentDeliveryPassed(task, { probeRegressionPassed: true }, accepted, oracle), true);
+  assert.equal(agentDeliveryPassed(task, { probeRegressionPassed: true }, { ...accepted, passed: false }, oracle), false);
+  assert.equal(agentDeliveryPassed(task, { probeRegressionPassed: true }, { ...accepted, tests: 34 }, oracle), false);
+  assert.equal(agentDeliveryPassed({}, {}, accepted, oracle), true);
 });
 
 test('both contract executors isolate source handoff and independently check the final repair offline', () => {
@@ -136,8 +148,16 @@ test('both contract executors isolate source handoff and independently check the
       boxes = []; checks = [];
       const candidates = [1, 2].map(n => [{ path, content: original.replace('0', String(n)) }]);
       const result = await runAgent({ ...task, reproducer }, 'offline-fixture', 'claude', 'caller-compare',
-        { maxTurns: 1, outputTokens: 256, deadlineMs: 10000 }, async (_id, _role, body) => {
+        { maxTurns: reproducer === undefined ? 1 : 2, outputTokens: 256, deadlineMs: 10000 }, async (_id, _role, body) => {
           assert.equal(body.messages[0].content.includes('@reproducer'), reproducer !== undefined);
+          if (checks.length) {
+            const observation = body.messages.at(-1).content;
+            assert.equal(observation.includes('To install it provisionally'), verdicts[0] === 'assertion_failed');
+            assert.ok(!observation.includes('still requires a separate comparison'));
+            return { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({
+              action: 'read', paths: [path], edits: [], query: '', memory: '',
+            }) } }] };
+          }
           return { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({
             action: 'compare', paths: [], edits: [], query: '@reproducer', memory: '',
           }) } }] };
@@ -157,6 +177,68 @@ test('both contract executors isolate source handoff and independently check the
       }
       assert.deepEqual(result.files, [{ path, content: original }]);
     }
+    const preservationProbes = ['assert.equal(value, 1);', 'assert.equal(value, 2);'];
+    for (const order of [[1, 2], [2, 1]]) {
+      boxes = []; checks = [];
+      const candidates = order.map(n => [{ path, content: original.replace('0', String(n)) }]);
+      const provided = [...preservationProbes];
+      const result = await runAgent({ ...task, preservationProbes: provided }, 'offline-fixture', 'claude', 'preserve-compare',
+        { maxTurns: 2, outputTokens: 256, deadlineMs: 10000 }, async (_id, _role, body) => {
+          if (checks.length) {
+            const line = body.messages.at(-1).content.split('\n')[0];
+            assert.ok(line.includes('still requires a separate comparison'));
+            const action = JSON.parse(line.slice(line.indexOf('use {') + 4, line.indexOf('}.') + 1));
+            assert.equal(action.action, 'candidate');
+            assert.equal(action.query, String(order.indexOf(2) + 1));
+            return { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(action) } }] };
+          }
+          assert.ok(body.messages[0].content.includes('@preservation:1, @preservation:2'));
+          assert.ok(body.messages[1].content.includes(JSON.stringify({ query: '@preservation:2', script: provided[1] })));
+          provided[1] = 'different after the call began';
+          return { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({
+            action: 'compare', paths: [], edits: [], query: order[0] === 2 ? ' @preservation:2 ' : '@preservation:2', memory: '',
+          }) } }] };
+        }, {}, { candidates, probeRegressionGate: true });
+      assert.equal(result.actions[0].probeSource, 'task.preservationProbes[1]');
+      assert.deepEqual(result.actions[0].verdicts, order.map(n => n === 2 ? 'passed' : 'assertion_failed'));
+      assert.deepEqual(checks.slice(0, 2).map(check => check.source), Array(2).fill(preservationProbes[1]));
+      assert.equal(result.candidatesCompared, false);
+      assert.deepEqual(result.files, candidates[order.indexOf(2)]);
+    }
+    for (const query of ['@preservation', '@preservation:0', '@preservation:01', '@preservation:3']) {
+      boxes = []; checks = [];
+      const result = await runAgent({ ...task, preservationProbes }, 'offline-fixture', 'claude', 'missing-check',
+        { maxTurns: 1, outputTokens: 256, deadlineMs: 10000 }, async () => ({
+          choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({
+            action: 'compare', paths: [], edits: [], query, memory: '',
+          }) } }],
+        }), {}, { candidates: [[], []], probeRegressionGate: true });
+      assert.equal(result.invalidActions, 1);
+      assert.equal(result.candidatesCompared, false);
+      assert.equal(result.actions[0].probeSource, undefined);
+      assert.ok(checks.every(check => check.source !== query));
+    }
+    boxes = []; checks = [];
+    const sourceChecks = [preservationProbes[1]];
+    let ensembleCalls = 0;
+    const preservedEnsemble = await runCandidateEnsemble({ ...task, preservationProbes: sourceChecks },
+      'offline-fixture', 'ensemble-preservation', { maxTurns: 3, outputTokens: 256, deadlineMs: 10000 },
+      async (_id, _role, body) => {
+        const synthesis = ++ensembleCalls === 3;
+        if (ensembleCalls === 1) sourceChecks[0] = 'changed outside the ensemble';
+        const action = synthesis
+          ? { action: 'compare', query: '@preservation:1', edits: [] }
+          : { action: 'edit', query: '', edits: [{ path, search: original, replace: original.replace('0', '2') }] };
+        assert.equal(body.messages[0].content.includes('@preservation:1'), synthesis);
+        return { choices: [{ finish_reason: 'stop', message: {
+          content: JSON.stringify({ ...action, paths: [], memory: '' }),
+        } }] };
+      }, {}, runAgent);
+    assert.equal(ensembleCalls, 3);
+    assert.ok(checks.every(check => check.source === preservationProbes[1]));
+    assert.equal(preservedEnsemble.candidatesCompared, false);
+    assert.equal(preservedEnsemble.actions.at(-1).phase, 'synthesis');
+    assert.deepEqual(preservedEnsemble.actions.at(-1).verdicts, ['passed', 'passed']);
     boxes = []; checks = []; failSandboxAt = 2;
     const interruptedPair = [1, 2].map(n => [{ path, content: original.replace('0', String(n)) }]);
     const interruptedComparison = await runAgent({ ...task, reproducer: 'assert.equal(value, 2);' },
