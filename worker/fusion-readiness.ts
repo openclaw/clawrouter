@@ -35,7 +35,7 @@ export function fusionCatalogReadiness(config: FusionConfig, resolve: (body: Rec
   const advisers = fusionAdviserModels(config).map((model, index) => {
     const selected = resolve(buildAdviserBody({}, model, config, index));
     if (!selected) return { selection: null, availability: assess(null) };
-    const selection = { ...selected, body: prepareAdviserBody(selected.body, selected.model, selected.endpoint, config.temperature) };
+    const selection = { ...selected, body: prepareAdviserBody(selected.body, selected.model, selected.endpoint, config, selected.providerId) };
     // Dispatch reserves synthesis first. Only an exact fixed reservation can be
     // subtracted from a request-free observation; variable calls remain conditional.
     if (synthesizer && synthesis.status !== "exact-blocked" && selection.availability.status !== "exact-blocked" && selection.observation) {
@@ -110,7 +110,7 @@ export function fusionReadiness(config: FusionConfig, entry: AccessPolicyEntry, 
     "adviser",
     index + 1,
     model,
-    prepareAdviserBody(buildAdviserBody(textEnvelope, model, config, index), routesByModel.get(model)!.model, routesByModel.get(model)!.endpoint, config.temperature),
+    prepareAdviserBody(buildAdviserBody(textEnvelope, model, config, index), routesByModel.get(model)!.model, routesByModel.get(model)!.endpoint, config, routesByModel.get(model)!.providerId),
     entry,
     readiness,
     routesByModel.get(model)!,
@@ -122,7 +122,7 @@ export function fusionReadiness(config: FusionConfig, entry: AccessPolicyEntry, 
     "synthesizer",
     null,
     config.aggregatorModel,
-    buildAggregatorBody(synthesizerEnvelope, config, buildFusionReservationProposals(config)),
+    buildAggregatorBody(synthesizerEnvelope, config, buildFusionReservationProposals(config), routesByModel.get(config.aggregatorModel)!.providerId),
     entry,
     readiness,
     routesByModel.get(config.aggregatorModel)!,
