@@ -1,5 +1,7 @@
 # Changelog
 
+- Keep product and entity names attached to shortened parallel tool replies when Fusion can fit them in the existing omission marker budget.
+
 - Let Fusion research benchmarks reserve passage slots for products that a ranked evidence packet would otherwise omit.
 
 - Keep evidence from parallel tool replies visible to Fusion advisers when one reply would otherwise use the entire context budget.
