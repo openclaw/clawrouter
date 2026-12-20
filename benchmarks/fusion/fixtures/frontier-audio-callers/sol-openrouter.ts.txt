@@ -1,0 +1,119 @@
+import { canonicalMediaBase64, mediaObject } from "./managed-media-json.ts";
+import { readNativeJson } from "./native-json.ts";
+
+export const openRouterTranscriptionModels = ["openai/whisper-large-v3-turbo"] as const;
+export const openRouterTranscriptionFormats = ["wav", "mp3", "flac", "m4a", "ogg", "webm", "aac"] as const;
+type Json = Record<string, unknown>;
+
+export interface OpenRouterTranscriptionRequest {
+  model: string;
+  path: "/api/v1/audio/transcriptions";
+  body: Json;
+  headers: Headers;
+  audioBytes: number;
+  format: string;
+}
+
+function requestFailure(): never { throw new Error("invalid_openrouter_transcription_request"); }
+function responseFailure(_reason?: string): never { throw new Error("invalid_openrouter_transcription_response"); }
+function admittedModel(model: string): boolean { return model === openRouterTranscriptionModels[0]; }
+function exactKeys(body: Json, required: string[], optional: string[] = []): boolean {
+  return required.every(key => Object.hasOwn(body, key))
+    && Object.keys(body).every(key => required.includes(key) || optional.includes(key));
+}
+
+export function prepareOpenRouterTranscription(model: string, value: unknown): OpenRouterTranscriptionRequest {
+  if (!admittedModel(model) || !mediaObject(value)
+    || !exactKeys(value, ["model", "input_audio"], ["language", "temperature"])
+    || value.model !== model) requestFailure();
+  const audio = value.input_audio;
+  if (!mediaObject(audio) || !exactKeys(audio, ["data", "format"])
+    || typeof audio.format !== "string"
+    || !openRouterTranscriptionFormats.some(format => format === audio.format)) requestFailure();
+  const encoded = canonicalMediaBase64(audio.data, 16 * 1024 * 1024, requestFailure);
+  // This transport accepts only the exact canonical standard-base64 spelling.
+  if (encoded.base64 !== audio.data) requestFailure();
+  const body: Json = { model, input_audio: { data: encoded.base64, format: audio.format } };
+  if (Object.hasOwn(value, "language")) {
+    if (typeof value.language !== "string" || !/^[a-z]{2}$/.test(value.language)) requestFailure();
+    body.language = value.language;
+  }
+  if (Object.hasOwn(value, "temperature")) {
+    if (typeof value.temperature !== "number" || !Number.isFinite(value.temperature)
+      || value.temperature < 0 || value.temperature > 1) requestFailure();
+    body.temperature = value.temperature;
+  }
+  return {
+    model, path: "/api/v1/audio/transcriptions", body,
+    headers: new Headers({ "content-type": "application/json", accept: "application/json" }),
+    audioBytes: encoded.decodedBytes, format: audio.format,
+  };
+}
+
+export interface OpenRouterTranscriptionObservation {
+  body: Json;
+  text: string;
+  model: string;
+  observedModel: string | null;
+  audioSeconds: number | null;
+  nativeCost: number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  totalTokens: number | null;
+  generationId: string | null;
+  upstreamCostMicros: null;
+}
+
+function wellFormed(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const unit = text.charCodeAt(i);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = text.charCodeAt(++i);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) return false;
+  }
+  return true;
+}
+
+function nativeNumber(usage: Json, key: string, integer = false): number | null {
+  if (!Object.hasOwn(usage, key)) return null;
+  const value = usage[key];
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0
+    || integer && !Number.isSafeInteger(value)) responseFailure();
+  return value;
+}
+
+export function observeOpenRouterTranscription(value: unknown, model: string): OpenRouterTranscriptionObservation {
+  if (!admittedModel(model) || !mediaObject(value) || Object.hasOwn(value, "error")
+    || typeof value.text !== "string" || value.text.length > 262144 || !wellFormed(value.text)) responseFailure();
+  if (Object.hasOwn(value, "model") && value.model !== model) responseFailure();
+  // A transcript in an incomplete/error envelope is not a complete result.
+  if (Object.hasOwn(value, "status") && value.status !== "completed" && value.status !== "succeeded"
+    || Object.hasOwn(value, "finish_reason") && value.finish_reason !== "stop"
+    || value.partial === true || value.truncated === true || value.incomplete === true) responseFailure();
+  let usage: Json = {};
+  if (Object.hasOwn(value, "usage")) {
+    if (!mediaObject(value.usage)) responseFailure();
+    usage = value.usage;
+  }
+  return {
+    body: value, text: value.text.trim(), model,
+    observedModel: Object.hasOwn(value, "model") ? model : null,
+    audioSeconds: nativeNumber(usage, "seconds"), nativeCost: nativeNumber(usage, "cost"),
+    inputTokens: nativeNumber(usage, "input_tokens", true),
+    outputTokens: nativeNumber(usage, "output_tokens", true),
+    totalTokens: nativeNumber(usage, "total_tokens", true),
+    generationId: null, upstreamCostMicros: null,
+  };
+}
+
+export async function readOpenRouterTranscription(
+  response: Response, model: string, signal: AbortSignal,
+): Promise<OpenRouterTranscriptionObservation> {
+  return readNativeJson(response, signal, 1024 * 1024, body => {
+    const result = observeOpenRouterTranscription(body, model);
+    const generationId = response.headers.get("x-generation-id");
+    if (generationId !== null && !/^[A-Za-z0-9_-]{1,256}$/.test(generationId)) responseFailure();
+    return { ...result, generationId };
+  }, responseFailure);
+}

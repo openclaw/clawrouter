@@ -1,0 +1,514 @@
+[
+  {
+    "provider": "openrouter",
+    "sources": [
+      "4eb28be9369d83557805e66419ff7117918fc68de749a9988738c92e7d70ccb6",
+      "ee8446f0cd4688c9a4262ccc5bc3cbbef79cc574f20dccde03a13fe72177f735"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      false
+    ],
+    "historicalMicros": [
+      74068,
+      6200
+    ]
+  },
+  {
+    "provider": "openrouter",
+    "sources": [
+      "7882c4be7c0993de20ef41272cc3b8465b1591d073769ab620d9d51efa033a8b",
+      "cb639c2685eb652975390fcdb728b81d5da0b3e0731bac6a3c97c29690ca5a3e"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      false
+    ],
+    "historicalMicros": [
+      71491,
+      4467
+    ]
+  },
+  {
+    "provider": "openrouter",
+    "sources": [
+      "bc0643efbc5e9b906b3e99751ecf9903005ee3f049f0a64c5c3db5a378854751",
+      "145f14e7e12e1a800ca74e264bb35ba5a642cb84a516e8b99c6315c2a53c89f7"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      false
+    ],
+    "historicalMicros": [
+      94144,
+      8995
+    ]
+  },
+  {
+    "provider": "openrouter",
+    "sources": [
+      "e08b945b2142b3e714a6f38b9d55acb5662bba31338fafe18750327370456a41",
+      "3b3f247a1018dfeaee997dcfc6dbbdb4c7d86643f37952e61921a7c033fd72b9"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      false
+    ],
+    "historicalMicros": [
+      75678,
+      10876
+    ]
+  },
+  {
+    "provider": "openrouter",
+    "sources": [
+      "98d9684fbef1a9c477230fb78b27e0559d3aa8796b84cdd11d995e3984f0091b",
+      "8d88b3b0586fe01d706fa7958b9db63bd112abf5e0786b5f9e10caee172c68e6"
+    ],
+    "checks": [
+      [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      false
+    ],
+    "historicalMicros": [
+      118513,
+      10153
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sources": [
+      "b8580ff4ca8e749ddae35a40e2e0d3594b269b17571bc5299c1a56f89f822ad7",
+      "15e73a4430efb9ee5b845dc4cef22ab499d4c0b6976b35b3dc30ee732590f5c6"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      false
+    ],
+    "historicalMicros": [
+      73327,
+      5185
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sources": [
+      "5b9f0ecd28ae581582452c07bb59391848b0378afba8eadf7890e99545af4b6c",
+      "15e73a4430efb9ee5b845dc4cef22ab499d4c0b6976b35b3dc30ee732590f5c6"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      false
+    ],
+    "historicalMicros": [
+      74002,
+      4217
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sources": [
+      "16cc442fc41c99e181dfd1fa3739d17cae99e0d4b78a347577f0f59af3c85759",
+      "c07162774814dffa3550c9b11b4b1e6c76bb421cf1587237b6fe0a031b9f4c82"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      true
+    ],
+    "historicalMicros": [
+      69344,
+      4198
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sources": [
+      "964a1b28ec062a8d267e3d56c97bf6ace93a62aceb992e2be84ee814a0cb403a",
+      "7419c263870dc1eb40ab9d269499899ebcdfe2ffce5b4bccb15d4a6b5ad9d58a"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      true
+    ],
+    "historicalMicros": [
+      73028,
+      3039
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sources": [
+      "d215ca5b1188d66574a2cb78da30ee86ae39eb01b3458dbe6286a4d639718b08",
+      "ffa3cc8fd88bf122d3402d279d8a5a3e906dfa247e4a7b3ec4eec44ca08b9ef2"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      true
+    ],
+    "historicalMicros": [
+      99406,
+      5528
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sources": [
+      "26f8722a66b1eab4c0a355048fd979898a087dc9dbe3c0fbfef1306a926ea09b",
+      "15e73a4430efb9ee5b845dc4cef22ab499d4c0b6976b35b3dc30ee732590f5c6"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      false
+    ],
+    "historicalMicros": [
+      60818,
+      3338
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sources": [
+      "c07162774814dffa3550c9b11b4b1e6c76bb421cf1587237b6fe0a031b9f4c82",
+      "1d7e2d85c511555c4a8e178f7835c5f45f8d08e2a81b07e21ba5cd1ddf1f6ada"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      true
+    ],
+    "historicalMicros": [
+      88855,
+      9764
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sources": [
+      "123111a1cd874b240ea14065caa637b24cea56df6a07935ad0d1ee2e4a7f569a",
+      "cf28fdc657660e908fba873c9571e4a3656e1d1802b59a4d5e8356b3caaccf1a"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      false
+    ],
+    "historicalMicros": [
+      147541,
+      7053
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sources": [
+      "964a1b28ec062a8d267e3d56c97bf6ace93a62aceb992e2be84ee814a0cb403a",
+      "e2d968036e5852a23365fc47e98ea181d395b93ba516bab4e1015ba659617150"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "fullGrade": [
+      true,
+      true
+    ],
+    "historicalMicros": [
+      112075,
+      3952
+    ]
+  }
+]

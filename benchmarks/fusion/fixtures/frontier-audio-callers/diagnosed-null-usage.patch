@@ -1,0 +1,14 @@
+--- a/worker/openrouter-transcription.ts
++++ b/worker/openrouter-transcription.ts
+@@ -93,8 +93,9 @@
+     || value.partial === true || value.truncated === true || value.incomplete === true) responseFailure();
+   let usage: Json = {};
+   if (Object.hasOwn(value, "usage")) {
+-    if (!mediaObject(value.usage)) responseFailure();
+-    usage = value.usage;
++    if (value.usage === null) usage = {};
++    else if (!mediaObject(value.usage)) responseFailure();
++    else usage = value.usage;
+   }
+   return {
+     body: value, text: value.text.trim(), model,

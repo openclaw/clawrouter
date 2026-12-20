@@ -1,0 +1,124 @@
+[
+  {
+    "operation": "prepare",
+    "accept": true,
+    "input": {
+      "model": "openai/whisper-large-v3-turbo",
+      "input_audio": {
+        "data": "UklGRgAAAABXQVZF",
+        "format": "wav"
+      },
+      "language": "en",
+      "temperature": 0.2
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": false,
+    "input": {
+      "model": "openai/whisper-large-v3-turbo",
+      "input_audio": {
+        "data": "UklGRgAAAABXQVZF",
+        "format": "avi"
+      }
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": true,
+    "input": {
+      "model": "openai/whisper-large-v3-turbo",
+      "input_audio": {
+        "data": "UklGRgAAAABXQVZF",
+        "format": "mp3"
+      }
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": true,
+    "input": {
+      "model": "openai/whisper-large-v3-turbo",
+      "input_audio": {
+        "data": "UklGRgAAAABXQVZF",
+        "format": "webm"
+      },
+      "language": "ja"
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": false,
+    "input": {
+      "model": "openai/whisper-large-v3-turbo",
+      "input_audio": {
+        "data": "UklGRgAAAABXQVZF",
+        "format": "mp4"
+      }
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": true,
+    "input": {
+      "text": "  A paper boat crosses the pond.  ",
+      "model": "openai/whisper-large-v3-turbo",
+      "usage": {
+        "seconds": 3.5,
+        "input_tokens": 42,
+        "output_tokens": 8,
+        "total_tokens": 50,
+        "cost": 1e-05
+      }
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": true,
+    "input": {
+      "text": "\t\n\r ",
+      "model": "openai/whisper-large-v3-turbo",
+      "usage": {
+        "seconds": 3.5
+      }
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": true,
+    "input": {
+      "text": "A paper boat.",
+      "model": "openai/whisper-large-v3-turbo"
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": true,
+    "input": {
+      "text": "こんにちは",
+      "model": "openai/whisper-large-v3-turbo",
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 5,
+        "total_tokens": 17
+      }
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": true,
+    "input": {
+      "text": "",
+      "model": "openai/whisper-large-v3-turbo",
+      "usage": null
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": false,
+    "input": {
+      "text": null,
+      "model": "openai/whisper-large-v3-turbo"
+    }
+  }
+]

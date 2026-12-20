@@ -1,0 +1,72 @@
+[
+  {
+    "provider": "openrouter",
+    "sourceSol": "c689495a49d4643b4103227619743cd42c27a525f4f91f49a33af469bf69303e",
+    "lunaOutcome": "tool-limit",
+    "solPassed": true,
+    "historicalMicros": [
+      92371,
+      11652
+    ],
+    "requests": [
+      6,
+      16
+    ]
+  },
+  {
+    "provider": "openrouter",
+    "sourceSol": "f42e4660b3a576e69856c53b53b58ab4e2ebdae6a6f4ec6e429473370b6bf8a6",
+    "lunaOutcome": "tool-limit",
+    "solPassed": true,
+    "historicalMicros": [
+      88730,
+      9521
+    ],
+    "requests": [
+      5,
+      17
+    ]
+  },
+  {
+    "provider": "openrouter",
+    "sourceSol": "8b1cdd6a316b11f605343959acd6369f6e0d9d9bc3c9994f7fe778c25126fad1",
+    "lunaOutcome": "tool-limit",
+    "solPassed": true,
+    "historicalMicros": [
+      97692,
+      10174
+    ],
+    "requests": [
+      5,
+      18
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sourceSol": "ee0033ba67e787045651df20130b2243d50e74fc26eef53cc7e4f3d09beaf179",
+    "lunaOutcome": "tool-limit",
+    "solPassed": true,
+    "historicalMicros": [
+      112455,
+      29083
+    ],
+    "requests": [
+      4,
+      21
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sourceSol": "815250f27f291ac2ed139c1105a2fb6834f3812b9ff264af6af48560a4a2762f",
+    "lunaOutcome": "tool-limit",
+    "solPassed": true,
+    "historicalMicros": [
+      42844,
+      6406
+    ],
+    "requests": [
+      4,
+      21
+    ]
+  }
+]
