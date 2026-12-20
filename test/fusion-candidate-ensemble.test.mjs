@@ -3,7 +3,7 @@ import test from 'node:test';
 import { runCandidateEnsemble, candidateSummaries, compareCandidates, candidateHandoff } from '../scripts/fusion-candidate-ensemble.mjs';
 import { defaultExperiment, validateExperiment } from '../scripts/fusion-agent-benchmark.mjs';
 
-test('independent candidates and synthesis share the trial budget and total turn cap', async () => {
+for (const firstWorker of ['strong', 'claude']) test(`independent candidates share the turn cap and budget with ${firstWorker} first`, async () => {
   const calls = [], config = { ...defaultExperiment, maxTurns: 12 };
   const invoke = () => {};
   const result = await runCandidateEnsemble({}, 'image', 'same-trial', config, invoke, {},
@@ -13,8 +13,10 @@ test('independent candidates and synthesis share the trial budget and total turn
       return { files: [{ path: 'source', content: String(index) }], actions: [{ action: 'finish' }],
         turns: index === 1 ? 2 : phaseConfig.maxTurns, invalidActions: 1, adviserFailures: 0,
         toolMs: 1, outcome: 'submitted', patchDigest: String(index), publicPassed: true };
-    });
-  assert.deepEqual(calls.map(call => call.strategy), ['strong', 'claude', 'claude']);
+    }, { firstWorker, completeCandidateSource: true });
+  assert.deepEqual(calls.map(call => call.strategy), [firstWorker, 'claude', 'claude']);
+  assert.deepEqual(result.candidates.map(row => row.strategy), [firstWorker, 'claude']);
+  assert.equal(calls[2].options.completeCandidateSource, true);
   assert.deepEqual(calls.map(call => call.phaseConfig.maxTurns), [4, 4, 6]);
   assert.ok(calls.every(call => call.trialId === 'same-trial' && call.call === invoke));
   assert.ok(calls.every(call => call.phaseConfig.trialBudgetMicros === config.trialBudgetMicros));
@@ -34,7 +36,11 @@ test('a failed candidate stops synthesis and propagates unknown charges', async 
     calls++; throw new Error('unknown_cost');
   }), /unknown_cost/);
   assert.equal(calls, 1);
-  assert.throws(() => validateExperiment({ ...defaultExperiment, strategies: ['candidate-ensemble'], maxTurns: 2 }, 1), /three_turns/);
+  for (const strategy of ['candidate-ensemble', 'candidate-ensemble-claude-source']) {
+    assert.throws(() => validateExperiment({ ...defaultExperiment, strategies: [strategy], maxTurns: 2 }, 1), /three_turns/);
+  }
+  await assert.rejects(runCandidateEnsemble({}, 'image', 'trial', defaultExperiment, null, {},
+    () => assert.fail('unexpected worker'), { firstWorker: 'cheap' }), /invalid_candidate_worker/);
 });
 
 test('isolated ensemble installs the second candidate and passes the fresh verifier', {

@@ -251,6 +251,16 @@ Running both strategies generates independent candidate pairs. To isolate the
 handoff effect, replay the same saved candidates into both synthesis arms with
 identical tool and generation limits. Grade the submitted files independently.
 
+To measure the contribution of a second model, compare
+`candidate-ensemble-source` with `candidate-ensemble-claude-source`. The
+control uses the pinned Claude Sonnet 5.5 for both independent proposals and
+for synthesis. It changes only the first worker in the complete-source
+workflow. Add `claude` as the single-workspace control. Give all arms the
+same tasks, number of trials, turn allowance, wall-clock limit, and spending
+caps. Compare actual spend, elapsed time, and hidden-test outcomes per task;
+equal caps can produce different realized costs. Select these strategies in
+the `config.strategies` passed to `runExperiment`.
+
 After qualifying the original corpus, run the deterministic ensemble integration
 fixture without calling providers:
 

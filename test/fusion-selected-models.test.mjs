@@ -9,7 +9,7 @@ const expected = {
   panel: [models.cheap, models.strong, models.critic], cascade: [models.cheap, models.strong],
   planned: [models.cheap, models.critic], critique: [models.strong, models.critic],
   handoff: [models.strong, models.critic], 'candidate-ensemble': [models.strong, models.critic],
-  'candidate-ensemble-source': [models.strong, models.critic],
+  'candidate-ensemble-source': [models.strong, models.critic], 'candidate-ensemble-claude-source': [models.critic],
 };
 test('selected strategy admission includes all executors, advisers and fallbacks', () => {
   for (const [strategy, ids] of Object.entries(expected)) {
