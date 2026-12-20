@@ -21,11 +21,49 @@ function isToolResult(role: string | undefined): boolean {
   return role === "tool" || role === "function";
 }
 
+type HistoryMessage = { role: string; content: unknown; tool_call_id?: unknown; tool_calls?: unknown };
+
+function trailingParallelStart(messages: ReadonlyArray<HistoryMessage>): number {
+  let start = messages.length;
+  while (start > 0 && messages[start - 1].role === "tool") start--;
+  const caller = messages[start - 1];
+  if (messages.length - start < 2 || caller?.role !== "assistant" || !Array.isArray(caller.tool_calls)) return messages.length;
+  const ids = new Set(caller.tool_calls.map(call => call?.id));
+  if (ids.size !== caller.tool_calls.length) return messages.length;
+  for (let i = start; i < messages.length; i++) {
+    const id = messages[i].tool_call_id;
+    if (typeof id !== "string" || !id || !ids.delete(id)) return messages.length;
+  }
+  return start;
+}
+
+function parallelToolLimits(batch: ReadonlyArray<{ content: string }>, budget: number): number[] | undefined {
+  if (batch.length < 2 || budget < batch.length * (TOOL_LABEL.length + 1)) return;
+  const sizes = batch.map(({ content }) => TOOL_LABEL.length + content.length);
+  if (sizes.reduce((sum, size) => sum + size, 0) <= budget) return;
+  const limits = batch.map(({ content }) => TOOL_LABEL.length + (
+    isLowSurrogate(content.charCodeAt(content.length - 1)) && isHighSurrogate(content.charCodeAt(content.length - 2)) ? 2 : 1
+  ));
+  let remaining = budget - limits.reduce((sum, limit) => sum + limit, 0);
+  if (remaining < 0) return;
+  const needs = sizes.map((size, index) => ({ index, extra: size - limits[index] })).sort((a, b) => a.extra - b.extra);
+  for (const [position, tool] of needs.entries()) {
+    const extra = Math.min(tool.extra, Math.floor(remaining / (needs.length - position)));
+    limits[tool.index] += extra;
+    remaining -= extra;
+  }
+  return limits;
+}
+
 /** Project admitted chat history into the adviser's shared text budget. */
-export function boundedAdviserHistory(messages: ReadonlyArray<{ role: string; content: unknown }>, maxChars: number) {
+export function boundedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, maxChars: number) {
   const normalized: Array<{ role: string; content: string }> = [];
+  const batchStart = trailingParallelStart(messages);
+  let firstParallel = -1;
   let userIndex = -1;
-  for (const message of messages) {
+  for (let index = 0; index < messages.length; index++) {
+    const message = messages[index];
+    if (index === batchStart) firstParallel = normalized.length;
     const text = fusionContentText(message.content);
     if (message.role === "user") userIndex = text ? normalized.length : -1;
     if (!text) continue;
@@ -36,11 +74,12 @@ export function boundedAdviserHistory(messages: ReadonlyArray<{ role: string; co
   // even when a single result could consume the entire character budget.
   const task = isToolResult(messages.at(-1)?.role) ? normalized[userIndex] : undefined;
   const reserved = task && /\S/.test(task.content) ? Math.min(task.content.length, Math.floor(maxChars / 2)) : 0;
+  const limits = firstParallel < 0 ? undefined : parallelToolLimits(normalized.slice(firstParallel), maxChars - reserved);
   const selected: typeof normalized = [];
   let remaining = maxChars;
   for (let i = normalized.length - 1; i >= 0 && remaining > 0; i--) {
     const message = normalized[i];
-    const available = i > userIndex ? remaining - reserved : remaining;
+    const available = limits?.[i - firstParallel] ?? (i > userIndex ? remaining - reserved : remaining);
     const label = isToolResult(message.role) ? TOOL_LABEL : "";
     if (available <= label.length) continue;
     const text = boundedFusionText(message.content, available - label.length);
@@ -63,7 +102,8 @@ export function boundedFusionText(content: string, maxChars: number): string {
   let head = content.slice(0, headSize);
   // Do not turn a valid supplementary character into an isolated surrogate.
   if (isHighSurrogate(head.charCodeAt(head.length - 1))) head = head.slice(0, -1);
-  return head + OMISSION + suffix(content, available - headSize);
+  const tail = suffix(content, available - headSize);
+  return head || tail ? head + OMISSION + tail : suffix(content, maxChars);
 }
 
 function suffix(content: string, size: number): string {
