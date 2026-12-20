@@ -24,6 +24,8 @@
 
 - Let Fusion comparison benchmarks withhold citations outside a field’s product and the passages shown to its writer.
 
+- Catch missing JSON instructions in DeepSeek Fusion benchmark calls before reserving their cost.
+
 - Catch missing JSON instructions in OpenAI Fusion benchmark calls before reserving their cost.
 
 - Recover an exact unique Fusion edit when its positive line hint falls past the end of the original file.
