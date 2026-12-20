@@ -55,3 +55,26 @@ Run the following for the full scores and separately corroborated subset without
 ```sh
 python3 -B tabfact_bench.py score tabfact-observations.json
 ```
+
+## Fresh-page confirmation
+
+The second block excludes all 24 original page titles. Both contrast labels on every selected page must match the authors' raw annotations under the same token rule. Candidate pairs are ordered by a new salted hash of their table ID and unordered claim texts. The source selector takes one pair per page, retaining the first 24 eligible titles. It allows 2–60 data rows, 2–12 columns, serialized tables up to 5,000 characters and claims up to 240 characters. It checks the prompt byte limit for every audit mode. The resulting 24 tables span 5–28 data rows. The blinded case manifest SHA-256 is `ce12dbfd9111f3a75fd8f45e4f77b3f875603652198f68a5d0836fdaf86b9051`.
+
+The primary comparison freezes the one-call full-column and null-audit readers. A third condition gives the same reader Qwen-selected evidence. Qwen's scout verdict is also scored as a standalone control. All three final policies run on every claim. Each of their six possible execution orders runs eight times. Cost accounting charges the scout to each two-call workflow. The original model digests, request instructions, source release and decoding settings are identical.
+
+From this directory, score the published outcomes offline, verify the published native receipts against their sources, or replicate with fresh local calls. Replication uses pinned installed models and reuses any matching receipts in the selected cache.
+
+```sh
+python3 -B tabfact_transfer.py score
+python3 -B tabfact_transfer.py verify --sources "$cache" --receipts "$receipts"
+python3 -B tabfact_transfer.py replicate --sources "$cache" --receipts "$new_receipts"
+```
+
+| Policy | Correct claims / 48 | Both correct / 24 pages | Native input / output tokens |
+| --- | ---: | ---: | ---: |
+| Qwen scout verdict | 35 | 11 | 24,430 / 957 |
+| Llama reader, table only | 34 | 11 | 22,121 / 430 |
+| Llama reader, statistics for every column | 34 | 11 | 29,647 / 428 |
+| Qwen-selected evidence → Llama reader | 33 | 10 | 51,406 / 1,386 |
+
+Whole-column statistics rescued three claims and harmed three relative to the table alone. They rescued one complete page and harmed one (paired exact p=1). The first block's two-claim lead did not replicate. Statistics cost 34% more prompt tokens than the table-only control here. Against the two-model workflow they rescued three claims and harmed two (two complete pages gained, one lost). All 192 distinct native calls completed. Both labels on all 24 pages were corroborated. The current results favor using one reader on this workload; accuracy on larger tables or other domains remains open.

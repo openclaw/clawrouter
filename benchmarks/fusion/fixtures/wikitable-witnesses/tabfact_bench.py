@@ -85,9 +85,9 @@ def frozen_cases(path):
     return json.loads(data)
 
 
-def validate_stages(predictions):
+def validate_stages(predictions, stages=STAGES):
     for row in predictions:
-        if set(row["stages"]) != set(STAGES):
+        if set(row["stages"]) != set(stages):
             raise ValueError("missing or unexpected prediction stage")
         for call in row["stages"].values():
             key = call.get("request")
@@ -159,13 +159,12 @@ def paired(rows, base, arm):
     return {"rescued": rescue, "harmed": harm, "two_sided_p": p}
 
 
-def scores(rows):
-    validate_stages(rows)
-    keys = {r["stages"][s]["request"] for r in rows for s in STAGES}
+def policy_scores(rows, policies):
+    validate_stages(rows, policies)
     if not rows or len({r["id"] for r in rows}) != len(rows):
         raise ValueError("empty or duplicated prediction IDs")
     stats = {}
-    for policy, stages in POLICIES.items():
+    for policy, stages in policies.items():
         correct = [r for r in rows if r["stages"][policy]["verdict"] == r["gold"]]
         counts = {}
         for r in correct:
@@ -173,6 +172,12 @@ def scores(rows):
         stats[policy] = {"claims": len(correct), "pairs": sum(n == 2 for n in counts.values()),
                          **{k: sum(r["stages"][s][k] for r in rows for s in stages)
                             for k in ("input", "output", "native_ns")}}
+    return stats
+
+
+def scores(rows):
+    stats = policy_scores(rows, POLICIES)
+    keys = {r["stages"][s]["request"] for r in rows for s in STAGES}
     agreements = [r for r in rows if r["stages"]["qwen"]["verdict"] is not None and
                   r["stages"]["qwen"]["verdict"] == r["stages"]["llama"]["verdict"]]
     common_errors = [r for r in agreements if r["stages"]["llama"]["verdict"] != r["gold"]]
