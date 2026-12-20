@@ -1,0 +1,36 @@
+# Translate product strings with a glossary
+
+`scripts/fusion-terminology.mjs` builds an OpenAI-compatible chat request using the terms that occur in a source string. Give it your provider's model ID, product, language pair, source text and approved glossary. The caller chooses the endpoint and makes the request. The builder runs locally.
+
+```json
+{
+  "model": "your-translation-model",
+  "product": "Example",
+  "from": "English",
+  "to": "French",
+  "source": "Open the Reading List.",
+  "glossary": [{ "source": "Reading List", "target": "liste de lecture" }]
+}
+```
+
+```sh
+node scripts/fusion-terminology.mjs request input.json > request.json
+node scripts/fusion-terminology.mjs check input.json translation.txt
+```
+
+Send `request.json` to your chat completions endpoint. Save the assistant's text in `translation.txt`. The second command reports the number of applicable entries, the number matched and any missing target terms. An empty glossary produces the direct translation request. To compare a direct answer fairly, check it against the same glossary as the guided answer.
+
+Matching uses literal phrases with Unicode letter, mark, number and connector boundaries. It ignores case and repeated whitespace and normalizes Unicode to NFC. Both commands use the same source matching rule. The check measures the presence of approved terminology. Inflected forms, semantic correctness, markup preservation, and segmentation for scripts without word delimiters need their own evaluation.
+
+## Local 70B smoke
+
+We froze two Firefox English→French UI strings that use the same product term. The only change between paired requests was a glossary entry from a separate menu-label file. For each string, a dense Llama 3.3 70B Instruct Q4_K_M generated a direct and a glossary-guided translation, alternating which arm went first. Temperature was zero, seed 1701, context 2,048 and the output limit 120 tokens. We sealed all four generations before reading the official French reference strings. All four request digests reproduced through the CLI. [Pinned English input strings](https://github.com/mozilla-l10n/firefox-l10n-source/blob/3a1edb37dd0238ea2805d12f858f2d49479530da/browser/browser/browser.ftl) · [French glossary entry](https://github.com/mozilla-l10n/firefox-l10n/blob/165ad3772786a8b311e09766e8dca6149edd9b74/fr/browser/browser/menubar.ftl) · [French reference strings](https://github.com/mozilla-l10n/firefox-l10n/blob/165ad3772786a8b311e09766e8dca6149edd9b74/fr/browser/browser/browser.ftl)
+
+| Outcome | Direct | With glossary |
+| --- | ---: | ---: |
+| Official product term present | 0 / 2 | 2 / 2 |
+| Entire reference matched after case, whitespace and NFC normalization | 0 / 2 | 1 / 2 |
+| Original tags and attributes preserved on the message containing HTML | 1 / 1 | 1 / 1 |
+| Native input / output tokens | 115 / 55 | 141 / 50 |
+
+The source keys were `bookmarks-toolbar-empty-message` and the true branch of `bookmarks-tools-toolbar-visibility-menuitem`. The glossary key was `menu-bookmarks-toolbar.label` in `menubar.ftl`. In French Firefox the approved term for “Bookmarks Toolbar” is “Barre personnelle”. Both held-out references independently contain that term. The longer translation still differed from the official reference. This is a two-string terminology smoke with one model and one term; whole-translation human quality was not graded. The [Grammatist system study](https://aclanthology.org/2026.wmt-main.65/) evaluates a much broader dictionary and grammar workflow for two regional languages.
