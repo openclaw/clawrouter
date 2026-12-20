@@ -1,6 +1,6 @@
 import type { FusionConfig } from "../shared/contracts.ts";
 import { fusionAdviserModels } from "../shared/fusion-strategy.ts";
-import { boundedAdviserHistory, fusionContentText } from "../shared/fusion-context.ts";
+import { boundedAdviserHistory, boundedFusionText, fusionContentText } from "../shared/fusion-context.ts";
 import { assessModelRequest } from "../shared/model-request-parameters.ts";
 import type { CompiledEndpoint, CompiledModel } from "./types.ts";
 import { HttpError } from "./http-error.ts";
@@ -12,12 +12,14 @@ import { accountingAdmissionFailure, accountingIdentity, admitAccountingJson, co
 
 export const FUSION_MODEL_ID = "clawrouter/fusion" as const;
 const MAX_ADVISERS = 4;
+const DEFAULT_SINGLE_SYSTEM_PROVIDERS = ["ollama"];
 const ADVISER_RESPONSE_OVERHEAD_BYTES = 16 * 1024;
 
 export const DEFAULT_FUSION_CONFIG: FusionConfig = {
   version: 1,
   strategy: "ensemble",
   cachedContextProviders: [],
+  singleSystemProviders: [...DEFAULT_SINGLE_SYSTEM_PROVIDERS],
   enabled: false,
   modelId: FUSION_MODEL_ID,
   adviserModels: ["local/qwen3:8b"],
@@ -54,14 +56,15 @@ export function prepareFusionAccounting(original: Record<string, unknown>, confi
   const models = fusionAdviserModels(config);
   if (models.length > MAX_ADVISERS || config.maxProposalChars > 20000) accountingAdmissionFailure();
   for (const model of models) accountingIdentity(model);
+  const layout = fusionMessagesValid(original.messages) ? evidenceLayout(original.messages, config, route.provider) : undefined;
   // Every successful subset is possible; labels depend on its surviving order.
   // Only unknown draft content receives the six-byte-per-unit worst case.
   for (let mask = 0; mask < 1 << models.length; mask++) {
     const labels: FusionProposal[] = [];
     for (let i = 0; i < models.length; i++) if (mask & 1 << i) labels.push({ model: models[i], content: "" });
     const instruction = labels.length ? fusionInstruction(labels) : undefined;
-    const messages = instruction && fusionMessagesValid(original.messages)
-      ? accountingArrayProjection(original.messages, [{ role: "system", content: accountingTextCapacity(instruction.content as string, labels.length * config.maxProposalChars) }])
+    const messages = instruction && layout && fusionMessagesValid(original.messages)
+      ? accountingArrayProjection(original.messages, [{ role: layout.role, content: accountingTextCapacity(instruction.content as string, labels.length * config.maxProposalChars) }])
       : original.messages;
     const overrides = { model: route.upstream, ...(messages === undefined ? {} : { messages }) };
     const view = accountingObjectProjection(original, overrides, route.renames);
@@ -117,17 +120,15 @@ export function normalizeFusionConfig(input: unknown): FusionConfig {
   const requestedAdvisers = value.adviserModels ?? DEFAULT_FUSION_CONFIG.adviserModels;
   if (!Array.isArray(requestedAdvisers) || requestedAdvisers.some((model) => !cleanModel(model))) throw new HttpError(400, "fusion_model_invalid", "fusion adviser model ids are invalid");
   const adviserModels = uniqueModels(requestedAdvisers).slice(0, MAX_ADVISERS);
-  const requestedCacheProviders = value.cachedContextProviders ?? DEFAULT_FUSION_CONFIG.cachedContextProviders ?? [];
-  if (!Array.isArray(requestedCacheProviders) || requestedCacheProviders.length > 8
-    || requestedCacheProviders.some(provider => typeof provider !== "string" || !/^[a-z][a-z0-9_-]{0,63}$/.test(provider))) {
-    throw new HttpError(400, "fusion_cache_provider_invalid", "cached context providers must be at most eight provider ids");
-  }
+  const cachedContextProviders = providerList(value.cachedContextProviders ?? [], "fusion_cache_provider_invalid", "cached context");
+  const singleSystemProviders = providerList(value.singleSystemProviders ?? DEFAULT_SINGLE_SYSTEM_PROVIDERS, "fusion_system_provider_invalid", "single-system");
   const aggregatorModel = cleanModel(value.aggregatorModel ?? DEFAULT_FUSION_CONFIG.aggregatorModel);
   if (!aggregatorModel) throw new HttpError(400, "fusion_model_invalid", "fusion aggregator model id is invalid");
   const config: FusionConfig = {
     version: 1,
     strategy: value.strategy ?? "ensemble",
-    cachedContextProviders: [...new Set(requestedCacheProviders)],
+    cachedContextProviders,
+    singleSystemProviders,
     enabled: value.enabled === true,
     modelId: FUSION_MODEL_ID,
     adviserModels,
@@ -141,6 +142,30 @@ export function normalizeFusionConfig(input: unknown): FusionConfig {
   if (config.enabled && config.strategy === "ensemble" && !config.adviserModels.length) throw new HttpError(400, "fusion_advisers_required", "ensemble fusion requires at least one adviser model");
   if ([...config.adviserModels, config.aggregatorModel].includes(FUSION_MODEL_ID)) throw new HttpError(400, "fusion_recursive_model", "fusion cannot use itself as an adviser or aggregator");
   return config;
+}
+
+function providerList(value: unknown, code: string, label: string): string[] {
+  if (!Array.isArray(value) || value.length > 8 ||
+      value.some(id => typeof id !== "string" || !/^[a-z][a-z0-9_-]{0,63}$/.test(id))) {
+    throw new HttpError(400, code, `${label} providers must be at most eight provider ids`);
+  }
+  return [...new Set(value)];
+}
+
+function singleSystemProvider(config: FusionConfig, provider: string | undefined): boolean {
+  return provider !== undefined && (config.singleSystemProviders ?? DEFAULT_SINGLE_SYSTEM_PROVIDERS).includes(provider);
+}
+
+function evidenceLayout(messages: ChatMessage[], config: FusionConfig, provider?: string) {
+  const singleSystem = singleSystemProvider(config, provider);
+  const firstNonSystem = messages.findIndex(message => message.role !== "system" && !(singleSystem && message.role === "developer"));
+  const cached = provider !== undefined && config.cachedContextProviders?.includes(provider);
+  const index = cached || firstNonSystem === -1 ? messages.length : firstNonSystem;
+  // A first-system-only renderer would hide a later system message or let
+  // a new leading system instruction displace the caller's own later one.
+  const needsUserRole = singleSystem
+    && (index > 0 || messages.some(message => message.role === "system" || message.role === "developer"));
+  return { index, role: needsUserRole ? "user" : "system" };
 }
 
 export function buildAdviserBody(original: Record<string, unknown>, model: string, config: FusionConfig, index: number): Record<string, unknown> {
@@ -163,9 +188,8 @@ export function buildAggregatorBody(original: Record<string, unknown>, config: F
   const body: Record<string, unknown> = { ...original, model: config.aggregatorModel };
   if (!proposals.length || !fusionMessagesValid(original.messages)) return body;
   const messages = [...original.messages] as ChatMessage[];
-  const firstNonSystem = messages.findIndex((message) => message.role !== "system");
-  const preservePrefix = provider !== undefined && config.cachedContextProviders?.includes(provider);
-  messages.splice(preservePrefix || firstNonSystem === -1 ? messages.length : firstNonSystem, 0, fusionInstruction(proposals));
+  const { index, role } = evidenceLayout(messages, config, provider);
+  messages.splice(index, 0, { ...fusionInstruction(proposals), role });
   return { ...body, messages };
 }
 
@@ -173,8 +197,24 @@ export function fusionMessagesValid(value: unknown): value is ChatMessage[] {
   return Array.isArray(value) && value.every((message) => !!message && typeof message === "object" && !Array.isArray(message) && typeof (message as { role?: unknown }).role === "string");
 }
 
-export function prepareAdviserBody(body: Record<string, unknown>, model: CompiledModel | null, endpoint: Pick<CompiledEndpoint, "id" | "request_format">, temperature: number): Record<string, unknown> {
-  const preferred = { ...body, temperature };
+export function prepareAdviserBody(body: Record<string, unknown>, model: CompiledModel | null, endpoint: Pick<CompiledEndpoint, "id" | "request_format">, settings: number | FusionConfig,
+  provider?: string): Record<string, unknown> {
+  if (typeof settings !== "number" && singleSystemProvider(settings, provider) && fusionMessagesValid(body.messages)) {
+    // buildAdviserBody projects only bounded strings and normalizes developer to system.
+    const [persona, ...history] = body.messages;
+    if (persona?.role === "system" && history.some(m => m.role === "system")) {
+      const ordinary = history.filter(m => m.role !== "system");
+      let spare = settings.maxInputChars - ordinary.reduce((sum, m) => sum + (m.content as string).length, 0);
+      const parts = [];
+      for (let i = history.length - 1; i >= 0 && spare > 2; i--) {
+        if (history[i].role !== "system") continue;
+        const text = boundedFusionText(history[i].content as string, spare - 2);
+        if (text) { parts.push(text); spare -= 2 + text.length; }
+      }
+      body = { ...body, messages: [{ role: "system", content: [persona.content, ...parts.reverse()].join("\n\n") }, ...ordinary] };
+    }
+  }
+  const preferred = { ...body, temperature: typeof settings === "number" ? settings : settings.temperature };
   const assessment = assessModelRequest(model, endpoint, preferred);
   return assessment.conflicts.length || assessment.unknown.length ? body : preferred;
 }

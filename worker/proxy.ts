@@ -465,7 +465,7 @@ async function proxyFusion(
         if (selection.auditSelection) await auditSelectionFailure(adviserRequest, env, context, mode, selection.auditSelection, preauthenticated, selection.response.status, compound, aggregatorBudget.auth);
         return selection.response;
       }
-      selection.body = prepareAdviserBody(selection.body as Record<string, unknown>, selection.model, selection.endpoint, config.temperature);
+      selection.body = prepareAdviserBody(selection.body as Record<string, unknown>, selection.model, selection.endpoint, certificate.config, selection.provider.id);
       return proxySelected(adviserRequest, env, context, mode, selection, new URL(adviserRequest.url).searchParams, preauthenticated, undefined, compound, aggregatorBudget.auth);
     }, work => context.waitUntil(work));
     const aggregatorBody = certificate.assemble(result.proposals);

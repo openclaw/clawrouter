@@ -50,6 +50,20 @@ document support for it. Otherwise Fusion omits it and the readiness preview
 explains that the provider default applies. Local and opaque model names do not
 imply sampling or reasoning support; Fusion does not inject a reasoning effort.
 
+### Chat templates with a single system instruction
+
+Some Ollama chat templates render only the first system message. The Fusion
+profile defaults `singleSystemProviders` to `["ollama"]`. Add `"local-openai"`
+if that provider points to such an engine. Set the list through the admin API
+using the resolved provider IDs. An empty list opts out.
+
+On those routes Fusion combines the private adviser persona and bounded caller
+instructions into one leading system message for the adviser. For synthesis,
+it delivers delimited drafts as user evidence whenever a system-role insertion
+would follow the first message or compete with a caller instruction. Caller
+messages keep their roles, content and order. The engine still controls how
+it handles multiple system messages supplied by the caller.
+
 ### Opt-in conversation cache reuse
 
 The admin API accepts an optional `cachedContextProviders` list, empty by

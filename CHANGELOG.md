@@ -16,6 +16,8 @@
 
 ## Unreleased
 
+- Keep Fusion adviser drafts and caller instructions visible on single-system chat templates such as Ollama Qwen.
+
 - Identify matching parallel tool readings for Fusion advisers using subjects already named in the current request.
 
 - Skip text-only Fusion advisers for a new image-only or blank user turn when only earlier turns contain text.

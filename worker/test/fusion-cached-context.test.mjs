@@ -85,12 +85,13 @@ test("the immutable accounting route controls placement and retains every prospe
   }
 });
 
-for (const enabled of [false, true]) test(`live Fusion dispatch ${enabled ? "appends" : "prepends"} the instruction and settles both calls`, async t => {
+for (const singleSystem of [false, true]) for (const enabled of [false, true]) test(`live Fusion dispatch (single-system=${singleSystem}) ${enabled ? "appends" : "prepends"} the instruction and settles both calls`, async t => {
   perRequestAuthority();
   const f = await fixture(t, false, { limit: 1_000_000, fixedCost: 7 });
   f.values.set("config/fusion", {
     enabled: true, adviserModels: ["openai/gpt-4.1-mini"], aggregatorModel: "openai/gpt-4.1-mini",
     cachedContextProviders: enabled ? ["openai"] : [],
+    singleSystemProviders: singleSystem ? ["openai"] : [],
   });
   f.response = (_request, index) => Response.json({
     choices: [{ finish_reason: "stop", message: { content: index === 1 ? "fixture adviser draft" : '{"answer":"fixture final"}' } }],
@@ -104,6 +105,11 @@ for (const enabled of [false, true]) test(`live Fusion dispatch ${enabled ? "app
   assert.equal(f.sent.length, 2);
   const final = f.sent[1].body, position = enabled ? final.messages.length - 1 : 1;
   assert.match(final.messages[position].content, /fixture adviser draft/);
+  assert.equal(final.messages[position].role, singleSystem ? "user" : "system");
+  if (singleSystem) {
+    assert.equal(f.sent[0].body.messages.filter(m => m.role === "system").length, 1);
+    assert.match(f.sent[0].body.messages[0].content, /original system/);
+  }
   assert.deepEqual(final.messages.filter((_message, index) => index !== position), messages);
   assert.deepEqual(final.response_format, { type: "json_object" });
   assert.equal(f.events.length, 2);

@@ -42,7 +42,7 @@ const adaptations = [
 const lifetimeFixture = ownedLifetime(fixtureText, "mythos_cancel", adaptations);
 const { observerSource, observerCode, marker, assembledFixture, preserveFailures, retire, createLifetimeObserver } = lifetimeFixture;
 
-const workerOutcomePins = {"proxy.ts": "8aba476b33f7d0ddeaf847a6ae84ce9426812b53a678bba39e73884fa74fab6a", "proxy-response.ts": "7f924a903c8ae77da4075f2b0cbeb73dae58f9c7731ece0ac98035704853a291", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "19423df76b928fcceb83324f7d566e7acb15e6cb8fda6573ac292e7d5247713a", "proxy-response.ts": "7f924a903c8ae77da4075f2b0cbeb73dae58f9c7731ece0ac98035704853a291", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { bundleWorkerOutcome: bundleMythosOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 
 function routerFixture() {
