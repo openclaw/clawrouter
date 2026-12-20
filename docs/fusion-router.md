@@ -206,6 +206,13 @@ Direct public, native, and manifest routes retain their protocol passthrough.
   assistant message, short results keep their text and longer results share
   the available space. If the budget cannot fit a label and a character for
   each result, ordinary newest-first selection applies.
+  For repeated calls to the same function, Fusion can label each result with
+  its subject, such as `[Tool result for "Denver"]`. Calls must differ on
+  exactly one top-level argument, with a distinct string literally present in
+  the current user request for each result. Fusion uses these labels when the
+  complete current turn and labels have room. Ambiguous calls retain the
+  generic label. Shared numeric options must use the same JSON spelling.
+  Advisers receive no raw argument objects or call IDs.
 - Requests without nonblank text bypass advisers and go directly to the
   synthesizer with the original messages. The configured strategy stays the
   same; diagnostics report zero advisers and zero adviser failures.

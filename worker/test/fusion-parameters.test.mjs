@@ -84,6 +84,35 @@ test("Fusion gives the adviser both parallel results and delivers the original t
   assert.equal(f.events.length, 2);
 });
 
+test("Fusion binds anonymous tool readings to subjects from the current request", async t => {
+  const f = await fixture("openai/gpt-4.1-mini", ["local/fixture"]);
+  const messages = [
+    { role: "user", content: "Compare Lisbon and Denver." },
+    { role: "assistant", content: null, tool_calls: ["Lisbon", "Denver"].map((city, i) => ({
+      id: "opaque-" + i, type: "function", function: { name: "read_temperature",
+        arguments: JSON.stringify({ city, source: "unmentioned-option" }) },
+    })) },
+    { role: "tool", tool_call_id: "opaque-1", content: "18" },
+    { role: "tool", tool_call_id: "opaque-0", content: "22" },
+  ];
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    sent.push(JSON.parse(init.body));
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: "ok" } }],
+      usage: { prompt_tokens: 5, completion_tokens: 2, total_tokens: 7 } });
+  });
+  const response = await f.call({ messages });
+  assert.equal(response.status, 200);
+  await response.text(); await f.drain();
+  assert.equal(sent.length, 2);
+  assert.deepEqual(sent[0].messages.slice(1), [messages[0],
+    { role: "user", content: '[Tool result for "Denver"]\n18' },
+    { role: "user", content: '[Tool result for "Lisbon"]\n22' },
+  ]);
+  assert.deepEqual(sent[1].messages.slice(-messages.length), messages);
+  assert.equal(f.events.length, 2);
+});
+
 test("Fusion skips text advisers when the conversation has no nonblank text", async (t) => {
   const f = await fixture("openai/gpt-4.1-mini", ["local/fixture"]);
   const sent = [];
