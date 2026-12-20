@@ -1,0 +1,92 @@
+{
+  "data/public/track1/terms.automotion.eseu.json": {
+    "blob": "8c1de1a2a448138c3cbc2f8ae917501b310f0c18",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 77507
+  },
+  "data/public/track1/terms.energy.eseu.json": {
+    "blob": "d8c4741b207f3f9d5ff90384bd5ff0262480c6a1",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 75757
+  },
+  "data/public/track1/text.automotion.eseu.json": {
+    "blob": "6d55428c8ee2b6d093b2f3755908af0407b27e41",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 307627
+  },
+  "data/public/track1/text.energy.eseu.json": {
+    "blob": "2d523b57b2030ea5f3350da9177b72ea73134309",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 176017
+  },
+  "data/submissions/agentic-track1-opus-amazon-hyd/track1/agentic_track1_opus_amazon-hyd.noterm.automotion.eseu.json": {
+    "blob": "b4667303030377395bdc1680765547c2341a1f04",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 294781
+  },
+  "data/submissions/agentic-track1-opus-amazon-hyd/track1/agentic_track1_opus_amazon-hyd.noterm.energy.eseu.json": {
+    "blob": "efb05423627f62a0bb86eddcd9a4ccdc55cc0082",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 165372
+  },
+  "data/submissions/agentic-track1-opus-amazon-hyd/track1/agentic_track1_opus_amazon-hyd.proper.automotion.eseu.json": {
+    "blob": "d3160cf4754ce57047b30d700f14896a583ff44e",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 296280
+  },
+  "data/submissions/agentic-track1-opus-amazon-hyd/track1/agentic_track1_opus_amazon-hyd.proper.energy.eseu.json": {
+    "blob": "b848ca84a9728d9762a067f5ddbadb7583fa4698",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 164808
+  },
+  "data/submissions/agentic-track1-opus-amazon-hyd/track1/agentic_track1_opus_amazon-hyd.random.automotion.eseu.json": {
+    "blob": "1195b4183ba002ad4befa28490f62d6793750385",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 297045
+  },
+  "data/submissions/agentic-track1-opus-amazon-hyd/track1/agentic_track1_opus_amazon-hyd.random.energy.eseu.json": {
+    "blob": "b30225eb31f5a346d69500046bfabe4e429994ef",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 167722
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track1/cuni-ufal-gpt-56-sol.noterm.automotion.eseu.json": {
+    "blob": "19692e63452e800135e620260fc8ecc9325a1e14",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 288727
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track1/cuni-ufal-gpt-56-sol.noterm.energy.eseu.json": {
+    "blob": "c65e4dd7ddd9027a223ab6767a83579d4591376d",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 162814
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track1/cuni-ufal-gpt-56-sol.proper.automotion.eseu.json": {
+    "blob": "eb6105fb5a05c49fc4bb199075980ff853c54aab",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 289211
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track1/cuni-ufal-gpt-56-sol.proper.energy.eseu.json": {
+    "blob": "16c1176baa782d2010133b5cd23f425121f6ca60",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 162897
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track1/cuni-ufal-gpt-56-sol.random.automotion.eseu.json": {
+    "blob": "bdb779cac0db2790043076653e3f3f4203ad7b7c",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 287774
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track1/cuni-ufal-gpt-56-sol.random.energy.eseu.json": {
+    "blob": "b6b42d93605dd1f5a3c4e4dffa9979a258b2c96a",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 163256
+  },
+  "data/unified/vicomtech.automotion.eseu.track1.json": {
+    "blob": "047ad9f000724a967a8cfcaa7e54b121348f08b1",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 2428857
+  },
+  "data/unified/vicomtech.energy.eseu.track1.json": {
+    "blob": "93171728584de643a6f54010bd876b22d3863a23",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 1383579
+  }
+}

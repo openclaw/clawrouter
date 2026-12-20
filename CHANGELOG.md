@@ -1,5 +1,7 @@
 # Changelog
 
+- Accept alternative product terms and compare two translations against the same exact-wording requirements.
+
 - Compare finished frontier translation workflows with single models using the same human grading screens.
 
 - Let Fusion benchmark operators test a generated query on a known example before asking a second model to repair it.

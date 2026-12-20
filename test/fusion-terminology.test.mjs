@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkTranslation, translationRequest } from '../scripts/fusion-terminology.mjs';
+import { checkTranslation, selectTranslation, translationRequest } from '../scripts/fusion-terminology.mjs';
 
 const input = {
   model: 'translator', product: 'Example', from: 'English', to: 'French',
@@ -34,4 +34,26 @@ test('rejects conflicting translations and collapses exact duplicates', () => {
   assert.equal(checkTranslation({ ...input, glossary: [entry, entry] }, '').applicable, 1);
   assert.throws(() => translationRequest({ ...input, glossary: [entry, { ...entry, target: 'other' }] }), /conflict/i);
   assert.throws(() => translationRequest({ ...input, glossary: [{}] }), /source and target/i);
+});
+
+test('accepts any approved form and requests a peer only when terms are missing', () => {
+  const example = { ...input, glossary: [{ source: 'Reading List', targets: ['liste', 'sélection'] }] };
+  assert.equal(checkTranslation(example, 'Ouvrir la sélection').matched, 1);
+  assert.match(translationRequest(example).messages[1].content, /liste OR sélection/);
+  assert.deepEqual(selectTranslation(example, 'Ouvrir la sélection'), {
+    applicable: 1, firstMatched: 1, requestPeer: false, selected: 'first',
+  });
+  assert.equal(selectTranslation(example, 'ouvrir').requestPeer, true);
+  assert.equal(selectTranslation(example, 'ouvrir', 'ouvrir la liste').selected, 'peer');
+  assert.equal(selectTranslation(example, 'liste', 'sélection').selected, 'first');
+  assert.throws(() => translationRequest({ ...input, glossary: [{ ...example.glossary[0], target: 'liste' }] }));
+});
+
+test('handles overlapping target labels without trading one covered source term for two', () => {
+  const example = { source: 'one two three', glossary: [
+    { source: 'one', target: 'A' }, { source: 'two', target: 'B' }, { source: 'three', target: 'B' },
+  ] };
+  assert.equal(selectTranslation(example, 'A', 'B').selected, 'first');
+  assert.equal(selectTranslation(example, 'A', 'A B').selected, 'peer');
+  assert.equal(selectTranslation({ ...example, source: 'four' }, '').requestPeer, false);
 });
