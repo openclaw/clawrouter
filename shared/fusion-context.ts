@@ -1,5 +1,6 @@
 const TOOL_LABEL = "[Tool result]\n";
 const OMISSION = "\n[... middle of message omitted ...]\n";
+const COMPACT_OMISSION = "\n[omitted]\n";
 
 /** Instruction text alone cannot give text-only advisers the contents of media. */
 export function hasFusionText(messages: ReadonlyArray<{ role?: unknown; content?: unknown }>): boolean {
@@ -54,9 +55,9 @@ function mentionedSubject(value: unknown, task: string): value is string {
   return new RegExp(`(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`, "u").test(task);
 }
 
-function parallelSubjectLabels(messages: ReadonlyArray<HistoryMessage>, start: number, task: string, spare: number) {
+function parallelSubjectLabels(messages: ReadonlyArray<HistoryMessage>, start: number, task: string, spare?: number) {
   const calls = messages[start - 1]?.tool_calls;
-  if (!Array.isArray(calls) || calls.length > 32 || spare <= 0) return;
+  if (!Array.isArray(calls) || calls.length > 32 || (spare !== undefined && spare <= 0)) return;
   const byId = new Map(calls.map(call => [call?.id, call]));
   const args: Record<string, unknown>[] = [];
   let name: string | undefined;
@@ -96,7 +97,7 @@ function parallelSubjectLabels(messages: ReadonlyArray<HistoryMessage>, start: n
     subjects = names;
   }
   const labels = subjects?.map(v => `[Tool result for ${JSON.stringify(v)}]\n`);
-  if (labels && labels.reduce((sum, label) => sum + label.length - TOOL_LABEL.length, 0) <= spare) return labels;
+  if (spare === undefined || (labels && labels.reduce((sum, label) => sum + label.length - TOOL_LABEL.length, 0) <= spare)) return labels;
 }
 
 function parallelToolLimits(batch: ReadonlyArray<{ content: string }>, budget: number): number[] | undefined {
@@ -138,8 +139,8 @@ export function boundedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, m
   const reserved = task && /\S/.test(task.content) ? Math.min(task.content.length, Math.floor(maxChars / 2)) : 0;
   const batch = firstParallel < 0 ? [] : normalized.slice(firstParallel);
   const limits = parallelToolLimits(batch, maxChars - reserved);
-  const labels = task && batch.length >= 2 && batch.length === messages.length - batchStart && !limits
-    ? parallelSubjectLabels(messages, batchStart, task.content, maxChars - normalized.slice(userIndex).reduce(
+  const labels = task && batch.length >= 2 && batch.length === messages.length - batchStart && (!limits || task.content.length === reserved)
+    ? parallelSubjectLabels(messages, batchStart, task.content, limits ? undefined : maxChars - normalized.slice(userIndex).reduce(
       (sum, m) => sum + m.content.length + (isToolResult(m.role) ? TOOL_LABEL.length : 0), 0))
     : undefined;
   const selected: typeof normalized = [];
@@ -147,9 +148,21 @@ export function boundedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, m
   for (let i = normalized.length - 1; i >= 0 && remaining > 0; i--) {
     const message = normalized[i];
     const available = limits?.[i - firstParallel] ?? (i > userIndex ? remaining - reserved : remaining);
-    const label = isToolResult(message.role) ? labels?.[i - firstParallel] ?? TOOL_LABEL : "";
+    const named = labels?.[i - firstParallel];
+    let label = isToolResult(message.role) ? (!limits && named ? named : TOOL_LABEL) : "";
     if (available <= label.length) continue;
-    const text = boundedFusionText(message.content, available - label.length);
+    let text: string | undefined;
+    const genericPayload = available - TOOL_LABEL.length;
+    if (limits && named && message.content.length > genericPayload
+        && genericPayload >= OMISSION.length + 2
+        && named.length - TOOL_LABEL.length <= OMISSION.length - COMPACT_OMISSION.length) {
+      const clipped = boundedText(message.content, genericPayload, COMPACT_OMISSION);
+      if (named.length + clipped.length <= available) {
+        label = named;
+        text = clipped;
+      }
+    }
+    text ??= boundedFusionText(message.content, available - label.length);
     if (!text) continue;
     const role = message.role === "developer" ? "system"
       : message.role === "system" || message.role === "assistant" ? message.role : "user";
@@ -162,6 +175,10 @@ export function boundedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, m
 
 /** Keep task instructions and recent source within the same UTF-16 budget. */
 export function boundedFusionText(content: string, maxChars: number): string {
+  return boundedText(content, maxChars, OMISSION);
+}
+
+function boundedText(content: string, maxChars: number, omission: string): string {
   if (content.length <= maxChars) return content;
   if (maxChars < OMISSION.length + 2) return suffix(content, maxChars);
   const available = maxChars - OMISSION.length;
@@ -170,7 +187,7 @@ export function boundedFusionText(content: string, maxChars: number): string {
   // Do not turn a valid supplementary character into an isolated surrogate.
   if (isHighSurrogate(head.charCodeAt(head.length - 1))) head = head.slice(0, -1);
   const tail = suffix(content, available - headSize);
-  return head || tail ? head + OMISSION + tail : suffix(content, maxChars);
+  return head || tail ? head + omission + tail : suffix(content, maxChars);
 }
 
 function suffix(content: string, size: number): string {

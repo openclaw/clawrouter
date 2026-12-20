@@ -252,3 +252,69 @@ test("attribution preserves the complete user turn and compares shared options w
     assert.deepEqual(history.slice(-2).map(m => m.content), ["[Tool result]\n4", "[Tool result]\n5"]);
   }
 });
+
+test("clipped parallel results keep their subjects without dropping source or displacing the request", () => {
+  const names = ["WTX88M20AU", "DVH9-09W"];
+  const task = { role: "user", content: `Compare ${names.join(" and ")}.` };
+  const calls = names.map((sku, i) => ({ id: String(i), type: "function", function: {
+    name: "dryer_rating", arguments: JSON.stringify({ sku }),
+  } }));
+  const original = "🦊📋abc".repeat(280);
+  const tools = [1, 0].map(i => ({ role: "tool", tool_call_id: String(i), content: original }));
+  for (const budget of [1000, 1001, 1002, 1003]) {
+    const project = tool_calls => boundedAdviserHistory([task, { role: "assistant", content: null, tool_calls }, ...tools], budget);
+    const named = project(calls);
+    const generic = project(calls.map(c => ({ ...c, function: { ...c.function, name: c.id } })));
+    assert.deepEqual(named[0], task);
+    assert.ok(named.reduce((sum, m) => sum + m.content.length, 0) <= budget);
+    for (const [index, subject] of [...names].reverse().entries()) {
+      const prefix = `[Tool result for "${subject}"]\n`;
+      const value = named[index + 1].content;
+      assert.ok(value.startsWith(prefix));
+      assert.ok(value.isWellFormed());
+      const [head, tail] = value.slice(prefix.length).split("\n[omitted]\n");
+      const [oldHead, oldTail] = generic[index + 1].content.slice("[Tool result]\n".length).split("\n[... middle of message omitted ...]\n");
+      assert.equal(head, oldHead);
+      assert.equal(tail, oldTail);
+    }
+  }
+});
+
+test("clipping pays for labels only from an existing omission marker", () => {
+  const project = (names, first, budget, taskPrefix = "") => {
+    const task = { role: "user", content: taskPrefix + names.join(" and ") };
+    const calls = names.map((sku, i) => ({ id: String(i), type: "function", function: {
+      name: "lookup", arguments: JSON.stringify({ sku }),
+    } }));
+    return boundedAdviserHistory([task, { role: "assistant", content: null, tool_calls: calls },
+      ...[first, "b".repeat(2000)].map((content, i) => ({ role: "tool", tool_call_id: String(i), content }))], budget);
+  };
+  const names = ["Alpha", "Bravo"];
+  const mixed = project(names, "small", 1000);
+  assert.equal(mixed[1].content, "[Tool result]\nsmall");
+  assert.ok(mixed[2].content.startsWith('[Tool result for "Bravo"]\n'));
+  for (const history of [
+    project(["A".repeat(60), "B".repeat(60)], "a".repeat(2000), 1000),
+    project(names, "a".repeat(2000), 85),
+    project(names, "a".repeat(2000), 1000, "x".repeat(900) + " "),
+  ]) {
+    assert.ok(history.slice(-2).every(m => m.content.startsWith("[Tool result]\n")));
+  }
+});
+
+test("a suffix-only Unicode fallback cannot spend omitted-marker space on a subject label", () => {
+  const names = Array.from({ length: 17 }, (_, i) => `P${String(i).padStart(2, "0")}`);
+  const task = { role: "user", content: names.join(" ").padEnd(99, ".") };
+  const calls = names.map((product, i) => ({ id: String(i), type: "function", function: {
+    name: "lookup", arguments: JSON.stringify({ product }),
+  } }));
+  const history = [task, { role: "assistant", content: null, tool_calls: calls },
+    ...calls.map(c => ({ role: "tool", tool_call_id: c.id, content: "🦊".repeat(100) }))];
+  for (const budget of [999, 1000, 1001]) {
+    const projected = boundedAdviserHistory(history, budget);
+    assert.deepEqual(projected[0], task);
+    assert.equal(projected.length, names.length + 1);
+    assert.ok(projected.reduce((sum, m) => sum + m.content.length, 0) <= budget);
+    assert.ok(projected.every(m => m.content.isWellFormed()));
+  }
+});
