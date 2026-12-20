@@ -29,6 +29,8 @@ Give the file tool two answers per question in preferred-model order. Each row o
 {"id":"q2","option_count":3,"first":"B","second":"C"}
 ```
 
+The current planner also skips the third call when one of the first two models abstains and the other returns a valid letter. That letter would win a tie with the third worker. The historical study above counted third calls using agreement alone.
+
 From the repository root, print the IDs requiring a third call. For this example the plan is `["q2"]`. Collect third answers for those IDs with the same question and option order.
 
 ```sh
