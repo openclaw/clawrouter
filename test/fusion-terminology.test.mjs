@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkTranslation, selectTranslation, translationRequest } from '../scripts/fusion-terminology.mjs';
+import { checkTranslation, selectTranslation, translationPanelRequest, translationRequest } from '../scripts/fusion-terminology.mjs';
 
 const input = {
   model: 'translator', product: 'Example', from: 'English', to: 'French',
@@ -56,4 +56,19 @@ test('handles overlapping target labels without trading one covered source term 
   assert.equal(selectTranslation(example, 'A', 'B').selected, 'first');
   assert.equal(selectTranslation(example, 'A', 'A B').selected, 'peer');
   assert.equal(selectTranslation({ ...example, source: 'four' }, '').requestPeer, false);
+});
+
+test('document requests preserve the paragraph task and charge the selected instruction to the adviser budget', () => {
+  const source = 'The Reading List holds 12 items.\n\nOpen it to view <i>all</i> items.';
+  const data = { ...input, source, textType: 'document', examples: [{ source: 'The Reading List', target: 'La liste de lecture' }] };
+  const request = translationRequest(data);
+  assert.equal(request.messages[0].content, 'Translate Example documents from English into French. Preserve paragraph breaks, numerical values and markup. Output only the translated text.');
+  assert.equal(request.messages.at(-1).content, 'Example glossary: Reading List = liste de lecture\n\n' + source);
+  assert.deepEqual(translationPanelRequest(data).body, request);
+  const exact = 2 + request.messages[0].content.length + request.messages.at(-1).content.length;
+  assert.deepEqual(translationRequest({ ...data, adviserMaxInputChars: exact }).messages, [request.messages[0], request.messages.at(-1)]);
+  assert.throws(() => translationRequest({ ...data, adviserMaxInputChars: exact - 1 }), /exceed/);
+  assert.deepEqual(translationRequest({ ...input, textType: 'ui' }), translationRequest(input));
+  assert.equal(translationRequest(input).messages[0].content, 'Translate Example user-interface text from English into French. Preserve HTML tags and attributes exactly. Output only the translated text.');
+  for (const textType of [null, '', 'unknown']) assert.throws(() => translationRequest({ ...input, textType }), /textType/);
 });
