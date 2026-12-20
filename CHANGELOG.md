@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion benchmark operators compare a private second answer, a peer-informed review and a ranked ballot on model disagreements.
+
 - Let Fusion benchmark operators compare independent 8B, 70B and 405B adjudicators on matched frontier disagreements.
 
 - Let Fusion benchmark operators check a named table cell locally and confirm it with one model call.
