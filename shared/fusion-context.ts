@@ -34,6 +34,48 @@ function isToolResult(role: string | undefined): boolean {
 
 type HistoryMessage = { role: string; content: unknown; tool_call_id?: unknown; tool_calls?: unknown };
 
+export function pairedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, maxChars: number, priority: string):
+    { messages: HistoryMessage[] } | { error: string } | { skip: "input_limit" } {
+  if (messages.length < 2 || messages.length % 2 !== 0
+      || !messages.every((message, i): message is { role: string; content: string } => {
+        const expected = i === 0 ? "system" : i % 2 === 1 ? "user" : "assistant";
+        return message.role === expected && typeof message.content === "string" && /\S/.test(message.content)
+          && Object.keys(message).every(key => key === "role" || key === "content");
+      })) {
+    return { error: "Example-pair history requires a plain text system instruction, user/assistant examples and a final user task with only role and content fields." };
+  }
+  const instruction = messages[0];
+  const task = messages[messages.length - 1];
+  const count = (messages.length - 2) / 2;
+  const order = [];
+  if (priority === "recent") {
+    for (let index = count - 1; index >= 0; index--) order.push(index);
+  } else {
+    const seen = new Set<number>();
+    for (const token of priority.split(",")) {
+      const value = token.trim();
+      const index = Number(value);
+      if (!/^(0|[1-9][0-9]*)$/.test(value) || index >= count || seen.has(index)) {
+        return { error: "Fusion example priority must be recent or distinct zero-based indices of supplied example pairs." };
+      }
+      seen.add(index);
+      order.push(index);
+    }
+  }
+  let remaining = maxChars - instruction.content.length - task.content.length - "\n\n".length;
+  if (remaining < 0) return { skip: "input_limit" };
+  const selected = [];
+  for (const index of order) {
+    const offset = 1 + 2 * index;
+    const units = messages[offset].content.length + messages[offset + 1].content.length;
+    if (units > remaining) continue;
+    selected.push(offset);
+    remaining -= units;
+  }
+  selected.sort((a, b) => a - b);
+  return { messages: [instruction, ...selected.flatMap(i => [messages[i], messages[i + 1]]), task] };
+}
+
 function trailingParallelStart(messages: ReadonlyArray<HistoryMessage>): number {
   let start = messages.length;
   while (start > 0 && messages[start - 1].role === "tool") start--;

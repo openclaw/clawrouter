@@ -47,7 +47,7 @@ import { nativeDispatchQuery, qualifyNativeQuery } from "./native-query.ts";
 import { assertRequestTariffDestination } from "./request-tariff.ts";
 import { policyRequestCost } from "../shared/request-pricing.ts";
 import { fusionAdviserModels, fusionStrategy } from "../shared/fusion-strategy.ts";
-import { hasFusionText } from "../shared/fusion-context.ts";
+import { hasFusionText, pairedAdviserHistory } from "../shared/fusion-context.ts";
 import { inspectGrantCredentials } from "./grant-credentials.ts";
 import { assertControlCallerLive, authorizeResponseControl, publicControlAuthorization } from "./response-control-authorization.ts";
 import { SelectedGrantCredentialFailure } from "./grant-credential-failure.ts";
@@ -413,21 +413,28 @@ async function proxyFusion(
   if (!configured.enabled) return errorResponse("fusion_disabled", `${FUSION_MODEL_ID} is not enabled`, 404);
   if (!fusionMessagesValid(body.messages)) return errorResponse("fusion_messages_invalid", "fusion messages must be an array of objects with string roles", 400);
   admitAccountingJson(body, "archive");
-  const config = hasFusionText(body.messages) ? configured : { ...configured, adviserModels: [] };
   const requestId = correlationMetadata(request).requestId;
   const compoundRequestId = randomId("fusion");
-  const compoundRequestSize = fusionAdviserModels(config).length + 1;
   const fusionHeaders = new Headers(request.headers);
+  const examplePriority = fusionHeaders.get("x-clawrouter-fusion-examples");
+  fusionHeaders.delete("x-clawrouter-fusion-examples");
   fusionHeaders.set("x-request-id", requestId);
   // The original body was already parsed. Concrete routes serialize their transformed body separately.
   const fusionRequest = new Request(request.url, { method: request.method, headers: fusionHeaders, signal: request.signal });
   const aggregatorPreparation = new PreparationAdmission();
   // Resolve the route with a constant-size envelope before constructing the
   // worst-case reservation body. The SAME preparation token covers both reads.
-  const probe = concreteOpenAiSelection("/v1/chat/completions", { model: config.aggregatorModel, messages: [] }, env, undefined, aggregatorPreparation);
+  const probe = concreteOpenAiSelection("/v1/chat/completions", { model: configured.aggregatorModel, messages: [] }, env, undefined, aggregatorPreparation);
   if (isSelectionFailure(probe)) return probe.response;
   const fusionAuth = await selectedAuth(fusionRequest, env, mode, probe, preauthenticated);
   if (fusionAuth instanceof Response) return fusionAuth;
+  const hasText = hasFusionText(body.messages);
+  const projection = hasText && examplePriority !== null && fusionAdviserModels(configured).length
+    ? pairedAdviserHistory(body.messages, configured.maxInputChars, examplePriority) : undefined;
+  if (projection && "error" in projection) return errorResponse("fusion_history_invalid", projection.error, 400);
+  const config = !hasText || (projection && "skip" in projection) ? { ...configured, adviserModels: [] } : configured;
+  const compoundRequestSize = fusionAdviserModels(config).length + 1;
+  const adviserInput = projection && "messages" in projection ? projection : undefined;
   const renames = fusionAccountingRenames(probe, body, env, aggregatorPreparation);
   const certificate = prepareFusionAccounting(body, config, { provider: probe.provider.id, endpoint: probe.endpoint.id,
     upstream: probe.pathParams.model, renames }, view => admitProspectiveContentRetention(fusionAuth, probe, requestId, view));
@@ -452,7 +459,7 @@ async function proxyFusion(
   aggregatorBudget.fusion = certificate;
   let primary: unknown, hasPrimary = false;
   try {
-    const result = await collectFusionProposals(certificate.config, certificate.input, async (_model, adviserBody, timeoutMs, index, signal) => {
+    const result = await collectFusionProposals(certificate.config, adviserInput ?? certificate.input, async (_model, adviserBody, timeoutMs, index, signal) => {
       const headers = new Headers(fusionRequest.headers);
       headers.set("x-request-id", randomId(`fusion-adviser-${index + 1}`));
       const adviserRequest = new Request(fusionRequest.url, { method: "POST", headers, signal: AbortSignal.any([fusionRequest.signal, signal]) });

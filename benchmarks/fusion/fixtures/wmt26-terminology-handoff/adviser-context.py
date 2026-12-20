@@ -4,9 +4,10 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from statistics import mean
 
 from history import HERE, release_reader
-from replay import normalized
+from replay import interval, normalized
 
 
 def run(cache, fetch):
@@ -21,6 +22,7 @@ def run(cache, fetch):
     targets = [normalized(e["target"]) for e in examples]
     witnesses = {}
     modes = {}
+    comparisons = {name: [] for name in ("paired_adviser", "ranked_adviser")}
     annotations = 0
     for row, source, document in zip(rows, sources, gold["documents"], strict=True):
         if len(document["paragraphs"]) != 1 or document["paragraphs"][0]["source"] != source:
@@ -31,15 +33,27 @@ def run(cache, fetch):
         for term in set(labels) - witnesses.keys():
             rx = re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)")
             witnesses[term] = {i for i, target in enumerate(targets) if rx.search(target)}
+        adviser_hits = {}
         for mode, plan in row.items():
-            totals = modes.setdefault(mode, dict(source=0, instruction=0, conversation=0, client_pairs=0, adviser_pairs=0,
+            totals = modes.setdefault(mode, dict(source=0, instruction=0, conversation=0, original=0, adviser_units=0,
+                                                  client_pairs=0, adviser_pairs=0,
                                                   client_hits=0, adviser_hits=0))
-            for check in ("source", "instruction", "conversation"):
+            totals["adviser_units"] += plan["adviserUnits"]
+            for check in ("source", "instruction", "conversation", "original"):
                 totals[check] += plan[check]
             for leg in ("client", "adviser"):
                 totals[leg + "_pairs"] += len(plan[leg])
-                totals[leg + "_hits"] += sum(not witnesses[t].isdisjoint(plan[leg]) for t in labels)
-    return dict(documents=len(rows), annotated_occurrences=annotations, modes=modes)
+                hits = sum(not witnesses[t].isdisjoint(plan[leg]) for t in labels)
+                totals[leg + "_hits"] += hits
+                if leg == "adviser":
+                    adviser_hits[mode] = hits
+        if labels:
+            for name, deltas in comparisons.items():
+                deltas.append(100 * (adviser_hits[name] - adviser_hits["example_budget_only"]) / len(labels))
+    paired = {name: dict(wins=sum(x > 0 for x in deltas), ties=deltas.count(0), losses=sum(x < 0 for x in deltas),
+                         mean_percentage_points=round(mean(deltas), 3), interval=interval(deltas))
+              for name, deltas in comparisons.items()}
+    return dict(documents=len(rows), annotated_occurrences=annotations, modes=modes, paired_vs_default=paired)
 
 
 if __name__ == "__main__":

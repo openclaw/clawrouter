@@ -158,7 +158,7 @@ const fixtureText = readFileSync(new URL("./fixtures/openclaw-deepseek-vision-co
 const lifetimeFixture = ownedLifetime(fixtureText, "deepseek_cancel");
 const { observerSource, observerCode, marker, assembledFixture, preserveFailures, retire } = lifetimeFixture;
 
-const workerOutcomePins = {"proxy.ts": "19423df76b928fcceb83324f7d566e7acb15e6cb8fda6573ac292e7d5247713a", "proxy-response.ts": "7f924a903c8ae77da4075f2b0cbeb73dae58f9c7731ece0ac98035704853a291", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "f0520f835542452d869c4bcc74394a2a0e08b4ec5a9af8090f913da0cbc8f8ab", "proxy-response.ts": "7f924a903c8ae77da4075f2b0cbeb73dae58f9c7731ece0ac98035704853a291", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { bundleWorkerOutcome: bundleDeepSeekVisionOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 
 function routerFixture() {

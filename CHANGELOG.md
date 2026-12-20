@@ -1,5 +1,7 @@
 # Changelog
 
+- Send complete, prioritized examples to Fusion advisers while preserving the full conversation for the final model.
+
 - Fit complete translation examples, the glossary and source into the configured Fusion adviser input limit.
 
 - Choose source-relevant bilingual examples when a translation history exceeds its character budget.

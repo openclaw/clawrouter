@@ -10,7 +10,7 @@ const corsHeaders = {
     "authorization", "content-type", "idempotency-key", "cancel-after", "x-api-key", "anthropic-beta", "anthropic-version", "anthropic-user-profile-id", "anthropic-workspace-id", "openai-organization", "openai-project", "x-client-request-id",
     "x-request-id", "traceparent", "session-id", "thread-id", "session_id", "x-clawrouter-session-id",
     "x-clawrouter-agent-id", "x-clawrouter-parent-agent-id", "x-clawrouter-project-id",
-    "x-clawrouter-client", "x-claude-code-session-id", "x-claude-code-agent-id",
+    "x-clawrouter-fusion-examples", "x-clawrouter-client", "x-claude-code-session-id", "x-claude-code-agent-id",
     "x-claude-code-parent-agent-id", "anthropic-dangerous-direct-browser-access",
     "x-stainless-retry-count", "x-stainless-timeout", "x-stainless-lang",
     "x-stainless-package-version", "x-stainless-os", "x-stainless-arch",
