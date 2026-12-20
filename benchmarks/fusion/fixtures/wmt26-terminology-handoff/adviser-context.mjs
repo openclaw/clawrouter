@@ -26,7 +26,7 @@ const result = documents.map(source => {
     const priority = { paired_adviser: 'recent', ranked_adviser: ranked.headers['x-clawrouter-fusion-examples'] }[mode];
     const projection = priority ? pairedAdviserHistory(messages, adviserMaxInputChars, priority) : { messages };
     if (projection.error) throw new Error(projection.error);
-    const bounded = boundedAdviserHistory(projection.messages, adviserMaxInputChars);
+    const bounded = projection.skip ? [] : boundedAdviserHistory(projection.messages, adviserMaxInputChars);
     row[mode] = { original: isDeepStrictEqual(messages, original),
       adviserUnits: bounded.reduce((total, message) => total + message.content.length, 0), client: completePairs(messages), adviser: completePairs(bounded),
       source: isDeepStrictEqual(messages.at(-1), bounded.at(-1)),

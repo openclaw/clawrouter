@@ -64,14 +64,21 @@ test("per-request example priorities change only adviser inputs", async t => {
       assert.deepEqual(sent.at(-1).messages.filter(m => !advice.includes(m)), sent[0].messages);
     } else assert.deepEqual(sent[0].messages, messages);
   }
+  const long = { ...request, messages: [system, { ...task, content: "z".repeat(24000) }] };
+  const direct = await f.callRaw(endpoint, long, { [header]: "recent" });
+  assert.equal(direct.status, 200);
+  assert.equal(direct.headers.get("x-clawrouter-fusion"), "aggregator-only");
+  await direct.text();
+  await f.drain();
+  assert.deepEqual(sent.at(-1).messages, long.messages);
+  assert.equal(f.events.at(-1).compound_request_size, 1);
   const charged = f.ledgerCalls.length;
-  for (const [priority, input] of [["1,1", request], ["recent", { ...request, messages: [task] }],
-    ["recent", { ...request, messages: [system, { ...task, content: "z".repeat(24000) }] }]]) {
+  for (const [priority, input] of [["1,1", request], ["recent", { ...request, messages: [task] }], ["0", long]]) {
     const response = await f.callRaw(endpoint, input, { [header]: priority });
     assert.equal(response.status, 400);
     assert.equal((await response.json()).error.code, "fusion_history_invalid");
   }
-  assert.equal(sent.length, 5);
+  assert.equal(sent.length, 6);
   assert.equal(f.ledgerCalls.length, charged);
 });
 

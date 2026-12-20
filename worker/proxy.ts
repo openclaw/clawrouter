@@ -413,10 +413,8 @@ async function proxyFusion(
   if (!configured.enabled) return errorResponse("fusion_disabled", `${FUSION_MODEL_ID} is not enabled`, 404);
   if (!fusionMessagesValid(body.messages)) return errorResponse("fusion_messages_invalid", "fusion messages must be an array of objects with string roles", 400);
   admitAccountingJson(body, "archive");
-  const config = hasFusionText(body.messages) ? configured : { ...configured, adviserModels: [] };
   const requestId = correlationMetadata(request).requestId;
   const compoundRequestId = randomId("fusion");
-  const compoundRequestSize = fusionAdviserModels(config).length + 1;
   const fusionHeaders = new Headers(request.headers);
   const examplePriority = fusionHeaders.get("x-clawrouter-fusion-examples");
   fusionHeaders.delete("x-clawrouter-fusion-examples");
@@ -426,13 +424,17 @@ async function proxyFusion(
   const aggregatorPreparation = new PreparationAdmission();
   // Resolve the route with a constant-size envelope before constructing the
   // worst-case reservation body. The SAME preparation token covers both reads.
-  const probe = concreteOpenAiSelection("/v1/chat/completions", { model: config.aggregatorModel, messages: [] }, env, undefined, aggregatorPreparation);
+  const probe = concreteOpenAiSelection("/v1/chat/completions", { model: configured.aggregatorModel, messages: [] }, env, undefined, aggregatorPreparation);
   if (isSelectionFailure(probe)) return probe.response;
   const fusionAuth = await selectedAuth(fusionRequest, env, mode, probe, preauthenticated);
   if (fusionAuth instanceof Response) return fusionAuth;
-  const adviserInput = examplePriority !== null && compoundRequestSize > 1
-    ? pairedAdviserHistory(body.messages, config.maxInputChars, examplePriority) : undefined;
-  if (adviserInput && "error" in adviserInput) return errorResponse("fusion_history_invalid", adviserInput.error, 400);
+  const hasText = hasFusionText(body.messages);
+  const projection = hasText && examplePriority !== null && fusionAdviserModels(configured).length
+    ? pairedAdviserHistory(body.messages, configured.maxInputChars, examplePriority) : undefined;
+  if (projection && "error" in projection) return errorResponse("fusion_history_invalid", projection.error, 400);
+  const config = !hasText || (projection && "skip" in projection) ? { ...configured, adviserModels: [] } : configured;
+  const compoundRequestSize = fusionAdviserModels(config).length + 1;
+  const adviserInput = projection && "messages" in projection ? projection : undefined;
   const renames = fusionAccountingRenames(probe, body, env, aggregatorPreparation);
   const certificate = prepareFusionAccounting(body, config, { provider: probe.provider.id, endpoint: probe.endpoint.id,
     upstream: probe.pathParams.model, renames }, view => admitProspectiveContentRetention(fusionAuth, probe, requestId, view));

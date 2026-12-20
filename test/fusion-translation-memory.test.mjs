@@ -43,6 +43,8 @@ test('the request CLI inserts one complete pair and keeps the source and glossar
     writeFileSync(path, JSON.stringify(enriched));
     const cli = fileURLToPath(new URL('../scripts/fusion-terminology.mjs', import.meta.url));
     const request = JSON.parse(execFileSync(process.execPath, [cli, 'request', path], { encoding: 'utf8' }));
+    const panel = JSON.parse(execFileSync(process.execPath, [cli, 'panel-request', path], { encoding: 'utf8' }));
+    assert.deepEqual(panel, { body: request, headers: { 'x-clawrouter-fusion-examples': '0' } });
     assert.deepEqual(request.messages.slice(1), [
       { role: 'user', content: 'Écran noir' }, { role: 'assistant', content: 'black screen' },
       { role: 'user', content: 'Example glossary: noir = black\n\nÉcran noir!' },
@@ -182,7 +184,8 @@ test('pair priority chooses complete turns at a UTF-16 boundary and preserves ca
   assert.deepEqual(pack(9, 'recent'), { messages: [system, ...b, ...c, task] });
   assert.deepEqual(pack(7, '0,1'), { messages: [system, ...b, task] });
   assert.deepEqual(pack(5, 'recent'), { messages: [system, task] });
-  assert.match(pack(4, 'recent').error, /limit/);
+  assert.deepEqual(pack(4, 'recent'), { skip: 'input_limit' });
+  assert.ok(pack(4, '4').error);
   for (const value of ['', '0,', '1,1', '3', '-1', '00', '1.0', '1e0', '1 0']) assert.ok(pack(99, value).error);
   for (const invalid of [[system, ...a, { ...task, name: 'extra' }], [system, ...a, { ...task, content: [] }],
     [system, ...a, { ...task, content: ' ' }], [system, ...b.toReversed(), task], [task], []]) {

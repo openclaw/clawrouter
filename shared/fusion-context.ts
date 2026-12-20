@@ -35,7 +35,7 @@ function isToolResult(role: string | undefined): boolean {
 type HistoryMessage = { role: string; content: unknown; tool_call_id?: unknown; tool_calls?: unknown };
 
 export function pairedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, maxChars: number, priority: string):
-    { messages: HistoryMessage[] } | { error: string } {
+    { messages: HistoryMessage[] } | { error: string } | { skip: "input_limit" } {
   if (messages.length < 2 || messages.length % 2 !== 0
       || !messages.every((message, i): message is { role: string; content: string } => {
         const expected = i === 0 ? "system" : i % 2 === 1 ? "user" : "assistant";
@@ -46,8 +46,6 @@ export function pairedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, ma
   }
   const instruction = messages[0];
   const task = messages[messages.length - 1];
-  let remaining = maxChars - instruction.content.length - task.content.length - "\n\n".length;
-  if (remaining < 0) return { error: "The instruction and task exceed the configured Fusion adviser input limit." };
   const count = (messages.length - 2) / 2;
   const order = [];
   if (priority === "recent") {
@@ -64,6 +62,8 @@ export function pairedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, ma
       order.push(index);
     }
   }
+  let remaining = maxChars - instruction.content.length - task.content.length - "\n\n".length;
+  if (remaining < 0) return { skip: "input_limit" };
   const selected = [];
   for (const index of order) {
     const offset = 1 + 2 * index;
