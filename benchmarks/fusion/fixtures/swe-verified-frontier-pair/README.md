@@ -60,3 +60,5 @@ The optional multilingual mode verifies both additional file digests, checks tha
 [Repeated attempts on xarray](xarray-repeated-runs.md) measure how much of a two-candidate ceiling a second run of the same model can recover. That cohort includes ten attempts per model and issue.
 
 [Claude Opus 5.5 and GPT-6.1 Sol](frontier-repeated-runs.md) have repeated outcomes on 89 development and 25 held-out issues. The extra attempt's cost and recovery rate differ depending on which model takes it.
+
+[Adding GPT-5.2 Codex](third-frontier.md) measures how often a third frontier attempt supplies a new passing patch and how an out-of-fold repository decision performs.
