@@ -524,7 +524,15 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
           } : {});
           event.passed = results.map(result => result.passed);
           if (!supplied || (supplied.source === 'task.reproducer' && !event.verdicts.includes('inconclusive'))) candidatesCompared = true;
-          messages.push({ role: 'user', content: `Same probe on both candidate snapshots:\n${JSON.stringify(results)}` });
+          let hint = '';
+          if (event.verdicts?.length === 2 && event.verdicts.includes('passed') && event.verdicts.includes('assertion_failed')) {
+            const candidate = event.verdicts.indexOf('passed') + 1;
+            const installAction = { action: 'candidate', query: String(candidate), paths: [], edits: [], memory: '' };
+            const check = supplied.source === 'task.reproducer' ? 'reproduction check' : 'preservation check';
+            const outstanding = candidatesCompared ? '' : ' The reported issue still requires a separate comparison.';
+            hint = ` Candidate ${candidate} alone passed this ${check}. To install it provisionally and run visible tests, use ${JSON.stringify(installAction)}.${outstanding} Your workspace is unchanged.`;
+          }
+          messages.push({ role: 'user', content: `Same probe on both candidate snapshots:${hint}\n${JSON.stringify(results)}` });
         } else if (action.action === 'candidate') {
           if (!candidateSnapshots || !['1', '2'].includes(action.query)) throw new Error('invalid_action');
           await writeFiles(box, validateEdits(task, candidateSnapshots[Number(action.query) - 1]), remaining());

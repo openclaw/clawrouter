@@ -14,7 +14,7 @@
 
 ## Unreleased
 
-- Let Fusion benchmark agents compare candidate repairs with a named, caller-supplied preservation check before choosing a repair.
+- Let Fusion benchmark agents compare candidate repairs with a named, caller-supplied preservation check and install the sole passing candidate from the comparison result.
 
 - Let Fusion benchmark refiners inspect both candidate repairs in one turn while preserving their in-progress edits.
 
