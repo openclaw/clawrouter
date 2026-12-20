@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createExampleRetriever } from '../scripts/fusion-translation-memory.mjs';
-import { boundedAdviserHistory } from '../shared/fusion-context.ts';
-import { translationRequest } from '../scripts/fusion-terminology.mjs';
+import { boundedAdviserHistory, pairedAdviserHistory } from '../shared/fusion-context.ts';
+import { translationPanelRequest, translationRequest } from '../scripts/fusion-terminology.mjs';
 
 const examples = [
   { source: 'Écran noir', target: 'black screen' },
@@ -155,4 +155,37 @@ test('the source ranking still matters when only the adviser budget is binding',
   assert.equal(request.messages[1].content, 'blue');
   assert.deepEqual(translationRequest({ ...fixed, examples, exampleMode: 'relevant-history',
     historyCharacterBudget: 4, adviserMaxInputChars: mandatory + 100 }), translationRequest(fixed));
+});
+
+test('ranked panel requests keep the original translator messages and rank only their example sources', () => {
+  const data = { ...input, exampleMode: 'history', examples: [
+    { source: 'Sans rapport', target: 'Écran noir!' }, ...examples,
+  ], maxExamples: 3 };
+  const { body, headers } = translationPanelRequest(data);
+  assert.deepEqual(body, translationRequest(data));
+  const priority = headers['x-clawrouter-fusion-examples'].split(',').map(Number);
+  assert.deepEqual(priority.toSorted((a, b) => a - b), [0, 1, 2]);
+  assert.equal(priority[0], 1);
+  assert.equal(translationPanelRequest({ ...input, examples: [] }).headers['x-clawrouter-fusion-examples'], 'recent');
+});
+
+test('pair priority chooses complete turns at a UTF-16 boundary and preserves caller order', () => {
+  const msg = (role, content) => ({ role, content });
+  const system = msg('system', 's'), task = msg('user', '🦊');
+  const a = [msg('user', 'a'), msg('assistant', '🍎')];
+  const b = [msg('user', 'b'), msg('assistant', 'B')];
+  const c = [msg('user', 'c'), msg('assistant', 'C')];
+  const messages = [system, ...a, ...b, ...c, task];
+  const pack = (limit, priority) => pairedAdviserHistory(messages, limit, priority);
+  assert.deepEqual(pack(10, '2, 0'), { messages: [system, ...a, ...c, task] });
+  assert.deepEqual(pack(9, '0,2,1'), { messages: [system, ...a, task] });
+  assert.deepEqual(pack(9, 'recent'), { messages: [system, ...b, ...c, task] });
+  assert.deepEqual(pack(7, '0,1'), { messages: [system, ...b, task] });
+  assert.deepEqual(pack(5, 'recent'), { messages: [system, task] });
+  assert.match(pack(4, 'recent').error, /limit/);
+  for (const value of ['', '0,', '1,1', '3', '-1', '00', '1.0', '1e0', '1 0']) assert.ok(pack(99, value).error);
+  for (const invalid of [[system, ...a, { ...task, name: 'extra' }], [system, ...a, { ...task, content: [] }],
+    [system, ...a, { ...task, content: ' ' }], [system, ...b.toReversed(), task], [task], []]) {
+    assert.ok(pairedAdviserHistory(invalid, 100, 'recent').error);
+  }
 });

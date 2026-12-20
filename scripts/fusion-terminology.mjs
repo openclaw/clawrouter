@@ -1,3 +1,4 @@
+import { rankHistoryExamples } from './fusion-history-relevance.mjs';
 import { translationExamples } from './fusion-translation-memory.mjs';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -75,6 +76,13 @@ export function translationRequest(input) {
   };
 }
 
+export function translationPanelRequest(input) {
+  const body = translationRequest(input);
+  const examples = body.messages.slice(1, -1).filter(message => message.role === 'user');
+  const order = rankHistoryExamples(input.source, examples.map(({ content }) => ({ source: content })), [...examples.keys()]);
+  return { body, headers: { 'x-clawrouter-fusion-examples': order.join(',') || 'recent' } };
+}
+
 function coveredTerms(terms, answer) {
   if (typeof answer !== 'string') throw new Error('Provide the translated text.');
   const text = normalize(answer);
@@ -104,13 +112,14 @@ export function selectTranslation(input, first, peer) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [command, ...files] = process.argv.slice(2);
   try {
-    const valid = (command === 'request' && files.length === 1) || (command === 'check' && files.length === 2)
+    const valid = (['request', 'panel-request'].includes(command) && files.length === 1) || (command === 'check' && files.length === 2)
       || (command === 'select' && (files.length === 2 || files.length === 3));
-    if (!valid) throw new Error('Usage: fusion-terminology.mjs request input.json | check input.json first.txt | select input.json first.txt [peer.txt]');
+    if (!valid) throw new Error('Usage: fusion-terminology.mjs request|panel-request input.json | check input.json first.txt | select input.json first.txt [peer.txt]');
     const contents = await Promise.all(files.map(file => readFile(file, 'utf8')));
     const input = JSON.parse(contents[0]);
     let result;
     if (command === 'request') result = translationRequest(input);
+    if (command === 'panel-request') result = translationPanelRequest(input);
     if (command === 'check') result = checkTranslation(input, contents[1]);
     if (command === 'select') result = selectTranslation(input, contents[1], contents[2]);
     process.stdout.write(JSON.stringify(result) + '\n');

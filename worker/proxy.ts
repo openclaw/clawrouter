@@ -47,7 +47,7 @@ import { nativeDispatchQuery, qualifyNativeQuery } from "./native-query.ts";
 import { assertRequestTariffDestination } from "./request-tariff.ts";
 import { policyRequestCost } from "../shared/request-pricing.ts";
 import { fusionAdviserModels, fusionStrategy } from "../shared/fusion-strategy.ts";
-import { hasFusionText } from "../shared/fusion-context.ts";
+import { hasFusionText, pairedAdviserHistory } from "../shared/fusion-context.ts";
 import { inspectGrantCredentials } from "./grant-credentials.ts";
 import { assertControlCallerLive, authorizeResponseControl, publicControlAuthorization } from "./response-control-authorization.ts";
 import { SelectedGrantCredentialFailure } from "./grant-credential-failure.ts";
@@ -418,6 +418,8 @@ async function proxyFusion(
   const compoundRequestId = randomId("fusion");
   const compoundRequestSize = fusionAdviserModels(config).length + 1;
   const fusionHeaders = new Headers(request.headers);
+  const examplePriority = fusionHeaders.get("x-clawrouter-fusion-examples");
+  fusionHeaders.delete("x-clawrouter-fusion-examples");
   fusionHeaders.set("x-request-id", requestId);
   // The original body was already parsed. Concrete routes serialize their transformed body separately.
   const fusionRequest = new Request(request.url, { method: request.method, headers: fusionHeaders, signal: request.signal });
@@ -428,6 +430,9 @@ async function proxyFusion(
   if (isSelectionFailure(probe)) return probe.response;
   const fusionAuth = await selectedAuth(fusionRequest, env, mode, probe, preauthenticated);
   if (fusionAuth instanceof Response) return fusionAuth;
+  const adviserInput = examplePriority !== null && compoundRequestSize > 1
+    ? pairedAdviserHistory(body.messages, config.maxInputChars, examplePriority) : undefined;
+  if (adviserInput && "error" in adviserInput) return errorResponse("fusion_history_invalid", adviserInput.error, 400);
   const renames = fusionAccountingRenames(probe, body, env, aggregatorPreparation);
   const certificate = prepareFusionAccounting(body, config, { provider: probe.provider.id, endpoint: probe.endpoint.id,
     upstream: probe.pathParams.model, renames }, view => admitProspectiveContentRetention(fusionAuth, probe, requestId, view));
@@ -452,7 +457,7 @@ async function proxyFusion(
   aggregatorBudget.fusion = certificate;
   let primary: unknown, hasPrimary = false;
   try {
-    const result = await collectFusionProposals(certificate.config, certificate.input, async (_model, adviserBody, timeoutMs, index, signal) => {
+    const result = await collectFusionProposals(certificate.config, adviserInput ?? certificate.input, async (_model, adviserBody, timeoutMs, index, signal) => {
       const headers = new Headers(fusionRequest.headers);
       headers.set("x-request-id", randomId(`fusion-adviser-${index + 1}`));
       const adviserRequest = new Request(fusionRequest.url, { method: "POST", headers, signal: AbortSignal.any([fusionRequest.signal, signal]) });

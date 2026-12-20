@@ -17,3 +17,15 @@ python benchmarks/fusion/fixtures/wmt26-terminology-handoff/adviser-context.py /
 ```
 
 Use Python 3.10 or later with `sacrebleu==2.5.1` and Node 24 or later with native TypeScript support. The fixture verifies pinned input files and checks the actual message content and order. A Worker integration test exercises adviser construction, single-system preparation and the final aggregator on an exact-budget synthetic request.
+
+## Hold final-model context fixed
+
+For each report we built the same 80,000-character example history and varied only the adviser projection at 24,000 UTF-16 units. One arm took the newest pairs that fit. The other ranked only the final panel's example sources against the current source using the translation caller's TF-IDF function. Selection had no access to reference terms. All three final inputs contained the original 237 pairs across 53 documents and covered 5,060 of 6,930 annotated term occurrences.
+
+| Adviser input | Instructions intact | Complete pairs | Annotated occurrences in complete pairs | Adviser content units across 53 reports |
+| --- | ---: | ---: | ---: | ---: |
+| Default recent message truncation | 0/53 | 56 | 3,395 | 1,272,000 |
+| Newest complete pairs | 53/53 | 57 | 3,395 | 946,878 |
+| Source-ranked complete pairs | 53/53 | 63 | 4,087 | 1,054,494 |
+
+Ranking increased complete-pair coverage on 29 reports, tied on 10 and reduced it on 14. The mean paired difference was +11.26 percentage points (95% document bootstrap interval +6.62 to +16.44). Newest complete pairs tied the default on all 53. All three kept the source intact. Adviser units count message content before the persona and provider formatting. This comparison cannot establish whether the additional terms improve the final translation. The Worker integration test compares the dispatched adviser and final request bodies with the solo final body using simulated upstream responses.

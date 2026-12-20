@@ -50,6 +50,14 @@ document support for it. Otherwise Fusion omits it and the readiness preview
 explains that the provider default applies. Local and opaque model names do not
 imply sampling or reasoning support; Fusion does not inject a reasoning effort.
 
+### Give advisers whole examples
+
+For few-shot chat requests, set the request header `x-clawrouter-fusion-examples` to a comma-separated list of zero-based example indices in priority order, such as `2,0,1`. Use `recent` to consider all examples newest first. The body must contain one system instruction, zero or more user/assistant example pairs, and one final user task. Each message has only `role` and nonblank string `content`.
+
+Fusion reserves the complete instruction and task, including two UTF-16 units for single-system formatting. It skips pairs that exceed the remaining adviser allowance and presents the selected pairs in their original order. Only listed pairs are eligible when you supply indices. Invalid indices, malformed examples or mandatory text over the limit return HTTP 400 before model dispatch. The header applies when the request uses advisers. The final model receives the full original conversation and any adviser proposals.
+
+For translation, run `node scripts/fusion-terminology.mjs panel-request input.json`. Send its `body` and `headers` to the chat endpoint. The caller ranks example sources against the new source text locally. Omit `adviserMaxInputChars` to keep the full example history on the final model. For a solo comparison, send the same body to the same final model with the Fusion profile set to `single`. [Paired context benchmark](../benchmarks/fusion/fixtures/wmt26-terminology-handoff/ADVISER.md)
+
 ### Chat templates with a single system instruction
 
 Some Ollama chat templates render only the first system message. The Fusion

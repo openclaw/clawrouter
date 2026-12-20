@@ -34,6 +34,47 @@ for (const reason of ["length", "content_filter"]) for (const keepGoodAdviser of
   });
 }
 
+test("per-request example priorities change only adviser inputs", async t => {
+  const endpoint = "/v1/chat/completions", header = "x-clawrouter-fusion-examples";
+  const f = await fixture("openai/gpt-4.1-mini", ["local/fixture"]);
+  const solo = await fixture("openai/gpt-4.1-mini", [], "single");
+  const system = { role: "system", content: "Translate into French." };
+  const task = { role: "user", content: "Close the door." };
+  const pair = label => [{ role: "user", content: label.repeat(8000) }, { role: "assistant", content: label.repeat(8000) }];
+  const a = pair("a"), b = pair("b"), messages = [system, ...a, ...b, task];
+  const request = { model: "clawrouter/fusion", messages };
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    assert.equal(new Headers(init.headers).has(header), false);
+    sent.push(JSON.parse(init.body));
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: "a complete translation" } }],
+      usage: { prompt_tokens: 7, completion_tokens: 3 } });
+  });
+  for (const [runner, priority, examples] of [[solo, "0,1", null], [f, "recent", b], [f, "0,1", a]]) {
+    const before = sent.length;
+    const response = await runner.callRaw(endpoint, request, { [header]: priority });
+    assert.equal(response.status, 200);
+    await response.text();
+    await runner.drain();
+    assert.equal(sent.length - before, examples ? 2 : 1);
+    if (examples) {
+      assert.deepEqual(sent[before].messages.slice(1), [system, ...examples, task]);
+      const advice = sent.at(-1).messages.filter(m => m.content.includes("BEGIN ADVISER"));
+      assert.equal(advice.length, 1);
+      assert.deepEqual(sent.at(-1).messages.filter(m => !advice.includes(m)), sent[0].messages);
+    } else assert.deepEqual(sent[0].messages, messages);
+  }
+  const charged = f.ledgerCalls.length;
+  for (const [priority, input] of [["1,1", request], ["recent", { ...request, messages: [task] }],
+    ["recent", { ...request, messages: [system, { ...task, content: "z".repeat(24000) }] }]]) {
+    const response = await f.callRaw(endpoint, input, { [header]: priority });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error.code, "fusion_history_invalid");
+  }
+  assert.equal(sent.length, 5);
+  assert.equal(f.ledgerCalls.length, charged);
+});
+
 test("single Fusion dispatches only the final model with one-call accounting", async (t) => {
   const f = await fixture("openai/gpt-4.1-mini", ["retired/unregistered"], "single");
   const sent = [];
@@ -424,8 +465,8 @@ async function fixture(aggregatorModel, adviserModels, strategy = "ensemble") {
       throw new Error(`unexpected authority call ${path}`);
     } }) },
   };
-  const callRaw = (path, body) => worker.fetch(new Request(`https://router.example${path}`, {
-    method: "POST", headers: { authorization: `Bearer clawrouter-live-fixture-${secret}`, "content-type": "application/json" }, body: JSON.stringify(body),
+  const callRaw = (path, body, headers = {}) => worker.fetch(new Request(`https://router.example${path}`, {
+    method: "POST", headers: { authorization: `Bearer clawrouter-live-fixture-${secret}`, "content-type": "application/json", ...headers }, body: JSON.stringify(body),
   }), env, { waitUntil: (promise) => pending.push(promise) });
   return { events, ledgerCalls, callRaw, call: (body) => callRaw("/v1/chat/completions", { model: "clawrouter/fusion", messages: [{ role: "user", content: "fixture input" }], ...body }),
     async drain() { while (pending.length) await Promise.all(pending.splice(0)); },
