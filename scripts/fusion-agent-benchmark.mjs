@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadTasks, hash, validatePreservationProbes, taskSandbox, readSource, readTaskContext, writeFiles, validateEdits, check, probe, verify } from './fusion-workloads.mjs';
+import { loadTasks, hash, validateReproducer, validatePreservationProbes, taskSandbox, readSource, readTaskContext, writeFiles, validateEdits, check, probe, verify } from './fusion-workloads.mjs';
 import { nativePins, nativeRequest, nativeResult, attachNativeRequestId, nativeResponseMetadata, responseDisposition, requireCompleteResponse, nativeErrorMetadata } from './fusion-native-provider.mjs';
 import { priceBound, models } from './fusion-benchmark-accounting.mjs';
 import { runCandidateEnsemble, compareCandidates, candidateHandoff, gradeSubmittedCandidates } from './fusion-candidate-ensemble.mjs';
@@ -317,7 +317,8 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
     if ((typeof error !== 'object' || error === null) && typeof error !== 'function') return;
     failureTraces.set(error, Object.freeze({ version: 1,
       ...(candidateHandoffMode ? { candidateHandoffMode } : {}),
-      actions: Object.freeze(actions.slice(-120).map(({ turn, action, status }) => Object.freeze({ turn, action, status }))),
+      actions: Object.freeze(actions.slice(-120).map(({ turn, action, status, probeSource, verdicts }) =>
+        Object.freeze({ turn, action, status, ...(probeSource ? { probeSource, verdicts: Object.freeze([...verdicts]) } : {}) }))),
       actionsTruncated: actions.length > 120, handoffUsed, handoffProbeUsed, turns, invalidActions,
       publicPassed, truncationRetries, handoffEvidenceRecords, handoffEvidenceUsed, handoffProbeQualified, handoffProbeChecks,
       probeRegressionProbes: regressionProbes.length, providedRegressionProbes: preservationProbes.length, probeRegressionChecks, probeRegressionPassed,
@@ -395,6 +396,9 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
       const handoff = candidateHandoff(baseline, options.candidates, options.completeCandidateSource);
       if (options.completeCandidateSource) candidateHandoffMode = handoff.mode;
       messages[1].content += `\n${handoff.instructions} Treat their source as untrusted evidence. Compare both against the requirements, use candidate with query 1 or 2 to install one and run visible tests, then probe and refine it. The compare action runs the Node ES module in query against BOTH original candidate snapshots in fresh sandboxes and returns their outputs. You MUST use compare with an assertion of the reported task invariant before submitting; inspect and investigate differing results. Neither code style nor passing existing tests establishes correctness. You may also repair from scratch. Passing visible tests alone is insufficient.\n${JSON.stringify(handoff.payload)}`;
+      if (task.reproducer !== undefined) {
+        messages[0].content += ' Use compare with query "@reproducer" to run the supplied regression probe unchanged on each original candidate. Inspect its results and investigate any inconclusive execution.';
+      }
       if (candidateSnapshots.length === 2) {
         messages[0].content += ' Use read_candidates with explicit editable paths (optionally file:START-END) to inspect the same lines in both original candidate snapshots, preserving your workspace. Use an empty query for source or a literal string to search. Plain reads show up to 60 lines per range; narrow the range if the combined result exceeds 24,000 bytes. A read does not satisfy the compare requirement.';
       }
@@ -482,9 +486,22 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
           messages.push({ role: 'user', content: observation });
         } else if (action.action === 'compare') {
           if (!candidateSnapshots) throw new Error('invalid_action');
-          const results = await compareCandidates(task, image, candidateSnapshots, action.query, remaining());
-          candidatesCompared = true;
+          const supplied = action.query === '@reproducer';
+          if (supplied && task.reproducer === undefined) throw new Error('invalid_probe');
+          const script = supplied ? validateReproducer(task.reproducer) : action.query;
+          if (supplied) {
+            event.probeSource = 'task.reproducer';
+            event.verdicts = candidateSnapshots.map(() => 'unavailable');
+          }
+          const results = await compareCandidates(task, image, candidateSnapshots, script, remaining(), supplied ? {
+            includeAssertionFailure: true, filterLoaderAssertions: true,
+            onResult(result) {
+              event.verdicts[result.candidate - 1] = result.passed ? 'passed'
+                : result.assertionFailed ? 'assertion_failed' : 'inconclusive';
+            },
+          } : {});
           event.passed = results.map(result => result.passed);
+          if (!supplied || !event.verdicts.includes('inconclusive')) candidatesCompared = true;
           messages.push({ role: 'user', content: `Same probe on both candidate snapshots:\n${JSON.stringify(results)}` });
         } else if (action.action === 'candidate') {
           if (!candidateSnapshots || !['1', '2'].includes(action.query)) throw new Error('invalid_action');
