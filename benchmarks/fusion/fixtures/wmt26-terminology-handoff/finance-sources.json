@@ -1,0 +1,57 @@
+{
+  "data/public/track2/sample.finance.zhen.json": {
+    "blob": "8a4e2c30e0a66d916417c49e15f6386deac76f07",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 367681
+  },
+  "data/public/track2/text.finance.zhen.json": {
+    "blob": "12519dccec7585ff003c87ec00c1137ba3d0abc7",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 444118
+  },
+  "data/submissions/agentic-track2-opus-amazon-hyd/track2/agentic_track2_opus_amazon-hyd.noterm.finance.zhen.json": {
+    "blob": "d1cd23623c95e6d05d9a0a12125da722420902fc",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 583592
+  },
+  "data/submissions/agentic-track2-opus-amazon-hyd/track2/agentic_track2_opus_amazon-hyd.sample.finance.zhen.json": {
+    "blob": "3bdb0292ed2b710cf2fb1468233367bbab1b70f5",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 580011
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-dict-llm/track2/cuni-ufal-gpt-56-sol-dict-llm.noterm.finance.zhen.json": {
+    "blob": "96820ff8373a7aa7a5d96829c494b15948ec7069",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 591306
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-dict-llm/track2/cuni-ufal-gpt-56-sol-dict-llm.sample.finance.zhen.json": {
+    "blob": "af9d7ea3366a3c7333d7559cc6f821be10a3f9aa",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 585989
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-e2e/track2/cuni-ufal-gpt-56-sol-e2e.noterm.finance.zhen.json": {
+    "blob": "96820ff8373a7aa7a5d96829c494b15948ec7069",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 591306
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-e2e/track2/cuni-ufal-gpt-56-sol-e2e.sample.finance.zhen.json": {
+    "blob": "3ddc002de0d2863f683c7b781dce7f219952a23d",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 580584
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track2/cuni-ufal-gpt-56-sol.noterm.finance.zhen.json": {
+    "blob": "96820ff8373a7aa7a5d96829c494b15948ec7069",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 591306
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track2/cuni-ufal-gpt-56-sol.sample.finance.zhen.json": {
+    "blob": "237f4d2d004a06091818300d262a49ac03845d53",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 580344
+  },
+  "data/unified/hkma.finance.zhen.track2.json": {
+    "blob": "ad2b7652a1fdcd362f03829b659b778b31dc455c",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 5052451
+  }
+}
