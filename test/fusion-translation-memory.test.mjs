@@ -75,7 +75,7 @@ test('history limits skip whole pairs and count Unicode code points on both side
   assert.deepEqual(request({ historyCharacterBudget: 0 }), translationRequest(input));
   assert.throws(() => request({ historyCharacterBudget: null }), /nonnegative integer/);
   assert.throws(() => request({ maxExamples: -1 }), /nonnegative integer/);
-  assert.throws(() => request({ exampleMode: 'unknown' }), /retrieve or history/);
+  assert.throws(() => request({ exampleMode: 'unknown' }), /retrieve.*history/);
   assert.throws(() => request({ exampleMode: 'retrieve', historyCharacterBudget: 1 }), /history mode/);
 });
 
@@ -84,4 +84,41 @@ test('a large first example cannot displace a complete later pair that fits the 
   const oversized = { source: full.source, target: 'XY' };
   const request = translationRequest({ ...input, examples: [oversized, full], exampleMode: 'history' });
   assert.deepEqual(request.messages.slice(1, -1).map(m => m.content), [full.source, full.target]);
+});
+
+test('relevant history admits matching Han phrases and presents the chosen pairs in their original order', () => {
+  const pool = [
+    { source: '滑雪', target: 'ski' },
+    { source: '金融市場', target: 'market' },
+    { source: '金融市場利率', target: 'rates' },
+  ];
+  const base = { ...input, source: '金融市場利率走勢', examples: pool, exampleMode: 'relevant-history' };
+  const result = translationRequest({ ...base, maxExamples: 2 });
+  assert.deepEqual(result.messages.slice(1, -1).map(m => m.content), ['金融市場', 'market', '金融市場利率', 'rates']);
+  assert.deepEqual(translationRequest(base).messages.slice(1, -1).map(m => m.content), pool.flatMap(e => [e.source, e.target]));
+});
+
+test('relevant history respects the pair budget and uses file order for tied or unseen query terms', () => {
+  const pool = [{ source: 'test', target: 'long'.repeat(100) }, { source: 'alpha', target: 'A' }, { source: 'beta', target: 'B' }];
+  const run = (source, budget, maxExamples = 1) => translationRequest({
+    ...input, source, examples: pool, exampleMode: 'relevant-history', historyCharacterBudget: budget, maxExamples,
+  }).messages.slice(1, -1).map(m => m.content);
+  assert.deepEqual(run('beta', 8), ['beta', 'B']);
+  assert.deepEqual(run('unknown', 8), ['alpha', 'A']);
+  assert.deepEqual(run('alpha beta', 11), ['alpha', 'A']);
+  assert.deepEqual(run('beta', 4), []);
+  assert.deepEqual(run('beta', 8, 0), []);
+});
+
+test('an oversized target leaves its source contribution to inverse document frequency intact', () => {
+  const examples = [{ source: 'alpha', target: 'x' }, { source: 'beta', target: 'x' }, { source: 'alpha', target: 'x'.repeat(100) }];
+  const result = translationRequest({ ...input, source: 'alpha beta', examples, historyCharacterBudget: 10,
+    maxExamples: 1, exampleMode: 'relevant-history' });
+  assert.equal(result.messages[1].content, 'beta');
+});
+
+test('equivalent source frequency vectors keep input order even when words appear in different orders', () => {
+  const examples = ['a b c', 'a c b', 'a', 'a', 'b'].map(source => ({ source, target: 'x' }));
+  const result = translationRequest({ ...input, source: 'a b c', examples, maxExamples: 1, exampleMode: 'relevant-history' });
+  assert.equal(result.messages[1].content, 'a b c');
 });

@@ -1,3 +1,5 @@
+import { rankHistoryExamples } from './fusion-history-relevance.mjs';
+
 function normalize(text) {
   return text.normalize('NFC').toLowerCase().replace(/\s+/gu, ' ').trim();
 }
@@ -66,26 +68,45 @@ function historyPairSize(example, remaining) {
   return size;
 }
 
+function relevantHistoryOrder(source, examples, limit, budget) {
+  const eligible = [];
+  let total = 0;
+  for (const [index, example] of examples.entries()) {
+    const size = historyPairSize(example, budget);
+    if (size <= budget) {
+      eligible.push(index);
+      total += size;
+    }
+  }
+  if (eligible.length <= limit && total <= budget) return eligible;
+  return rankHistoryExamples(source, examples, eligible);
+}
+
 export function translationExamples({ source, examples = [], exampleMode = 'retrieve', maxExamples, historyCharacterBudget }) {
   if (exampleMode === 'retrieve') {
-    if (historyCharacterBudget !== undefined) throw new Error('historyCharacterBudget requires history mode.');
+    if (historyCharacterBudget !== undefined) throw new Error('historyCharacterBudget requires a history mode.');
     return createExampleRetriever(examples)(source, maxExamples);
   }
-  if (exampleMode !== 'history') throw new Error('exampleMode must be retrieve or history.');
+  const relevant = exampleMode === 'relevant-history';
+  if (!relevant && exampleMode !== 'history') throw new Error('exampleMode must be retrieve, history, or relevant-history.');
   if (!Array.isArray(examples)) throw new TypeError('Provide an array of bilingual examples.');
   const limit = maxExamples === undefined ? examples.length : maxExamples;
   const budget = historyCharacterBudget === undefined ? 80_000 : historyCharacterBudget;
   if (!Number.isSafeInteger(limit) || limit < 0) throw new RangeError('maxExamples must be a nonnegative integer.');
   if (!Number.isSafeInteger(budget) || budget < 0) throw new RangeError('historyCharacterBudget must be a nonnegative integer.');
-  const history = [];
+  for (const example of examples) validateExample(example);
+  if (limit === 0 || budget === 0) return [];
+  const order = relevant ? relevantHistoryOrder(source, examples, limit, budget) : examples.keys();
+  const chosen = [];
   let remaining = budget;
-  for (const example of examples) {
-    validateExample(example);
-    if (history.length >= limit || remaining === 0) continue;
+  for (const index of order) {
+    if (chosen.length >= limit || remaining === 0) break;
+    const example = examples[index];
     const size = historyPairSize(example, remaining);
     if (size > remaining) continue;
-    history.push({ source: example.source, target: example.target });
+    chosen.push(index);
     remaining -= size;
   }
-  return history;
+  if (relevant) chosen.sort((a, b) => a - b);
+  return chosen.map(index => ({ source: examples[index].source, target: examples[index].target }));
 }

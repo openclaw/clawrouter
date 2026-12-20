@@ -61,3 +61,13 @@ On 3,313 fresh passages from two Spanish→Basque domains, the chosen examples c
 For a curated domain translation memory, set `exampleMode` to `"history"`. This includes complete examples in the supplied order, including pairs with no shared source words. The default budget is 80,000 Unicode code points across example sources and targets. Set `historyCharacterBudget` to override it or `maxExamples` to cap the pair count. Pairs too long for the remaining budget are skipped. The character limit covers the example texts only. Count model tokens separately when pricing a request.
 
 On 11 wholly sample-free Basque documents the published GPT-5.6 Sol workflow with ordered examples gained 1.705 chrF2 over its shared unguided baseline. The four benchmark domain pools fit the default budget in full. [History, dictionary and hybrid comparison](../benchmarks/fusion/fixtures/wmt26-terminology-handoff/HISTORY.md)
+
+### Choose relevant pairs from an oversized history
+
+Set `exampleMode` to `"relevant-history"` when the approved examples exceed your pair or character limit. The caller scores examples against the current source, admits complete pairs that fit, and sends them in their original order. When all pairs fit, it sends the original history. The same `maxExamples` and `historyCharacterBudget` options apply.
+
+```json
+{"exampleMode": "relevant-history", "historyCharacterBudget": 80000}
+```
+
+Selection reads example sources and uses both sides to count characters. It scores word overlap with TF-IDF cosine similarity and uses adjacent Han characters to handle Chinese text without spaces. Input order breaks ties. On 53 Chinese→English reports, this mode put 522 more annotated English terms into the prompt than ordered packing and used about 3,288 fewer example characters per report. Translation quality for this exact selection has not been measured. [Paired coverage benchmark](../benchmarks/fusion/fixtures/wmt26-terminology-handoff/RELEVANCE.md)
