@@ -1,0 +1,74 @@
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+import unittest
+
+from query_repair import QWEN, answer_key, calculate, feedback, matches, request, select
+
+
+class ExampleQueryTests(unittest.TestCase):
+    def setUp(self):
+        self.files = TemporaryDirectory()
+        self.addCleanup(self.files.cleanup)
+        self.paths = {}
+        for name, values in (("sample", [4, 5]), ("full", [4, 5, 6])):
+            path = Path(self.files.name) / (name + ".db")
+            db = sqlite3.connect(path)
+            db.execute("CREATE TABLE records (points INTEGER)")
+            db.executemany("INSERT INTO records VALUES (?)", ((v,) for v in values))
+            db.commit()
+            db.close()
+            self.paths[name] = path
+        self.case = {"question": "How many points in total?", "type": "number", "example": "9",
+                     "schema": [{"name": "points", "type": "INTEGER", "examples": [4, 5]}],
+                     "rows": 3, "sample_rows": 2}
+
+    def test_one_query_applies_to_example_and_unseen_rows(self):
+        for relation in ("records", "scores"):
+            r = calculate(self.case, self.paths, "SELECT sum(points) FROM " + relation)
+            self.assertTrue(r["passes"])
+            self.assertEqual(r["relation"], relation)
+            self.assertEqual(r["full"]["value"], 15)
+        missing = calculate(self.case, self.paths, "SELECT sum(other) FROM scores")
+        self.assertFalse(missing["passes"])
+        self.assertIn("no such column", missing["sample"]["error"])
+
+    def test_counts_and_common_table_expressions_on_an_input_alias(self):
+        count = calculate({**self.case, "example": "2"}, self.paths, "SELECT count(*) FROM scores")
+        self.assertTrue(count["passes"])
+        self.assertEqual(count["full"]["value"], 3)
+        for table in ("records", "scores"):
+            sql = f"WITH subset AS (SELECT points FROM {table}) SELECT sum(points) FROM subset"
+            self.assertTrue(calculate(self.case, self.paths, sql)["passes"])
+
+    def test_repair_requires_a_passing_example_and_selects_one_result(self):
+        first = calculate(self.case, self.paths, "SELECT count(*) FROM records")
+        fixed = calculate(self.case, self.paths, "SELECT sum(points) FROM records")
+        bad = calculate(self.case, self.paths, "SELECT min(points) FROM records")
+        self.assertFalse(first["passes"])
+        self.assertEqual(select(first, fixed)["full"]["value"], 15)
+        self.assertIs(select(first, bad), first)
+        self.assertIs(select(fixed, bad), fixed)
+        self.assertEqual(feedback(first), {"sql": first["sql"], "sample_result": {"status": "ok", "value": 2}})
+
+    def test_input_excludes_hidden_full_gold_and_unrelated_data(self):
+        body = request({**self.case, "answer": "hidden-full-answer", "columns_used": "oracle"}, QWEN)
+        self.assertNotIn("hidden-full-answer", str(body))
+        self.assertNotIn("oracle", str(body))
+        self.assertIn('"example":"9"', body["messages"][1]["content"])
+
+    def test_example_match_preserves_types_multiplicity_and_execution_errors(self):
+        self.assertTrue(matches({"status":"ok", "value":[4, 4, 2]}, "list[number]", "[2,4,4]"))
+        self.assertFalse(matches({"status":"ok", "value":[4, 2]}, "list[number]", "[2,4,4]"))
+        self.assertEqual(answer_key("list[category]", "[London, Sydney]"), answer_key("list[category]", ["Sydney", "London"]))
+        self.assertTrue(matches({"status":"ok", "value":0}, "boolean", "no"))
+        self.assertFalse(matches({"status":"error", "error":"no result"}, "category", "None"))
+        self.assertTrue(matches({"status":"ok", "value":None}, "number", "None"))
+
+    def test_scalar_and_list_shapes(self):
+        scalar = calculate(self.case, self.paths, "SELECT points FROM records")
+        self.assertFalse(scalar["passes"])
+        case = {**self.case, "type":"list[number]", "example":"[5,4]"}
+        result = calculate(case, self.paths, "SELECT points FROM records")
+        self.assertTrue(result["passes"])
+        self.assertEqual(result["full"]["value"], [4,5,6])

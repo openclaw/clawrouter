@@ -6,10 +6,9 @@ import json
 from math import comb
 from pathlib import Path
 import re
-import time
-from urllib.request import urlopen
 
-from claim_review import LLAMA, QWEN, all_column_evidence, cell_evidence, compact, final_request, first_request, invoke, parsed, verdict
+from claim_review import LLAMA, QWEN, all_column_evidence, cell_evidence, compact, final_request, first_request, verdict
+from native_generation import native_generation
 from table_witness import context_id
 from tabfact_sample import CASES_SHA256, cache_writer, digest, source
 
@@ -18,40 +17,12 @@ POLICIES = {"qwen": ["qwen"], "llama": ["llama"], "bare": ["bare"], "column_stat
             "qwen_review": ["qwen", "qwen_review"], "llama_review": ["llama", "llama_review"]}
 
 
-MANIFESTS = {LLAMA: "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
-             QWEN: "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"}
-
-
-def verify_installed(model):
-    with urlopen("http://127.0.0.1:11434/api/tags", timeout=10) as response:
-        tags = {r["name"]: r["digest"] for r in json.load(response)["models"]}
-    if tags.get(model) != MANIFESTS[model]:
-        raise ValueError("local model digest differs from the frozen benchmark: " + model)
-
-
 def native_call(body, cache, allow_inference):
-    key = hashlib.sha256(compact(body).encode()).hexdigest()
-    dest = cache / (key + ".json")
-    if not dest.exists():
-        if not allow_inference:
-            raise ValueError("missing native receipt for " + key)
-        verify_installed(body["model"])
-        start = time.monotonic()
-        response = invoke(body)
-        parsed(response, body["model"])
-        wall = time.monotonic() - start
-        verify_installed(body["model"])
-        record = {"key": key, "native": response, "wall": wall, "manifest": MANIFESTS[body["model"]]}
-        temp = dest.with_suffix(".partial")
-        temp.write_text(compact(record))
-        temp.replace(dest)
-    receipt = json.loads(dest.read_bytes())
-    if receipt["key"] != key or receipt.get("manifest") != MANIFESTS[body["model"]]:
-        raise ValueError("receipt does not match the request and pinned model digest")
-    response = receipt["native"]
-    value = parsed(response, body["model"])
-    return value, {"request": key, "verdict": verdict(value, scout="column" in body["format"]["properties"]), "input": response["prompt_eval_count"],
-                   "output": response["eval_count"], "native_ns": response["total_duration"]}
+    value, usage = native_generation(body, cache, allow_inference)
+    vote = verdict(value, scout="column" in body["format"]["properties"])
+    return value, {"request": usage["request"], "verdict": vote, "input": usage["input"],
+                   "output": usage["output"], "native_ns": usage["native_ns"]}
+
 
 
 def predict(cases, cache, allow_inference):
