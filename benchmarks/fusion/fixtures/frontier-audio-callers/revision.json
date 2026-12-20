@@ -1,0 +1,190 @@
+{
+  "reference": {
+    "public": 11,
+    "withheld": 8,
+    "native": 6,
+    "compiled": true,
+    "sourceSha256": "20f71bc21c6e18d018e8ee8e8ecbcdc66dc3efc353ea22a3b20d5e44b5ca9992"
+  },
+  "direct": {
+    "public": null,
+    "withheld": null,
+    "native": null,
+    "compiled": true,
+    "sourceSha256": "b850d3610d969274744a255a6cec262c333165093e19c8296a5a9932bcd48864"
+  },
+  "parents": {
+    "e08b945b2142b3e714a6f38b9d55acb5662bba31338fafe18750327370456a41": {
+      "public": 10,
+      "withheld": 7,
+      "native": 6,
+      "compiled": true,
+      "sourceSha256": "0c813c4f036cfb505177ca2bf497f1b0f51edd6fed1b3251e78b300e0a0177da"
+    },
+    "98d9684fbef1a9c477230fb78b27e0559d3aa8796b84cdd11d995e3984f0091b": {
+      "public": 3,
+      "withheld": 1,
+      "native": 6,
+      "compiled": true,
+      "sourceSha256": "eaba1cbd3f86f52a20d59fd864b8bef0f031524674ed3c862878fdd0c8595de5"
+    }
+  },
+  "trials": [
+    {
+      "parent": "e08b945b2142b3e714a6f38b9d55acb5662bba31338fafe18750327370456a41",
+      "interface": "complete-file",
+      "evidence": "contract",
+      "candidate": {
+        "public": 10,
+        "withheld": 7,
+        "native": 6,
+        "compiled": true,
+        "sourceSha256": "8cda81a56554ff1385486ce8b09e7a24967248e90902a537d6d5806c1e6b630a"
+      },
+      "accepted": false
+    },
+    {
+      "parent": "98d9684fbef1a9c477230fb78b27e0559d3aa8796b84cdd11d995e3984f0091b",
+      "interface": "complete-file",
+      "evidence": "contract",
+      "candidate": {
+        "public": null,
+        "withheld": null,
+        "native": null,
+        "compiled": true,
+        "sourceSha256": "cdd6166951581c1eb8b894632a700fd2db5fe04b3820ddd3249fd84cac39aa09"
+      },
+      "accepted": false
+    },
+    {
+      "parent": "e08b945b2142b3e714a6f38b9d55acb5662bba31338fafe18750327370456a41",
+      "interface": "complete-file",
+      "evidence": "examples",
+      "candidate": {
+        "public": 10,
+        "withheld": 7,
+        "native": 6,
+        "compiled": true,
+        "sourceSha256": "8cda81a56554ff1385486ce8b09e7a24967248e90902a537d6d5806c1e6b630a"
+      },
+      "accepted": false
+    },
+    {
+      "parent": "98d9684fbef1a9c477230fb78b27e0559d3aa8796b84cdd11d995e3984f0091b",
+      "interface": "complete-file",
+      "evidence": "examples",
+      "candidate": {
+        "public": null,
+        "withheld": null,
+        "native": null,
+        "compiled": true,
+        "sourceSha256": "cdd6166951581c1eb8b894632a700fd2db5fe04b3820ddd3249fd84cac39aa09"
+      },
+      "accepted": false
+    },
+    {
+      "parent": "e08b945b2142b3e714a6f38b9d55acb5662bba31338fafe18750327370456a41",
+      "interface": "edit",
+      "evidence": "examples",
+      "accepted": false,
+      "candidate": {
+        "public": 10,
+        "withheld": 7,
+        "native": 6,
+        "compiled": true,
+        "sourceSha256": "0c813c4f036cfb505177ca2bf497f1b0f51edd6fed1b3251e78b300e0a0177da"
+      }
+    },
+    {
+      "parent": "e08b945b2142b3e714a6f38b9d55acb5662bba31338fafe18750327370456a41",
+      "interface": "edit",
+      "evidence": "execution",
+      "accepted": false,
+      "candidate": {
+        "public": 10,
+        "withheld": 7,
+        "native": 6,
+        "compiled": true,
+        "sourceSha256": "b7266d34925f46f3e3cf81488683157e0a710046d85d0546949d141b4561ee4f"
+      }
+    },
+    {
+      "parent": "98d9684fbef1a9c477230fb78b27e0559d3aa8796b84cdd11d995e3984f0091b",
+      "interface": "edit",
+      "evidence": "examples",
+      "accepted": false,
+      "candidate": {
+        "public": 3,
+        "withheld": 1,
+        "native": 6,
+        "compiled": true,
+        "sourceSha256": "b38b3b8266dec322de7d23cfb66be0834e854d86c212f41fe4ae7055d19f3275"
+      }
+    },
+    {
+      "parent": "98d9684fbef1a9c477230fb78b27e0559d3aa8796b84cdd11d995e3984f0091b",
+      "interface": "edit",
+      "evidence": "execution",
+      "accepted": false,
+      "candidate": {
+        "public": 3,
+        "withheld": 1,
+        "native": 6,
+        "compiled": true,
+        "sourceSha256": "7edfc2d48abeebc3d86c15a35f7e3d081fc84193edb7d71ded2844b3a897e6b8"
+      }
+    },
+    {
+      "parent": "e08b945b2142b3e714a6f38b9d55acb5662bba31338fafe18750327370456a41",
+      "interface": "diagnosed",
+      "evidence": "examples",
+      "accepted": true,
+      "candidate": {
+        "public": 11,
+        "withheld": 8,
+        "native": 6,
+        "compiled": true,
+        "sourceSha256": "34960ac9105d4ccd4eafc0f77b0d5d2cca444e380b826dda4662647bce5e3b84"
+      }
+    },
+    {
+      "parent": "e08b945b2142b3e714a6f38b9d55acb5662bba31338fafe18750327370456a41",
+      "interface": "diagnosed",
+      "evidence": "execution",
+      "accepted": true,
+      "candidate": {
+        "public": 11,
+        "withheld": 8,
+        "native": 6,
+        "compiled": true,
+        "sourceSha256": "822714f50f51dcdacd9d891a44786a7c547cc95e817fb2a3c00cdc5baa59d1e3"
+      }
+    },
+    {
+      "parent": "98d9684fbef1a9c477230fb78b27e0559d3aa8796b84cdd11d995e3984f0091b",
+      "interface": "diagnosed",
+      "evidence": "examples",
+      "accepted": false,
+      "candidate": {
+        "public": 6,
+        "withheld": 6,
+        "native": 6,
+        "compiled": true,
+        "sourceSha256": "7346a065952127965754477a2f22a2dabfe8c63c3c2aaa500b65bf0f7fbb52da"
+      }
+    },
+    {
+      "parent": "98d9684fbef1a9c477230fb78b27e0559d3aa8796b84cdd11d995e3984f0091b",
+      "interface": "diagnosed",
+      "evidence": "execution",
+      "accepted": false,
+      "candidate": {
+        "public": 6,
+        "withheld": 6,
+        "native": 6,
+        "compiled": true,
+        "sourceSha256": "5f6a7e5ebf520a7989ed14a072951002a7345c0bf6fb0f6a2c222923fcfb1ecc"
+      }
+    }
+  ]
+}

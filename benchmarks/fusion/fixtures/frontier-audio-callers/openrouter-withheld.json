@@ -1,0 +1,87 @@
+[
+  {
+    "operation": "prepare",
+    "accept": true,
+    "input": {
+      "model": "openai/whisper-large-v3-turbo",
+      "input_audio": {
+        "data": "AA==",
+        "format": "m4a"
+      },
+      "temperature": 0
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": true,
+    "input": {
+      "model": "openai/whisper-large-v3-turbo",
+      "input_audio": {
+        "data": "AAA=",
+        "format": "ogg"
+      },
+      "language": "de"
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": true,
+    "input": {
+      "model": "openai/whisper-large-v3-turbo",
+      "input_audio": {
+        "data": "////",
+        "format": "flac"
+      },
+      "temperature": 1
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": true,
+    "input": {
+      "text": "  deuxième  ",
+      "usage": null
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": true,
+    "input": {
+      "text": " \n☀️ ",
+      "usage": {
+        "input_tokens": 0,
+        "cost": 0
+      }
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": true,
+    "input": {
+      "text": "\t",
+      "model": "openai/whisper-large-v3-turbo",
+      "usage": {
+        "output_tokens": 2,
+        "total_tokens": 9
+      }
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": true,
+    "input": {
+      "text": "𝄞",
+      "usage": {
+        "seconds": 0.125
+      }
+    }
+  },
+  {
+    "operation": "observe",
+    "accept": false,
+    "input": {
+      "model": "openai/whisper-large-v3-turbo",
+      "text": 9
+    }
+  }
+]

@@ -1,0 +1,116 @@
+[
+  {
+    "operation": "prepare",
+    "accept": true,
+    "input": {
+      "query": [
+        {
+          "name": "language",
+          "value": "en",
+          "count": 1,
+          "width": 0
+        },
+        {
+          "name": "keyterm",
+          "value": "test",
+          "count": 2,
+          "width": 0
+        }
+      ],
+      "mime": "audio/wav"
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": false,
+    "input": {
+      "query": [
+        {
+          "name": "keywords",
+          "value": "deprecated",
+          "count": 1,
+          "width": 0
+        }
+      ],
+      "mime": "audio/wav"
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": false,
+    "input": {
+      "query": [
+        {
+          "name": "callback",
+          "value": "http://example.com",
+          "count": 1,
+          "width": 0
+        }
+      ],
+      "mime": "audio/wav"
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": true,
+    "input": {
+      "query": [
+        {
+          "name": "language",
+          "value": "en",
+          "count": 1,
+          "width": 0
+        },
+        {
+          "name": "keyterm",
+          "value": "x",
+          "count": 1,
+          "width": 0
+        },
+        {
+          "name": "keyterm",
+          "value": "x",
+          "count": 1,
+          "width": 0
+        }
+      ],
+      "mime": "audio/wav"
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": true,
+    "input": {
+      "query": [
+        {
+          "name": "keyterm",
+          "value": "synthetic",
+          "count": 1,
+          "width": 0
+        },
+        {
+          "name": "keyterm",
+          "value": "fixture",
+          "count": 1,
+          "width": 0
+        }
+      ],
+      "mime": "audio/wav"
+    }
+  },
+  {
+    "operation": "prepare",
+    "accept": false,
+    "input": {
+      "query": [
+        {
+          "name": "keyterm",
+          "value": "",
+          "count": 1,
+          "width": 0
+        }
+      ],
+      "mime": "audio/wav"
+    }
+  }
+]
