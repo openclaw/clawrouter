@@ -47,16 +47,30 @@ export function translationRequest(input) {
   }
   const lines = terms.map(entry => `${entry.source} = ${entry.targets.join(' OR ')}`);
   const glossary = lines.length ? `${input.product} glossary: ${lines.join('\n')}\n\n` : '';
-  const examples = translationExamples(input);
+  const system = `Translate ${input.product} user-interface text from ${input.from} into ${input.to}. Preserve HTML tags and attributes exactly. Output only the translated text.`;
+  const task = glossary + input.source;
+  let exampleUnits;
+  if (input.adviserMaxInputChars !== undefined) {
+    if (!Number.isSafeInteger(input.adviserMaxInputChars) || input.adviserMaxInputChars < 0) {
+      throw new RangeError('adviserMaxInputChars must be a nonnegative integer.');
+    }
+    if (input.adviserMaxInputChars > 200_000) {
+      throw new RangeError('adviserMaxInputChars exceeds the Fusion Worker maximum of 200000.');
+    }
+    const singleSystemSeparatorUnits = "\n\n".length;
+    exampleUnits = input.adviserMaxInputChars - system.length - task.length - singleSystemSeparatorUnits;
+    if (exampleUnits < 0) throw new RangeError('Translation instructions, glossary and source exceed adviserMaxInputChars.');
+  }
+  const examples = translationExamples(input, exampleUnits);
   return {
     model: input.model,
     messages: [
-      { role: 'system', content: `Translate ${input.product} user-interface text from ${input.from} into ${input.to}. Preserve HTML tags and attributes exactly. Output only the translated text.` },
+      { role: 'system', content: system },
       ...examples.flatMap(({ source, target }) => [
         { role: 'user', content: source },
         { role: 'assistant', content: target },
       ]),
-      { role: 'user', content: glossary + input.source },
+      { role: 'user', content: task },
     ],
   };
 }
