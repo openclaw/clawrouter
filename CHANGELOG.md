@@ -1,5 +1,7 @@
 # Changelog
 
+- Choose source-relevant bilingual examples when a translation history exceeds its character budget.
+
 - Replay translation history and percentage-triggered handoffs on the WMT Chinese-to-English finance release.
 
 - Use an ordered translation history with a character budget in Fusion terminology requests.
