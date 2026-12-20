@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion benchmark operators compare which table evidence two models select while keeping the final reader and claim fixed.
+
 - Let Fusion benchmark operators compare a private second answer, a peer-informed review and a ranked ballot on model disagreements.
 
 - Let Fusion benchmark operators compare independent 8B, 70B and 405B adjudicators on matched frontier disagreements.
