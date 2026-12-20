@@ -92,3 +92,48 @@ token cap. The replay returns per-panel input/output tokens, historical sample
 counts, candidate coverage, paired outcomes and the digest of predicted boards.
 Combining earlier GPT-4 samples with local proposals also fell below the
 large-model four-call control on the historical panel.
+
+## Prospective role transfer
+
+After the first three panels were scored, we registered the previously
+secondary assignment (30.5B A, 79.7B B) on the next 40 eligible puzzles in
+fingerprint order. This panel shares no source puzzle with the original 60.
+One 79.7B revision then sees the original clues and a proposed grid from each
+of the reverse, all-large and all-peer pools. Revisions have the same prompt,
+model, seed and token limit. Their inputs differ only in proposed rows.
+The prespecified primary score is exact words. Two-sided paired sign tests use
+puzzles as observations and exclude ties. The comparison between four-call
+pools measures role assignment. The five-call comparison tests whether that
+difference survives a common revision step.
+
+Run from this directory with the same pinned full corpus. The replay rebuilds
+each proposed grid and verifies the fingerprint of the exact revision request.
+
+```sh
+python3 transfer.py --puzzles /path/to/mini0505.json
+```
+
+| Workflow | Local calls per puzzle | Grids / 40 | Words / 400 | Letters / 1,000 | Input tokens | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 79.7B direct | 1 | 0 | 41 | 306 | 6,006 | 858 |
+| 79.7B B | 2 | 1 | 117 | 573 | 9,846 | 6,318 |
+| 79.7B A + B | 4 | 2 | 135 | 637 | 18,812 | 11,367 |
+| 30.5B A + B | 4 | 0 | 99 | 536 | 18,812 | 12,057 |
+| 79.7B A + 30.5B B | 4 | 1 | 126 | 596 | 18,812 | 11,050 |
+| 30.5B A + 79.7B B | 4 | 0 | 132 | 615 | 18,812 | 12,374 |
+| 79.7B A + B, then revision | 5 | 1 | 111 | 585 | 25,244 | 12,714 |
+| 30.5B A + B, then revision | 5 | 0 | 85 | 484 | 25,227 | 13,327 |
+| 30.5B A + 79.7B B, then revision | 5 | 0 | 107 | 548 | 25,239 | 13,656 |
+
+The role assignment did not transfer. It won and lost 14 puzzles apiece
+against the large-only pool on exact words (12 ties, paired sign p=1). After
+a common revision it won 13 and lost 15 (12 ties, p=0.851). Letting the large
+model replace the decoded grid cost the mixed pool 25 correct words, improving
+one puzzle and worsening 13. The large-only pool also lost 24 words. The four-call
+workflow already exceeded the one-call answer before revision. It changed the
+prompts, number of calls and decoder together, so this comparison cannot
+isolate the contribution of crossing checks.
+
+This panel used 480 logical requests, with 477 unique payloads after identical
+revision requests reused their recorded response. One reached the token cap.
+The token columns count the inference each standalone workflow would require.

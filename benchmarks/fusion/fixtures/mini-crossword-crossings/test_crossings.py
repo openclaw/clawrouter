@@ -51,5 +51,14 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(historic_board("draft\nOutput:\nA B C D\nE F G H I J"), ["ABCD_", "EFGHI", "_____", "_____", "_____"])
 
 
+class TransferTests(unittest.TestCase):
+    def test_exact_sign_test_excludes_ties_and_is_two_sided(self):
+        from transfer import sign_test
+        self.assertEqual(sign_test(0, 0), 1)
+        self.assertEqual(sign_test(5, 0), 0.0625)
+        self.assertEqual(sign_test(0, 5), 0.0625)
+        self.assertEqual(sign_test(2, 2), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

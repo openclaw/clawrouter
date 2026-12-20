@@ -54,6 +54,10 @@ def request_key(prompts, size, arm, clues):
         system = prompts[arm[0]]
         inputs = {"clues": clues[:5] if arm[1] == "h" else clues[5:]}
     messages = [{"role": "system", "content": system}, {"role": "user", "content": compact(inputs).decode()}]
+    return messages_key(size, messages)
+
+
+def messages_key(size, messages):
     return sha(compact({"model": MODELS[size], "messages": messages, "response_format": {"type": "json_object"},
                         "temperature": 0, "seed": 41, "max_tokens": 240, "stream": False}))
 
@@ -77,6 +81,18 @@ def normalize(text, reason, arm):
     if direct:
         return [word(v) or BLANK for v in slots]
     return [[word(v) for v in slot[:3]] if isinstance(slot, list) else [] for slot in slots]
+
+
+def validate_slots(r, arm):
+    require(r["reason"] in ("stop", "length") and all(type(r[k]) is int and r[k] >= 0 for k in ("input", "output")), "invalid usage/stop")
+    slots = r["slots"]
+    require(isinstance(slots, list) and len(slots) == 5, "five slots required")
+    if arm == "direct":
+        require(all(isinstance(w, str) and (w == BLANK or WORD.fullmatch(w)) for w in slots), "invalid grid")
+    else:
+        word_support([slots + [[] for _ in range(5)]])
+    if r["reason"] != "stop":
+        require(slots == normalize("", r["reason"], arm), "unfinished completion produced a vote")
 
 
 def historic_board(text):
@@ -129,15 +145,7 @@ def replay(data, puzzles, historic, samples, prompts):
             require(set(runs) == set(ARMS), "arm missing")
             for arm, r in runs.items():
                 require(r["request"] == request_key(prompts, size, arm, clues), "input fingerprint mismatch")
-                require(r["reason"] in ("stop", "length") and all(type(r[k]) is int and r[k] >= 0 for k in ("input", "output")), "invalid usage/stop")
-                slots = r["slots"]
-                require(isinstance(slots, list) and len(slots) == 5, "five slots required")
-                if arm == "direct":
-                    require(all(isinstance(w, str) and (w == BLANK or WORD.fullmatch(w)) for w in slots), "invalid grid")
-                else:
-                    word_support([slots + [[] for _ in range(5)]])
-                if r["reason"] != "stop":
-                    require(slots == normalize("", r["reason"], arm), "unfinished completion produced a vote")
+                validate_slots(r, arm)
     require(sha(compact(roster)) == ROSTER_SHA, "panel is incomplete, reordered or changed")
 
     # Seal every candidate grid before looking up any reference letters.
