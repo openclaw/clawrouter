@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion benchmark agents compare candidate repairs with the workload’s supplied reproducer and record each result.
+
 - Catch missing JSON instructions in OpenAI Fusion benchmark calls before reserving their cost.
 
 - Recover an exact unique Fusion edit when its positive line hint falls past the end of the original file.

@@ -43,7 +43,7 @@ export async function runCandidateEnsemble(task, image, trialId, config, invoke,
 
 // Each probe starts from a fresh candidate snapshot, never the final agent's edits.
 export async function compareCandidates(task, image, candidates, script, timeout,
-  { run = command, now = () => performance.now(), includeAssertionFailure = false } = {}) {
+  { run = command, now = () => performance.now(), includeAssertionFailure = false, filterLoaderAssertions = false, onResult } = {}) {
   if (!Number.isSafeInteger(timeout) || timeout < 1) throw new Error('command_timeout');
   const started = now(), results = [];
   const cleanupReserve = Math.min(2000, Math.floor(timeout / 4));
@@ -65,9 +65,11 @@ export async function compareCandidates(task, image, candidates, script, timeout
     const box = await taskSandbox(task, image, boundedRun);
     try {
       await writeFiles(box, files, remaining());
-      const result = await probe(box, script, remaining());
-      results.push({ candidate: index + 1, passed: result.passed, feedback: result.feedback,
-        ...(includeAssertionFailure ? { assertionFailed: result.assertionFailed } : {}) });
+      const result = await probe(box, script, remaining(), { filterLoaderAssertions });
+      const observation = { candidate: index + 1, passed: result.passed, feedback: result.feedback,
+        ...(includeAssertionFailure ? { assertionFailed: result.assertionFailed } : {}) };
+      results.push(observation);
+      onResult?.(observation);
     } finally { await box.close(); }
     remaining();
   }

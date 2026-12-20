@@ -28,9 +28,10 @@ test('both contract executors isolate source handoff and independently check the
     const actual = await import(workloads);
     const path = 'worker/value.ts', original = 'export const value = 0;\n';
     const task = { instruction: 'Return the required value 2.', editPaths: [path], visibleTests: ['worker/test/value.test.mjs'] };
-    let boxes, checks;
+    let boxes, checks, failSandboxAt;
     mock.module(workloads, { namedExports: { ...actual,
       taskSandbox: async () => {
+        if (boxes.length === failSandboxAt) throw new Error('command_timeout');
         const box = { files: new Map([[path, original], [task.visibleTests[0], 'unchanged test example']]),
           closed: false, async close() { this.closed = true; } };
         boxes.push(box); return box;
@@ -41,10 +42,11 @@ test('both contract executors isolate source handoff and independently check the
         for (const file of actual.validateEdits(task, files)) box.files.set(file.path, file.content);
       },
       check: async () => ({ valid: true, passed: true, tests: 1, skipped: 0, feedback: '' }),
-      probe: async box => {
+      probe: async (box, source, _timeout, options) => {
         const content = box.files.get(path), passed = content === original.replace('0', '2');
-        checks.push({ box, content });
-        return { valid: true, passed, assertionFailed: !passed, feedback: passed ? '' : 'required value not returned' };
+        checks.push({ box, content, source, options });
+        return { valid: true, passed, assertionFailed: !passed && source !== 'setup_failed',
+          feedback: passed ? '' : 'required value not returned' };
       },
     } });
     const { runAgent, agentFailureTrace } = await import(new URL('fusion-agent-benchmark.mjs', scripts));
@@ -126,6 +128,47 @@ test('both contract executors isolate source handoff and independently check the
         assert.ok(!JSON.stringify(trace).includes('export const value'));
       }
     }
+    for (const [reproducer, verdicts] of [
+      ['assert.equal(value, 2);', ['assertion_failed', 'passed']],
+      ['setup_failed', ['inconclusive', 'passed']],
+      [undefined, undefined],
+    ]) {
+      boxes = []; checks = [];
+      const candidates = [1, 2].map(n => [{ path, content: original.replace('0', String(n)) }]);
+      const result = await runAgent({ ...task, reproducer }, 'offline-fixture', 'claude', 'caller-compare',
+        { maxTurns: 1, outputTokens: 256, deadlineMs: 10000 }, async (_id, _role, body) => {
+          assert.equal(body.messages[0].content.includes('@reproducer'), reproducer !== undefined);
+          return { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({
+            action: 'compare', paths: [], edits: [], query: '@reproducer', memory: '',
+          }) } }] };
+        }, {}, { candidates });
+      const [event] = result.actions;
+      assert.deepEqual(event.verdicts, verdicts);
+      assert.equal(result.candidatesCompared, verdicts?.[0] === 'assertion_failed');
+      if (reproducer === undefined) {
+        assert.equal(result.invalidActions, 1);
+        assert.equal(checks.length, 0);
+      } else {
+        assert.equal(event.probeSource, 'task.reproducer');
+        assert.deepEqual(checks.map(check => check.source), [reproducer, reproducer]);
+        assert.ok(checks.every(check => check.options.filterLoaderAssertions));
+        assert.deepEqual(checks.map(check => check.content), candidates.map(files => files[0].content));
+        assert.equal(new Set(checks.map(check => check.box)).size, 2);
+      }
+      assert.deepEqual(result.files, [{ path, content: original }]);
+    }
+    boxes = []; checks = []; failSandboxAt = 2;
+    const interruptedPair = [1, 2].map(n => [{ path, content: original.replace('0', String(n)) }]);
+    const interruptedComparison = await runAgent({ ...task, reproducer: 'assert.equal(value, 2);' },
+      'offline-fixture', 'claude', 'partial-caller-compare', { maxTurns: 1, outputTokens: 256, deadlineMs: 10000 },
+      async () => ({ choices: [{ finish_reason: 'stop', message: {
+        content: JSON.stringify({ action: 'compare', query: '@reproducer', paths: [], edits: [], memory: '' }),
+      } }] }), {}, { candidates: interruptedPair });
+    assert.equal(interruptedComparison.candidatesCompared, false);
+    assert.equal(interruptedComparison.actions[0].probeSource, 'task.reproducer');
+    assert.deepEqual(interruptedComparison.actions[0].verdicts, ['assertion_failed', 'unavailable']);
+    assert.equal(checks.length, 1);
+    failSandboxAt = undefined;
     const long = '雪'.repeat(9000);
     const candidates = [[], [{path, content: original.replace('0', '2') + long}]];
     const step = (action, paths = [], query = '', edits = []) => ({action, paths, query, edits, memory: ''});

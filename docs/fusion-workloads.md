@@ -228,6 +228,15 @@ fixture verifies selection and isolated final grading; it is not evidence that
 models reliably choose the better repair. Compare live results against both
 independent baselines before enabling this approach in the product.
 
+For a workload with a supplied `reproducer`, the synthesis agent can use
+`compare` with query `@reproducer`. It runs the exact task script on both
+original proposals in isolated snapshots. The action receipt identifies the
+probe source and records a pass, detected assertion failure or inconclusive
+execution for each proposal. A timeout preserves completed verdicts and marks
+any unfinished candidate unavailable. An inconclusive execution leaves the comparison
+requirement outstanding unless an earlier comparison satisfied it. The agent can
+also submit a custom comparison script.
+
 Add `candidate-ensemble-source` to the experiment's `strategies` to give the
 synthesizer both complete editable file sets in its first turn. Candidate 1
 contains the full source. Candidate 2 contains the full files or exact edits
