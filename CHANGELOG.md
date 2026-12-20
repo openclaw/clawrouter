@@ -16,6 +16,8 @@
 
 - Let offline Fusion localization callers request one checked alternative when a translation changes a named placeholder.
 
+- Compare published Fusion handoff results with whole-request model and effort choices at the same mean API budget.
+
 - Let offline Fusion domain policies prefer cheaper workers within a caller-selected calibration success margin.
 
 - Fit an offline Fusion model choice from prior task outcomes in each known domain and use the global choice for new domains.
