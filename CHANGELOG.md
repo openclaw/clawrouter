@@ -68,6 +68,8 @@
 
 ## Unreleased
 
+- Compare ranked evidence, full history and glossary extraction on the same 53 finance translations.
+
 - Replay a two-reviewer translation policy while skipping challengers that cannot reach its score margin.
 
 - Skip remaining fixed-choice Fusion calls when their votes can only tie a higher-priority answer.

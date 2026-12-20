@@ -32,13 +32,13 @@ def verify(name, raw, sources=SOURCES):
         raise ValueError("Pinned release file differs: " + name)
 
 
-def fetch_missing(root, sources=SOURCES):
+def fetch_missing(root, sources=SOURCES, *, repository="wmt-conference/wmt26-terminology"):
     for name, meta in sources.items():
         path = root / name
         if path.exists():
             verify(name, path.read_bytes(), sources)
             continue
-        url = f"https://raw.githubusercontent.com/wmt-conference/wmt26-terminology/{meta['revision']}/{quote(name)}"
+        url = f"https://raw.githubusercontent.com/{repository}/{meta['revision']}/{quote(name)}"
         with urlopen(url, timeout=30) as stream:
             raw = stream.read(meta["size"] + 1)
         verify(name, raw, sources)
@@ -81,10 +81,10 @@ def normalized(text):
     return " ".join(unicodedata.normalize("NFC", text).lower().split())
 
 
-def realized(paragraph, output):
+def realized(paragraph, output, *, target_field="target_inflected"):
     # Each occurrence of the same annotated surface needs a separate occurrence in the output.
-    forms = Counter(normalized(t["target_inflected"]) for seg in paragraph.get("segments", [])
-                    for t in seg.get("terms", []) if t.get("target_inflected"))
+    forms = Counter(normalized(t[target_field]) for seg in paragraph.get("segments", [])
+                    for t in seg.get("terms", []) if t.get(target_field))
     text = normalized(output)
     hits = sum(min(n, len(re.findall(r"(?<!\w)" + re.escape(form) + r"(?!\w)", text)))
                for form, n in forms.items())
