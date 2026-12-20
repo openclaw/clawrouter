@@ -55,3 +55,27 @@ all_staged_solves = sum(r["fullGrade"][0] if not all(r["checks"][1]) and all(r["
                         else r["fullGrade"][1] for r in panel) + len(incomplete)
 print(f"Including missing Luna submissions with a Sol fallback: {all_staged_solves}/{len(panel + incomplete)}"
       f" for ${all_staged_cost / 1e6:.6f}; Sol alone ${all_sol_cost / 1e6:.6f}")
+
+# Choose the worker before seeing the response. Each run in a group receives
+# the same Sol probability. The group costs and accuracy are historical means.
+groups = []
+for provider in case_counts:
+    runs = [r for r in panel + incomplete if r["provider"] == provider]
+    gains = sum(r["fullGrade"][0] - r["fullGrade"][1] for r in runs if "fullGrade" in r)
+    gains += sum(r["solPassed"] for r in runs if "lunaOutcome" in r)
+    premium = sum(r["historicalMicros"][0] - r["historicalMicros"][1] for r in runs)
+    assert premium > 0 and gains > 0
+    groups.append((gains, premium))
+all_luna_cost = sum(r["historicalMicros"][1] for r in panel + incomplete)
+all_luna_solves = sum(r["fullGrade"][1] for r in panel)
+available = all_staged_cost - all_luna_cost
+probability = available / (all_sol_cost - all_luna_cost)
+assert 0 <= probability <= 1
+expected = all_luna_solves + probability * sum(gains for gains, _ in groups)
+print(f"Matched single-worker mixture: P(Sol)={probability:.4f}, expected solves={expected:.2f}")
+best = float(all_luna_solves)
+for gains, premium in sorted(groups, key=lambda g: g[0] / g[1], reverse=True):
+    spend = min(available, premium)
+    best += gains * spend / premium
+    available -= spend
+print(f"Matched single-worker mixture optimized on these two callers: expected solves={best:.2f}")
