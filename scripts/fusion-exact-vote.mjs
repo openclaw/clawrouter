@@ -28,6 +28,7 @@ export async function runExactVote(input, invoke, { earlyStop = true, selectNext
   // Bound rounding error conservatively for at most 64 finite positive terms.
   // Tiny weights may prevent early exit, but must never weaken the certificate.
   const tolerance = 1e-12 * Math.max(1, total);
+  const integerWeights = Number.isSafeInteger(total) && workers.every(worker => Number.isSafeInteger(worker.weight));
   const scores = choices.map(() => 0);
   const priorities = choices.map(() => Infinity);
   const called = [];
@@ -62,7 +63,18 @@ export async function runExactVote(input, invoke, { earlyStop = true, selectNext
     }
     const remaining = workers.reduce((sum, next) => sum + (observed.has(next.id) ? 0 : next.weight), 0);
     const runnerUp = Math.max(0, ...scores.filter((_, choice) => choice !== winner));
-    if (earlyStop && winner !== -1 && scores[winner] - runnerUp > remaining + tolerance) {
+    if (!earlyStop || winner === -1) continue;
+    const lead = scores[winner] - runnerUp;
+    let tiedLeadIsFinal = false;
+    if (integerWeights && lead === remaining) {
+      // Giving a runner-up every unseen vote can only tie. Include zero-weight
+      // workers: a vote of weight zero still participates in the priority rule.
+      const firstUnseen = remainingWorkers.reduce((rank, next) =>
+        next.id === id ? rank : Math.min(rank, next.priority), Infinity);
+      tiedLeadIsFinal = priorities[winner] < firstUnseen && scores.every((score, choice) =>
+        choice === winner || score !== runnerUp || priorities[winner] < priorities[choice]);
+    }
+    if (lead > remaining + tolerance || tiedLeadIsFinal) {
       return { answer: choices[winner], called, complete: index === workers.length - 1 };
     }
   }

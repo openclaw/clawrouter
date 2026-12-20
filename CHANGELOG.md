@@ -16,6 +16,8 @@
 
 ## Unreleased
 
+- Skip remaining fixed-choice Fusion calls when their votes can only tie a higher-priority answer.
+
 - Keep Fusion adviser drafts and caller instructions visible on single-system chat templates such as Ollama Qwen.
 
 - Identify matching parallel tool readings for Fusion advisers using subjects already named in the current request.
