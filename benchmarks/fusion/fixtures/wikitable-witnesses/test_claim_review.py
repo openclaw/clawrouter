@@ -5,8 +5,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from claim_review import QWEN, all_column_evidence, cell_evidence, first_request, final_request, parsed, review, verdict
-from tabfact_bench import MANIFESTS, STAGES, join_labels, native_call, paired, validate_stages
+from tabfact_bench import MANIFESTS, STAGES, join_labels, label_cases, native_call, paired, validate_stages
 from table_witness import context_id
+from tabfact_sample import digest
 
 CONTEXT = {"title": "races", "question": "Two drivers tied for first.",
            "table": [["driver", "points"], ["A", "25"], ["B", "25"], ["C", "18"]]}
@@ -82,6 +83,21 @@ class ClaimReviewTests(unittest.TestCase):
         row["stages"]["bare"] = {**rec, "native_ns": -1}
         with self.assertRaises(ValueError):
             validate_stages([row])
+
+    def test_source_labels_must_agree_with_contrast_file(self):
+        page = "table"
+        cases = [{"source": page, "id": digest(page, text), "context": {"question": text}} for text in ("a", "b")]
+        files = {"collected_data/r1_training_all.json": {page: [["a", "b"], [1, 0], "caption"]},
+                 "collected_data/r2_training_all.json": {}, "pairwise_data/all_positive_negative_pairs.json": [[page, "a", "b"]]}
+        with patch("tabfact_bench.source", side_effect=lambda _, path: json.dumps(files[path])):
+            self.assertEqual(label_cases(cases, None), {cases[0]["id"]: "true", cases[1]["id"]: "false"})
+            files["collected_data/r2_training_all.json"] = {page: [["b"], [1], "caption"]}
+            with self.assertRaisesRegex(ValueError, "conflicting"):
+                label_cases(cases, None)
+            files["collected_data/r2_training_all.json"] = {}
+            files["pairwise_data/all_positive_negative_pairs.json"] = [[page, "b", "a"]]
+            with self.assertRaisesRegex(ValueError, "contrast pair"):
+                label_cases(cases, None)
 
     def test_mismatched_staged_receipts_fail_before_source_labels(self):
         rec = {"request": "a" * 64, "input": 3, "output": 2, "native_ns": 70, "verdict": None}

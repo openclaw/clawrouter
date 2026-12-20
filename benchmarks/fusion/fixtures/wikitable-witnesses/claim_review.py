@@ -20,6 +20,8 @@ def compact(value):
 def source_message(context):
     context_id(context)
     table = context["table"]
+    if len(table) == 1:
+        raise ValueError("expected at least one data row")
     return {"title": context["title"], "claim": context["question"], "columns": table[0],
             "rows": [[i, row] for i, row in enumerate(table[1:], 1)]}
 
@@ -37,8 +39,6 @@ def call_body(model, system, evidence, schema):
 def first_request(context, model):
     source = source_message(context)
     n, width = len(source["rows"]), len(source["columns"])
-    if n == 0:
-        raise ValueError("expected at least one data row")
     schema = {"type": "object", "properties": {"rows": {"type": "array",
               "items": {"type": "integer", "minimum": 1, "maximum": n}, "maxItems": 3},
               "column": {"type": "integer", "minimum": 1, "maximum": width}, "verdict": VOTE},
@@ -135,4 +135,7 @@ if __name__ == "__main__":
     args.add_argument("--reader", default=LLAMA)
     opts = args.parse_args()
     scout = None if opts.reader_only or opts.column_stats else opts.scout
-    print(compact(review(json.load(sys.stdin), scout, opts.reader, all_columns=opts.column_stats)))
+    try:
+        print(compact(review(json.load(sys.stdin), scout, opts.reader, all_columns=opts.column_stats)))
+    except (OSError, ValueError) as exc:
+        args.exit(2, f"table review failed: {exc}\n")

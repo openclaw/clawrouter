@@ -156,7 +156,13 @@ def scores(rows):
         stats[policy] = {"claims": len(correct), "pairs": sum(n == 2 for n in counts.values()),
                          **{k: sum(r["stages"][s][k] for r in rows for s in stages)
                             for k in ("input", "output", "native_ns")}}
-    return {"native_calls": len(keys), "policies": stats, "primary": paired(rows, "llama_review", "qwen_review")}
+    agreements = [r for r in rows if r["stages"]["qwen"]["verdict"] is not None and
+                  r["stages"]["qwen"]["verdict"] == r["stages"]["llama"]["verdict"]]
+    common_errors = [r for r in agreements if r["stages"]["llama"]["verdict"] != r["gold"]]
+    return {"native_calls": len(keys), "policies": stats, "primary": paired(rows, "llama_review", "qwen_review"),
+            "initial_agreements": len(agreements), "initial_shared_errors": len(common_errors),
+            "shared_errors_recovered": {s: sum(r["stages"][s]["verdict"] == r["gold"] for r in common_errors)
+                                        for s in ("bare", "column_stats", "llama_review", "qwen_review")}}
 
 
 def join_labels(cases, predictions, sources, receipts):
