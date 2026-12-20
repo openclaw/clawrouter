@@ -66,6 +66,8 @@
 
 ## Unreleased
 
+- Replay a two-reviewer translation policy while skipping challengers that cannot reach its score margin.
+
 - Skip remaining fixed-choice Fusion calls when their votes can only tie a higher-priority answer.
 
 - Keep Fusion adviser drafts and caller instructions visible on single-system chat templates such as Ollama Qwen.
