@@ -69,7 +69,11 @@ function parallelSubjectLabels(messages: ReadonlyArray<HistoryMessage>, start: n
     name = fn.name;
     try {
       const parsed = JSON.parse(fn.arguments, (_key, value, context?: { source?: string }) => {
-        if (typeof value === "number" && String(value) !== context?.source) throw new Error("inexact number");
+        if (typeof value === "number") {
+          if (typeof context?.source !== "string") throw new Error("missing numeric source");
+          return context.source;
+        }
+        if (typeof value === "string") return JSON.stringify(value);
         if (!value || typeof value !== "object" || Array.isArray(value)) return value;
         return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]));
       });
@@ -86,8 +90,10 @@ function parallelSubjectLabels(messages: ReadonlyArray<HistoryMessage>, start: n
     if (values.every(v => Object.is(v, values[0]))) continue;
     if (values.every(v => v !== null && typeof v === "object") &&
         new Set(values.map(v => JSON.stringify(v))).size === 1) continue;
-    if (subjects || new Set(values).size !== args.length || !values.every(v => mentionedSubject(v, task))) return;
-    subjects = values;
+    if (subjects || new Set(values).size !== args.length) return;
+    const names = values.map(v => typeof v === "string" && v.startsWith('"') ? JSON.parse(v) as string : undefined);
+    if (!names.every(v => mentionedSubject(v, task))) return;
+    subjects = names;
   }
   const labels = subjects?.map(v => `[Tool result for ${JSON.stringify(v)}]\n`);
   if (labels && labels.reduce((sum, label) => sum + label.length - TOOL_LABEL.length, 0) <= spare) return labels;

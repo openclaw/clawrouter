@@ -211,7 +211,8 @@ Direct public, native, and manifest routes retain their protocol passthrough.
   exactly one top-level argument, with a distinct string literally present in
   the current user request for each result. Fusion uses these labels when the
   complete current turn and labels have room. Ambiguous calls retain the
-  generic label. Advisers receive no raw argument objects or call IDs.
+  generic label. Shared numeric options must use the same JSON spelling.
+  Advisers receive no raw argument objects or call IDs.
 - Requests without nonblank text bypass advisers and go directly to the
   synthesizer with the original messages. The configured strategy stays the
   same; diagnostics report zero advisers and zero adviser failures.

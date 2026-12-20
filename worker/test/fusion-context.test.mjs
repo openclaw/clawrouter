@@ -244,7 +244,10 @@ test("attribution preserves the complete user turn and compares shared options w
   assert.deepEqual(named[0], task);
   assert.equal(named[1].content, '[Tool result for "Berlin"]\n4');
   assert.equal(named[2].content, '[Tool result for "Paris"]\n5');
-  for (const history of [project("9007199254740992", "9007199254740993"),
+  for (const identical of ["1.0", "9007199254740993", "1e-123"]) {
+    assert.deepEqual(project(identical, identical), named);
+  }
+  for (const history of [project("9007199254740992", "9007199254740993"), project('"1"', "1"),
     project("1.0000000000000001", "1"), project("0", "0", "t".repeat(700))]) {
     assert.deepEqual(history.slice(-2).map(m => m.content), ["[Tool result]\n4", "[Tool result]\n5"]);
   }
