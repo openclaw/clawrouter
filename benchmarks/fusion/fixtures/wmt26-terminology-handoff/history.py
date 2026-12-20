@@ -37,11 +37,11 @@ def split_paragraphs(text, delimiter):
     return [text] if delimiter is None else text.split(delimiter)
 
 
-def evaluate_domain(domain, pair, provider, read, patterns):
+def evaluate_domain(domain, pair, provider, read, patterns, systems=SYSTEMS):
     suffix = f"{domain}.{pair}.json"
     inputs = read("data/public/track2/text." + suffix)
     outputs = {key + "_" + mode: read(f"data/submissions/{folder}/track2/{submission}.{mode}.{suffix}")
-               for key, (folder, submission) in SYSTEMS.items() for mode in ("sample", "noterm")}
+               for key, (folder, submission) in systems.items() for mode in ("sample", "noterm")}
     gold = read(f"data/unified/{provider}.{domain}.{pair}.track2.json")
     delimiter = gold["paragraph_delimiter"]
     if delimiter == "" or gold["pair"] != pair or any(len(files) != len(inputs) for files in outputs.values()):
@@ -76,8 +76,10 @@ def evaluate_domain(domain, pair, provider, read, patterns):
                                total=sum(n for _, n in scores))
         rows.append(dict(doc_id=document["document_id"], domain=domain, novel=not any(overlap),
                          paragraphs=len(kept), grades=grades))
-    return rows, dict(documents=len(inputs), no_fresh=ungraded, misaligned=dict(misaligned), blank_predictions=dict(blanks),
-                      shared_gpt_baseline=outputs["dictionary_noterm"] == outputs["history_noterm"] == outputs["hybrid_noterm"])
+    alignment = dict(documents=len(inputs), no_fresh=ungraded, misaligned=dict(misaligned), blank_predictions=dict(blanks))
+    if {"dictionary_noterm", "history_noterm", "hybrid_noterm"} <= outputs.keys():
+        alignment["shared_gpt_baseline"] = outputs["dictionary_noterm"] == outputs["history_noterm"] == outputs["hybrid_noterm"]
+    return rows, alignment
 
 
 def summarize(rows):
@@ -96,9 +98,13 @@ def summarize(rows):
     return dict(documents=len(rows), paragraphs=sum(r["paragraphs"] for r in rows), systems=systems, paired=pairs)
 
 
-def release_reader(cache, pair, fetch):
-    sources = {name: meta for manifest in ("bitext-sources.json", "history-sources.json", "finance-sources.json")
+def release_reader(cache, pair, fetch, *, extra_manifests=(), required=None):
+    manifests = ("bitext-sources.json", "history-sources.json", "finance-sources.json", *extra_manifests)
+    sources = {name: meta for manifest in manifests
                for name, meta in json.loads((HERE / manifest).read_bytes()).items() if "." + pair + "." in name}
+    if required is not None:
+        blobs = {sources[name]["blob"] for name in required}
+        sources = {name: meta for name, meta in sources.items() if meta["blob"] in blobs}
     representatives = {}
     for name, meta in sources.items():
         if meta["blob"] not in representatives or (cache / name).is_file():
