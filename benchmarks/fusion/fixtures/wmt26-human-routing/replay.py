@@ -57,9 +57,9 @@ def project(annotations, builder):
     return project_filtered(*filtered_release(annotations, builder))
 
 
-def fit_priors(dev):
-    global_means = {m: mean(row["answers"][m]["score"] for row in dev) for m in MODELS}
-    rank = sorted(MODELS, key=lambda m: -global_means[m])
+def fit_priors(dev, models=MODELS):
+    global_means = {m: mean(row["answers"][m]["score"] for row in dev) for m in models}
+    rank = sorted(models, key=lambda m: -global_means[m])
     groups = defaultdict(list)
     for row in dev:
         groups[row["direction"]].append(row["answers"])
@@ -125,14 +125,14 @@ def fit_escalation(dev, policy, rank):
     return {direction for direction, gains in deltas.items() if sum(gains) / (len(gains) + 30) > 1}
 
 
-def paired_interval(rows, policy, baseline):
+def paired_interval(rows, policy, baseline, *, seed=12715):
     blocks = defaultdict(list)
     for row in rows:
         answers = row["answers"]
         delta = answers[row["choices"][policy]]["score"] - answers[row["choices"][baseline]]["score"]
         blocks[row["doc"]].append(delta)
     sums = [(sum(deltas), len(deltas)) for deltas in blocks.values()]
-    rng = random.Random(12715)
+    rng = random.Random(seed)
     differences = []
     for _ in range(2500):
         simulated = rng.choices(sums, k=len(sums))
