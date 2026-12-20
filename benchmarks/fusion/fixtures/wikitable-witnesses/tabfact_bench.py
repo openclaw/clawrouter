@@ -5,6 +5,7 @@ import hashlib
 import json
 from math import comb
 from pathlib import Path
+import re
 import time
 from urllib.request import urlopen
 
@@ -96,34 +97,50 @@ def validate_stages(predictions):
                 raise ValueError("invalid projected native receipt")
 
 
+def annotation_tokens(text):
+    return re.findall(r"\w+|[^\w\s]", text.strip().removesuffix("."))
+
+
 def label_cases(cases, cache):
-    gold = {}
-    for path in ["collected_data/r1_training_all.json", "collected_data/r2_training_all.json"]:
-        data = json.loads(source(cache, path))
-        for c in cases:
-            group = data.get(c["source"])
-            if group is None:
-                continue
-            for text, label in zip(group[0], group[1], strict=True):
-                if text == c["context"]["question"]:
-                    if label not in (0, 1):
-                        raise ValueError("unexpected source label")
-                    gold.setdefault(c["id"], set()).add("true" if label else "false")
-    # Cross-check the contrast release against the independently collected labels.
+    # The released pairs give positive then negative claims. Raw crowdsourced
+    # annotations corroborate some, but do not contain every released paraphrase.
     pairs = json.loads(source(cache, "pairwise_data/all_positive_negative_pairs.json"))
     members = {(digest(key, pos), digest(key, neg)) for key, pos, neg in pairs}
-    by_table = {}
+    selected = {}
     for c in cases:
-        labels = gold.get(c["id"], set())
-        if len(labels) != 1:
-            raise ValueError("missing or conflicting source labels on " + c["id"])
-        by_table.setdefault(c["source"], []).append((labels == {"true"}, c["id"]))
-    for group in by_table.values():
-        labels = sorted(group, reverse=True)
-        if len(labels) != 2 or [v for v, _ in labels] != [True, False] or (labels[0][1], labels[1][1]) not in members:
-            raise ValueError("collected labels do not match a released contrast pair")
-    return {key: next(iter(value)) for key, value in gold.items()}
+        selected.setdefault(c["source"], set()).add(c["id"])
+    references = {}
+    for ids in selected.values():
+        matched = [(pos, neg) for pos, neg in members if {pos, neg} == ids]
+        if len(matched) != 1:
+            raise ValueError("expected one unambiguous released contrast pair per table")
+        pos, neg = matched[0]
+        references.update({pos: "true", neg: "false"})
 
+    annotations = [json.loads(source(cache, f"collected_data/r{n}_training_all.json")) for n in (1, 2)]
+    result = {}
+    for c in cases:
+        text, key = c["context"]["question"], c["source"]
+        claim_tokens = annotation_tokens(text)
+        exact, token_matches = set(), set()
+        for data in annotations:
+            if key not in data:
+                continue
+            statements, labels, _ = data[key]
+            for statement, label in zip(statements, labels, strict=True):
+                if claim_tokens != annotation_tokens(statement):
+                    continue
+                if label not in (0, 1):
+                    raise ValueError("unexpected source label")
+                token_matches.add("true" if label else "false")
+                if statement == text:
+                    exact.add("true" if label else "false")
+        expected = references[c["id"]]
+        if token_matches - {expected}:
+            raise ValueError("conflicting raw label for released contrast pair")
+        check = "exact" if exact else "token_match" if token_matches else "pair_only"
+        result[c["id"]] = {"gold": expected, "source_check": check}
+    return result
 
 def paired(rows, base, arm):
     # One unit per distinct source table. Both contrast claims must be correct.
@@ -161,8 +178,17 @@ def scores(rows):
     common_errors = [r for r in agreements if r["stages"]["llama"]["verdict"] != r["gold"]]
     return {"native_calls": len(keys), "policies": stats, "primary": paired(rows, "llama_review", "qwen_review"),
             "initial_agreements": len(agreements), "initial_shared_errors": len(common_errors),
+            "either_scout_correct": sum(any(r["stages"][s]["verdict"] == r["gold"] for s in ("qwen", "llama"))
+                                        for r in rows),
             "shared_errors_recovered": {s: sum(r["stages"][s]["verdict"] == r["gold"] for r in common_errors)
                                         for s in ("bare", "column_stats", "llama_review", "qwen_review")}}
+
+
+def report(rows):
+    unconfirmed = {r["table"] for r in rows if r["source_check"] == "pair_only"}
+    corroborated = [r for r in rows if r["table"] not in unconfirmed]
+    return {"all": scores(rows), "corroborated_claims_on_complete_pages": len(corroborated),
+            "corroborated": scores(corroborated) if corroborated else None}
 
 
 def join_labels(cases, predictions, sources, receipts):
@@ -170,7 +196,7 @@ def join_labels(cases, predictions, sources, receipts):
     if predictions != predict(cases, receipts, allow_inference=False):
         raise ValueError("predictions do not match the native stages on the frozen cases")
     gold = label_cases(cases, sources)
-    return [{**row, "gold": gold[row["id"]]} for row in predictions]
+    return [{**row, **gold[row["id"]]} for row in predictions]
 
 
 def main():
@@ -192,7 +218,7 @@ def main():
         result = join_labels(frozen_cases(args.cases), json.loads(args.predictions.read_bytes()),
                              args.sources, args.receipts)
     else:
-        result = scores(json.loads(args.observations.read_bytes()))
+        result = report(json.loads(args.observations.read_bytes()))
     print(compact(result))
 
 

@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from claim_review import QWEN, all_column_evidence, cell_evidence, first_request, final_request, parsed, review, verdict
 from tabfact_bench import MANIFESTS, STAGES, join_labels, label_cases, native_call, paired, validate_stages
+from tabfact_bench import report
 from table_witness import context_id
 from tabfact_sample import digest
 
@@ -84,13 +85,25 @@ class ClaimReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_stages([row])
 
+    def test_frozen_study_replays_all_pages_and_corroborated_subset(self):
+        rows = json.loads(Path(__file__).with_name("tabfact-observations.json").read_text())
+        result = report(rows)
+        self.assertEqual(result["all"]["native_calls"], 272)
+        self.assertEqual(result["all"]["primary"], {"rescued": 0, "harmed": 0, "two_sided_p": 1})
+        expected = {"qwen": (37, 14), "llama": (36, 12), "bare": (37, 14), "column_stats": (39, 15),
+                    "llama_review": (36, 13), "qwen_review": (36, 13)}
+        self.assertEqual({k: (v["claims"], v["pairs"]) for k, v in result["all"]["policies"].items()}, expected)
+        self.assertEqual(result["corroborated_claims_on_complete_pages"], 30)
+        self.assertEqual(result["corroborated"]["policies"]["column_stats"]["pairs"], 8)
+
     def test_source_labels_must_agree_with_contrast_file(self):
         page = "table"
         cases = [{"source": page, "id": digest(page, text), "context": {"question": text}} for text in ("a", "b")]
         files = {"collected_data/r1_training_all.json": {page: [["a", "b"], [1, 0], "caption"]},
                  "collected_data/r2_training_all.json": {}, "pairwise_data/all_positive_negative_pairs.json": [[page, "a", "b"]]}
         with patch("tabfact_bench.source", side_effect=lambda _, path: json.dumps(files[path])):
-            self.assertEqual(label_cases(cases, None), {cases[0]["id"]: "true", cases[1]["id"]: "false"})
+            self.assertEqual(label_cases(cases, None), {cases[0]["id"]: {"gold": "true", "source_check": "exact"},
+                                                           cases[1]["id"]: {"gold": "false", "source_check": "exact"}})
             files["collected_data/r2_training_all.json"] = {page: [["b"], [1], "caption"]}
             with self.assertRaisesRegex(ValueError, "conflicting"):
                 label_cases(cases, None)

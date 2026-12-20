@@ -22,7 +22,7 @@ Llama 3.3 70B (dense) and Qwen3-Coder-Next (79.7B total, approximately 3B active
 
 ## Reproduce
 
-Run these commands in this fixture directory. Source JSON and table files are fetched individually from the pinned dataset on the first sample or label pass. Use an empty private cache directory for a fresh run. The label pass checks the frozen case digest and replays all six stage receipts offline before consulting the collected source labels. Inference requires the two pinned model builds. Source downloads and live prediction use POSIX file locks. The default prediction command replays existing native receipts offline; `--run-local` enables new calls for missing requests.
+Run these commands in this fixture directory. Source JSON and table files are fetched individually from the pinned dataset on the first sample or label pass. Use an empty private cache directory for a fresh run. The label pass checks the frozen case digest and replays all six stage receipts offline before consulting the released contrast labels and raw annotations. Inference requires the two pinned model builds. Source downloads and live prediction use POSIX file locks. The default prediction command replays existing native receipts offline; `--run-local` enables new calls for missing requests.
 
 ```sh
 python3 -B tabfact_sample.py "$cache" > cases.json
@@ -32,3 +32,26 @@ python3 -B tabfact_bench.py score observed.json
 ```
 
 The frozen cases JSON SHA-256 including its final newline is `b7daad47cc7fd2bf5b6bd5f7cbeeaf04e96ef3b5c0a6b7a0cc915855dedd3f21`. Both local GGUF builds used Q4_K_M and Ollama 0.40.18. The Llama manifest digest was `a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa` and Qwen's was `ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074`. Public benchmark exposure, the small topic-filtered sample and shared training sources limit transfer. These are exploratory workflows for local benchmark operators.
+
+## Results on the frozen pages
+
+| Policy | Correct claims / 48 | Both correct / 24 pages | Native input / output tokens |
+| --- | ---: | ---: | ---: |
+| Qwen scout verdict | 37 | 14 | 28,521 / 899 |
+| Llama scout verdict | 36 | 12 | 25,439 / 1,236 |
+| Llama reader, table only | 37 | 14 | 25,775 / 436 |
+| Llama reader, statistics for every column | 39 | 15 | 33,091 / 437 |
+| Llama-selected evidence → Llama reader | 36 | 13 | 56,083 / 1,670 |
+| Qwen-selected evidence → Llama reader | 36 | 13 | 58,722 / 1,333 |
+
+The two evidence selectors solved exactly the same 13 complete pairs. On individual claims, changing from self to peer selection rescued two and harmed two. The scouts agreed on 35 initial verdicts, including five shared errors. At least one scout was right on 43/48. Compared with the same one-call reader given a null audit, whole-column statistics rescued three claims and harmed one (two complete pages rescued, one harmed). These discordances are too few to establish a transferable advantage.
+
+The release puts the positive claim first and the negative claim second in each pair. The planned verbatim join to separately stored crowdsourced annotations succeeded for 18 claims. A further 17 matched on word and punctuation tokens allowing spacing and a single final period. Every match corroborated the contrast label. The other 13 claims retain their pair-file labels. No claim or model response was replaced. On the 15 pages with both labels corroborated, table-only and whole-column readers each solved eight complete pairs (22 and 23 of 30 claims). Both two-model and self-review workflows solved six (21 and 20 claims respectively).
+
+All 272 distinct study calls completed, using 164,585 native input tokens and 3,733 output tokens. Six logical stages per claim reuse 16 byte-identical final requests where both scouts chose the same evidence. The statistics control used 28% more input tokens than the null audit. Its requests followed the null-audit requests on the same local server, so warm-prefix reuse can affect observed timings. Native durations in the replay describe this run and do not establish a latency advantage. The first four stages' model digests were observed at run boundaries and during inference. The two single-reader controls also checked the digest around each new call.
+
+Run the following for the full scores and separately corroborated subset without downloading tables or running models.
+
+```sh
+python3 -B tabfact_bench.py score tabfact-observations.json
+```
