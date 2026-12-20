@@ -3,12 +3,22 @@ const OMISSION = "\n[... middle of message omitted ...]\n";
 
 /** Instruction text alone cannot give text-only advisers the contents of media. */
 export function hasFusionText(messages: ReadonlyArray<{ role?: unknown; content?: unknown }>): boolean {
-  const instruction = ({ role }: { role?: unknown }) => role === "system" || role === "developer";
-  const instructionsOnly = messages.every(instruction);
-  return messages.some(message => (instructionsOnly || !instruction(message)) && (typeof message.content === "string"
-    ? /\S/.test(message.content)
-    : Array.isArray(message.content) && message.content.some(part => part && typeof part === "object"
-      && typeof part.text === "string" && /\S/.test(part.text))));
+  let instructionsHaveText = false;
+  let instructionsOnly = true;
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const { role, content } = messages[index];
+    const hasText = typeof content === "string" ? /\S/.test(content)
+      : Array.isArray(content) && content.some(part => part && typeof part === "object"
+        && typeof part.text === "string" && /\S/.test(part.text));
+    if (role === "system" || role === "developer") {
+      instructionsHaveText ||= hasText;
+    } else {
+      instructionsOnly = false;
+      if (hasText) return true;
+      if (role === "user") return false;
+    }
+  }
+  return instructionsOnly && instructionsHaveText;
 }
 
 export function fusionContentText(value: unknown): string {

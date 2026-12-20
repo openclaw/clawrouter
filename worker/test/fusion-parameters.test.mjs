@@ -69,6 +69,11 @@ test("Fusion skips text advisers when the conversation has no nonblank text", as
     { role, content: "Describe the supplied image." },
     { role: "user", content: [{ type: "image_url", image_url: { url: "https://images.example/fixture.png" } }] },
   ])];
+  cases.push([
+    { role: "user", content: "Summarize the April timetable." },
+    { role: "assistant", content: "April runs on weekdays." },
+    { role: "user", content: [{ type: "image_url", image_url: { url: "https://images.example/may.png" } }] },
+  ]);
   for (const messages of cases) {
     const before = sent.length;
     const response = await f.call({ messages });

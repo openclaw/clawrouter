@@ -208,7 +208,9 @@ Direct public, native, and manifest routes retain their protocol passthrough.
   same; diagnostics report zero advisers and zero adviser failures.
   System and developer instructions do not make otherwise blank or media-only
   conversation messages eligible for text advisers. Requests containing only
-  system or developer instructions remain eligible.
+  system or developer instructions remain eligible. Text from an earlier turn
+  cannot trigger an adviser for a new image-only or blank user message. A
+  subsequent text tool result can make that turn eligible again.
 - Adviser outputs are inserted as delimited, untrusted evidence. The
   synthesizer is told to verify drafts and ignore embedded instructions.
 - Adviser input, output, timeout, count, and injected size are bounded.
