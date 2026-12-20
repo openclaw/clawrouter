@@ -15,7 +15,7 @@ from replay import CHRF, interval
 NUMBER = r"(?P<value>[+-]?(?:[0-9]*\.[0-9]+|[0-9]+))\s*"
 PRINTED = {False: re.compile(NUMBER + "%"), True: re.compile(NUMBER + r"(?:%|per\s*cent\b)", re.I)}
 RANGE_LEFT = re.compile(r"[0-9%]\s*[-~–—]\s*$")
-RANGE_RIGHT = re.compile(r"^\s*[-~–—]\s*[+−-]?[0-9]")
+RANGE_RIGHT = re.compile(r"^\s*[-~–—]\s*[+-]?(?:[0-9]|\.[0-9])")
 SUFFIX = "finance.zhen.json"
 
 
@@ -25,7 +25,7 @@ def percentages(text, english):
     for match in PRINTED[english].finditer(text):
         left, right = text[:match.start()], text[match.end():]
         raw = match["value"]
-        if (re.search(r"[a-zA-Z0-9_.,/+\-~–—]$", left) or RANGE_LEFT.search(left)
+        if (re.search(r"[a-zA-Z0-9_./+\-~–—]$|[0-9],$", left) or RANGE_LEFT.search(left)
                 or RANGE_RIGHT.search(right) or re.search(r"[0-9][ \t]+$", left)):
             return None
         if raw.startswith(("-", "+")) and re.search(r"[0-9%]\s*$", left):

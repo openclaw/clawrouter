@@ -10,9 +10,10 @@ class PrintedPercentagesTest(unittest.TestCase):
                          Counter({"3.2": 2, "-0.5": 1}))
         self.assertEqual(percentages("3.20 per cent and 3.2 percent", True), Counter({"3.2": 2}))
         self.assertEqual(percentages("3.2 percent", False), Counter())
+        self.assertEqual(percentages("增幅，2%", False), Counter({"2": 1}))
 
     def test_abstains_on_ambiguous_numbers(self):
-        for text in ("1,25%", "1–2%", "1% - 2%", "1/2%", "1e-2%", "A5%", "1 234%"):
+        for text in ("1,25%", "1–2%", "5%–.5", "1% - 2%", "1/2%", "1e-2%", "A5%", "1 234%"):
             with self.subTest(text=text):
                 self.assertIsNone(percentages(text, True))
 
