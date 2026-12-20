@@ -5,7 +5,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from claim_review import QWEN, all_column_evidence, cell_evidence, first_request, final_request, parsed, review, verdict
-from tabfact_bench import MANIFESTS, STAGES, join_labels, label_cases, native_call, paired, validate_stages
+from native_generation import MANIFESTS
+from tabfact_bench import STAGES, join_labels, label_cases, native_call, paired, validate_stages
 from tabfact_bench import report
 from table_witness import context_id
 from tabfact_sample import digest
@@ -128,7 +129,7 @@ class ClaimReviewTests(unittest.TestCase):
         body = first_request(CONTEXT, QWEN)
         with tempfile.TemporaryDirectory() as home:
             cache = Path(home)
-            with patch("tabfact_bench.verify_installed") as verify, patch("tabfact_bench.invoke", return_value=native) as send:
+            with patch("native_generation.verify_installed") as verify, patch("native_generation.invoke", return_value=native) as send:
                 first = native_call(body, cache, True)
                 self.assertEqual(verify.call_count, 2)
                 self.assertEqual(native_call(body, cache, False), first)

@@ -1,0 +1,20 @@
+{
+  "data/007_Fifa/all.parquet": "6deaf1d44333a862bf589514fceb134cd64e80cfb6a2e906782c74ec418378ec",
+  "data/007_Fifa/qa.parquet": "7c808fe845fc112f40b1494bce035aa2a635adce3b8ebd156e21de81d846bc30",
+  "data/007_Fifa/sample.parquet": "51c5a5d90d00a111b71a5102ae4eda18358202de07c798930816c5c3f834f3c6",
+  "data/013_Roller/all.parquet": "716a9ec2cf8b30f715ad5884d9d09310baedc4028ad4c3f9d916fc858b05991a",
+  "data/013_Roller/qa.parquet": "2ede3fc15eaadeb21c6d17d0f8abb29815c40e8e73463d5774a91f19ae4bf055",
+  "data/013_Roller/sample.parquet": "e4cf73795985003217fcac1357a333125a21fd417fb96928669564068dbe7c44",
+  "data/035_Billboard/all.parquet": "fd75311356c73d3d2081d7fbc829576870ad15f21febf2c46a6f1466f67d26c7",
+  "data/035_Billboard/qa.parquet": "9da86e0a3fdb4cf33e7f5699c283c31dcf5d4c898481b8278ca987e4ee44cd50",
+  "data/035_Billboard/sample.parquet": "4bb18a94f4f8d63f7d4b59f1372f63f1e2177ae62daa75df9c59b6e71ca18f34",
+  "data/044_IMDb/all.parquet": "96cff039e7cbb7d9fd5d9d5044e40fc1dde86817771fefd10366a5853a82b662",
+  "data/044_IMDb/qa.parquet": "08cc982d581b62e5d0854cb7cb74eef5ef8dc19079836f6b5e0804316d4da136",
+  "data/044_IMDb/sample.parquet": "76657ea3c3b0a449ba094ee269e1dde0e3ed0df04f0c83fc65f352fce2ae3a81",
+  "data/046_120/all.parquet": "2da80f8ac75d7b3840a017b1071a952c13d285c2a1c547ef3ca2c19cfab453f4",
+  "data/046_120/qa.parquet": "12b426b56794a5667bfb056cc4509c146bd785b50e9bf80225cbc7235ae83e0c",
+  "data/046_120/sample.parquet": "7a8e577933dc317898925637fdc6ac7ac945718017ee9f1a1382e7fb7290cbb2",
+  "data/051_Pokemon/all.parquet": "4a6dc37d63274142ea3a0beaf0494a009a238421c3f9f3d030cd84db24349bc8",
+  "data/051_Pokemon/qa.parquet": "c840caa522bc8843102ad21d06e2c8ee81e7baeb9868616614bbd720c966e14d",
+  "data/051_Pokemon/sample.parquet": "343616676bbd6d3538ef1b1fbc6af4ba9f3d19535c8ae40873cc3b9ecb2b7be8"
+}

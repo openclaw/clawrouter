@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion benchmark operators test a generated query on a known example before asking a second model to repair it.
+
 - Add a fresh-page replication of the Fusion table evidence benchmark with corroborated labels and balanced reader order.
 
 - Let translation benchmark operators choose a system after reviewing two opening samples and compare that choice with routing by language alone.
