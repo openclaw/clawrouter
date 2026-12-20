@@ -1,6 +1,6 @@
 # When can a second frontier model repair a tool call?
 
-Claude Opus 4.5 using native function calling scored 242/305 on a panel of public BFCL requests. Sending only structurally inadmissible calls to GPT-5.2 lifted it to **254/305**, with 29 extra calls. The strongest single mode, prompted Opus, scored 244. Using a different mode on the same worker for fallback scored 251. On 43 further questions with different tool-name sets, the cross-provider policy scored 24/43, exactly matching native Opus. Even an oracle choosing between both native workers could only score 24/43 there.
+Claude Opus 4.5 using native function calling scored 242/305 on a panel of public BFCL requests. Sending only structurally inadmissible calls to GPT-5.2 lifted it to **254/305**, with 29 extra calls. The strongest single GPT/Opus mode, prompted Opus, scored 244. Using a different mode on the same worker for fallback scored 251. On 43 further questions with different tool-name sets, the cross-provider policy scored 24/43, exactly matching native Opus. Even an oracle choosing between both native workers could only score 24/43 there.
 
 ## What the check sees
 
@@ -22,11 +22,26 @@ The source is the December 16, 2025 BFCL snapshot of GPT-5.2 and Claude Opus 4.5
 | Opus native, then Opus prompted | 251 | 24 |
 | Oracle choosing between native workers | 260 | 24 |
 
-The original panel has 305 distinct user questions across 47 sets of declared tool names. Topics are weather, flights, hotels, restaurants, recipes, music and film. The primary GPT-to-Opus comparison tied the same-model fallback at 235. Starting from Opus, 29 extra requests produced 23 switches, 12 rescues and no harms relative to native Opus. Improvements occurred in nine tool-name sets, with at most three net rescues in any one set. Against the strongest single the paired tally was 16 wins and six losses. Against the same-mode-budget alternative of Opus followed by prompted Opus, it was seven wins and four losses.
+The original panel has 305 distinct user questions across 47 sets of declared tool names. Topics are weather, flights, hotels, restaurants, recipes, music and film. The primary GPT-to-Opus comparison tied the same-model fallback at 235. Starting from Opus, 29 extra requests produced 23 switches, 12 rescues and no harms relative to native Opus. Improvements occurred in nine tool-name sets, with at most three net rescues in any one set. Against the strongest single GPT/Opus mode the paired tally was 16 wins and six losses. Against the same-mode-budget alternative of Opus followed by prompted Opus, it was seven wins and four losses.
 
 The Opus-to-GPT run used 530,752 input and 30,618 output tokens for 334 calls. Prompted Opus alone used 558,445 input and 9,960 output tokens for 305. Provider tokenizers, output prices and extra-request latency differ. Summed archived latencies are included in the reports and do not measure current end-to-end latency.
 
 After seeing the first results, we froze Opus-to-GPT for transfer to books, translation, unit conversion, transit, museums and related domains. Of 50 eligible additional questions, seven used tool-name sets seen in discovery. The remaining 43 covered 13 new sets. The five extra GPT calls produced two switches and zero rescues. GPT solved no case native Opus missed. A more accurate selector alone therefore cannot improve this pair's transfer score. The split was selected using visible questions and function names. It is small, comes from the same public release and shares model generations with the original panel.
+
+## Is the second provider the problem?
+
+After grading the two panels, we froze a third-provider check before reading Gemini's outputs or grades. Keep native Opus as the first worker and substitute native Gemini 3 Pro Preview only on the same structural failures. This introduces a previously unseen provider on already studied tasks. The comparison does not tune the trigger.
+
+| Delivered answer or ceiling | Discovery / 305 | Transfer / 43 |
+| --- | ---: | ---: |
+| Gemini alone | 248 | **29** |
+| Opus with Gemini fallback | 252 | 24 |
+| Opus with GPT fallback | **254** | 24 |
+| Oracle choosing among all three native outputs | 277 | 30 |
+
+Gemini could solve 22 discovery cases missed by Opus. The gate recovered ten of them with 29 extra calls; the remaining twelve Opus calls looked structurally valid. On transfer, Gemini solved six Opus misses and all six passed the Opus shape check, so the five extra calls recovered none. GPT had no rescue available on that panel. A new provider can create useful alternatives without giving the router an observable reason to request them. Across all five measured single modes, the best discovery result was Gemini's 248 and the best transfer result was its 29. Opus-to-GPT beat those by six and trailed by five, respectively.
+
+Run the same commands below with `third_provider.py` to reproduce the substitution. It reads the additional Gemini native result and score files for the same release. The discovery and transfer third-provider choice digests were `bd4f3160666d7f730a467cf81e807b02533340cfed052247d6e9367c4fb4feb5` and `f5bb938b751a248eb68df33850db798cd0b460fcd8af15c111a2861495359834`.
 
 ## Replay
 
