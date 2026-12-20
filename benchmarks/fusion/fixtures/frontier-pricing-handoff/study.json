@@ -17,7 +17,8 @@
           "search": "\nexport function actualModelCost(pricing: ModelPricing, tokens: PricedTokens, requestFormat?: string): number | null {\n  if (pricing.unit === \"image_token\") return requestFormat === \"openai.images_generations\" ? actualImageCost(pricing, tokens) : null;\n  if (pricing.unit === \"character\") return null;\n",
           "replace": "\nexport function actualModelCost(pricing: ModelPricing, tokens: PricedTokens, requestFormat?: string): number | null {\n  if (requestFormat === \"google.image_generate\") return null;\n  if (pricing.unit === \"image_token\") return requestFormat === \"openai.images_generations\" ? actualImageCost(pricing, tokens) : null;\n  if (pricing.unit === \"character\") return null;\n"
         }
-      ]
+      ],
+      "historicalCostMicros": 3059
     },
     {
       "model": "openai/gpt-6.1-sol",
@@ -35,7 +36,8 @@
           "search": "\nexport function actualModelCost(pricing: ModelPricing, tokens: PricedTokens, requestFormat?: string): number | null {\n  if (pricing.unit === \"image_token\") return requestFormat === \"openai.images_generations\" ? actualImageCost(pricing, tokens) : null;\n  if (pricing.unit === \"character\") return null;\n",
           "replace": "\nexport function actualModelCost(pricing: ModelPricing, tokens: PricedTokens, requestFormat?: string): number | null {\n  // Usage counters and billable:false cannot attest a native image invoice.\n  if (requestFormat === \"google.image_generate\") return null;\n  if (pricing.unit === \"image_token\") return requestFormat === \"openai.images_generations\" ? actualImageCost(pricing, tokens) : null;\n  if (pricing.unit === \"character\") return null;\n"
         }
-      ]
+      ],
+      "historicalCostMicros": 63944
     }
   ],
   "initialPairs": [

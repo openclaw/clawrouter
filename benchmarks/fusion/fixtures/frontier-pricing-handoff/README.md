@@ -7,7 +7,7 @@ An archived GPT-6 Luna draft and GPT-6.1 Sol draft both passed the supplied Goog
 | Original caller example | Read; base left in workspace | Inspect candidates; base left in workspace | 439 |
 | Original example plus contract check | Install Sol; 80/80 | Install Sol; 80/80 | 229 |
 
-The original example checks admission and the actual invoice for one nonzero rate card. The hand-written check also calls the reservation estimator, uses zero and nonzero text rates, and exercises both billable flags. It failed on the original source and passed on the pinned upstream fix before application to the two drafts. Sol alone already passed 80/80. Luna alone passed 79/80. Their archived requests cost $0.003059 and $0.063944 respectively. All new model calls ran locally.
+The original example checks admission and the actual invoice for one nonzero rate card. The hand-written check also calls the reservation estimator, uses zero and nonzero text rates, and exercises both billable flags. It failed on the original source and passed on the pinned upstream fix before application to the two drafts. Sol alone already passed 80/80. Luna alone passed 79/80. The archived Luna request cost $0.003059 and the Sol request cost $0.063944. All new model calls ran locally.
 
 ## How often the original check separated drafts
 
