@@ -47,6 +47,11 @@ assert.equal(seen.size, 4);
 const grid = await readFile(here('pricing-check.mjs.txt'), 'utf8');
 const witness = study.checkAttempts.find(row => row.author === 'contract-grid');
 assert.equal(hash(grid), witness.digest);
+const firstCase = grid.indexOf('const body=');
+assert.ok(firstCase > 0);
+const combined = task.reproducer.replace('requestPricingGap,actualModelCost',
+  'requestPricingGap,actualModelCost,estimateModelCost') + '\n' + grid.slice(firstCase);
+assert.equal(hash(combined), study.combinedCheckSha256);
 
 if (process.argv[2]) {
   const qualification = JSON.parse(await readFile(process.argv[2], 'utf8'));
@@ -57,7 +62,7 @@ if (process.argv[2]) {
   const ref = execFileSync('git', ['show', task.oracle + ':' + study.path], { cwd: repo, encoding: 'utf8' });
   const controls = [[], [{ path: study.path, content: ref }]];
   assert.deepEqual(verdicts(await compareCandidates(task, receipt.image, controls, grid, 90000, opts)), witness.controls);
-  for (const [script, expected] of [[task.reproducer, grades.verdicts], [grid, witness.candidates]]) {
+  for (const [script, expected] of [[task.reproducer, grades.verdicts], [grid, witness.candidates], [combined, witness.candidates]]) {
     assert.deepEqual(verdicts(await compareCandidates(task, receipt.image, candidates, script, 90000, opts)), expected);
   }
   for (const [i, files] of candidates.entries()) {

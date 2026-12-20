@@ -308,5 +308,6 @@
     "temperature": 0,
     "contextTokens": 16384,
     "maxNewTokens": 900
-  }
+  },
+  "combinedCheckSha256": "e5c45a02f7a941a7127ce7af1c4ead842eb872f452fcb70265b837b8e7999234"
 }
