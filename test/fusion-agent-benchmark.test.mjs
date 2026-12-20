@@ -57,6 +57,7 @@ test('both contract executors isolate source handoff and independently check the
         const turn = (calls.get(role) ?? 0) + 1; calls.set(role, turn);
         const cheap = role === models.cheap;
         assert.ok(cheap || role === models.strong);
+        assert.ok(!body.response_format.json_schema.schema.properties.action?.enum.includes('read_candidates'));
         const current = cheap || !handoffCandidate ? original : original.replace('0', '1');
         if (turn === 1) {
           const prompt = body.messages[1].content;
@@ -124,6 +125,42 @@ test('both contract executors isolate source handoff and independently check the
         assert.equal(trace.candidateHandoffMode, 'complete-source');
         assert.ok(!JSON.stringify(trace).includes('export const value'));
       }
+    }
+    const long = '雪'.repeat(9000);
+    const candidates = [[], [{path, content: original.replace('0', '2') + long}]];
+    const step = (action, paths = [], query = '', edits = []) => ({action, paths, query, edits, memory: ''});
+    const steps = [
+      step('edit', [], '', [{path, search: 'value = 0', replace: 'value = 9'}]),
+      step('read_candidates', [path + ':1-1']),
+      step('read', [path + ':1-1']),
+      step('read_candidates', [path + ':1-1'], 'value = 2'),
+      step('read_candidates', [task.visibleTests[0]]),
+      step('read_candidates', [path + ':2-2']),
+      step('candidate', [], '1'),
+    ];
+    for (const profile of ['legacy', 'compact']) {
+      let n = 0;
+      const result = await runAgent(task, 'offline-fixture', 'claude', 'paired-read',
+        {maxTurns: steps.length, outputTokens: 256, deadlineMs: 10000}, async (_id, _model, body) => {
+          assert.ok(body.response_format.json_schema.schema.properties.action.enum.includes('read_candidates'));
+          const last = body.messages.at(-1).content;
+          if (n === 2) {
+            const views = JSON.parse(last);
+            assert.deepEqual(views.map(v => [v.candidate, v.files[0].content]),
+              [[1, 'export const value = 0;'], [2, 'export const value = 2;']]);
+          }
+          if (n === 3) assert.equal(JSON.parse(last)[0].content, 'export const value = 9;');
+          if (n === 4) assert.deepEqual(JSON.parse(last).map(v => v.files[0].matches.length), [0, 1]);
+          if (n === 5) assert.match(last, /missing_source/);
+          if (n === 6) assert.match(last, /source_view_too_large/);
+          const action = steps[n++];
+          return {choices: [{finish_reason: 'stop', message: {content: JSON.stringify(action)}}]};
+        }, {}, {candidates, actionSchemaProfile: profile, completeCandidateSource: true});
+      assert.equal(result.actions.filter(a => a.action === 'read_candidates' && a.status === 'ok').length, 2);
+      assert.equal(result.candidateHandoffMode, 'summary-fallback');
+      assert.equal(result.candidatesCompared, false);
+      assert.equal(result.selectedCandidate, 1);
+      assert.deepEqual(result.files, [{path, content: original}]);
     }
   };
   const result = spawnSync(process.execPath, ['--experimental-test-module-mocks', '--input-type=module', '--eval',
