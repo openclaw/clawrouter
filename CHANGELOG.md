@@ -1,5 +1,7 @@
 # Changelog
 
+- Supply approved bilingual examples when building a Fusion translation request. The caller retrieves up to two relevant examples by default.
+
 - Accept alternative product terms and compare two translations against the same exact-wording requirements.
 
 - Compare finished frontier translation workflows with single models using the same human grading screens.

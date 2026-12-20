@@ -25,23 +25,23 @@ MODES = ("proper", "random", "noterm")
 CHRF = CHRF(beta=2, word_order=0)
 
 
-def verify(name, raw):
-    meta = SOURCES[name]
+def verify(name, raw, sources=SOURCES):
+    meta = sources[name]
     blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
     if len(raw) != meta["size"] or blob != meta["blob"]:
         raise ValueError("Pinned release file differs: " + name)
 
 
-def fetch_missing(root):
-    for name, meta in SOURCES.items():
+def fetch_missing(root, sources=SOURCES):
+    for name, meta in sources.items():
         path = root / name
         if path.exists():
-            verify(name, path.read_bytes())
+            verify(name, path.read_bytes(), sources)
             continue
         url = f"https://raw.githubusercontent.com/wmt-conference/wmt26-terminology/{meta['revision']}/{quote(name)}"
         with urlopen(url, timeout=30) as stream:
             raw = stream.read(meta["size"] + 1)
-        verify(name, raw)
+        verify(name, raw, sources)
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = None
         try:
@@ -54,9 +54,9 @@ def fetch_missing(root):
                 temporary.unlink(missing_ok=True)
 
 
-def load(root, name):
+def load(root, name, sources=SOURCES):
     raw = (root / name).read_bytes()
-    verify(name, raw)
+    verify(name, raw, sources)
     return json.loads(raw)
 
 

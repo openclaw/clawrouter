@@ -1,0 +1,72 @@
+{
+  "data/public/track2/sample.machine-tool.eseu.json": {
+    "blob": "9c0d9591861732faaaf1e3f208ec840ecdba5262",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 29739
+  },
+  "data/public/track2/sample.railways.eseu.json": {
+    "blob": "d7555114cb51405ba0245ff455de7dce81088ee9",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 37778
+  },
+  "data/public/track2/text.machine-tool.eseu.json": {
+    "blob": "baf9b14abf727c9c325c3e9d5057a5494bd1e622",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 311690
+  },
+  "data/public/track2/text.railways.eseu.json": {
+    "blob": "a10a1902489d69c61db5a969d0c9eed83b949bd5",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 316808
+  },
+  "data/submissions/agentic-track2-opus-amazon-hyd/track2/agentic_track2_opus_amazon-hyd.noterm.machine-tool.eseu.json": {
+    "blob": "3089d580754325edef9d5280d226727287b0d2b9",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 297411
+  },
+  "data/submissions/agentic-track2-opus-amazon-hyd/track2/agentic_track2_opus_amazon-hyd.noterm.railways.eseu.json": {
+    "blob": "02dc8f9f4e010275d984737cf7e86a0a39811eea",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 296052
+  },
+  "data/submissions/agentic-track2-opus-amazon-hyd/track2/agentic_track2_opus_amazon-hyd.sample.machine-tool.eseu.json": {
+    "blob": "114b69cb2f3b06471358710c1ab830923ecfea17",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 288759
+  },
+  "data/submissions/agentic-track2-opus-amazon-hyd/track2/agentic_track2_opus_amazon-hyd.sample.railways.eseu.json": {
+    "blob": "cb6f7610fefd8a77f5e07d7d293b11695bf60567",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 297626
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-dict-llm/track2/cuni-ufal-gpt-56-sol-dict-llm.noterm.machine-tool.eseu.json": {
+    "blob": "4251b8a578e8d4f61bac6f40ed8eb34f40379419",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 291035
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-dict-llm/track2/cuni-ufal-gpt-56-sol-dict-llm.noterm.railways.eseu.json": {
+    "blob": "db4b9102114275cff78712794a80de061d83637e",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 288795
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-dict-llm/track2/cuni-ufal-gpt-56-sol-dict-llm.sample.machine-tool.eseu.json": {
+    "blob": "500a427c478f3c6f0e5ea8eda9135360207529cf",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 291037
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-dict-llm/track2/cuni-ufal-gpt-56-sol-dict-llm.sample.railways.eseu.json": {
+    "blob": "d9dfcdcd59090ca8358404e40ce226ee2edfa542",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 288517
+  },
+  "data/unified/vicomtech.machine-tool.eseu.track2.json": {
+    "blob": "1104f0882940cff1248932bafb2ec5a4a1ad2a8a",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 2001628
+  },
+  "data/unified/vicomtech.railways.eseu.track2.json": {
+    "blob": "5fb73588c960f6197106e6f157c8c43c636aed02",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 2154172
+  }
+}

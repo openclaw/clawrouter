@@ -1,3 +1,4 @@
+import { createExampleRetriever } from './fusion-translation-memory.mjs';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
@@ -46,10 +47,16 @@ export function translationRequest(input) {
   }
   const lines = terms.map(entry => `${entry.source} = ${entry.targets.join(' OR ')}`);
   const glossary = lines.length ? `${input.product} glossary: ${lines.join('\n')}\n\n` : '';
+  const examples = input.examples === undefined && input.maxExamples === undefined ? []
+    : createExampleRetriever(input.examples === undefined ? [] : input.examples)(input.source, input.maxExamples);
   return {
     model: input.model,
     messages: [
       { role: 'system', content: `Translate ${input.product} user-interface text from ${input.from} into ${input.to}. Preserve HTML tags and attributes exactly. Output only the translated text.` },
+      ...examples.flatMap(({ source, target }) => [
+        { role: 'user', content: source },
+        { role: 'assistant', content: target },
+      ]),
       { role: 'user', content: glossary + input.source },
     ],
   };

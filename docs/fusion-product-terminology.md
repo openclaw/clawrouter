@@ -45,3 +45,15 @@ We froze two Firefox English→French UI strings that use the same product term.
 | Native input / output tokens | 115 / 55 | 141 / 50 |
 
 The source keys were `bookmarks-toolbar-empty-message` and the true branch of `bookmarks-tools-toolbar-visibility-menuitem`. The glossary key was `menu-bookmarks-toolbar.label` in `menubar.ftl`. In French Firefox the approved term for “Bookmarks Toolbar” is “Barre personnelle”. Both held-out references independently contain that term. The longer translation still differed from the official reference. This is a two-string terminology smoke with one model and one term; whole-translation human quality was not graded. The [Grammatist system study](https://aclanthology.org/2026.wmt-main.65/) evaluates a much broader dictionary and grammar workflow for two regional languages.
+
+## Supply approved translation examples
+
+Add an optional `examples` array to the request input. Each pair contains a `source` string in the input language and a `target` string in the output language. Use examples approved for this product and language pair. For example, a French→English request for “Ouvrir le carnet” could include this pair.
+
+```json
+{"source": "Fermer le carnet", "target": "Close the notebook"}
+```
+
+The `request` command ranks the pairs by BM25 on the source words and includes up to two positive matches as user and assistant turns. The actual source text and any applicable glossary stay in the final user turn. Set `maxExamples` to change the count or to zero to disable examples. With no matching example, the request goes directly from the system instruction to the actual source. Every selected example adds input tokens and travels to the chosen model.
+
+On 3,313 fresh passages from two Spanish→Basque domains, the chosen examples contained 25.8% of annotated target-form occurrences. A matched rotation contained 6.1%. Published GPT and Claude workflows used their own example-conditioning methods. [Frontier comparison and retrieval benchmark](../benchmarks/fusion/fixtures/wmt26-terminology-handoff/BITEXT.md)
