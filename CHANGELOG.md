@@ -8,6 +8,8 @@
 
 - Choose source-relevant bilingual examples when a translation history exceeds its character budget.
 
+- Match Han terms inside longer strings when retrieving short bilingual examples for Fusion translations.
+
 - Replay translation history and percentage-triggered handoffs on the WMT Chinese-to-English finance release.
 
 - Compare the released Qwen and Latxa-70B translation workflow with GPT and Claude on two Basque domains.

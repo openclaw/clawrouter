@@ -192,3 +192,20 @@ test('pair priority chooses complete turns at a UTF-16 boundary and preserves ca
     assert.ok(pairedAdviserHistory(invalid, 100, 'recent').error);
   }
 });
+
+test('ordinary retrieval matches Han terms inside longer strings without splitting other words', () => {
+  const examples = [
+    { source: '利率保持穩定', target: 'interest rates remain stable' },
+    { source: '貨幣供應增長', target: 'money supply grows' },
+    { source: 'interestingly', target: 'unrelated' },
+  ];
+  const retrieve = createExampleRetriever(examples);
+  assert.deepEqual(retrieve('本月貨幣供應上升'), [examples[1]]);
+  assert.deepEqual(retrieve('interest'), []);
+  const request = translationRequest({
+    model: 'translator', from: 'Chinese', to: 'English', product: 'reports',
+    source: '本月貨幣供應上升', glossary: [], examples,
+  });
+  assert.deepEqual(request.messages.slice(1, -1).map(message => message.content),
+    [examples[1].source, examples[1].target]);
+});
