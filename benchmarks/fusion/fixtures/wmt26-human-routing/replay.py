@@ -35,6 +35,11 @@ def filtered_release(annotations, builder):
     return official, filtered
 
 
+def development_document(doc):
+    group = hashlib.sha256(("wmt26-fusion-v1/" + doc).encode()).hexdigest()
+    return int(group, 16) % 5 < 2
+
+
 def project_filtered(official, filtered):
     scores, translations, rejected = official["extract_item_system_evidence"](filtered)
     if any(rejected.values()):
@@ -48,8 +53,7 @@ def project_filtered(official, filtered):
                                      assessments=int(score["n_annotations"]))
     rows = []
     for (direction, doc, segment), answers in sorted(items.items()):
-        group = hashlib.sha256(("wmt26-fusion-v1/" + doc).encode()).hexdigest()
-        rows.append(dict(direction=direction, doc=doc, segment=segment, dev=int(group, 16) % 5 < 2, answers=answers))
+        rows.append(dict(direction=direction, doc=doc, segment=segment, dev=development_document(doc), answers=answers))
     return rows
 
 
