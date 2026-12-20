@@ -228,6 +228,20 @@ fixture verifies selection and isolated final grading; it is not evidence that
 models reliably choose the better repair. Compare live results against both
 independent baselines before enabling this approach in the product.
 
+Add `candidate-ensemble-source` to the experiment's `strategies` to give the
+synthesizer both complete editable file sets in its first turn. Candidate 1
+contains the full source. Candidate 2 contains the full files or exact edits
+against candidate 1, whichever serializes smaller. Both must fit the existing
+24,000-byte candidate payload limit. A partial or oversized pair uses the
+bounded previews. Completed trial details and interrupted synthesis traces record
+`candidateHandoffMode` as
+`complete-source` or `summary-fallback`.
+
+Both strategies use the same workers, comparison probe, turn cap and ledger.
+Running both strategies generates independent candidate pairs. To isolate the
+handoff effect, replay the same saved candidates into both synthesis arms with
+identical tool and generation limits. Grade the submitted files independently.
+
 After qualifying the original corpus, run the deterministic ensemble integration
 fixture without calling providers:
 

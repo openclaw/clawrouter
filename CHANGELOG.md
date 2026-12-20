@@ -12,6 +12,8 @@
 
 ## Unreleased
 
+- Let Fusion benchmark refiners inspect both complete candidate repairs in their first turn when the source fits.
+
 - Let Fusion benchmark operators prepare two model turns from the same checked repair and estimate their combined reservation before dispatch.
 
 - Let Fusion benchmark callers request a second prose answer when the first omits the requested writing system.

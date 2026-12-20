@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { runCandidateEnsemble, candidateSummaries, compareCandidates } from '../scripts/fusion-candidate-ensemble.mjs';
+import { runCandidateEnsemble, candidateSummaries, compareCandidates, candidateHandoff } from '../scripts/fusion-candidate-ensemble.mjs';
 import { defaultExperiment, validateExperiment } from '../scripts/fusion-agent-benchmark.mjs';
 
 test('independent candidates and synthesis share the trial budget and total turn cap', async () => {
@@ -131,4 +131,42 @@ for (const timeout of [200, 100, 10]) test(`candidate replay bounds setup, work 
     assert.equal(calls.at(-1).timeout, timeout === 100 ? 20 : 1);
   }
   assert.equal(calls.at(-1).operation, 'rm');
+});
+
+test('complete handoff reconstructs both candidate sources with a shared byte bound', () => {
+  const common = 'let value = 1;\r\n'.repeat(250);
+  const first = [{ path: 'a.js', content: '🌱' + common }, { path: 'b.js', content: '' }];
+  const second = [{ path: 'b.js', content: 'hello' }, { path: 'a.js', content: '🌱' + common + 'done' }];
+  const given = candidateHandoff(first, [first, second], true);
+  assert.equal(given.mode, 'complete-source');
+  assert.ok(Buffer.byteLength(JSON.stringify(given.payload)) <= 24000);
+  assert.equal(given.payload.candidate2.format, 'original-relative-edits-v1');
+  const reconstructed = new Map(given.payload.candidate1.map(f => [f.path, f.content]));
+  for (const {path, offsetUtf16, search, replace} of given.payload.candidate2.edits) {
+    const source = reconstructed.get(path);
+    assert.equal(source.slice(offsetUtf16, offsetUtf16 + search.length), search);
+    reconstructed.set(path, source.slice(0, offsetUtf16) + replace + source.slice(offsetUtf16 + search.length));
+  }
+  assert.deepEqual(reconstructed, new Map(second.map(f => [f.path, f.content])));
+  assert.deepEqual(candidateHandoff(first, [first, second]).payload, candidateSummaries(first, [first, second]));
+  const tiny = [{path: 'a', content: 'A', metadata: 'private'}];
+  const full = candidateHandoff(tiny, [tiny, [{path: 'a', content: 'B'}]], true);
+  assert.deepEqual(full.payload, {candidate1: [{path: 'a', content: 'A'}], candidate2: [{path: 'a', content: 'B'}]});
+});
+
+test('partial or oversized source handoffs keep the summary and identify the fallback', () => {
+  const pair = [{path: 'a', content: '🌿'.repeat(8000)}, {path: 'b', content: 'original'}];
+  for (const candidates of [[pair, pair], [pair.slice(1), pair]]) {
+    const actual = candidateHandoff(pair, candidates, true);
+    assert.equal(actual.mode, 'summary-fallback');
+    assert.deepEqual(actual.payload, candidateSummaries(pair, candidates));
+  }
+});
+
+test('only an explicit boolean enables the complete-source arm', async () => {
+  for (const value of ['false', 'true', 0, 1, null]) {
+    assert.throws(() => candidateHandoff([], [], value), /invalid_complete_candidate_source/);
+    await assert.rejects(runCandidateEnsemble({}, 'image', 'trial', defaultExperiment, null, {},
+      () => assert.fail('unexpected worker'), {completeCandidateSource: value}), /invalid_complete_candidate_source/);
+  }
 });
