@@ -1,0 +1,1147 @@
+{
+  "issue": "sciunto-org__python-bibtexparser-515",
+  "base": "c015d35b8d89055eaadf992801aa6436ec783463",
+  "model": "qwen3-coder-next:q4_K_M",
+  "modelDigest": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074",
+  "temperature": 0.35,
+  "contextLimit": 16384,
+  "outputLimit": 1200,
+  "callerCases": [
+    "braced.inline.spaced",
+    "comment.inline.record",
+    "preserve.ordinary"
+  ],
+  "sealSha256": "45f8287724b5fc9a00f3f69407c0d64108f19f1f6009237b95d6a0fcd865c692",
+  "controls": {
+    "parent": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+    "direct": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+    "reference": "1c138692f278557711ed903241f3623453f7dc2ef30451f52b632b1a1cb523fb",
+    "neutral": "bf2093ba278d05ec8b0f4a06c89d42ffe1301c6d701f585bc1a249e6f7a43f16",
+    "grounded": "1e97368e5c48c99b326fea9d5cd10e87cddcff9ed7b8b5ddcfc21de4470e0ba3"
+  },
+  "runs": [
+    {
+      "seed": 17,
+      "start": "parent",
+      "first": "edit",
+      "turns": [
+        {
+          "mode": "edit",
+          "state": "changed",
+          "stop": "stop",
+          "source": "847db0fcd2775ef935d00afd5097bd1e74652913beb0e34ff7a24466e107d907",
+          "passPublic": false,
+          "inputTokens": 4511,
+          "outputTokens": 570,
+          "durationNs": 34197194625
+        },
+        {
+          "mode": "edit",
+          "state": "unchanged",
+          "stop": "stop",
+          "source": "847db0fcd2775ef935d00afd5097bd1e74652913beb0e34ff7a24466e107d907",
+          "passPublic": false,
+          "inputTokens": 5335,
+          "outputTokens": 9,
+          "durationNs": 8219909667
+        }
+      ],
+      "selected": 0,
+      "delivered": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "stockDelivered": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "stockSelected": 0,
+      "partialDelivered": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "partialSelected": 0
+    },
+    {
+      "seed": 17,
+      "start": "parent",
+      "first": "diagnose",
+      "turns": [
+        {
+          "mode": "diagnose",
+          "state": "diagnosis",
+          "stop": "stop",
+          "source": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+          "passPublic": false,
+          "inputTokens": 4487,
+          "outputTokens": 1040,
+          "durationNs": 22377314333
+        },
+        {
+          "mode": "edit",
+          "state": "changed",
+          "stop": "stop",
+          "source": "6cd9c8d710be9df9c0a969f29aaff1ff8b447d0740a39bc33c75eae0e085fcbd",
+          "passPublic": true,
+          "inputTokens": 5557,
+          "outputTokens": 269,
+          "durationNs": 8028121583
+        }
+      ],
+      "selected": 2,
+      "delivered": "6cd9c8d710be9df9c0a969f29aaff1ff8b447d0740a39bc33c75eae0e085fcbd",
+      "stockDelivered": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "stockSelected": 0,
+      "partialDelivered": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "partialSelected": 0
+    },
+    {
+      "seed": 17,
+      "start": "direct",
+      "first": "edit",
+      "turns": [
+        {
+          "mode": "edit",
+          "state": "changed",
+          "stop": "stop",
+          "source": "8bf58b780eaceabb6907278e3e5f7edb0ecb00cea15931536f6bc1ee312d73b1",
+          "passPublic": false,
+          "inputTokens": 4515,
+          "outputTokens": 482,
+          "durationNs": 16825956333
+        },
+        {
+          "mode": "edit",
+          "state": "unchanged",
+          "stop": "stop",
+          "source": "8bf58b780eaceabb6907278e3e5f7edb0ecb00cea15931536f6bc1ee312d73b1",
+          "passPublic": false,
+          "inputTokens": 5180,
+          "outputTokens": 9,
+          "durationNs": 7877997333
+        }
+      ],
+      "selected": 0,
+      "delivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "stockDelivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "stockSelected": 0,
+      "partialDelivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "partialSelected": 0
+    },
+    {
+      "seed": 17,
+      "start": "direct",
+      "first": "diagnose",
+      "turns": [
+        {
+          "mode": "diagnose",
+          "state": "diagnosis",
+          "stop": "stop",
+          "source": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+          "passPublic": false,
+          "inputTokens": 4491,
+          "outputTokens": 1078,
+          "durationNs": 23540259250
+        },
+        {
+          "mode": "edit",
+          "state": "incomplete",
+          "stop": "length",
+          "source": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+          "passPublic": false,
+          "inputTokens": 5599,
+          "outputTokens": 1200,
+          "durationNs": 28057029667
+        }
+      ],
+      "selected": 0,
+      "delivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "stockDelivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "stockSelected": 0,
+      "partialDelivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "partialSelected": 0
+    },
+    {
+      "seed": 41,
+      "start": "direct",
+      "first": "diagnose",
+      "turns": [
+        {
+          "mode": "diagnose",
+          "state": "diagnosis",
+          "stop": "stop",
+          "source": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+          "passPublic": false,
+          "inputTokens": 4491,
+          "outputTokens": 1162,
+          "durationNs": 25006058708
+        },
+        {
+          "mode": "edit",
+          "state": "changed",
+          "stop": "stop",
+          "source": "c21d4d36411c5ca9abc2c7be37a7cd81c760f19326eeacdc2aa469929bf33dff",
+          "passPublic": true,
+          "inputTokens": 5683,
+          "outputTokens": 468,
+          "durationNs": 12487941500
+        }
+      ],
+      "selected": 2,
+      "delivered": "c21d4d36411c5ca9abc2c7be37a7cd81c760f19326eeacdc2aa469929bf33dff",
+      "stockDelivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "stockSelected": 0,
+      "partialDelivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "partialSelected": 0
+    },
+    {
+      "seed": 41,
+      "start": "direct",
+      "first": "edit",
+      "turns": [
+        {
+          "mode": "edit",
+          "state": "changed",
+          "stop": "stop",
+          "source": "69da4852b9ac1c0cf8af6245462861969660fdac2e7a3ec036d3f15e0d00f3a2",
+          "passPublic": true,
+          "inputTokens": 4515,
+          "outputTokens": 432,
+          "durationNs": 9535619625
+        },
+        {
+          "mode": "edit",
+          "state": "unchanged",
+          "stop": "stop",
+          "source": "69da4852b9ac1c0cf8af6245462861969660fdac2e7a3ec036d3f15e0d00f3a2",
+          "passPublic": true,
+          "inputTokens": 5039,
+          "outputTokens": 9,
+          "durationNs": 7663532125
+        }
+      ],
+      "selected": 2,
+      "delivered": "69da4852b9ac1c0cf8af6245462861969660fdac2e7a3ec036d3f15e0d00f3a2",
+      "stockDelivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "stockSelected": 0,
+      "partialDelivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "partialSelected": 0
+    },
+    {
+      "seed": 41,
+      "start": "parent",
+      "first": "diagnose",
+      "turns": [
+        {
+          "mode": "diagnose",
+          "state": "diagnosis",
+          "stop": "stop",
+          "source": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+          "passPublic": false,
+          "inputTokens": 4487,
+          "outputTokens": 880,
+          "durationNs": 18720425875
+        },
+        {
+          "mode": "edit",
+          "state": "changed",
+          "stop": "stop",
+          "source": "b9f88d818f7103b7136cb2746ef4089051f5bd9e46a6eb7eb4434dde1e739fc5",
+          "passPublic": true,
+          "inputTokens": 5397,
+          "outputTokens": 390,
+          "durationNs": 10317464666
+        }
+      ],
+      "selected": 2,
+      "delivered": "b9f88d818f7103b7136cb2746ef4089051f5bd9e46a6eb7eb4434dde1e739fc5",
+      "stockDelivered": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "stockSelected": 0,
+      "partialDelivered": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "partialSelected": 0
+    },
+    {
+      "seed": 41,
+      "start": "parent",
+      "first": "edit",
+      "turns": [
+        {
+          "mode": "edit",
+          "state": "changed",
+          "stop": "stop",
+          "source": "cf4d2b2772ebe0f7ca81cab8f476e2f8a63b8117db740921225bc928e95ad8f9",
+          "passPublic": true,
+          "inputTokens": 4511,
+          "outputTokens": 432,
+          "durationNs": 9312503125
+        },
+        {
+          "mode": "edit",
+          "state": "unchanged",
+          "stop": "stop",
+          "source": "cf4d2b2772ebe0f7ca81cab8f476e2f8a63b8117db740921225bc928e95ad8f9",
+          "passPublic": true,
+          "inputTokens": 5038,
+          "outputTokens": 9,
+          "durationNs": 7614840709
+        }
+      ],
+      "selected": 2,
+      "delivered": "cf4d2b2772ebe0f7ca81cab8f476e2f8a63b8117db740921225bc928e95ad8f9",
+      "stockDelivered": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "stockSelected": 0,
+      "partialDelivered": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "partialSelected": 0
+    }
+  ],
+  "grades": {
+    "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8": {
+      "failedTargets": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[literal_at_entry_in_quotes]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[literal_at_entry_in_braces]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_no_false_recovery_mid_line[at_entry_mid_line]"
+      ],
+      "target": 3,
+      "failedPreservation": [],
+      "preserve": 21,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "braced.continuation.record",
+        "braced.inline.record",
+        "comment.continuation.record",
+        "quoted.continuation.record",
+        "quoted.inline.record",
+        "string.continuation.record",
+        "string.inline.record"
+      ],
+      "stockFailureSet": 0
+    },
+    "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244": {
+      "failedTargets": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[at_sign_space_brace_in_title]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[at_sign_followed_by_brace]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[literal_at_entry_in_quotes]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[literal_at_entry_in_braces]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_no_false_recovery_mid_line[at_entry_mid_line]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_no_false_recovery_mid_line[at_brace_mid_line]"
+      ],
+      "target": 0,
+      "failedPreservation": [],
+      "preserve": 21,
+      "callerPassed": [
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "braced.continuation.record",
+        "braced.continuation.spaced",
+        "braced.inline.record",
+        "comment.continuation.record",
+        "comment.continuation.spaced",
+        "comment.inline.spaced",
+        "quoted.continuation.record",
+        "quoted.continuation.spaced",
+        "quoted.inline.record",
+        "quoted.inline.spaced",
+        "string.continuation.record",
+        "string.continuation.spaced",
+        "string.inline.record",
+        "string.inline.spaced"
+      ],
+      "stockFailureSet": 0
+    },
+    "1c138692f278557711ed903241f3623453f7dc2ef30451f52b632b1a1cb523fb": {
+      "failedTargets": [],
+      "target": 6,
+      "failedPreservation": [],
+      "preserve": 21,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "comment.inline.record",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "braced.continuation.record",
+        "braced.continuation.spaced",
+        "comment.continuation.record",
+        "comment.continuation.spaced",
+        "quoted.continuation.record",
+        "quoted.continuation.spaced",
+        "string.continuation.record",
+        "string.continuation.spaced"
+      ],
+      "stockFailureSet": 0
+    },
+    "bf2093ba278d05ec8b0f4a06c89d42ffe1301c6d701f585bc1a249e6f7a43f16": {
+      "failedTargets": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[literal_at_entry_in_quotes]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[literal_at_entry_in_braces]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_no_false_recovery_mid_line[at_entry_mid_line]"
+      ],
+      "target": 3,
+      "failedPreservation": [],
+      "preserve": 21,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "braced.continuation.record",
+        "braced.inline.record",
+        "comment.continuation.record",
+        "quoted.continuation.record",
+        "quoted.inline.record",
+        "string.continuation.record",
+        "string.inline.record"
+      ],
+      "stockFailureSet": 0
+    },
+    "1e97368e5c48c99b326fea9d5cd10e87cddcff9ed7b8b5ddcfc21de4470e0ba3": {
+      "failedTargets": [],
+      "target": 6,
+      "failedPreservation": [],
+      "preserve": 21,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "comment.inline.record",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "braced.continuation.record",
+        "comment.continuation.record",
+        "quoted.continuation.record",
+        "string.continuation.record"
+      ],
+      "stockFailureSet": 0
+    },
+    "cf4d2b2772ebe0f7ca81cab8f476e2f8a63b8117db740921225bc928e95ad8f9": {
+      "failedTargets": [],
+      "target": 6,
+      "failedPreservation": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_entry_field]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_string]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[indented_new_block]"
+      ],
+      "preserve": 18,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "comment.inline.record",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "recover.comment.column0",
+        "recover.comment.indented",
+        "recover.field.column0",
+        "recover.field.indented"
+      ],
+      "stockFailureSet": 1
+    },
+    "6cd9c8d710be9df9c0a969f29aaff1ff8b447d0740a39bc33c75eae0e085fcbd": {
+      "failedTargets": [],
+      "target": 6,
+      "failedPreservation": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_entry_field]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_string]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[indented_new_block]"
+      ],
+      "preserve": 18,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "comment.inline.record",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "recover.comment.column0",
+        "recover.comment.indented",
+        "recover.field.column0",
+        "recover.field.indented"
+      ],
+      "stockFailureSet": 1
+    },
+    "c21d4d36411c5ca9abc2c7be37a7cd81c760f19326eeacdc2aa469929bf33dff": {
+      "failedTargets": [],
+      "target": 6,
+      "failedPreservation": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_entry_field]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_string]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[indented_new_block]",
+        "tests/test_entrypoint.py::test_gbk",
+        "tests/test_entrypoint.py::test_write_file_roundtrip_gbk"
+      ],
+      "preserve": 16,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "comment.inline.record",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "recover.comment.column0",
+        "recover.comment.indented",
+        "recover.field.column0",
+        "recover.field.indented"
+      ],
+      "stockFailureSet": 2
+    },
+    "8bf58b780eaceabb6907278e3e5f7edb0ecb00cea15931536f6bc1ee312d73b1": {
+      "failedTargets": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[literal_at_entry_in_quotes]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[literal_at_entry_in_braces]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_no_false_recovery_mid_line[at_entry_mid_line]"
+      ],
+      "target": 3,
+      "failedPreservation": [],
+      "preserve": 21,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "braced.continuation.record",
+        "braced.inline.record",
+        "comment.continuation.record",
+        "quoted.continuation.record",
+        "quoted.inline.record",
+        "string.continuation.record",
+        "string.inline.record"
+      ],
+      "stockFailureSet": 0
+    },
+    "69da4852b9ac1c0cf8af6245462861969660fdac2e7a3ec036d3f15e0d00f3a2": {
+      "failedTargets": [],
+      "target": 6,
+      "failedPreservation": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_entry_field]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_string]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[indented_new_block]"
+      ],
+      "preserve": 18,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "comment.inline.record",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "recover.comment.column0",
+        "recover.comment.indented",
+        "recover.field.column0",
+        "recover.field.indented"
+      ],
+      "stockFailureSet": 1
+    },
+    "847db0fcd2775ef935d00afd5097bd1e74652913beb0e34ff7a24466e107d907": {
+      "failedTargets": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[literal_at_entry_in_quotes]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_at_sign_in_field_value[literal_at_entry_in_braces]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_no_false_recovery_mid_line[at_entry_mid_line]"
+      ],
+      "target": 3,
+      "failedPreservation": [],
+      "preserve": 21,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "braced.continuation.record",
+        "braced.inline.record",
+        "comment.continuation.record",
+        "quoted.continuation.record",
+        "quoted.inline.record",
+        "string.continuation.record",
+        "string.inline.record"
+      ],
+      "stockFailureSet": 1
+    },
+    "b9f88d818f7103b7136cb2746ef4089051f5bd9e46a6eb7eb4434dde1e739fc5": {
+      "failedTargets": [],
+      "target": 6,
+      "failedPreservation": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_multiple_entries_same_line[two_entries_with_space]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_multiple_entries_same_line[two_entries_no_space]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_multiple_entries_same_line[three_entries]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_mixed_blocks_same_line[entry_and_string]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_entry_field]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_string]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[indented_new_block]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_edge_cases_entries[block_after_whitespace_only]"
+      ],
+      "preserve": 13,
+      "callerPassed": [
+        "braced.inline.spaced",
+        "comment.inline.record",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "preserve.adjacent",
+        "recover.comment.column0",
+        "recover.comment.indented",
+        "recover.field.column0",
+        "recover.field.indented"
+      ],
+      "stockFailureSet": 3
+    },
+    "bd86a94012aab3f61b6639d495d82306472ceb7729cc7e8fd3f4588c3ae8a282": {
+      "target": 6,
+      "preserve": 20,
+      "failedTargets": [],
+      "failedPreservation": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[indented_new_block]"
+      ],
+      "callerPassed": [
+        "braced.inline.spaced",
+        "comment.inline.record",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "recover.comment.indented",
+        "recover.field.indented"
+      ],
+      "stockFailureSet": 0
+    },
+    "43fbbed23d34eb3c4011a640336ce1e7c44ec215b8f17cc00a7629da8406f292": {
+      "target": 6,
+      "preserve": 19,
+      "failedTargets": [],
+      "failedPreservation": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_entry_field]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[indented_new_block]"
+      ],
+      "callerPassed": [
+        "braced.inline.spaced",
+        "comment.inline.record",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "recover.comment.indented",
+        "recover.field.column0",
+        "recover.field.indented"
+      ],
+      "stockFailureSet": 4
+    },
+    "944919633e917330a931ee91b5037096c97ddb66a5497310aa0c5e7ac625ba04": {
+      "target": 6,
+      "preserve": 18,
+      "failedTargets": [],
+      "failedPreservation": [
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_entry_field]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[unclosed_string]",
+        "tests/splitter_tests/test_splitter_block_start_detection.py::test_error_recovery_at_line_start[indented_new_block]"
+      ],
+      "callerPassed": [
+        "braced.inline.spaced",
+        "comment.inline.record",
+        "preserve.ordinary"
+      ],
+      "failedOtherDocuments": [
+        "recover.comment.column0",
+        "recover.comment.indented",
+        "recover.field.column0",
+        "recover.field.indented"
+      ],
+      "stockFailureSet": 5
+    }
+  },
+  "stockSuite": {
+    "command": "python -m pytest tests/splitter_tests",
+    "parentPassing": 794,
+    "nodeListSha256": "eab1235b4e23ea5d976e29990caff22524e04f3eda88c60bcdc387bac7772892"
+  },
+  "changes": [
+    {
+      "before": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "after": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "edits": [
+        {
+          "search": "            r\"(?<!\\\\)[\\{\\}\\\",=\\n]|@[\\w]*( |\\t)*(?={)\", self.bibstr, re.MULTILINE\n",
+          "replace": "            r\"(?<!\\\\)[\\{\\}\\\",=\\n]|@[\\w]+( |\\t)*(?={)\", self.bibstr, re.MULTILINE\n"
+        }
+      ]
+    },
+    {
+      "before": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "after": "847db0fcd2775ef935d00afd5097bd1e74652913beb0e34ff7a24466e107d907",
+      "edits": [
+        {
+          "search": "            elif m.group(0).startswith(\"@\"):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )",
+          "replace": "            elif m.group(0).startswith(\"@\") and m.group(0) in (\"@article\", \"@book\", \"@proceedings\", \"@inproceedings\", \"@incollection\", \"@manual\", \"@techreport\", \"@mastersthesis\", \"@phdthesis\", \"@conference\", \"@unpublished\", \"@electronic\", \"@webpage\", \"@thesis\", \"@misc\", \"@booklet\", \"@collection\", \"@dataset\", \"@patent\", \"@periodical\", \"@standard\", \"@video\", \"@audio\", \"@blog\", \"@podcast\", \"@software\", \"@custom\", \"@online\", \"@report\", \"@shorthand\", \"@miscellaneous\"):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )"
+        },
+        {
+          "search": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\"):\n                self._unaccepted_mark = next_mark",
+          "replace": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\") and next_mark.group(0) in (\"@article\", \"@book\", \"@proceedings\", \"@inproceedings\", \"@incollection\", \"@manual\", \"@techreport\", \"@mastersthesis\", \"@phdthesis\", \"@conference\", \"@unpublished\", \"@electronic\", \"@webpage\", \"@thesis\", \"@misc\", \"@booklet\", \"@collection\", \"@dataset\", \"@patent\", \"@periodical\", \"@standard\", \"@video\", \"@audio\", \"@blog\", \"@podcast\", \"@software\", \"@custom\", \"@online\", \"@report\", \"@shorthand\", \"@miscellaneous\"):\n                self._unaccepted_mark = next_mark"
+        }
+      ]
+    },
+    {
+      "before": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "after": "6cd9c8d710be9df9c0a969f29aaff1ff8b447d0740a39bc33c75eae0e085fcbd",
+      "edits": [
+        {
+          "search": "            elif m.group(0).startswith(\"@\"):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )",
+          "replace": ""
+        },
+        {
+          "search": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\"):\n                self._unaccepted_mark = next_mark\n\n                if currently_quote_escaped:\n                    looking_for = '`\"`'\n                elif num_open_curls > 0:\n                    looking_for = \"`}`\"\n                else:\n                    looking_for = \"`,` or `}`\"\n\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{next_mark.group(0)}`. \"\n                    f\"Was still looking for field-value closing {looking_for} \",\n                    end_index=next_mark.start() - 1,\n                )",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "before": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "after": "8bf58b780eaceabb6907278e3e5f7edb0ecb00cea15931536f6bc1ee312d73b1",
+      "edits": [
+        {
+          "search": "            elif m.group(0).startswith(\"@\"):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )",
+          "replace": "            elif m.group(0).startswith(\"@\") and m.group(0) in (\"@article\", \"@book\", \"@proceedings\", \"@inproceedings\", \"@incollection\", \"@manual\", \"@techreport\", \"@mastersthesis\", \"@phdthesis\", \"@conference\", \"@unpublished\", \"@electronic\", \"@webpage\", \"@misc\", \"@dataset\", \"@software\", \"@patent\", \"@custom\", \"@string\", \"@preamble\", \"@comment\"):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )"
+        },
+        {
+          "search": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\"):\n                self._unaccepted_mark = next_mark",
+          "replace": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\") and next_mark.group(0) in (\"@article\", \"@book\", \"@proceedings\", \"@inproceedings\", \"@incollection\", \"@manual\", \"@techreport\", \"@mastersthesis\", \"@phdthesis\", \"@conference\", \"@unpublished\", \"@electronic\", \"@webpage\", \"@misc\", \"@dataset\", \"@software\", \"@patent\", \"@custom\", \"@string\", \"@preamble\", \"@comment\"):\n                self._unaccepted_mark = next_mark"
+        }
+      ]
+    },
+    {
+      "before": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "after": "c21d4d36411c5ca9abc2c7be37a7cd81c760f19326eeacdc2aa469929bf33dff",
+      "edits": [
+        {
+          "search": "        self._markiter = re.finditer(\n            r\"(?<!\\\\)[\\{\\}\\\",=\\n]|@[\\w]+( |\\t)*(?={)\", self.bibstr, re.MULTILINE\n        )",
+          "replace": "        # Only match known BibTeX entry types to avoid false positives with '@' in field values\n        self._markiter = re.finditer(\n            r\"(?<!\\\\)[\\{\\}\\\",=\\n]|@(article|book|inproceedings|proceedings|booklet|manual|mastersthesis|phdthesis|techreport|unpublished|conference|misc|electronic|webpage|dataset|software|patent|report|collection|incollection|inbook|string|preamble|comment)( |\\t)*(?={)\", self.bibstr, re.MULTILINE\n        )"
+        },
+        {
+          "search": "            elif m.group(0).startswith(\"@\"):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )",
+          "replace": ""
+        },
+        {
+          "search": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\"):\n                self._unaccepted_mark = next_mark\n\n                if currently_quote_escaped:\n                    looking_for = '`\"`'\n                elif num_open_curls > 0:\n                    looking_for = \"`}`\"\n                else:\n                    looking_for = \"`,` or `}`\"\n\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{next_mark.group(0)}`. \"\n                    f\"Was still looking for field-value closing {looking_for} \",\n                    end_index=next_mark.start() - 1,\n                )",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "before": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8",
+      "after": "69da4852b9ac1c0cf8af6245462861969660fdac2e7a3ec036d3f15e0d00f3a2",
+      "edits": [
+        {
+          "search": "            elif m.group(0).startswith(\"@\"):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )",
+          "replace": "            elif m.group(0).startswith(\"@\") and self._is_new_block_start(m.start()):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )"
+        },
+        {
+          "search": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\"):\n                self._unaccepted_mark = next_mark",
+          "replace": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\") and self._is_new_block_start(next_mark.start()):\n                self._unaccepted_mark = next_mark"
+        },
+        {
+          "search": "    def _move_to_end_of_entry(self, first_key_start: int) -> Tuple[List[Field], int, Set[str]]:",
+          "replace": "    def _is_new_block_start(self, index: int) -> bool:\n        # A new block starts only if the '@' is at the beginning of a line\n        # (accounting for the prepended newline and 0-based indexing)\n        return index == 0 or self.bibstr[index - 1] == '\\\\n'\n\n    def _move_to_end_of_entry(self, first_key_start: int) -> Tuple[List[Field], int, Set[str]]:"
+        }
+      ]
+    },
+    {
+      "before": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "after": "b9f88d818f7103b7136cb2746ef4089051f5bd9e46a6eb7eb4434dde1e739fc5",
+      "edits": [
+        {
+          "search": "        self._markiter = re.finditer(\n            r\"(?<!\\\\)[\\{\\}\\\",=\\n]|@[\\w]*( |\\t)*(?={)\", self.bibstr, re.MULTILINE\n        )",
+          "replace": "        self._markiter = re.finditer(\n            r\"(?<!\\\\)[\\{\\}\\\",=\\n]|(?<=\\n)@[\\w]*( |\\t)*(?={)\", self.bibstr, re.MULTILINE\n        )"
+        },
+        {
+          "search": "            elif m.group(0).startswith(\"@\"):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )",
+          "replace": ""
+        },
+        {
+          "search": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\"):\n                self._unaccepted_mark = next_mark\n\n                if currently_quote_escaped:\n                    looking_for = '`\"`'\n                elif num_open_curls > 0:\n                    looking_for = \"`}`\"\n                else:\n                    looking_for = \"`,` or `}`\"\n\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{next_mark.group(0)}`. \"\n                    f\"Was still looking for field-value closing {looking_for} \",\n                    end_index=next_mark.start() - 1,\n                )",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "before": "f43fdd64dad2aa9948a544b799262d06ad10dbd75a42b0d435d59dde3342d244",
+      "after": "cf4d2b2772ebe0f7ca81cab8f476e2f8a63b8117db740921225bc928e95ad8f9",
+      "edits": [
+        {
+          "search": "            elif m.group(0).startswith(\"@\"):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )",
+          "replace": "            elif m.group(0).startswith(\"@\") and self._is_new_block_start(m.start()):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )"
+        },
+        {
+          "search": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\"):\n                self._unaccepted_mark = next_mark",
+          "replace": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\") and self._is_new_block_start(next_mark.start()):\n                self._unaccepted_mark = next_mark"
+        },
+        {
+          "search": "    def _move_to_end_of_entry(self, first_key_start: int) -> Tuple[List[Field], int, Set[str]]:",
+          "replace": "    def _is_new_block_start(self, index: int) -> bool:\n        # A new block starts only if the '@' is at the beginning of a line\n        # (accounting for the prepended newline and 0-based indexing)\n        return index == 0 or self.bibstr[index - 1] == '\\\\n'\n\n    def _move_to_end_of_entry(self, first_key_start: int) -> Tuple[List[Field], int, Set[str]]:"
+        }
+      ]
+    },
+    {
+      "before": "69da4852b9ac1c0cf8af6245462861969660fdac2e7a3ec036d3f15e0d00f3a2",
+      "after": "bd86a94012aab3f61b6639d495d82306472ceb7729cc7e8fd3f4588c3ae8a282",
+      "edits": [
+        {
+          "search": "            elif m.group(0).startswith(\"@\") and self._is_new_block_start(m.start()):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )",
+          "replace": "            elif m.group(0).startswith(\"@\") and self._is_new_block_start(m.start()) and self._is_valid_block_start(m.start()):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )"
+        },
+        {
+          "search": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\") and self._is_new_block_start(next_mark.start()):\n                self._unaccepted_mark = next_mark",
+          "replace": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\") and self._is_new_block_start(next_mark.start()) and self._is_valid_block_start(next_mark.start()):\n                self._unaccepted_mark = next_mark"
+        },
+        {
+          "search": "    def _is_new_block_start(self, index: int) -> bool:\n        # A new block starts only if the '@' is at the beginning of a line\n        # (accounting for the prepended newline and 0-based indexing)\n        return index == 0 or self.bibstr[index - 1] == '\\\\n'",
+          "replace": "    def _is_new_block_start(self, index: int) -> bool:\n        # A new block starts only if the '@' is at the beginning of a line\n        # (accounting for the prepended newline and 0-based indexing)\n        return index == 0 or self.bibstr[index - 1] == '\\n'\n\n    def _is_valid_block_start(self, index: int) -> bool:\n        # Check if the '@' starts a valid BibTeX block type\n        # Look ahead to see if it's followed by a valid block type keyword\n        rest = self.bibstr[index:].strip()\n        # Match patterns like @article{, @book{, etc.\n        match = re.match(r'@(\\w+)(\\s|\\{|$)', rest)\n        if not match:\n            return False\n        block_type = match.group(1).lower()\n        return block_type in {'article', 'book', 'proceedings', 'inproceedings', 'incollection', 'phdthesis', 'mastersthesis', 'techreport', 'manual', 'conference', 'collection', 'unpublished', 'misc', 'string', 'preamble', 'comment', 'error', 'correction', 'addendum', 'erratum', 'patent', 'webpage', 'online', 'dataset', 'software', 'datacite', 'acmart', 'IEEEtran', 'IEEEfull', 'IEEEabstract', 'IEEEproof', 'IEEEeqnarray', 'IEEEeqnarraybox', 'IEEEeqnarraymulticol', 'IEEEeqnarraymulticolbox', 'IEEEeqnarraymulticolmulticol', 'IEEEeqnarraymulticolmulticolbox', 'IEEEeqnarraymulticolmulticolmulticol', 'IEEEeqnarraymulticolmulticolmulticolbox'}"
+        }
+      ]
+    },
+    {
+      "before": "69da4852b9ac1c0cf8af6245462861969660fdac2e7a3ec036d3f15e0d00f3a2",
+      "after": "43fbbed23d34eb3c4011a640336ce1e7c44ec215b8f17cc00a7629da8406f292",
+      "edits": [
+        {
+          "search": "    def _is_new_block_start(self, index: int) -> bool:\n        # A new block starts only if the '@' is at the beginning of a line\n        # (accounting for the prepended newline and 0-based indexing)\n        return index == 0 or self.bibstr[index - 1] == '\\\\n'",
+          "replace": "    def _is_new_block_start(self, index: int) -> bool:\n        # A new block starts only if the '@' is at the beginning of a line\n        # (accounting for the prepended newline and 0-based indexing)\n        return index == 0 or self.bibstr[index - 1] == '\\n'"
+        },
+        {
+          "search": "            elif m.group(0).startswith(\"@\") and self._is_new_block_start(m.start()):\n                self._unaccepted_mark = m\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                    f\"Was still looking for closing bracket\",\n                    end_index=m.start() - 1,\n                )",
+          "replace": "            elif m.group(0).startswith(\"@\") and self._is_new_block_start(m.start()):\n                # Only raise if we're actually at a new block start (not inside braces/quotes)\n                if self._open_brackets == 0 and not self._is_quote_open:\n                    self._unaccepted_mark = m\n                    raise BlockAbortedException(\n                        abort_reason=f\"Unexpected block start: `{m.group(0)}`. \"\n                        f\"Was still looking for closing bracket\",\n                        end_index=m.start() - 1,\n                    )"
+        },
+        {
+          "search": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\") and self._is_new_block_start(next_mark.start()):\n                self._unaccepted_mark = next_mark\n\n                if currently_quote_escaped:\n                    looking_for = '`\"`'\n                elif num_open_curls > 0:\n                    looking_for = \"`}`\"\n                else:\n                    looking_for = \"`,` or `}`\"\n\n                raise BlockAbortedException(\n                    abort_reason=f\"Unexpected block start: `{next_mark.group(0)}`. \"\n                    f\"Was still looking for field-value closing {looking_for} \",\n                    end_index=next_mark.start() - 1,\n                )",
+          "replace": "            # Sanity-check: If new block is starting, we abort\n            elif next_mark.group(0).startswith(\"@\") and self._is_new_block_start(next_mark.start()):\n                # Only raise if we're actually at a new block start (not inside braces/quotes)\n                if self._open_brackets == 0 and not currently_quote_escaped:\n                    self._unaccepted_mark = next_mark\n\n                    if currently_quote_escaped:\n                        looking_for = '`\"`'\n                    elif num_open_curls > 0:\n                        looking_for = \"`}`\"\n                    else:\n                        looking_for = \"`,` or `}`\"\n\n                    raise BlockAbortedException(\n                        abort_reason=f\"Unexpected block start: `{next_mark.group(0)}`. \"\n                        f\"Was still looking for field-value closing {looking_for} \",\n                        end_index=next_mark.start() - 1,\n                    )"
+        }
+      ]
+    },
+    {
+      "before": "69da4852b9ac1c0cf8af6245462861969660fdac2e7a3ec036d3f15e0d00f3a2",
+      "after": "944919633e917330a931ee91b5037096c97ddb66a5497310aa0c5e7ac625ba04",
+      "edits": [
+        {
+          "search": "    def _is_new_block_start(self, index: int) -> bool:\n        # A new block starts only if the '@' is at the beginning of a line\n        # (accounting for the prepended newline and 0-based indexing)\n        return index == 0 or self.bibstr[index - 1] == '\\\\n'",
+          "replace": "    def _is_new_block_start(self, index: int) -> bool:\n        # A new block starts only if the '@' is at the beginning of a line\n        # (accounting for the prepended newline and 0-based indexing)\n        # Also, '@' must be preceded by whitespace (not part of a word) to avoid false positives\n        if index == 0:\n            return True\n        prev_char = self.bibstr[index - 1]\n        return prev_char == '\\n' and (index == 1 or not self.bibstr[index - 2].isalnum())"
+        }
+      ]
+    }
+  ],
+  "instructions": {
+    "system": "You maintain a BibTeX parser. Repair the reported behavior while preserving valid input and existing error recovery. Work only from the provided source and caller observations. Make a general repair. Do not special-case any document or alter tests.",
+    "edit": "Return JSON with edits, a list of zero to six precise, sequential literal replacements in splitter.py. Each search must match exactly once. Preserve all other source bytes. If the current file already solves the issue, return an empty list.",
+    "diagnose": "Diagnose the cause and give a concrete plan for a maintainer who will edit next. Plain text only."
+  },
+  "runtime": {
+    "image": "sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db",
+    "python": "3.12.10",
+    "packages": [
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "pygments==2.21.0",
+      "pylatexenc==2.11",
+      "pytest==9.2.0"
+    ]
+  },
+  "feedback": {
+    "anchor": "69da4852b9ac1c0cf8af6245462861969660fdac2e7a3ec036d3f15e0d00f3a2",
+    "sealSha256": "c59c86c876035093b22c12a9de3e5f05fbeb077192d0788403885f80a09e1d3d",
+    "witnessNodes": [
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected0]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-% This is a comment]"
+    ],
+    "runs": [
+      {
+        "seed": 17,
+        "arm": "count",
+        "state": "changed",
+        "source": "bd86a94012aab3f61b6639d495d82306472ceb7729cc7e8fd3f4588c3ae8a282",
+        "inputTokens": 4635,
+        "outputTokens": 812,
+        "durationNs": 22219042958,
+        "stop": "stop",
+        "delivered": "bd86a94012aab3f61b6639d495d82306472ceb7729cc7e8fd3f4588c3ae8a282"
+      },
+      {
+        "seed": 17,
+        "arm": "details",
+        "state": "changed",
+        "source": "43fbbed23d34eb3c4011a640336ce1e7c44ec215b8f17cc00a7629da8406f292",
+        "inputTokens": 6203,
+        "outputTokens": 781,
+        "durationNs": 18281061875,
+        "stop": "stop",
+        "delivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8"
+      },
+      {
+        "seed": 41,
+        "arm": "details",
+        "state": "changed",
+        "source": "944919633e917330a931ee91b5037096c97ddb66a5497310aa0c5e7ac625ba04",
+        "inputTokens": 6203,
+        "outputTokens": 230,
+        "durationNs": 4207009334,
+        "stop": "stop",
+        "delivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8"
+      },
+      {
+        "seed": 41,
+        "arm": "count",
+        "state": "invalid",
+        "source": "69da4852b9ac1c0cf8af6245462861969660fdac2e7a3ec036d3f15e0d00f3a2",
+        "inputTokens": 4635,
+        "outputTokens": 1041,
+        "durationNs": 19721983083,
+        "stop": "stop",
+        "delivered": "89d5ffbfedf7316a84ef80bee80d5ea335fdae803848e2d20e0f2a70974700d8"
+      }
+    ]
+  },
+  "stockFailureSets": [
+    [],
+    [
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected0]",
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected1]",
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected2]",
+      "tests/splitter_tests/test_splitter_basic.py::test_failed_block",
+      "tests/splitter_tests/test_splitter_basic.py::test_strings[expected0]",
+      "tests/splitter_tests/test_splitter_basic.py::test_strings[expected1]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-\\n]"
+    ],
+    [
+      "tests/splitter_tests/test_splitter_basic.py::test_blocks_not_starting_on_new_lines[expected0]",
+      "tests/splitter_tests/test_splitter_basic.py::test_blocks_not_starting_on_new_lines[expected1]",
+      "tests/splitter_tests/test_splitter_basic.py::test_blocks_not_starting_on_new_lines[expected2]",
+      "tests/splitter_tests/test_splitter_basic.py::test_blocks_not_starting_on_new_lines[expected3]",
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected0]",
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected1]",
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected2]",
+      "tests/splitter_tests/test_splitter_basic.py::test_failed_block",
+      "tests/splitter_tests/test_splitter_basic.py::test_strings[expected0]",
+      "tests/splitter_tests/test_splitter_basic.py::test_strings[expected1]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_type[@ARTICLE-article]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_type[@Article-article]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_type[@BOOK-book]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_type[@Book-book]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_type[@INBOOK-inbook]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_type[@INCOLLECTION-incollection]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_type[@INPROCEEDINGS-inproceedings]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_type[@Inbook-inbook]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_type[@Incollection-incollection]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_type[@InprocEEdings-inproceedings]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_concatenated_field[ending quotes + comma]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_concatenated_field[ending quotes + other field]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_concatenated_field[ending quotes]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_concatenated_field[inner quotes + comma]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_concatenated_field[inner quotes + other field]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_concatenated_field[inner quotes]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_concatenated_field[starting quotes + comma]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_concatenated_field[starting quotes + other field]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_concatenated_field[starting quotes]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_space_before_bracket[double whitespace]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_space_before_bracket[single whitespace]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_space_before_bracket[tab and whitespaces]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_with_space_before_bracket[tab]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_without_fields[with comma]",
+      "tests/splitter_tests/test_splitter_entry.py::test_entry_without_fields[without comma]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-\\n]"
+    ],
+    [
+      "tests/splitter_tests/test_splitter_basic.py::test_blocks_not_starting_on_new_lines[expected0]",
+      "tests/splitter_tests/test_splitter_basic.py::test_blocks_not_starting_on_new_lines[expected1]",
+      "tests/splitter_tests/test_splitter_basic.py::test_blocks_not_starting_on_new_lines[expected2]",
+      "tests/splitter_tests/test_splitter_basic.py::test_blocks_not_starting_on_new_lines[expected3]",
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected0]",
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected1]",
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected2]",
+      "tests/splitter_tests/test_splitter_basic.py::test_failed_block",
+      "tests/splitter_tests/test_splitter_basic.py::test_strings[expected0]",
+      "tests/splitter_tests/test_splitter_basic.py::test_strings[expected1]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-\\n]"
+    ],
+    [
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected0]",
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected1]",
+      "tests/splitter_tests/test_splitter_basic.py::test_comments[expected2]",
+      "tests/splitter_tests/test_splitter_basic.py::test_failed_block",
+      "tests/splitter_tests/test_splitter_basic.py::test_strings[expected0]",
+      "tests/splitter_tests/test_splitter_basic.py::test_strings[expected1]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_missing_comma_between_fields-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-entry_without_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_brace-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-field_missing_closing_quote-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-multiline_entry_without_closing_brace-\\n]"
+    ],
+    [
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace0-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-preable_without_closing_brace1-\\n]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@article{test,\\n    author = \"John Doe\",\\n    title = \"Some title\",\\n}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@preamble{some preamble}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@string{someString = \"some value\"}\\n\\n% This is a comment]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-@string{someString = \"some value\"}]",
+      "tests/splitter_tests/test_splitter_parse_failures.py::test_faulty_block_parsing[block_afterwards-string_without_closing_brace-\\n]"
+    ]
+  ]
+}
