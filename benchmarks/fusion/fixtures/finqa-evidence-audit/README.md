@@ -49,3 +49,30 @@ python3 -m unittest -v
 ```
 
 The same commands accept block 2 and its observation filenames. To collect new answers in a fresh data directory, use `python3 experiment.py prepare DIR`, then `run DIR --block 1` and `order DIR --block 1` with the exact Ollama digests in the source. Each prepared block contains 24 issuers. An unfinished request leaves a pending marker. Resolve the disposition of that request before resuming. No hosted endpoint is needed.
+
+## Selecting source cells before answering
+
+Can another model help by locating source evidence without proposing an answer? Two panels contain 24 human-written FinQA questions each, with one question per issuer and disjoint issuers across panels. All 48 question IDs differ from the earlier audit and the paired filing lookup study. Forty-six issuers appeared in those studies under different question IDs. The first panel was frozen before collection. Its results were known when the second panel was frozen. Both use the same prompts, model digests, source eligibility, 8,192-token context, temperature 0, seed 41 and 240-token output limit. The 30B and 80B workers are both Qwen-family quantizations.
+
+The 30B selector names up to eight paragraph or table cell IDs. A resolver copies each chosen cell with its original row label and column header. The 80B model answers from those spans. A malformed, unknown, duplicate or truncated selection sends the full addressed filing to the final model. The selector still counts as one call. A matched two-call control uses the 80B for both roles. A one-call BM25 control ranks the same spans using the question, selects up to eight positive matches and calls the 80B. Both sizes also answer directly from each of the two complete source representations.
+
+Replay all seven policies offline with the original development snapshot. The compact observations preserve evaluated arithmetic expressions, accepted selector IDs, stop reasons, per-leg token counts and exact request hashes. The replay reconstructs each model input. A rejected selection is recorded as null, so the replay can check the full-context fallback request but cannot recover its original rejected text. It counts shared completions once for collection and once per leg for each policy that uses one. Ground-truth evidence is used only for scoring. FinQA annotates source rows and paragraphs; a selected row label alone can touch an annotated location. The replay counts rows touched through column zero alone separately. [FinQA snapshot](https://github.com/czyssrs/FinQA/blob/0f16e2867befa6840783e58be38c9efb9229d742/dataset/dev.json) · [Evidence-centric multi-table QA](https://arxiv.org/abs/2611.22310)
+
+```sh
+python3 handoff.py /path/to/dev.json
+python3 -m unittest -v test_handoff
+```
+
+| Answer path | Discovery / 24 | Confirmation / 24 | Total / 48 |
+| --- | ---: | ---: | ---: |
+| 30B direct, raw filing | 13 | 17 | 30 |
+| 30B direct, addressed filing | 6 | 7 | 13 |
+| 80B direct, raw filing | 14 | 17 | 31 |
+| 80B direct, addressed filing | 14 | 16 | 30 |
+| BM25 selects, 80B answers | 12 | 14 | 26 |
+| 80B selects, 80B answers | 14 | 17 | 31 |
+| 30B selects, 80B answers | **15** | **19** | **34** |
+
+The heterogeneous handoff rescued four answers and spoiled one versus direct 80B (two-sided exact paired sign test, p = 0.375). On confirmation it rescued two and spoiled none. Across 48 questions, it reduced 80B input from 52,808 to 15,700 tokens and 80B output from 4,578 to 3,699. The 30B selector consumed another 60,639 input and 929 output tokens. The path used 96 calls against 48 for direct 80B. These counts allow model-specific pricing; the experiment does not measure hosted dollar cost or interactive latency.
+
+The 30B selector fell back to full evidence four times. It touched every annotated source location on 39/48 questions, including the four fallbacks; eight of those 39 answers were wrong. BM25 touched every location on 36/48 and was wrong on 14 of those. Eight annotated rows across the lexical runs were touched through column zero alone. The observed gain is specific to source-grounded filing calculations with these two same-family models. The public development set and five discordant cases against direct 80B leave broader transfer unresolved.
