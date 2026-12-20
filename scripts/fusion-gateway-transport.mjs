@@ -63,7 +63,8 @@ export function createGatewayTransport({ baseUrl, apiKey, fetcher = fetch,
       || body.reasoning_effort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(body.reasoning_effort)
       || body.response_format !== undefined && (!object(body.response_format)
         || !['text', 'json_object', 'json_schema'].includes(body.response_format.type))) throw new Error('invalid_gateway_request');
-    if (body.model.startsWith('openai/') && body.response_format?.type === 'json_object'
+    if (body.response_format?.type === 'json_object'
+      && (body.model.startsWith('openai/') || body.model.startsWith('deepseek/'))
       && !body.messages.some(message => /json/i.test(message.content))) {
       throw new Error('gateway_json_object_instruction_missing');
     }

@@ -21,6 +21,15 @@ test('OpenAI JSON-object requests need a JSON mention in message content before 
   assert.doesNotThrow(() => transport.prepare({...body, response_format: {type: 'json_schema'}}));
 });
 
+test('checks DeepSeek JSON object instructions before creating a priced request', () => {
+  const transport = client();
+  const body = { ...request(), model: 'deepseek/deepseek-v4-pro', response_format: { type: 'json_object' } };
+  assert.throws(() => transport.prepare(body), /gateway_json_object_instruction_missing/);
+  const messages = [{ role: 'system', content: 'Return a JSON object containing the calculated total.' }];
+  assert.doesNotThrow(() => transport.prepare({ ...body, messages }));
+  assert.doesNotThrow(() => transport.prepare({ ...body, response_format: { type: 'text' } }));
+});
+
 test('prepares immutable snapshots without dispatch; sends ordinary gateway chat once', async () => {
   const calls = [];
   const transport = client({ fetcher: async (...args) => { calls.push(args); return response(undefined, {
