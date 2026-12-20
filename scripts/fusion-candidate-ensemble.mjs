@@ -7,15 +7,17 @@ function checkCompleteSource(value) {
 
 // Candidate source stays in memory; every phase charges the same trial ledger.
 export async function runCandidateEnsemble(task, image, trialId, config, invoke, engine, runAgent,
-  { completeCandidateSource = false } = {}) {
+  { completeCandidateSource = false, firstWorker = 'strong' } = {}) {
   checkCompleteSource(completeCandidateSource);
+  if (!['strong', 'claude'].includes(firstWorker)) throw new Error('invalid_candidate_worker');
+  const workers = [firstWorker, 'claude'];
   const started = performance.now();
   const signal = AbortSignal.timeout(config.deadlineMs);
   const workerTurns = Math.floor(config.maxTurns / 3);
   if (workerTurns < 1) throw new Error('ensemble_requires_three_turns');
   const remaining = () => Math.max(1, config.deadlineMs - Math.ceil(performance.now() - started));
   const results = [];
-  for (const strategy of ['strong', 'claude']) {
+  for (const strategy of workers) {
     if (signal.aborted) throw new Error('ensemble_deadline');
     results.push(await runAgent(task, image, strategy, trialId,
       { ...config, maxTurns: workerTurns, deadlineMs: remaining() }, invoke, engine, { signal }));
@@ -32,7 +34,7 @@ export async function runCandidateEnsemble(task, image, trialId, config, invoke,
     adviserFailures: final.adviserFailures + results.reduce((sum, result) => sum + result.adviserFailures, 0),
     toolMs: final.toolMs + results.reduce((sum, result) => sum + result.toolMs, 0),
     agentMs: Math.round(performance.now() - started),
-    candidates: results.map((result, index) => ({ strategy: ['strong', 'claude'][index],
+    candidates: results.map((result, index) => ({ strategy: workers[index],
       outcome: result.outcome, turns: result.turns, patchDigest: result.patchDigest, publicPassed: result.publicPassed })) };
 }
 

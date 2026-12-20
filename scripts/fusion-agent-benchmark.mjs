@@ -6,8 +6,12 @@ import { nativePins, nativeRequest, nativeResult, attachNativeRequestId, nativeR
 import { priceBound, models } from './fusion-benchmark-accounting.mjs';
 import { runCandidateEnsemble, compareCandidates, candidateHandoff } from './fusion-candidate-ensemble.mjs';
 
-const ensembleStrategies = ['candidate-ensemble', 'candidate-ensemble-source'];
-const strategies = ['cheap', 'strong', 'panel', 'cascade', 'claude', 'planned', 'critique', 'handoff', ...ensembleStrategies];
+const ensembles = new Map([
+  ['candidate-ensemble', { firstWorker: 'strong', completeCandidateSource: false }],
+  ['candidate-ensemble-source', { firstWorker: 'strong', completeCandidateSource: true }],
+  ['candidate-ensemble-claude-source', { firstWorker: 'claude', completeCandidateSource: true }],
+]);
+const strategies = ['cheap', 'strong', 'panel', 'cascade', 'claude', 'planned', 'critique', 'handoff', ...ensembles.keys()];
 const actionSchema = { type: 'object', additionalProperties: false, required: ['action', 'paths', 'edits', 'query', 'memory'], properties: {
   memory: { type: 'string' },
   action: { type: 'string', enum: ['read', 'search', 'edit', 'test', 'probe', 'candidate', 'compare', 'finish'] }, paths: { type: 'array', items: { type: 'string' } }, query: { type: 'string' },
@@ -43,7 +47,7 @@ export function validateExperiment(config, taskCount) {
     if (!Number.isSafeInteger(config[field]) || config[field] < min || config[field] > max) throw new Error(`invalid_${field}`);
   }
   if (config.strategies.includes('handoff') && config.maxTurns < 2) throw new Error('handoff_requires_two_turns');
-  if (config.strategies.some(strategy => ensembleStrategies.includes(strategy)) && config.maxTurns < 3) throw new Error('ensemble_requires_three_turns');
+  if (config.strategies.some(strategy => ensembles.has(strategy)) && config.maxTurns < 3) throw new Error('ensemble_requires_three_turns');
   const bound = taskCount * config.trials * config.strategies.length * config.trialBudgetMicros + config.priorCostMicros;
   if (!Number.isSafeInteger(bound) || bound > config.campaignBudgetMicros) throw new Error('campaign_budget_exceeded');
   return bound;
@@ -55,8 +59,8 @@ export function experimentModels(selected) {
     cheap: [models.cheap], strong: [models.strong], claude: [models.critic],
     panel: [models.cheap, models.strong, models.critic], cascade: [models.cheap, models.strong],
     planned: [models.cheap, models.critic], critique: [models.strong, models.critic],
-    handoff: [models.strong, models.critic], 'candidate-ensemble': [models.strong, models.critic],
-    'candidate-ensemble-source': [models.strong, models.critic],
+    handoff: [models.strong, models.critic],
+    ...Object.fromEntries(Array.from(ensembles, ([name, { firstWorker }]) => [name, [executorModel(firstWorker, 0), models.critic]])),
   };
   if (!Array.isArray(selected) || !selected.length || selected.some(strategy => !Object.hasOwn(byStrategy, strategy))) {
     throw new Error('invalid_strategies');
@@ -625,9 +629,9 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
         const trialId = `${task.id}:${trial}:${strategy}`, started = performance.now();
         let result, graded;
         try {
-          result = ensembleStrategies.includes(strategy)
+          result = ensembles.has(strategy)
             ? await runCandidateEnsemble(task, receipt.image, trialId, config, invoke, engine, runAgent,
-              { completeCandidateSource: strategy === 'candidate-ensemble-source' })
+              ensembles.get(strategy))
             : await runAgent(task, receipt.image, strategy, trialId, config, invoke, engine);
           graded = await verify(task, receipt.image, result.files, repo);
         } catch (error) {
