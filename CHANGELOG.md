@@ -4,6 +4,8 @@
 
 - Let Fusion benchmark operators test a generated query on a known example before asking a second model to repair it.
 
+- Build translation requests with matching product glossary entries and check the returned text for approved terms.
+
 - Add a translation benchmark that limits which models can supply an answer and skips witness calls when they cannot affect the choice.
 
 - Add a fresh-page replication of the Fusion table evidence benchmark with corroborated labels and balanced reader order.

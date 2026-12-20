@@ -49,3 +49,5 @@ python3 build.py /path/to/wmt26-general-mt /path/to/wmt26-grand.parquet /path/to
 ```
 
 The builder verifies source sizes and Git blob identities plus the Parquet SHA-256. It runs the shipped JavaScript callback on original submissions, checks both fixed workers with an independent parser and rejoins exact same-screen field grades. The archived study used column ranges at the immutable Parquet revision. The [study protocol](protocol.md) records the staged hypotheses and exclusions.
+
+[Translate product strings with a glossary](../../../../docs/fusion-product-terminology.md) measures whether the translated value uses the product’s approved term.
