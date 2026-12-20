@@ -3,7 +3,8 @@ import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 
-from query_repair import QWEN, answer_key, calculate, feedback, matches, request, select
+from databench_review import choices, summarize
+from query_repair import LLAMA, QWEN, answer_key, calculate, context_from_tables, feedback, matches, request, select
 
 
 class ExampleQueryTests(unittest.TestCase):
@@ -64,6 +65,32 @@ class ExampleQueryTests(unittest.TestCase):
         self.assertTrue(matches({"status":"ok", "value":0}, "boolean", "no"))
         self.assertFalse(matches({"status":"error", "error":"no result"}, "category", "None"))
         self.assertTrue(matches({"status":"ok", "value":None}, "number", "None"))
+
+    def test_user_context_uses_snapshot_sizes_and_example_preview(self):
+        c = context_from_tables({k: self.case[k] for k in ("question", "type", "example")}, self.paths)
+        self.assertEqual(c, self.case)
+        first = calculate(c, self.paths, "SELECT count(*) FROM records")
+        q = request(c, QWEN, feedback(first))
+        other = request(c, LLAMA, feedback(first))
+        self.assertEqual({**q, "model": LLAMA}, other)
+        self.assertNotIn("full_result", str(other["messages"]))
+
+    def test_conditional_replay_keeps_bad_repairs_out_and_charges_actual_stages(self):
+        def stage(sample, full):
+            return {"sample": sample, "full": full, "input": 20, "output": 5, "native_ns": 100}
+        row = {"example": "known", "target": "held", "stages": {
+            "primary": stage("wrong", "wrong"), "large": stage("known", "held"),
+            "self_repair": stage("wrong", "held"), "peer_repair": stage("known", "held")}}
+        decisions = choices(row)
+        self.assertEqual(decisions["self_repair"][0], "wrong")
+        self.assertEqual(decisions["peer_repair"][0], "held")
+        report = summarize([row])
+        self.assertEqual(report["peer_rescues_harms"]["self_repair"], [1, 0])
+        self.assertEqual(report["policies"]["independent"]["calls"], 2)
+        row["stages"] = {"primary": stage("known", "wrong"), "large": stage("known", "held")}
+        report = summarize([row])
+        self.assertEqual(report["passed_but_wrong"], 1)
+        self.assertEqual(report["policies"]["peer_repair"]["calls"], 1)
 
     def test_scalar_and_list_shapes(self):
         scalar = calculate(self.case, self.paths, "SELECT points FROM records")
