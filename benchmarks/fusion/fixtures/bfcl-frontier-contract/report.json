@@ -1,0 +1,114 @@
+{
+  "n": 305,
+  "singles": {
+    "gpt": {
+      "correct": 230,
+      "wrong_but_admissible": 62,
+      "calls": 305,
+      "input_tokens": 245526,
+      "output_tokens": 12692,
+      "summed_seconds": 343.636,
+      "nonpositive_latency": 0
+    },
+    "opus": {
+      "correct": 242,
+      "wrong_but_admissible": 34,
+      "calls": 305,
+      "input_tokens": 502611,
+      "output_tokens": 28924,
+      "summed_seconds": 954.899,
+      "nonpositive_latency": 0
+    },
+    "gpt_prompt": {
+      "correct": 235,
+      "wrong_but_admissible": 48,
+      "calls": 305,
+      "input_tokens": 454614,
+      "output_tokens": 8439,
+      "summed_seconds": 966.172,
+      "nonpositive_latency": 0
+    },
+    "opus_prompt": {
+      "correct": 244,
+      "wrong_but_admissible": 42,
+      "calls": 305,
+      "input_tokens": 558445,
+      "output_tokens": 9960,
+      "summed_seconds": 886.857,
+      "nonpositive_latency": 0
+    }
+  },
+  "policies": {
+    "gpt_to_opus": {
+      "correct": 235,
+      "rescues": 5,
+      "harms": 0,
+      "switches": 7,
+      "calls": 318,
+      "input_tokens": 271139,
+      "output_tokens": 14293,
+      "summed_seconds": 390.824,
+      "nonpositive_latency": 0
+    },
+    "gpt_to_prompt": {
+      "correct": 235,
+      "rescues": 5,
+      "harms": 0,
+      "switches": 7,
+      "calls": 318,
+      "input_tokens": 269451,
+      "output_tokens": 13039,
+      "summed_seconds": 364.318,
+      "nonpositive_latency": 0
+    },
+    "opus_to_gpt": {
+      "correct": 254,
+      "rescues": 12,
+      "harms": 0,
+      "switches": 23,
+      "calls": 334,
+      "input_tokens": 530752,
+      "output_tokens": 30618,
+      "summed_seconds": 996.375,
+      "nonpositive_latency": 0
+    },
+    "opus_to_prompt": {
+      "correct": 251,
+      "rescues": 9,
+      "harms": 0,
+      "switches": 15,
+      "calls": 334,
+      "input_tokens": 568336,
+      "output_tokens": 30785,
+      "summed_seconds": 1047.263,
+      "nonpositive_latency": 0
+    }
+  },
+  "native_oracle": 260,
+  "eligible_before_family_exclusion": 305,
+  "unique_questions": 305,
+  "tool_name_sets": 47,
+  "opus_to_gpt_vs": {
+    "opus": {
+      "wins": 12,
+      "losses": 0,
+      "families_up": 9,
+      "families_down": 0,
+      "max_family_delta": 3
+    },
+    "opus_to_prompt": {
+      "wins": 7,
+      "losses": 4,
+      "families_up": 5,
+      "families_down": 3,
+      "max_family_delta": 3
+    },
+    "opus_prompt": {
+      "wins": 16,
+      "losses": 6,
+      "families_up": 11,
+      "families_down": 4,
+      "max_family_delta": 3
+    }
+  }
+}
