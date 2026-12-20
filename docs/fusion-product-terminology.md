@@ -22,6 +22,17 @@ Send `request.json` to your chat completions endpoint. Save the assistant's text
 
 Matching uses literal phrases with Unicode letter, mark, number and connector boundaries. It ignores case and repeated whitespace and normalizes Unicode to NFC. Both commands use the same source matching rule. The check measures the presence of approved terminology. Inflected forms, semantic correctness, markup preservation, and segmentation for scripts without word delimiters need their own evaluation.
 
+## Choose between two translations with exact wording requirements
+
+An entry can specify either a single `target` or a nonempty `targets` array of approved alternatives. Matching any alternative satisfies that source term. The check lists the first target as the label for each missing source entry. Use this when the wording itself is part of the product requirement.
+
+```sh
+node scripts/fusion-terminology.mjs select input.json first.txt
+node scripts/fusion-terminology.mjs select input.json first.txt peer.txt
+```
+
+With only the first translation, `requestPeer` indicates whether any applicable term is missing. With both, `selected` is `peer` only if it covers additional terms and keeps every term the first translation covered. Otherwise it is `first`. The caller controls dispatch. On real Basque technical documents, this policy increased literal term coverage while decreasing reference quality and inflected-form coverage. Keep the check advisory when wording may need inflection. [GPT and Claude handoff benchmark](../benchmarks/fusion/fixtures/wmt26-terminology-handoff/README.md)
+
 ## Local 70B smoke
 
 We froze two Firefox English→French UI strings that use the same product term. The only change between paired requests was a glossary entry from a separate menu-label file. For each string, a dense Llama 3.3 70B Instruct Q4_K_M generated a direct and a glossary-guided translation, alternating which arm went first. Temperature was zero, seed 1701, context 2,048 and the output limit 120 tokens. We sealed all four generations before reading the official French reference strings. All four request digests reproduced through the CLI. [Pinned English input strings](https://github.com/mozilla-l10n/firefox-l10n-source/blob/3a1edb37dd0238ea2805d12f858f2d49479530da/browser/browser/browser.ftl) · [French glossary entry](https://github.com/mozilla-l10n/firefox-l10n/blob/165ad3772786a8b311e09766e8dca6149edd9b74/fr/browser/browser/menubar.ftl) · [French reference strings](https://github.com/mozilla-l10n/firefox-l10n/blob/165ad3772786a8b311e09766e8dca6149edd9b74/fr/browser/browser/browser.ftl)
