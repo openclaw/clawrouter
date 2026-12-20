@@ -1,0 +1,24 @@
+{"arm":"order_large","duration_ns":2750097291,"expression":"(126.23 - 110.59) / 126.23","id":"L/2015/page_59.pdf-4","input":695,"output":91,"reason":"stop"}
+{"arm":"order_large","duration_ns":3603494459,"expression":"(116 + 95 + 110 + 75 + 109) / 5","id":"AAP/2012/page_12.pdf-3","input":1057,"output":113,"reason":"stop"}
+{"arm":"order_large","duration_ns":3907745625,"expression":"(1891 - 2383) / 2383","id":"MAS/2012/page_70.pdf-1","input":1387,"output":109,"reason":"stop"}
+{"arm":"order_large","duration_ns":2933208959,"expression":"(4.2 - 2.9) / 2.9","id":"FBHS/2017/page_43.pdf-1","input":914,"output":89,"reason":"stop"}
+{"arm":"order_large","duration_ns":3312517625,"expression":"275.1 / 521.3","id":"AOS/2004/page_11.pdf-1","input":1554,"output":76,"reason":"stop"}
+{"arm":"order_large","duration_ns":3745831083,"expression":"(503 + 974) / 2","id":"DISH/2013/page_138.pdf-3","input":1011,"output":114,"reason":"stop"}
+{"arm":"order_large","duration_ns":2732713709,"expression":"59 - 60","id":"MRO/2009/page_139.pdf-4","input":1267,"output":60,"reason":"stop"}
+{"arm":"order_large","duration_ns":5026624958,"expression":"(384.3 / (384.3 + 90.8))","id":"ZBH/2003/page_58.pdf-3","input":1565,"output":159,"reason":"stop"}
+{"arm":"order_large","duration_ns":3195813167,"expression":"(2996337 / 3450152) * 100","id":"ETFC/2007/page_126.pdf-3","input":777,"output":95,"reason":"stop"}
+{"arm":"order_large","duration_ns":5813556167,"id":"CDNS/2006/page_30.pdf-3","input":784,"output":240,"reason":"length"}
+{"arm":"order_large","duration_ns":3185364000,"expression":"(-9402 + -6826 + -4190) / 3","id":"PM/2015/page_127.pdf-3","input":1091,"output":95,"reason":"stop"}
+{"arm":"order_large","duration_ns":3426890875,"expression":"(891 - 1271) / 1271","id":"AES/2015/page_117.pdf-1","input":1581,"output":71,"reason":"stop"}
+{"arm":"order_large","duration_ns":4336708833,"expression":"513782 / 310919","id":"STZ/2006/page_68.pdf-1","input":1667,"output":90,"reason":"stop"}
+{"arm":"order_large","duration_ns":3874349250,"expression":"40.2 / 69.8","id":"MS/2017/page_74.pdf-1","input":1575,"output":101,"reason":"stop"}
+{"arm":"order_large","duration_ns":3138538416,"id":"SYY/2019/page_9.pdf-1","input":1161,"output":90,"reason":"stop"}
+{"arm":"order_large","duration_ns":2442010250,"expression":"339235 - 338240","id":"CME/2017/page_97.pdf-5","input":1047,"output":56,"reason":"stop"}
+{"arm":"order_large","duration_ns":5874043209,"id":"TSCO/2018/page_34.pdf-1","input":640,"output":240,"reason":"length"}
+{"arm":"order_large","duration_ns":3173897166,"expression":"125 / 22203","id":"VRTX/2003/page_71.pdf-2","input":1039,"output":91,"reason":"stop"}
+{"arm":"order_large","duration_ns":2838319250,"expression":"246 - 183","id":"DISCA/2012/page_39.pdf-1","input":1100,"output":67,"reason":"stop"}
+{"arm":"order_large","duration_ns":2599960084,"expression":"142.1 / 182.2","id":"EW/2017/page_82.pdf-1","input":990,"output":65,"reason":"stop"}
+{"arm":"order_large","duration_ns":3075959917,"expression":"77 / (392 + 77)","id":"C/2010/page_223.pdf-2","input":844,"output":97,"reason":"stop"}
+{"arm":"order_large","duration_ns":3463912042,"expression":"(1734 + 2040 + 1923) / 3","id":"IP/2005/page_19.pdf-3","input":1409,"output":86,"reason":"stop"}
+{"arm":"order_large","duration_ns":2478330208,"expression":"47","id":"PNC/2011/page_78.pdf-4","input":1293,"output":43,"reason":"stop"}
+{"arm":"order_large","duration_ns":2494073458,"expression":"26 / 83","id":"KHC/2016/page_23.pdf-3","input":1015,"output":62,"reason":"stop"}
