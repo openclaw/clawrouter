@@ -125,3 +125,40 @@ test("a partial older tool reply always has room for its label and some payload"
     assert.deepEqual(result, expected);
   }
 });
+
+test("parallel tool replies share the remaining adviser budget in either arrival order", () => {
+  const request = { role: "user", content: "Compare the two reports." };
+  const caller = { role: "assistant", content: null, tool_calls: [{ id: "a" }, { id: "b" }, { id: "c" }] };
+  const result = (id, content) => ({ role: "tool", tool_call_id: id, content });
+  const replies = [result("a", "left:" + "a".repeat(1200) + ":left"),
+    result("b", "short"), result("c", "right:" + "b".repeat(1600) + ":right")];
+  const label = "[Tool result]\n";
+  for (const order of [replies, replies.toReversed()]) {
+    const history = [request, caller, ...order];
+    const chosen = boundedAdviserHistory(history, 1000);
+    assert.deepEqual(chosen[0], request);
+    assert.equal(chosen.length, 4);
+    assert.equal(chosen.reduce((sum, m) => sum + m.content.length, 0), 1000);
+    for (const [index, reply] of order.entries()) {
+      const projected = chosen[index + 1];
+      assert.equal(projected.role, "user");
+      assert.equal(projected.content, label + boundedFusionText(reply.content, projected.content.length - label.length));
+      assert.ok(projected.content.length >= Math.min(450, reply.content.length + label.length));
+    }
+    assert.deepEqual(boundedAdviserHistory(history, 10_000), [
+      request, ...order.map(r => ({ role: "user", content: label + r.content })),
+    ]);
+  }
+});
+
+test("unmatched, duplicate and unrelated tool results retain ordinary recency selection", () => {
+  const request = { role: "user", content: "Current task" };
+  const earlier = { role: "tool", tool_call_id: "a", content: "older".repeat(500) };
+  const latest = { role: "tool", tool_call_id: "b", content: "recent".repeat(500) };
+  const expected = boundedAdviserHistory([request, earlier, latest], 1000);
+  for (const [ids, last] of [[["a", "unrelated"], latest], [["a", "a"], latest],
+    [["a", "b"], { ...latest, tool_call_id: "a" }], [["a", "b"], { ...latest, tool_call_id: "" }]]) {
+    const caller = { role: "assistant", content: null, tool_calls: ids.map(id => ({ id })) };
+    assert.deepEqual(boundedAdviserHistory([request, caller, earlier, last], 1000), expected);
+  }
+});

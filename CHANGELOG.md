@@ -1,5 +1,7 @@
 # Changelog
 
+- Keep evidence from parallel tool replies visible to Fusion advisers when one reply would otherwise use the entire context budget.
+
 - Let Fusion benchmark agents compare candidate repairs with the workload’s supplied reproducer and record each result.
 
 - Catch missing JSON instructions in OpenAI Fusion benchmark calls before reserving their cost.

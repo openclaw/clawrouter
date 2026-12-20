@@ -202,7 +202,10 @@ Direct public, native, and manifest routes retain their protocol passthrough.
   original tools and multimodal request.
   On a tool or function continuation, advisers reserve up to half of the text
   budget for the latest user request. Newer tool evidence uses the remaining
-  space. This keeps a long tool reply from displacing the request it serves.
+  space. When two or more trailing tool results match calls in the same
+  assistant message, short results keep their text and longer results share
+  the available space. If the budget cannot fit a label and a character for
+  each result, ordinary newest-first selection applies.
 - Requests without nonblank text bypass advisers and go directly to the
   synthesizer with the original messages. The configured strategy stays the
   same; diagnostics report zero advisers and zero adviser failures.

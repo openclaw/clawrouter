@@ -55,6 +55,35 @@ test("single Fusion dispatches only the final model with one-call accounting", a
   assert.equal(f.events[0].compound_request_stage, "fusion_synthesizer");
 });
 
+test("Fusion gives the adviser both parallel results and delivers the original tools to the synthesizer", async t => {
+  const f = await fixture("openai/gpt-4.1-mini", ["local/fixture"]);
+  const messages = [
+    { role: "user", content: "Compare both reports." },
+    { role: "assistant", content: null, tool_calls: ["east", "west"].map(id => ({
+      id, type: "function", function: { name: "read_report", arguments: JSON.stringify({ id }) },
+    })) },
+    ...["west", "east"].map(id => ({ role: "tool", tool_call_id: id, content: id + "x".repeat(24_000) + id })),
+  ];
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    sent.push(JSON.parse(init.body));
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: "comparison" } }],
+      usage: { prompt_tokens: 5, completion_tokens: 2, total_tokens: 7 } });
+  });
+  const response = await f.call({ messages });
+  assert.equal(response.status, 200);
+  await response.text();
+  await f.drain();
+  assert.equal(sent.length, 2);
+  const [, task, west, east] = sent[0].messages;
+  assert.deepEqual(task, messages[0]);
+  assert.match(west.content, /^\[Tool result\]\nwest.*west$/s);
+  assert.match(east.content, /^\[Tool result\]\neast.*east$/s);
+  assert.ok(task.content.length + west.content.length + east.content.length <= 24_000);
+  assert.deepEqual(sent[1].messages.slice(-messages.length), messages);
+  assert.equal(f.events.length, 2);
+});
+
 test("Fusion skips text advisers when the conversation has no nonblank text", async (t) => {
   const f = await fixture("openai/gpt-4.1-mini", ["local/fixture"]);
   const sent = [];
