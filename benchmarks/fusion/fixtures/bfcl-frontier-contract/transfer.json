@@ -1,0 +1,114 @@
+{
+  "n": 43,
+  "singles": {
+    "gpt": {
+      "correct": 20,
+      "wrong_but_admissible": 20,
+      "calls": 43,
+      "input_tokens": 38692,
+      "output_tokens": 2488,
+      "summed_seconds": 64.744,
+      "nonpositive_latency": 0
+    },
+    "opus": {
+      "correct": 24,
+      "wrong_but_admissible": 14,
+      "calls": 43,
+      "input_tokens": 79470,
+      "output_tokens": 5756,
+      "summed_seconds": 148.716,
+      "nonpositive_latency": 0
+    },
+    "gpt_prompt": {
+      "correct": 22,
+      "wrong_but_admissible": 14,
+      "calls": 43,
+      "input_tokens": 72632,
+      "output_tokens": 1756,
+      "summed_seconds": 205.857,
+      "nonpositive_latency": 0
+    },
+    "opus_prompt": {
+      "correct": 25,
+      "wrong_but_admissible": 14,
+      "calls": 43,
+      "input_tokens": 88457,
+      "output_tokens": 2006,
+      "summed_seconds": 120.536,
+      "nonpositive_latency": 0
+    }
+  },
+  "policies": {
+    "gpt_to_opus": {
+      "correct": 20,
+      "rescues": 0,
+      "harms": 0,
+      "switches": 0,
+      "calls": 46,
+      "input_tokens": 44891,
+      "output_tokens": 2739,
+      "summed_seconds": 74.526,
+      "nonpositive_latency": 0
+    },
+    "gpt_to_prompt": {
+      "correct": 20,
+      "rescues": 0,
+      "harms": 0,
+      "switches": 0,
+      "calls": 46,
+      "input_tokens": 44477,
+      "output_tokens": 2503,
+      "summed_seconds": 79.746,
+      "nonpositive_latency": 0
+    },
+    "opus_to_gpt": {
+      "correct": 24,
+      "rescues": 0,
+      "harms": 0,
+      "switches": 2,
+      "calls": 48,
+      "input_tokens": 83447,
+      "output_tokens": 6184,
+      "summed_seconds": 156.542,
+      "nonpositive_latency": 0
+    },
+    "opus_to_prompt": {
+      "correct": 24,
+      "rescues": 0,
+      "harms": 0,
+      "switches": 1,
+      "calls": 48,
+      "input_tokens": 89795,
+      "output_tokens": 6062,
+      "summed_seconds": 164.63,
+      "nonpositive_latency": 0
+    }
+  },
+  "native_oracle": 24,
+  "eligible_before_family_exclusion": 50,
+  "unique_questions": 43,
+  "tool_name_sets": 13,
+  "opus_to_gpt_vs": {
+    "opus": {
+      "wins": 0,
+      "losses": 0,
+      "families_up": 0,
+      "families_down": 0,
+      "max_family_delta": 0
+    },
+    "opus_to_prompt": {
+      "wins": 0,
+      "losses": 0,
+      "families_up": 0,
+      "families_down": 0,
+      "max_family_delta": 0
+    },
+    "opus_prompt": {
+      "wins": 1,
+      "losses": 2,
+      "families_up": 1,
+      "families_down": 2,
+      "max_family_delta": 1
+    }
+  }
+}
