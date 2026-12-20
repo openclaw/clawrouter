@@ -1,0 +1,8 @@
+{
+  "defaultModel": "Gemini 3.1 Pro",
+  "domains": {
+    "ces_Latn---deu_Latn": "GPT 5.5",
+    "eng_Latn---deu_Latn": "GPT 5.5",
+    "eng_Latn---lij_Latn": "GPT 5.5"
+  }
+}
