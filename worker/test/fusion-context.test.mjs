@@ -189,3 +189,44 @@ test("small parallel shares retain real source characters for each reply", () =>
     assert.ok(results.reduce((sum, r) => sum + r.content.length, task.content.length) <= 1000);
   }
 });
+
+test("parallel attribution follows call IDs when the same result bodies belong to different subjects", () => {
+  const task = { role: "user", content: "Compare Montréal and New York." };
+  const caller = { role: "assistant", content: null, tool_calls: ["New York", "Montréal"].map((city, i) => ({
+    id: "opaque" + i, type: "function", function: { name: "lookup", arguments: JSON.stringify({ city, options: { units: "private-default" } }) },
+  })) };
+  for (const [left, right] of [[0, 1], [1, 0]]) {
+    const history = [task, caller, ...[left, right].map((n, i) => ({
+      role: "tool", tool_call_id: "opaque" + n, content: String(12 - i),
+    }))];
+    const names = ["New York", "Montréal"];
+    assert.deepEqual(boundedAdviserHistory(history, 1000), [task,
+      { role: "user", content: `[Tool result for "${names[left]}"]\n12` },
+      { role: "user", content: `[Tool result for "${names[right]}"]\n11` },
+    ]);
+    const generic = [task, ...["12", "11"].map(v => ({ role: "user", content: "[Tool result]\n" + v }))];
+    const justFits = generic.reduce((sum, m) => sum + m.content.length, 0);
+    assert.deepEqual(boundedAdviserHistory(history, justFits), generic);
+  }
+});
+
+test("ambiguous calls and text outside the current request cannot supply parallel result labels", () => {
+  const task = { role: "user", content: "Compare Paris and Berlin on dates June and July." };
+  const caller = (left, right, other = "lookup") => ({ role: "assistant", content: null, tool_calls:
+    [left, right].map((args, i) => ({ id: String(i), type: "function", function: {
+      name: i ? other : "lookup", arguments: typeof args === "string" ? args : JSON.stringify(args),
+    } })) });
+  const tools = [0, 1].map(i => ({ role: "tool", tool_call_id: String(i), content: "value" + i }));
+  const previous = { role: "user", content: "Athens and London, please." };
+  for (const call of [
+    caller({ city: "Athens" }, { city: "London" }), caller({ city: "Par" }, { city: "Berlin" }),
+    caller({ city: "Paris", month: "June" }, { city: "Berlin", month: "July" }),
+    caller({ city: "Paris", mode: false }, { city: "Berlin", mode: true }),
+    caller({ city: "Paris" }, { town: "Berlin" }), caller({ city: "Paris" }, { city: "Paris" }),
+    caller({ city: "Paris" }, { city: "Berlin" }, "different"), caller("{", { city: "Berlin" }),
+    caller({ city: "Paris", hidden: "x".repeat(4100) }, { city: "Berlin", hidden: "x".repeat(4100) }),
+  ]) {
+    const projected = boundedAdviserHistory([previous, task, call, ...tools], 1000);
+    assert.deepEqual(projected.slice(-2), tools.map(m => ({ role: "user", content: "[Tool result]\n" + m.content })));
+  }
+});

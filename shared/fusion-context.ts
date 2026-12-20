@@ -47,6 +47,48 @@ function trailingParallelStart(messages: ReadonlyArray<HistoryMessage>): number 
   return start;
 }
 
+function mentionedSubject(value: unknown, task: string): value is string {
+  if (typeof value !== "string" || value.length < 2 || value.length > 80 ||
+      !/^[\p{L}\p{N}][\p{L}\p{N} ._:/+@-]*[\p{L}\p{N}]$/u.test(value)) return false;
+  const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`, "u").test(task);
+}
+
+function parallelSubjectLabels(messages: ReadonlyArray<HistoryMessage>, start: number, task: string, spare: number) {
+  const calls = messages[start - 1]?.tool_calls;
+  if (!Array.isArray(calls) || calls.length > 32 || spare <= 0) return;
+  const byId = new Map(calls.map(call => [call?.id, call]));
+  const args: Record<string, unknown>[] = [];
+  let name: string | undefined;
+  for (let i = start; i < messages.length; i++) {
+    const call = byId.get(messages[i].tool_call_id);
+    if (call?.type !== "function") return;
+    const fn = call.function;
+    if (typeof fn?.name !== "string" || !fn.name || (name !== undefined && name !== fn.name) ||
+        typeof fn.arguments !== "string" || fn.arguments.length > 4096) return;
+    name = fn.name;
+    try {
+      const parsed = JSON.parse(fn.arguments);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
+      args.push(parsed);
+    } catch { return; }
+  }
+  const keys = Object.keys(args[0]);
+  if (keys.length > 32 || !args.every(arg => Object.keys(arg).length === keys.length &&
+      keys.every(key => Object.hasOwn(arg, key)))) return;
+  let subjects: string[] | undefined;
+  for (const key of keys) {
+    const values = args.map(arg => arg[key]);
+    if (values.every(v => Object.is(v, values[0]))) continue;
+    if (values.every(v => v !== null && typeof v === "object") &&
+        new Set(values.map(v => JSON.stringify(v))).size === 1) continue;
+    if (subjects || new Set(values).size !== args.length || !values.every(v => mentionedSubject(v, task))) return;
+    subjects = values;
+  }
+  const labels = subjects?.map(v => `[Tool result for ${JSON.stringify(v)}]\n`);
+  if (labels && labels.reduce((sum, label) => sum + label.length - TOOL_LABEL.length, 0) <= spare) return labels;
+}
+
 function parallelToolLimits(batch: ReadonlyArray<{ content: string }>, budget: number): number[] | undefined {
   if (batch.length < 2 || budget < batch.length * (TOOL_LABEL.length + 1)) return;
   const sizes = batch.map(({ content }) => TOOL_LABEL.length + content.length);
@@ -84,13 +126,19 @@ export function boundedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, m
   // even when a single result could consume the entire character budget.
   const task = isToolResult(messages.at(-1)?.role) ? normalized[userIndex] : undefined;
   const reserved = task && /\S/.test(task.content) ? Math.min(task.content.length, Math.floor(maxChars / 2)) : 0;
-  const limits = firstParallel < 0 ? undefined : parallelToolLimits(normalized.slice(firstParallel), maxChars - reserved);
+  const batch = firstParallel < 0 ? [] : normalized.slice(firstParallel);
+  const limits = parallelToolLimits(batch, maxChars - reserved);
+  const labels = task && reserved === task.content.length && batch.length >= 2 &&
+    batch.length === messages.length - batchStart && !limits
+    ? parallelSubjectLabels(messages, batchStart, task.content,
+      maxChars - reserved - batch.reduce((sum, m) => sum + TOOL_LABEL.length + m.content.length, 0))
+    : undefined;
   const selected: typeof normalized = [];
   let remaining = maxChars;
   for (let i = normalized.length - 1; i >= 0 && remaining > 0; i--) {
     const message = normalized[i];
     const available = limits?.[i - firstParallel] ?? (i > userIndex ? remaining - reserved : remaining);
-    const label = isToolResult(message.role) ? TOOL_LABEL : "";
+    const label = isToolResult(message.role) ? labels?.[i - firstParallel] ?? TOOL_LABEL : "";
     if (available <= label.length) continue;
     const text = boundedFusionText(message.content, available - label.length);
     if (!text) continue;
