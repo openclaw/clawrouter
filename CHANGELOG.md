@@ -16,6 +16,8 @@
 
 - Compare mixed frontier workers with an all-Claude control using the same Fusion benchmark workflow.
 
+- Grade original Fusion repair proposals after submission to identify working candidates the refiner discarded.
+
 - Let Fusion benchmark operators prepare two model turns from the same checked repair and estimate their combined reservation before dispatch.
 
 - Let Fusion benchmark callers request a second prose answer when the first omits the requested writing system.
