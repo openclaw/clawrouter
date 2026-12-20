@@ -16,7 +16,7 @@ const result = await selectResponseScript('Jpan', first.content, async () => {
 });
 ```
 
-The first response must be a completed string. The selector ignores named double-brace placeholders, normalizes text to NFC and requests a peer only after five Latin runs of at least two letters and zero letters from the requested script. It accepts a peer with two or more target letters comprising a strict majority of its letters. Callers can supply a fourth argument `{ acceptPeer: text => matchesRequiredFormat(text) }` to require their own output contract. A failed content check retains the original. The rule abstains on Latin/unknown scripts, mixed first responses and short answers. Chinese and Japanese share Han characters. This check alone cannot distinguish languages that share a script, score meaning or validate a program.
+The first response must be a completed string. The selector ignores named double-brace placeholders, normalizes text to NFC and requests a peer only after five Latin runs of at least two letters and zero letters from the requested script. It accepts a peer with two or more target letters comprising a strict majority of its letters. Callers can supply a fourth argument `{ acceptPeer: text => matchesRequiredFormat(text) }` to require their own output contract. A failed content check retains the original. The rule abstains on Latin/unknown targets, first responses containing a target-script letter, and first responses below the five-run threshold. Chinese and Japanese share Han characters. This check alone cannot distinguish languages that share a script, score meaning or validate a program.
 
 ## Paired archive replay
 
