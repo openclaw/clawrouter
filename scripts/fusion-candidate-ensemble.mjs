@@ -122,7 +122,7 @@ export function candidateHandoff(baseline, candidates, completeSource = false) {
     }
   }
   return { mode: completeSource ? 'summary-fallback' : 'summary', payload: candidateSummaries(baseline, candidates),
-    instructions: 'Bounded change summaries of two independent candidate repairs follow. These previews can omit code: install a candidate and use read to inspect its complete source before deciding.' };
+    instructions: 'Bounded change summaries of two independent candidate repairs follow. These previews can omit code. Inspect the relevant candidate source before deciding.' };
 }
 
 // A completed trial may separately grade its original proposals after recording delivery latency.

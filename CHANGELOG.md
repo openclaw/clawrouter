@@ -12,6 +12,8 @@
 
 ## Unreleased
 
+- Let Fusion benchmark refiners inspect both candidate repairs in one turn while preserving their in-progress edits.
+
 - Let Fusion benchmark refiners inspect both complete candidate repairs in their first turn when the source fits.
 
 - Compare mixed frontier workers with an all-Claude control using the same Fusion benchmark workflow.

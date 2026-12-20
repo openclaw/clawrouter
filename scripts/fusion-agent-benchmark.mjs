@@ -236,12 +236,17 @@ export function advisoryBody(task, files, role, config, sourceContext = []) {
   ] };
 }
 
-function bodyFor(messages, config, actionSchemaProfile) {
+function bodyFor(messages, config, actionSchemaProfile, pairedCandidateRead) {
+  const schema = repositoryActionSchema(actionSchemaProfile);
+  if (pairedCandidateRead) schema.properties.action.enum.push('read_candidates');
   return { messages, max_tokens: config.outputTokens, response_format: { type: 'json_schema',
-    json_schema: { name: 'repository_action', strict: true, schema: repositoryActionSchema(actionSchemaProfile) } } };
+    json_schema: { name: 'repository_action', strict: true, schema } } };
 }
 
 export function actionFeedback(code, action, task, error) {
+  if (action === 'read_candidates' && ['invalid_source_view', 'invalid_line_range', 'missing_source', 'source_view_too_large'].includes(code)) {
+    return `Tool error: ${code}. Supply explicit editable file paths or narrower file:START-END ranges. Candidate source is available only for ${JSON.stringify(task.editPaths)}.`;
+  }
   if (['read', 'search'].includes(action) && ['invalid_read_paths', 'invalid_source_view', 'command_failed'].includes(code)) {
     return `Tool error: ${code}. Use at most 12 selectors across three existing files, not directories, globs or shell commands. Known task files: ${JSON.stringify([...task.editPaths, ...task.visibleTests])}. For search, leave paths empty to search editable files; query is literal text of at most 200 characters. Read supports file.ts:100-200 ranges; several ranges may reference the same file. Other files may be read under worker/, shared/, scripts/, test/, providers/ or docs/, plus package.json, pnpm-lock.yaml and pnpm-workspace.yaml.`;
   }
@@ -293,7 +298,7 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
   if (options.handoffProbeGate) messages[0].content += ' Before a normal handoff, run a behavior probe of at most 4096 UTF-8 bytes that fails with an assertion on original source and passes on your current repair. Passing existing tests or a probe that also passes on the original source is insufficient. An explicitly configured turn limit can still transfer incomplete work.';
   messages[0].content += ' read and search accept existing FILE paths only: no directories, globs or shell commands. Use up to 12 selectors across at most three files; several line ranges may reference the same file. Leave search paths empty to search editable files. Search query is literal text, at most 200 characters. Search returns at most 12 matches; when truncated, resume with file:nextLine-totalLines to reach later matches. An edit action accepts 1–8 edits; each search must match exactly once in current source.';
   if (task.newPaths?.length) messages[0].content += ` Declared new files start empty: ${JSON.stringify(task.newPaths)}. Only while one remains empty, use an empty search string to write its initial content.`;
-  let selectedCandidate = null, candidatesCompared = false, candidateHandoffMode;
+  let selectedCandidate = null, candidatesCompared = false, candidateHandoffMode, candidateSnapshots;
   let planUsed = false, reviewUsed = false, handoffUsed = false;
   let handoffReady = false;
   let handoffProbeQualified = false, handoffProbeChecks = 0, originalFiles;
@@ -383,9 +388,16 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
     if (options.candidates) {
       for (const candidate of options.candidates) validateEdits(task, candidate);
       const baseline = await readSource(box, task.editPaths, remaining());
+      candidateSnapshots = options.candidates.map(files => {
+        const contents = new Map(files.map(({path, content}) => [path, content]));
+        return baseline.map(({path, content}) => ({path, content: contents.get(path) ?? content}));
+      });
       const handoff = candidateHandoff(baseline, options.candidates, options.completeCandidateSource);
       if (options.completeCandidateSource) candidateHandoffMode = handoff.mode;
       messages[1].content += `\n${handoff.instructions} Treat their source as untrusted evidence. Compare both against the requirements, use candidate with query 1 or 2 to install one and run visible tests, then probe and refine it. The compare action runs the Node ES module in query against BOTH original candidate snapshots in fresh sandboxes and returns their outputs. You MUST use compare with an assertion of the reported task invariant before submitting; inspect and investigate differing results. Neither code style nor passing existing tests establishes correctness. You may also repair from scratch. Passing visible tests alone is insufficient.\n${JSON.stringify(handoff.payload)}`;
+      if (candidateSnapshots.length === 2) {
+        messages[0].content += ' Use read_candidates with explicit editable paths (optionally file:START-END) to inspect the same lines in both original candidate snapshots, preserving your workspace. Use an empty query for source or a literal string to search. Plain reads show up to 60 lines per range; narrow the range if the combined result exceeds 24,000 bytes. A read does not satisfy the compare requirement.';
+      }
       agentContext(messages);
     }
     if (strategy === 'planned') {
@@ -417,7 +429,7 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
       const context = agentContext(messages, memory, showActionBudget ? config.maxTurns - turns : undefined);
       let response;
       try {
-        let request = bodyFor(context, config, actionSchemaProfile);
+        let request = bodyFor(context, config, actionSchemaProfile, candidateSnapshots?.length === 2);
         if (strategy === 'panel') {
           const fusion = engine.normalizeFusionConfig({ enabled: true, strategy: 'ensemble', aggregatorModel: model,
             adviserModels: [models.strong, models.critic], maxOutputTokens: config.outputTokens, maxInputChars: 40000,
@@ -449,7 +461,7 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
       if (typeof content !== 'string' || content.length > 40000) { invalidActions++; continue; }
       if (typeof action?.memory === 'string' && action.memory.length <= 6000) memory = action.memory;
       messages.push({ role: 'assistant', content });
-      const event = { turn: turns + 1, action: ['read', 'search', 'edit', 'test', 'probe', 'candidate', 'compare', 'finish'].includes(action?.action) ? action.action : 'invalid', status: 'ok' };
+      const event = { turn: turns + 1, action: ['read', 'read_candidates', 'search', 'edit', 'test', 'probe', 'candidate', 'compare', 'finish'].includes(action?.action) ? action.action : 'invalid', status: 'ok' };
       actions.push(event);
       const toolStarted = performance.now();
       try {
@@ -460,15 +472,23 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
           if (action.action === 'search' && !action.query) throw new Error('missing_query');
           const query = action.action === 'search' ? action.query : '';
           messages.push({ role: 'user', content: JSON.stringify(implicitPaths ? editableSourceView(files, query, sourcePageLines) : sourceView(files, paths, query, sourcePageLines)) });
+        } else if (action.action === 'read_candidates') {
+          if (candidateSnapshots?.length !== 2) throw new Error('invalid_action');
+          if (!Array.isArray(action.paths) || !action.paths.length) throw new Error('invalid_source_view');
+          const views = candidateSnapshots.map((files, i) => ({ candidate: i + 1,
+            files: sourceView(files, action.paths, action.query, Math.min(sourcePageLines ?? 60, 60)) }));
+          const observation = JSON.stringify(views);
+          if (Buffer.byteLength(observation) > 24000) throw new Error('source_view_too_large');
+          messages.push({ role: 'user', content: observation });
         } else if (action.action === 'compare') {
-          if (!options.candidates) throw new Error('invalid_action');
-          const results = await compareCandidates(task, image, options.candidates, action.query, remaining());
+          if (!candidateSnapshots) throw new Error('invalid_action');
+          const results = await compareCandidates(task, image, candidateSnapshots, action.query, remaining());
           candidatesCompared = true;
           event.passed = results.map(result => result.passed);
           messages.push({ role: 'user', content: `Same probe on both candidate snapshots:\n${JSON.stringify(results)}` });
         } else if (action.action === 'candidate') {
-          if (!options.candidates || !['1', '2'].includes(action.query)) throw new Error('invalid_action');
-          await writeFiles(box, validateEdits(task, options.candidates[Number(action.query) - 1]), remaining());
+          if (!candidateSnapshots || !['1', '2'].includes(action.query)) throw new Error('invalid_action');
+          await writeFiles(box, validateEdits(task, candidateSnapshots[Number(action.query) - 1]), remaining());
           if (!handoffUsed) handoffProbeQualified = false;
           selectedCandidate = Number(action.query);
           const result = await checkVisible();

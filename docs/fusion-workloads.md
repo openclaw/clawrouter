@@ -237,6 +237,15 @@ bounded previews. Completed trial details and interrupted synthesis traces recor
 `candidateHandoffMode` as
 `complete-source` or `summary-fallback`.
 
+In either ensemble, `read_candidates` reads both original candidate snapshots
+in one turn while preserving the refiner's working tree. Supply editable paths,
+for example `["worker/example.ts:40-55"]`, and an empty `query` for source.
+A literal query searches the requested ranges in both candidates. Each source
+range returns up to 60 lines and the combined observation is limited to 24,000
+UTF-8 bytes. Candidate reads leave the required `compare` probe outstanding.
+A partial candidate inherits omitted editable files from the starting workspace;
+installing it restores that complete snapshot.
+
 Both strategies use the same workers, comparison probe, turn cap and ledger.
 Running both strategies generates independent candidate pairs. To isolate the
 handoff effect, replay the same saved candidates into both synthesis arms with
