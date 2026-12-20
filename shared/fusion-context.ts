@@ -38,15 +38,19 @@ function trailingParallelStart(messages: ReadonlyArray<HistoryMessage>): number 
 }
 
 function parallelToolLimits(batch: ReadonlyArray<{ content: string }>, budget: number): number[] | undefined {
-  if (batch.length < 2 || budget < batch.length * (TOOL_LABEL.length + 2)) return;
-  const costs = batch.map((message, index) => ({ index, size: TOOL_LABEL.length + message.content.length }));
-  if (costs.reduce((sum, tool) => sum + tool.size, 0) <= budget) return;
-  costs.sort((a, b) => a.size - b.size);
-  const limits: number[] = [];
-  for (const [position, tool] of costs.entries()) {
-    const limit = Math.min(tool.size, Math.floor(budget / (costs.length - position)));
-    limits[tool.index] = limit;
-    budget -= limit;
+  if (batch.length < 2 || budget < batch.length * (TOOL_LABEL.length + 1)) return;
+  const sizes = batch.map(({ content }) => TOOL_LABEL.length + content.length);
+  if (sizes.reduce((sum, size) => sum + size, 0) <= budget) return;
+  const limits = batch.map(({ content }) => TOOL_LABEL.length + (
+    isLowSurrogate(content.charCodeAt(content.length - 1)) && isHighSurrogate(content.charCodeAt(content.length - 2)) ? 2 : 1
+  ));
+  let remaining = budget - limits.reduce((sum, limit) => sum + limit, 0);
+  if (remaining < 0) return;
+  const needs = sizes.map((size, index) => ({ index, extra: size - limits[index] })).sort((a, b) => a.extra - b.extra);
+  for (const [position, tool] of needs.entries()) {
+    const extra = Math.min(tool.extra, Math.floor(remaining / (needs.length - position)));
+    limits[tool.index] += extra;
+    remaining -= extra;
   }
   return limits;
 }
@@ -98,7 +102,8 @@ export function boundedFusionText(content: string, maxChars: number): string {
   let head = content.slice(0, headSize);
   // Do not turn a valid supplementary character into an isolated surrogate.
   if (isHighSurrogate(head.charCodeAt(head.length - 1))) head = head.slice(0, -1);
-  return head + OMISSION + suffix(content, available - headSize);
+  const tail = suffix(content, available - headSize);
+  return head || tail ? head + OMISSION + tail : suffix(content, maxChars);
 }
 
 function suffix(content: string, size: number): string {

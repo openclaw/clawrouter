@@ -162,3 +162,17 @@ test("unmatched, duplicate and unrelated tool results retain ordinary recency se
     assert.deepEqual(boundedAdviserHistory([request, caller, earlier, last], 1000), expected);
   }
 });
+
+test("small parallel shares retain real source characters for each reply", () => {
+  for (const [char, count, taskLength] of [["z", 32, 500], ["🌕", 10, 470]]) {
+    const ids = Array.from({ length: count }, (_, i) => String(i));
+    const request = { role: "user", content: "q".repeat(taskLength) };
+    const history = [request, { role: "assistant", content: null, tool_calls: ids.map(id => ({ id })) },
+      ...ids.map(id => ({ role: "tool", tool_call_id: id, content: char.repeat(1000) }))];
+    const [task, ...results] = boundedAdviserHistory(history, 1000);
+    assert.deepEqual(task, request);
+    assert.equal(results.length, ids.length);
+    assert.ok(results.every(r => r.content.includes(char) && r.content.isWellFormed()));
+    assert.ok(results.reduce((sum, r) => sum + r.content.length, task.content.length) <= 1000);
+  }
+});
