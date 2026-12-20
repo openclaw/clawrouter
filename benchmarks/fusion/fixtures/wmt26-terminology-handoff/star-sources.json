@@ -1,0 +1,22 @@
+{
+  "data/submissions/star-mt/track2/star-mt.noterm.machine-tool.eseu.json": {
+    "blob": "7559b80458f50d1f08cbc67ff33e1fe2783be894",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 278827
+  },
+  "data/submissions/star-mt/track2/star-mt.noterm.railways.eseu.json": {
+    "blob": "a0b9228c3202191c0bb0f7415dec723dd6f9215a",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 276478
+  },
+  "data/submissions/star-mt/track2/star-mt.sample.machine-tool.eseu.json": {
+    "blob": "25cebb44098230477e276582332d1ad90173fb04",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 279979
+  },
+  "data/submissions/star-mt/track2/star-mt.sample.railways.eseu.json": {
+    "blob": "5fa969edb96076821f814b3f0b6c54391f8157f5",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 277977
+  }
+}

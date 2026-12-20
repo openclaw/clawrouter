@@ -6,6 +6,8 @@
 
 - Replay translation history and percentage-triggered handoffs on the WMT Chinese-to-English finance release.
 
+- Compare the released Qwen and Latxa-70B translation workflow with GPT and Claude on two Basque domains.
+
 - Use an ordered translation history with a character budget in Fusion terminology requests.
 
 - Supply approved bilingual examples when building a Fusion translation request. The caller retrieves up to two relevant examples by default.
