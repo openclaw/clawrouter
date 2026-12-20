@@ -7,6 +7,8 @@ from math import comb
 from pathlib import Path
 import re
 
+from replay import shape
+
 HERE = Path(__file__).resolve().parent
 MODELS = {
     "evidence": ("gpt-5-4-pro-xhigh", "gemini-3-1-pro-preview"),
@@ -33,7 +35,7 @@ def verify_source(source, row):
         if len(matches) != 1 or matches[0]["metadata"]["task_id"] != task:
             raise ValueError(f"misaligned {model} attempt for {task}")
         answer = matches[0]["answer"]
-        if int(answer == expected) != int(row[field]):
+        if shape(answer) is None or int(answer == expected) != int(row[field]):
             raise ValueError(f"incorrect {model} grade for {task}")
         answers.append(answer)
     if answers[0] == answers[1]:
