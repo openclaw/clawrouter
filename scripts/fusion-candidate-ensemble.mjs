@@ -7,9 +7,10 @@ function checkCompleteSource(value) {
 
 // Candidate source stays in memory; every phase charges the same trial ledger.
 export async function runCandidateEnsemble(task, image, trialId, config, invoke, engine, runAgent,
-  { completeCandidateSource = false, firstWorker = 'strong' } = {}) {
+  { completeCandidateSource = false, firstWorker = 'strong', onSubmittedCandidates } = {}) {
   checkCompleteSource(completeCandidateSource);
   if (!['strong', 'claude'].includes(firstWorker)) throw new Error('invalid_candidate_worker');
+  if (onSubmittedCandidates !== undefined && typeof onSubmittedCandidates !== 'function') throw new Error('invalid_candidate_observer');
   const workers = [firstWorker, 'claude'];
   const started = performance.now();
   const signal = AbortSignal.timeout(config.deadlineMs);
@@ -27,13 +28,15 @@ export async function runCandidateEnsemble(task, image, trialId, config, invoke,
   const final = await runAgent(task, image, 'claude', trialId,
     { ...config, maxTurns: config.maxTurns - used, deadlineMs: remaining() }, invoke, engine,
     { signal, candidates: results.map(result => result.files), completeCandidateSource });
+  const agentMs = Math.round(performance.now() - started);
+  await onSubmittedCandidates?.(results.map(result => result.files));
   return { ...final, turns: used + final.turns,
     actions: [...results.flatMap((result, candidate) => result.actions.map(action => ({ ...action, phase: `candidate-${candidate + 1}` }))),
       ...final.actions.map(action => ({ ...action, phase: 'synthesis' }))],
     invalidActions: final.invalidActions + results.reduce((sum, result) => sum + result.invalidActions, 0),
     adviserFailures: final.adviserFailures + results.reduce((sum, result) => sum + result.adviserFailures, 0),
     toolMs: final.toolMs + results.reduce((sum, result) => sum + result.toolMs, 0),
-    agentMs: Math.round(performance.now() - started),
+    agentMs,
     candidates: results.map((result, index) => ({ strategy: workers[index],
       outcome: result.outcome, turns: result.turns, patchDigest: result.patchDigest, publicPassed: result.publicPassed })) };
 }
@@ -120,4 +123,29 @@ export function candidateHandoff(baseline, candidates, completeSource = false) {
   }
   return { mode: completeSource ? 'summary-fallback' : 'summary', payload: candidateSummaries(baseline, candidates),
     instructions: 'Bounded change summaries of two independent candidate repairs follow. These previews can omit code. Inspect the relevant candidate source before deciding.' };
+}
+
+// A completed trial may separately grade its original proposals after recording delivery latency.
+export async function gradeSubmittedCandidates(candidates, finalFiles, finalGrade, oracle, verifyFiles) {
+  const key = files => hash(JSON.stringify(files.map(({ path, content }) => [path, content])
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
+  const verdict = grade => {
+    if (!grade?.valid || grade.tests !== oracle.tests || grade.skipped !== oracle.skipped) return 'unavailable';
+    if (grade.passed) return 'passed';
+    return grade.failures > 0 ? 'failed' : 'unavailable';
+  };
+  const submitted = key(finalFiles);
+  const grades = new Map([[submitted, verdict(finalGrade)]]);
+  const proposals = [];
+  for (const [index, files] of candidates.entries()) {
+    const digest = key(files);
+    if (!grades.has(digest)) {
+      let grade;
+      try { grade = await verifyFiles(files); }
+      catch { /* An unavailable grader cannot establish a failed repair. */ }
+      grades.set(digest, verdict(grade));
+    }
+    proposals.push({ candidate: index + 1, matchesSubmission: digest === submitted, verdict: grades.get(digest) });
+  }
+  return { verdict: grades.get(submitted), proposals };
 }

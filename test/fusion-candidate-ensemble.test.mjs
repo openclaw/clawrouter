@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { runCandidateEnsemble, candidateSummaries, compareCandidates, candidateHandoff } from '../scripts/fusion-candidate-ensemble.mjs';
-import { defaultExperiment, validateExperiment } from '../scripts/fusion-agent-benchmark.mjs';
+import { runCandidateEnsemble, candidateSummaries, compareCandidates, candidateHandoff, gradeSubmittedCandidates } from '../scripts/fusion-candidate-ensemble.mjs';
+import { defaultExperiment, validateExperiment, runExperiment } from '../scripts/fusion-agent-benchmark.mjs';
 
 for (const firstWorker of ['strong', 'claude']) test(`independent candidates share the turn cap and budget with ${firstWorker} first`, async () => {
   const calls = [], config = { ...defaultExperiment, maxTurns: 12 };
@@ -175,4 +175,51 @@ test('only an explicit boolean enables the complete-source arm', async () => {
     await assert.rejects(runCandidateEnsemble({}, 'image', 'trial', defaultExperiment, null, {},
       () => assert.fail('unexpected worker'), {completeCandidateSource: value}), /invalid_complete_candidate_source/);
   }
+});
+
+test('grade original proposals once per distinct file set after submission', async () => {
+  const oracle = { tests: 4, skipped: 0 };
+  const pass = { ...oracle, valid: true, passed: true, failures: 0 };
+  const fail = { ...oracle, valid: true, passed: false, failures: 1 };
+  const a = [{ path: 'a', content: 'first' }, { path: 'b', content: 'shared' }];
+  const b = [{ path: 'a', content: 'second' }, a[1]];
+  const novel = [{ path: 'a', content: 'final' }, a[1]];
+  const calls = [];
+  const grade = async files => { calls.push(files); return pass; };
+  const result = await gradeSubmittedCandidates([a, b], [...a].reverse(), fail, oracle, grade);
+  assert.deepEqual(result, { verdict: 'failed', proposals: [
+    { candidate: 1, matchesSubmission: true, verdict: 'failed' },
+    { candidate: 2, matchesSubmission: false, verdict: 'passed' },
+  ] });
+  const synthesized = await gradeSubmittedCandidates([a, [...a].reverse()], novel, pass, oracle, grade);
+  assert.deepEqual(calls, [b, a]);
+  assert.deepEqual(synthesized.proposals.map(p => [p.verdict, p.matchesSubmission]), [['passed', false], ['passed', false]]);
+});
+
+test('an unavailable parent grade never counts as evidence that its repair failed', async () => {
+  const oracle = { tests: 4, skipped: 0 };
+  const pass = { ...oracle, valid: true, passed: true, failures: 0 };
+  const files = content => [{ path: 'src', content }];
+  for (const outcome of [null, { ...pass, valid: false }, { ...pass, tests: 3 }, { ...pass, skipped: 1 }, { ...pass, passed: false }]) {
+    const result = await gradeSubmittedCandidates([files('a'), files('b')], files('a'), pass, oracle,
+      async () => { if (outcome === null) throw new Error('grader exited'); return outcome; });
+    assert.deepEqual(result.proposals.map(p => p.verdict), ['passed', 'unavailable']);
+  }
+  await assert.rejects(runExperiment({ gradeCandidates: 'false' }), /invalid_grade_candidates/);
+  await assert.rejects(runCandidateEnsemble({}, 'image', 'trial', defaultExperiment, null, {},
+    () => assert.fail('unexpected worker'), { onSubmittedCandidates: false }), /invalid_candidate_observer/);
+});
+
+test('submission observers finish before an ensemble result is delivered', async () => {
+  const calls = [];
+  const phase = async (_task, _image, strategy) => {
+    calls.push(strategy);
+    return { files: [], actions: [], turns: 1 };
+  };
+  await assert.rejects(runCandidateEnsemble({}, 'image', 'trial', defaultExperiment, null, {}, phase,
+    { onSubmittedCandidates: async proposals => {
+      assert.deepEqual(calls, ['strong', 'claude', 'claude']);
+      assert.equal(proposals.length, 2);
+      throw new Error('observer_failed');
+    } }), /observer_failed/);
 });

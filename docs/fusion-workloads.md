@@ -261,6 +261,15 @@ caps. Compare actual spend, elapsed time, and hidden-test outcomes per task;
 equal caps can produce different realized costs. Select these strategies in
 the `config.strategies` passed to `runExperiment`.
 
+Pass `gradeCandidates: true` to `runExperiment` to grade each original
+proposal after the refiner submits its final files. The hidden verifier runs
+once per distinct file set per trial, reusing the final result for an exact
+match. Trial details record `candidateGrading` with each proposal's verdict
+and whether it matches the submission. An invalid, interrupted, or
+count-mismatched grade is unavailable. Parent grading adds local verifier work
+after the reported trial latency. Only verdicts and identity matches are
+added to the receipt.
+
 After qualifying the original corpus, run the deterministic ensemble integration
 fixture without calling providers:
 

@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { loadTasks, hash, validatePreservationProbes, taskSandbox, readSource, readTaskContext, writeFiles, validateEdits, check, probe, verify } from './fusion-workloads.mjs';
 import { nativePins, nativeRequest, nativeResult, attachNativeRequestId, nativeResponseMetadata, responseDisposition, requireCompleteResponse, nativeErrorMetadata } from './fusion-native-provider.mjs';
 import { priceBound, models } from './fusion-benchmark-accounting.mjs';
-import { runCandidateEnsemble, compareCandidates, candidateHandoff } from './fusion-candidate-ensemble.mjs';
+import { runCandidateEnsemble, compareCandidates, candidateHandoff, gradeSubmittedCandidates } from './fusion-candidate-ensemble.mjs';
 
 const ensembles = new Map([
   ['candidate-ensemble', { firstWorker: 'strong', completeCandidateSource: false }],
@@ -582,7 +582,8 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
   }
 }
 
-export async function runExperiment({ qualificationPath, out, repo, config = defaultExperiment, env = process.env, taskManifest }) {
+export async function runExperiment({ qualificationPath, out, repo, config = defaultExperiment, env = process.env, taskManifest, gradeCandidates = false }) {
+  if (typeof gradeCandidates !== 'boolean') throw new Error('invalid_grade_candidates');
   const tasks = await loadTasks(taskManifest ?? resolve(repo, 'benchmarks/fusion/workloads.json'));
   const budgetBound = validateExperiment(config, tasks.length);
   if (!/^[a-f0-9]{40}$/.test(env.GITHUB_SHA ?? '')) throw new Error('exact_source_required');
@@ -601,7 +602,7 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
     tail = tail.then(async () => {
       for (const [name, data] of [['runs', { version: 1, evaluationId: `workload-${env.GITHUB_SHA.slice(0, 12)}`,
         datasetRevision: hash(JSON.stringify(tasks)), graderRevision: hash(JSON.stringify(qualification)), split: 'development', records }],
-      ['provenance', { sourceSha: env.GITHUB_SHA, datasetSplit: 'development', complete, config, budgetBound,
+      ['provenance', { sourceSha: env.GITHUB_SHA, datasetSplit: 'development', complete, config, budgetBound, ...(gradeCandidates ? { gradeCandidates } : {}),
         pins, costSource: 'published-tariff-estimate-from-native-usage', spentOrReservedMicros: ledger.total() + config.priorCostMicros,
         attempts: ledger.attempts, details }]]) {
         await writeFile(resolve(out, `${name}.json.tmp`), JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
@@ -647,22 +648,30 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
       for (let offset = 0; offset < config.strategies.length; offset++) {
         const strategy = config.strategies[(index + trial - 1 + offset) % config.strategies.length];
         const trialId = `${task.id}:${trial}:${strategy}`, started = performance.now();
-        let result, graded;
+        let result, graded, submittedCandidates;
+        const gradeOriginals = async detail => {
+          if (!submittedCandidates || !result) return;
+          await snapshot();
+          detail.candidateGrading = await gradeSubmittedCandidates(submittedCandidates, result.files, graded, receipt.oracle,
+            proposal => verify(task, receipt.image, proposal, repo));
+        };
         try {
           result = ensembles.has(strategy)
             ? await runCandidateEnsemble(task, receipt.image, trialId, config, invoke, engine, runAgent,
-              ensembles.get(strategy))
+              { ...ensembles.get(strategy), onSubmittedCandidates: gradeCandidates ? files => { submittedCandidates = files; } : undefined })
             : await runAgent(task, receipt.image, strategy, trialId, config, invoke, engine);
           graded = await verify(task, receipt.image, result.files, repo);
         } catch (error) {
-          details.push({ trialId, outcome: 'interrupted', errorClass: ledger.blocked ? 'unknown_cost' : 'execution_failure',
+          const interrupted = { trialId, outcome: 'interrupted', errorClass: ledger.blocked ? 'unknown_cost' : 'execution_failure',
             failureCode: toolErrorCode(error),
             ...(agentFailureTrace(error) ? { failureTrace: agentFailureTrace(error) } : {}),
-            costIncludesReservation: ledger.attempts.some(attempt => attempt.trialId === trialId && attempt.costMicros === null) });
+            costIncludesReservation: ledger.attempts.some(attempt => attempt.trialId === trialId && attempt.costMicros === null) };
+          details.push(interrupted);
           records.push({ caseId: task.id, domain: 'repository-regression-development', trial, strategy,
             configurationId: hash(JSON.stringify({ strategy, config })), score: 0, costMicros: ledger.total(trialId),
             latencyMs: Math.round(performance.now() - started),
             callCount: ledger.attempts.filter(attempt => attempt.trialId === trialId).length, status: 'error' });
+          await gradeOriginals(interrupted);
           await snapshot();
           if (error.message === 'provider_refused') console.log(JSON.stringify({ trialId, notice: 'Provider refused the request; this trial stopped without retry or fallback.' }));
           if (ledger.blocked || error.message === 'provider_refused') throw error;
@@ -671,11 +680,13 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
         // Exact non-skipped test counts must match the qualified known repair.
         const passed = graded.passed && graded.tests === receipt.oracle.tests && graded.skipped === receipt.oracle.skipped;
         const { files, ...detail } = result;
-        details.push({ trialId, ...detail, verifier: graded, falsePublicAcceptance: result.publicPassed && !passed });
+        const receiptDetail = { trialId, ...detail, verifier: graded, falsePublicAcceptance: result.publicPassed && !passed };
+        details.push(receiptDetail);
         records.push({ caseId: task.id, domain: 'repository-regression-development', trial, strategy,
           configurationId: hash(JSON.stringify({ strategy, config })), score: passed ? 1 : 0,
           costMicros: ledger.total(trialId), latencyMs: Math.round(performance.now() - started),
           callCount: ledger.attempts.filter(attempt => attempt.trialId === trialId).length, status: 'completed' });
+        await gradeOriginals(receiptDetail);
         await snapshot(); console.log(JSON.stringify({ completed: records.length, total: tasks.length * config.trials * config.strategies.length,
           spentOrReservedMicros: ledger.total() + config.priorCostMicros }));
       }
