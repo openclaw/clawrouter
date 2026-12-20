@@ -1,0 +1,376 @@
+{
+  "camera": {
+    "products": [
+      "Fujifilm GFX100 II",
+      "Hasselblad X2D 100C",
+      "Phase One XF IQ4"
+    ],
+    "attributes": [
+      "desktop tethered shooting with Capture One software compatibility",
+      "available physical or wireless tethering connection transport"
+    ],
+    "passages": {
+      "D01.006": [
+        0,
+        5
+      ],
+      "D03.002": [
+        0,
+        4
+      ],
+      "D03.005": [
+        0,
+        4
+      ],
+      "D04.006": [
+        1,
+        7
+      ],
+      "D04.009": [
+        1,
+        2
+      ],
+      "D05.003": [
+        0,
+        5
+      ],
+      "D07.001": [
+        2,
+        5
+      ],
+      "D07.002": [
+        2,
+        6
+      ],
+      "D08.001": [
+        2,
+        7
+      ],
+      "D08.002": [
+        2,
+        8
+      ]
+    },
+    "reports": {
+      "broad": {
+        "passages": [
+          "D07.002",
+          "D05.003",
+          "D08.002",
+          "D01.006",
+          "D08.001",
+          "D07.001"
+        ],
+        "selections": {
+          "P1F1": "",
+          "P1F2": "",
+          "P2F1": "",
+          "P2F2": "",
+          "P3F1": "D08.001@6",
+          "P3F2": "D07.002@4"
+        },
+        "supported": [
+          "P3F1",
+          "P3F2"
+        ]
+      },
+      "focused": {
+        "passages": [
+          "D03.005",
+          "D04.006",
+          "D07.002",
+          "D03.002",
+          "D04.009",
+          "D08.001"
+        ],
+        "selections": {
+          "P1F1": "D03.005@1",
+          "P1F2": "D03.005@1",
+          "P2F1": "D04.006@6",
+          "P2F2": "D04.006@4",
+          "P3F1": "D08.001@6",
+          "P3F2": "D07.002@4"
+        },
+        "supported": [
+          "P3F1",
+          "P3F2"
+        ]
+      },
+      "union": {
+        "passages": [
+          "D03.002",
+          "D04.009",
+          "D04.006",
+          "D07.002",
+          "D03.005",
+          "D05.003"
+        ],
+        "selections": {
+          "P1F1": "D03.002@4",
+          "P1F2": "D03.002@4",
+          "P2F1": "",
+          "P2F2": "D04.006@4",
+          "P3F1": "D07.002@1",
+          "P3F2": "D07.002@4"
+        },
+        "supported": [
+          "P3F2"
+        ]
+      }
+    }
+  },
+  "laptop": {
+    "products": [
+      "Dell Precision 5690",
+      "HP ZBook Fury G11",
+      "Lenovo ThinkPad P1 Gen 7"
+    ],
+    "attributes": [
+      "maximum RAM memory capacity in GB",
+      "memory upgradeability soldered slots connectors form factor"
+    ],
+    "passages": {
+      "D14.005": [
+        2,
+        5
+      ],
+      "D14.006": [
+        2,
+        6
+      ],
+      "D14.009": [
+        2,
+        5
+      ],
+      "D14.012": [
+        2,
+        5
+      ],
+      "D14.013": [
+        2,
+        5
+      ],
+      "D15.004": [
+        null,
+        9
+      ],
+      "D15.020": [
+        null,
+        10
+      ],
+      "D15.026": [
+        null,
+        5
+      ],
+      "D16.002": [
+        0,
+        6
+      ],
+      "D16.011": [
+        0,
+        10
+      ],
+      "D16.013": [
+        0,
+        7
+      ]
+    },
+    "reports": {
+      "broad": {
+        "passages": [
+          "D14.012",
+          "D14.009",
+          "D14.013",
+          "D15.004",
+          "D15.026",
+          "D16.013"
+        ],
+        "selections": {
+          "P1F1": "D16.013@3",
+          "P1F2": "D16.013@3",
+          "P2F1": "D15.004@9",
+          "P2F2": "D15.004@9",
+          "P3F1": "D15.004@9",
+          "P3F2": "D15.004@9"
+        },
+        "supported": [
+          "P1F2"
+        ]
+      },
+      "focused": {
+        "passages": [
+          "D16.002",
+          "D15.004",
+          "D14.005",
+          "D16.011",
+          "D15.020",
+          "D14.006"
+        ],
+        "selections": {
+          "P1F1": "D16.002@3",
+          "P1F2": "D16.011@7",
+          "P2F1": "D15.004@9",
+          "P2F2": "D15.020@1",
+          "P3F1": "D14.005@2",
+          "P3F2": "D14.005@2"
+        },
+        "supported": [
+          "P1F1",
+          "P1F2",
+          "P3F1",
+          "P3F2"
+        ]
+      },
+      "union": {
+        "passages": [
+          "D16.011",
+          "D16.002",
+          "D15.004",
+          "D14.006",
+          "D14.005",
+          "D14.012"
+        ],
+        "selections": {
+          "P1F1": "D16.002@3",
+          "P1F2": "D16.011@7",
+          "P2F1": "D15.004@9",
+          "P2F2": "D15.004@9",
+          "P3F1": "D14.005@2",
+          "P3F2": "D14.005@2"
+        },
+        "supported": [
+          "P1F1",
+          "P1F2",
+          "P3F1",
+          "P3F2"
+        ]
+      }
+    }
+  },
+  "podcast": {
+    "products": [
+      "RØDECaster Pro II",
+      "Zoom PodTrak P8",
+      "Tascam Model 12"
+    ],
+    "attributes": [
+      "number of physical microphone XLR inputs",
+      "number of independently controlled headphone outputs or headphone buses"
+    ],
+    "passages": {
+      "D09.003": [
+        0,
+        7
+      ],
+      "D09.007": [
+        0,
+        7
+      ],
+      "D09.008": [
+        0,
+        7
+      ],
+      "D10.001": [
+        1,
+        9
+      ],
+      "D10.003": [
+        1,
+        6
+      ],
+      "D10.005": [
+        1,
+        8
+      ],
+      "D10.006": [
+        1,
+        5
+      ],
+      "D11.007": [
+        2,
+        4
+      ],
+      "D11.018": [
+        2,
+        7
+      ],
+      "D11.020": [
+        2,
+        4
+      ]
+    },
+    "reports": {
+      "broad": {
+        "passages": [
+          "D10.001",
+          "D10.005",
+          "D10.006",
+          "D09.008",
+          "D09.003",
+          "D11.018"
+        ],
+        "selections": {
+          "P1F1": "D09.003@1",
+          "P1F2": "D09.005@1",
+          "P2F1": "D10.001@5",
+          "P2F2": "D10.005@4",
+          "P3F1": "D11.018@1",
+          "P3F2": "D11.018@1"
+        },
+        "supported": [
+          "P1F1",
+          "P2F2"
+        ]
+      },
+      "focused": {
+        "passages": [
+          "D09.003",
+          "D10.003",
+          "D11.007",
+          "D09.007",
+          "D10.001",
+          "D11.020"
+        ],
+        "selections": {
+          "P1F1": "D09.003@1",
+          "P1F2": "D09.007@3",
+          "P2F1": "D10.003@4",
+          "P2F2": "",
+          "P3F1": "D11.007@1",
+          "P3F2": "D11.007@3"
+        },
+        "supported": [
+          "P1F1",
+          "P2F1",
+          "P3F1",
+          "P3F2"
+        ]
+      },
+      "union": {
+        "passages": [
+          "D09.003",
+          "D09.007",
+          "D10.003",
+          "D10.005",
+          "D11.007",
+          "D10.001"
+        ],
+        "selections": {
+          "P1F1": "D09.003@1",
+          "P1F2": "D09.007@3",
+          "P2F1": "D10.003@4",
+          "P2F2": "D10.005@4",
+          "P3F1": "D11.007@1",
+          "P3F2": "D11.007@3"
+        },
+        "supported": [
+          "P1F1",
+          "P2F1",
+          "P2F2",
+          "P3F1",
+          "P3F2"
+        ]
+      }
+    }
+  }
+}
