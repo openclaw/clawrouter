@@ -1,5 +1,7 @@
 # Changelog
 
+- Use an ordered translation history with a character budget in Fusion terminology requests.
+
 - Supply approved bilingual examples when building a Fusion translation request. The caller retrieves up to two relevant examples by default.
 
 - Accept alternative product terms and compare two translations against the same exact-wording requirements.
