@@ -49,6 +49,9 @@ EXPRESSION_INSTRUCTIONS = (
 EXPRESSION_SCHEMA = {"type": "object", "properties": {"expression": {"type": "string"}},
                      "required": ["expression"], "additionalProperties": False}
 FORMATS = {"expression": (EXPRESSION_INSTRUCTIONS, EXPRESSION_SCHEMA), "uniform": (UNIFORM_INSTRUCTIONS, UNIFORM_SCHEMA), "tagged": (TAGGED_INSTRUCTIONS, TAGGED_SCHEMA)}
+DIRECT = ("Answer the table question with the final integer using only the supplied evidence.",
+          {"type": "object", "properties": {"answer": {"type": "integer"}},
+           "required": ["answer"], "additionalProperties": False})
 
 
 def compact(obj):
@@ -56,7 +59,7 @@ def compact(obj):
 
 
 def request_for(context, model, seed, shape):
-    instructions, schema = FORMATS[shape]
+    instructions, schema = DIRECT if shape == "direct" else FORMATS[shape]
     header, *rows = context["table"]
     if len(header) > 12 or len(rows) > 36 or len(compact(context["table"])) > 6500:
         raise ValueError("table exceeds the experiment's 12 columns, 36 data rows or 6500 characters")
@@ -65,7 +68,7 @@ def request_for(context, model, seed, shape):
     if len(instructions.encode()) + len(prompt.encode()) > 7500:
         raise ValueError("question and serialized table exceed the local runner's input limit")
     body = {"model": model, "stream": False, "keep_alive": "10m", "format": schema,
-            "options": {"num_ctx": 8192, "num_predict": 192 if shape == "expression" else 384,
+            "options": {"num_ctx": 8192, "num_predict": 192 if shape in ("direct", "expression") else 384,
                         "temperature": 0.2, "seed": seed},
             "messages": [{"role": "system", "content": instructions}, {"role": "user", "content": prompt}]}
     if shape == "expression":
@@ -80,15 +83,19 @@ def local_chat(body):
         return json.load(response)
 
 
-def response_reading(response, model, table, shape):
+def completed_proposal(response, model):
     message = response.get("message")
     if (response.get("done") is not True or response.get("done_reason") != "stop" or response.get("model") != model
             or not isinstance(message, dict) or message.get("role") != "assistant"):
         return None
     try:
-        proposal = json.loads(message["content"]) if isinstance(message.get("content"), str) else None
+        return json.loads(message["content"]) if isinstance(message.get("content"), str) else None
     except ValueError:
         return None
+
+
+def response_reading(response, model, table, shape):
+    proposal = completed_proposal(response, model)
     if not isinstance(proposal, dict):
         return None
     if shape == "expression":
