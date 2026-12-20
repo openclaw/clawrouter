@@ -1,0 +1,209 @@
+{
+  "sources": {
+    "D01": {
+      "url": "https://www.fujifilm-x.com/global/products/cameras/gfx100-ii/",
+      "sha256": "cd816c47888d49fcaae09487f3ff16f1c97811caa19d0acd7c06ab78f252b1a5"
+    },
+    "D02": {
+      "url": "https://www.fujifilm-x.com/global/products/cameras/gfx100-ii/specifications/",
+      "sha256": "0f74a636840c964866ee56974219975b7bfb7faa03f3531a3ef849c614379b12"
+    },
+    "D03": {
+      "url": "https://fujifilm-dsc.com/en/manual/gfx100ii/",
+      "sha256": "03fc291936e218ebd305e2be85b03bde91f07e3498471dafe75d309d5ca2fa22"
+    },
+    "D04": {
+      "url": "https://www.hasselblad.com/x-system/x2d-100c/",
+      "sha256": "99f063c18faafe3e8a74046f72611aa08daf7bbc58213b928cf66c998da9e5ce"
+    },
+    "D05": {
+      "url": "https://petapixel.com/2023/09/12/fujifilm-gfx100-ii-shoots-at-8-fps-has-ai-af-and-records-8k-video/",
+      "sha256": "3391e840d5a2c705a48cfb3f8ea90c3cb7b6103966e7295c58ef10c9676f6035"
+    },
+    "D06": {
+      "url": "https://petapixel.com/2026/01/20/a-wildlife-filmmaker-put-a-fujifilm-gfx100-ii-in-the-path-of-bull-elephants/",
+      "sha256": "8b323dc2786cd0b04c268ac6351ef55161eb1db94220387d5210ec62b2e5db22"
+    },
+    "D07": {
+      "url": "https://petapixel.com/2018/08/28/phase-one-unveils-the-151-megapixel-xf-iq4-camera-system/",
+      "sha256": "2fe5d952466f227d42941759475d54e334d5917cc48e15f952995b97492e92b6"
+    },
+    "D08": {
+      "url": "https://petapixel.com/2019/08/09/photography-newbies-try-using-the-52000-150mp-phase-one-xf-iq4/",
+      "sha256": "cb8f2f4db01bc48946a808db3a4de3393f07fa7b10454607f068e2b4d32ea5a8"
+    },
+    "D09": {
+      "url": "https://rode.com/en-au/products/rodecaster-pro-ii",
+      "sha256": "880400f0f110ec76be8fbe53b009a39c41cf44b6d6a337ae518bf8c697c08f1b"
+    },
+    "D10": {
+      "url": "https://zoomcorp.com/en/us/podtrak-recorders/podcast-recorders/podtrak-p8/",
+      "sha256": "93b9b33c71b2262afdeb81966fb89955e29f2fc032074496fa573835879b7f85"
+    },
+    "D11": {
+      "url": "https://www.tascam.eu/en/model12",
+      "sha256": "3c897a77a87f283a3500b417a4c1c78e795b87c0e98a9311f342dd9923201c0c"
+    },
+    "D12": {
+      "url": "https://www.provideocoalition.com/rode-callme-adds-internal-vortex-codec-to-your-rodecaster-pro-ii-or-rodecaster-duo-for-live-remote-sessions/",
+      "sha256": "456f2e2344f707637b9fb083c6ccc19449f60cf031a0008fe177aea29518a325"
+    },
+    "D13": {
+      "url": "https://www.provideocoalition.com/rode-launches-major-palindromic-firmware-update-to-rodecaster-pro-ii-mixer-recorder/",
+      "sha256": "1568700c98f00cf65beb084dec9be1dc1c9837c1c8b2c055b33aeb1233463ba3"
+    },
+    "D14": {
+      "url": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_P1_Gen_7/ThinkPad_P1_Gen_7_Spec.pdf",
+      "sha256": "c3450cb5eb35d4117e78e5b03700f571c8e449d2954ace96dda33d46f809e6ad"
+    },
+    "D15": {
+      "url": "https://www.hp.com/us-en/workstations/zbook-fury.html",
+      "sha256": "c4ca4bee88bc2a0416d99e668426021413b0457525d7bb925f18d5d3684f08fe"
+    },
+    "D16": {
+      "url": "https://www.storagereview.com/review/dell-precision-5690-review",
+      "sha256": "9386ab42a66a64114e16495693dea9725966aa0035af874996604b61ad93395f"
+    }
+  },
+  "cases": {
+    "camera": {
+      "subjects": [
+        "GFX100 II",
+        "X2D 100C",
+        "XF IQ4"
+      ],
+      "passageSubjects": {
+        "D01.006": "GFX100 II",
+        "D02.001": "GFX100 II",
+        "D02.013": "GFX100 II",
+        "D04.001": "X2D 100C",
+        "D04.003": "X2D 100C",
+        "D04.004": "X2D 100C",
+        "D04.006": "X2D 100C",
+        "D05.003": "GFX100 II",
+        "D05.009": "GFX100 II",
+        "D07.001": "XF IQ4",
+        "D07.002": "XF IQ4",
+        "D07.003": "XF IQ4",
+        "D08.001": "XF IQ4",
+        "D08.002": "XF IQ4"
+      },
+      "rankings": {
+        "A": [
+          "D07.002",
+          "D08.002",
+          "D08.001",
+          "D04.006",
+          "D07.003",
+          "D04.004"
+        ],
+        "B": [
+          "D07.002",
+          "D04.006",
+          "D08.001",
+          "D04.003",
+          "D07.003",
+          "D02.001"
+        ],
+        "C": [
+          "D05.003",
+          "D01.006",
+          "D07.001",
+          "D05.009",
+          "D04.001",
+          "D02.013"
+        ]
+      }
+    },
+    "podcast": {
+      "subjects": [
+        "RØDECaster Pro II",
+        "PodTrak P8",
+        "Model 12"
+      ],
+      "passageSubjects": {
+        "D09.003": "RØDECaster Pro II",
+        "D09.008": "RØDECaster Pro II",
+        "D09.009": "RØDECaster Pro II",
+        "D10.001": "PodTrak P8",
+        "D10.005": "PodTrak P8",
+        "D10.006": "PodTrak P8",
+        "D11.003": "Model 12",
+        "D11.018": "Model 12",
+        "D11.023": "Model 12",
+        "D11.024": "Model 12",
+        "D13.004": "RØDECaster Pro II"
+      },
+      "rankings": {
+        "A": [
+          "D10.001",
+          "D10.006",
+          "D09.008",
+          "D11.018",
+          "D13.004",
+          "D11.024"
+        ],
+        "B": [
+          "D10.001",
+          "D10.006",
+          "D09.009",
+          "D11.023",
+          "D09.008",
+          "D11.018"
+        ],
+        "C": [
+          "D10.005",
+          "D10.001",
+          "D09.003",
+          "D11.003",
+          "D11.023",
+          "D09.009"
+        ]
+      }
+    },
+    "laptop": {
+      "subjects": [
+        "Precision 5690",
+        "ZBook Fury G11",
+        "ThinkPad P1 Gen 7"
+      ],
+      "passageSubjects": {
+        "D14.009": "ThinkPad P1 Gen 7",
+        "D14.012": "ThinkPad P1 Gen 7",
+        "D14.013": "ThinkPad P1 Gen 7",
+        "D15.004": "ZBook Fury G11",
+        "D15.020": "ZBook Fury G11",
+        "D16.011": "Precision 5690",
+        "D16.012": "Precision 5690",
+        "D16.013": "Precision 5690",
+        "D16.014": "Precision 5690"
+      },
+      "rankings": {
+        "A": [
+          "D14.012",
+          "D14.013",
+          "D15.004",
+          "D16.013",
+          "D15.020",
+          "D16.011"
+        ],
+        "B": [
+          "D15.004",
+          "D14.013",
+          "D14.012",
+          "D15.001",
+          "D16.013",
+          "D16.011"
+        ],
+        "C": [
+          "D14.009",
+          "D14.013",
+          "D15.026",
+          "D15.014",
+          "D16.012",
+          "D16.014"
+        ]
+      }
+    }
+  }
+}

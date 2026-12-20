@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion research benchmarks reserve passage slots for products that a ranked evidence packet would otherwise omit.
+
 - Keep evidence from parallel tool replies visible to Fusion advisers when one reply would otherwise use the entire context budget.
 
 - Let Fusion benchmark agents compare candidate repairs with the workload’s supplied reproducer and record each result.
