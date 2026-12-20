@@ -1,0 +1,26 @@
+{
+  "repository": "Cohere-Labs-Community/language-confusion",
+  "revision": "0cfdbb4a64502648938c456b2fa9689968f22298",
+  "files": {
+    "outputs/gpt-4-turbo.csv": {
+      "size": 2492460,
+      "blob": "9ba4f3e065fa33a2a0ea89f8657562a7d4267eb2"
+    },
+    "outputs/command-r-plus.csv": {
+      "size": 3460801,
+      "blob": "2c7c249afe94e79d21a6509293e37cfdf3425ca4"
+    },
+    "outputs/mistral-large.csv": {
+      "size": 2526774,
+      "blob": "03c3f1ce34b49f6d751180e969e105632eb7a86a"
+    },
+    "outputs/llama-3-instruct.csv": {
+      "size": 3218324,
+      "blob": "a858a4ab9ab9712526a1840b085a3c081d8b04b0"
+    },
+    "test_sets.zip": {
+      "size": 821204,
+      "blob": "074576383ed06fda2d93c46ea887cff8df567e4f"
+    }
+  }
+}
