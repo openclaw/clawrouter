@@ -58,3 +58,5 @@ Of 12,504 segments with at least one of the four systems rated, 5,244 had all fo
 [Select a system after reviewing the opening](reviewed-prefix.md) compares human and frontier-model feedback with this direction table on later segments.
 
 [Restrict which models can supply a translation](witness-translations.md) measures human quality and when an evidence-only model call can be skipped.
+
+[Conditional challenger review](bounded-review.md) reproduces a two-reviewer decision while measuring how many challenger translations and independent ratings it can skip.
