@@ -1,0 +1,15 @@
+import './worker/test/typescript-setup.mjs';
+import assert from 'node:assert/strict'; import test from 'node:test';
+const {requestPricingGap,actualModelCost,estimateModelCost}=await import('./worker/pricing.ts');
+const card={effectiveAt:'2026-11-03',source:'https://example.com/pricing',inputMicrosPerMillion:1000000,cachedInputMicrosPerMillion:100000,outputMicrosPerMillion:2000000,cacheWriteInputMicrosPerMillion:null,cacheWrite5mInputMicrosPerMillion:null,cacheWrite1hInputMicrosPerMillion:null,maxInputTokens:1048576,maxRequestInputTokens:null,defaultMaxOutputTokens:65536,inputTokenOverhead:1024,longContext:null};
+
+const body={contents:[{parts:[{text:'Draw a circle'}]}]};
+const usage={input:100,output:10,total:110,cached:0,cacheWrite:0,cacheWrite5m:0,cacheWrite1h:0,serviceTier:'standard'};
+for (const [name,rates] of [['priced',card],['zero',{...card,inputMicrosPerMillion:0,cachedInputMicrosPerMillion:0,outputMicrosPerMillion:0}]]) {
+  test(name+' native image admission stays opaque',()=>assert.equal(requestPricingGap(rates,body,'google.image_generate'),'opaque_input_bound'));
+  test(name+' native image has no token reservation',()=>{
+    const estimate=estimateModelCost(rates,body,{request_format:'google.image_generate'});
+    assert.equal(estimate.reserveMicros,0);assert.equal(estimate.inputTokens,null);assert.equal(estimate.outputTokens,null);
+  });
+  for (const billable of [false,true]) test(name+' native image has no token invoice '+billable,()=>assert.equal(actualModelCost(rates,{...usage,billable},'google.image_generate'),null));
+}
