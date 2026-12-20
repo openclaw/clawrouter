@@ -196,3 +196,9 @@ selections still precede full grading.
 The [Mini Crosswords replay](../benchmarks/fusion/fixtures/mini-crossword-crossings/README.md)
 compares mixed and single-model pools using the same four clue-generation
 calls and an answer-independent crossing check.
+
+The table-answer benchmark executes each worker’s arithmetic expression and
+accepts matching integers. Its row-based diagnostic can also require both
+workers to use the same operation and cells. The replay counts wrong answers and
+abstentions separately and includes a second sample from the larger checkpoint.
+See the [WikiTableQuestions replay and CLI](../benchmarks/fusion/fixtures/wikitable-witnesses/README.md).
