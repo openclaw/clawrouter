@@ -1,5 +1,5 @@
 import { compactCandidateContext } from './fusion-candidate-context.mjs';
-import { taskSandbox, validateEdits, writeFiles, probe, hash, command } from './fusion-workloads.mjs';
+import { taskSandbox, validatePreservationProbes, validateEdits, writeFiles, probe, hash, command } from './fusion-workloads.mjs';
 
 function checkCompleteSource(value) {
   if (typeof value !== 'boolean') throw new Error('invalid_complete_candidate_source');
@@ -11,6 +11,9 @@ export async function runCandidateEnsemble(task, image, trialId, config, invoke,
   checkCompleteSource(completeCandidateSource);
   if (!['strong', 'claude'].includes(firstWorker)) throw new Error('invalid_candidate_worker');
   if (onSubmittedCandidates !== undefined && typeof onSubmittedCandidates !== 'function') throw new Error('invalid_candidate_observer');
+  const probes = validatePreservationProbes(task.preservationProbes);
+  if (probes.length) task = { ...task, preservationProbes: [...probes] };
+  const probeRegressionGate = probes.length > 0;
   const workers = [firstWorker, 'claude'];
   const started = performance.now();
   const signal = AbortSignal.timeout(config.deadlineMs);
@@ -21,13 +24,13 @@ export async function runCandidateEnsemble(task, image, trialId, config, invoke,
   for (const strategy of workers) {
     if (signal.aborted) throw new Error('ensemble_deadline');
     results.push(await runAgent(task, image, strategy, trialId,
-      { ...config, maxTurns: workerTurns, deadlineMs: remaining() }, invoke, engine, { signal }));
+      { ...config, maxTurns: workerTurns, deadlineMs: remaining() }, invoke, engine, { signal, probeRegressionGate }));
   }
   if (signal.aborted) throw new Error('ensemble_deadline');
   const used = results.reduce((sum, result) => sum + result.turns, 0);
   const final = await runAgent(task, image, 'claude', trialId,
     { ...config, maxTurns: config.maxTurns - used, deadlineMs: remaining() }, invoke, engine,
-    { signal, candidates: results.map(result => result.files), completeCandidateSource });
+    { signal, probeRegressionGate, candidates: results.map(result => result.files), completeCandidateSource });
   const agentMs = Math.round(performance.now() - started);
   await onSubmittedCandidates?.(results.map(result => result.files));
   return { ...final, turns: used + final.turns,

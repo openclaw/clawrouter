@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadTasks, hash, validateReproducer, validatePreservationProbes, taskSandbox, readSource, readTaskContext, writeFiles, validateEdits, check, probe, verify } from './fusion-workloads.mjs';
+import { loadTasks, hash, validateReproducer, validatePreservationProbes, preservationQualificationMatches, taskSandbox, readSource, readTaskContext, writeFiles, validateEdits, check, probe, verify } from './fusion-workloads.mjs';
 import { nativePins, nativeRequest, nativeResult, attachNativeRequestId, nativeResponseMetadata, responseDisposition, requireCompleteResponse, nativeErrorMetadata } from './fusion-native-provider.mjs';
 import { priceBound, models } from './fusion-benchmark-accounting.mjs';
 import { runCandidateEnsemble, compareCandidates, candidateHandoff, gradeSubmittedCandidates } from './fusion-candidate-ensemble.mjs';
@@ -258,12 +258,13 @@ export function actionFeedback(code, action, task, error) {
 }
 
 function suppliedComparison(query, task, preservationProbes) {
-  if (query === '@reproducer') {
+  const alias = typeof query === 'string' ? query.trim() : '';
+  if (alias === '@reproducer') {
     if (task.reproducer === undefined) throw new Error('invalid_probe');
     return { source: 'task.reproducer', script: validateReproducer(task.reproducer) };
   }
-  if (typeof query !== 'string' || !/^@preservation(?::|$)/.test(query)) return null;
-  const ordinal = /^@preservation:([1-9]\d*)$/.exec(query);
+  if (!/^@preservation(?::|$)/.test(alias)) return null;
+  const ordinal = /^@preservation:([1-9]\d*)$/.exec(alias);
   const index = ordinal ? Number(ordinal[1]) - 1 : -1;
   if (preservationProbes[index] === undefined) throw new Error('invalid_probe');
   return { source: `task.preservationProbes[${index}]`, script: preservationProbes[index] };
@@ -278,7 +279,7 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
   const sourcePageLines = options.sourcePageLines ?? null;
   if (sourcePageLines !== null && (!Number.isSafeInteger(sourcePageLines) || sourcePageLines < 1 || sourcePageLines > 400)) throw new Error('invalid_source_page_lines');
   if (sourcePageLines !== null && !['cheap', 'strong', 'handoff', 'claude', 'cascade'].includes(strategy)) throw new Error('unsupported_source_paging');
-  const preservationProbes = validatePreservationProbes(task.preservationProbes);
+  const preservationProbes = [...validatePreservationProbes(task.preservationProbes)];
   if (preservationProbes.length && options.probeRegressionGate !== true) throw new Error('preservation_requires_regression_gate');
   if (options.probeRegressionGate !== undefined && typeof options.probeRegressionGate !== 'boolean') throw new Error('invalid_probe_regression_gate');
   if (options.handoffEvidence !== undefined && (strategy !== 'handoff' || typeof options.handoffEvidence !== 'boolean')) throw new Error('invalid_handoff_evidence');
@@ -305,7 +306,13 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
   if (sourcePageLines !== null) messages[0].content = messages[0].content.replace(
     'Without a range it returns the complete file; explicit ranges are capped at 400 lines.',
     `Initial source, handoff source and read results contain at most ${sourcePageLines} lines per file. Without a range, read starts at line 1. Use totalLines, startLine and truncated to request later ranges; search finds literal source locations across the complete file.`);
-  if (preservationProbes.length) messages[1].content += `\nSupplied preservation probes are already pinned for final replay; no model call is needed to register them. Keep their behavior while fixing the task. These checks are incomplete, and independent acceptance still applies:\n${JSON.stringify(preservationProbes)}`;
+  if (preservationProbes.length) {
+    const checks = options.candidates
+      ? preservationProbes.map((script, i) => ({ query: `@preservation:${i + 1}`, script }))
+      : preservationProbes;
+    messages[1].content += `\nSupplied preservation probes are already pinned for final replay; no model call is needed to register them. Keep their behavior while fixing the task. These checks are incomplete, and independent acceptance still applies:\n${JSON.stringify(checks)}`;
+    if (options.candidates) messages[1].content += '\nTo compare a supplied check, return the short query value as-is. Example: {"action":"compare","query":"@preservation:1","paths":[],"edits":[],"memory":""}';
+  }
   if (options.probeRegressionGate) messages[0].content += ' Before submission, at least one passing behavior probe is required. The first four distinct passing probes of at most 4096 UTF-8 bytes are pinned and replayed against the final source in fresh sandboxes. Preserve their behavior across edits; passing probes are regression checks, not proof of task correctness.';
   if (options.handoffProbeGate) messages[0].content += ' Before a normal handoff, run a behavior probe of at most 4096 UTF-8 bytes that fails with an assertion on original source and passes on your current repair. Passing existing tests or a probe that also passes on the original source is insufficient. An explicitly configured turn limit can still transfer incomplete work.';
   messages[0].content += ' read and search accept existing FILE paths only: no directories, globs or shell commands. Use up to 12 selectors across at most three files; several line ranges may reference the same file. Leave search paths empty to search editable files. Search query is literal text, at most 200 characters. Search returns at most 12 matches; when truncated, resume with file:nextLine-totalLines to reach later matches. An edit action accepts 1–8 edits; each search must match exactly once in current source.';
@@ -516,7 +523,7 @@ export async function runAgent(task, image, strategy, trialId, config, invoke, e
             },
           } : {});
           event.passed = results.map(result => result.passed);
-          if (!supplied || (action.query === '@reproducer' && !event.verdicts.includes('inconclusive'))) candidatesCompared = true;
+          if (!supplied || (supplied.source === 'task.reproducer' && !event.verdicts.includes('inconclusive'))) candidatesCompared = true;
           messages.push({ role: 'user', content: `Same probe on both candidate snapshots:\n${JSON.stringify(results)}` });
         } else if (action.action === 'candidate') {
           if (!candidateSnapshots || !['1', '2'].includes(action.query)) throw new Error('invalid_action');
@@ -623,7 +630,8 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
   for (const task of tasks) {
     const receipts = qualification.receipts?.filter(receipt => receipt.taskId === task.id);
     if (receipts?.length !== 1 || receipts[0].qualified !== true || receipts[0].oracleVisible?.valid !== true
-      || receipts[0].oracleVisible?.passed !== true || receipts[0].taskDigest !== hash(JSON.stringify(task))) throw new Error('unqualified_task');
+      || receipts[0].oracleVisible?.passed !== true || receipts[0].taskDigest !== hash(JSON.stringify(task))
+      || (task.preservationProbes !== undefined && !preservationQualificationMatches(task.preservationProbes, receipts[0].preservation))) throw new Error('unqualified_task');
   }
   await mkdir(out, { recursive: false, mode: 0o700 });
   const engine = await import('../worker/fusion.ts');
@@ -691,7 +699,8 @@ export async function runExperiment({ qualificationPath, out, repo, config = def
           result = ensembles.has(strategy)
             ? await runCandidateEnsemble(task, receipt.image, trialId, config, invoke, engine, runAgent,
               { ...ensembles.get(strategy), onSubmittedCandidates: gradeCandidates ? files => { submittedCandidates = files; } : undefined })
-            : await runAgent(task, receipt.image, strategy, trialId, config, invoke, engine);
+            : await runAgent(task, receipt.image, strategy, trialId, config, invoke, engine,
+              { probeRegressionGate: task.preservationProbes !== undefined });
           graded = await verify(task, receipt.image, result.files, repo);
         } catch (error) {
           const interrupted = { trialId, outcome: 'interrupted', errorClass: ledger.blocked ? 'unknown_cost' : 'execution_failure',
