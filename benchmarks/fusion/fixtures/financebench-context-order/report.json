@@ -1,0 +1,62 @@
+{
+  "source_counts": {
+    "gpt": 150,
+    "gpt_reverse": 150,
+    "claude": 150,
+    "claude_reverse": 150
+  },
+  "eligible": 150,
+  "graded": 150,
+  "direct": {
+    "gpt": 37,
+    "gpt_reverse": 118,
+    "claude": 56,
+    "claude_reverse": 114
+  },
+  "policies": {
+    "gpt_then_claude": {
+      "correct": 47,
+      "second_calls": 39,
+      "switches": 37,
+      "rescues": 10,
+      "harms": 0,
+      "sign_p_vs_direct": 0.001953125
+    },
+    "gpt_reordered": {
+      "correct": 58,
+      "second_calls": 39,
+      "switches": 36,
+      "rescues": 21,
+      "harms": 0,
+      "sign_p_vs_direct": 9.5367431640625e-07
+    },
+    "claude_then_gpt": {
+      "correct": 55,
+      "second_calls": 5,
+      "switches": 3,
+      "rescues": 0,
+      "harms": 1,
+      "sign_p_vs_direct": 1
+    },
+    "claude_reordered": {
+      "correct": 58,
+      "second_calls": 5,
+      "switches": 3,
+      "rescues": 2,
+      "harms": 0,
+      "sign_p_vs_direct": 0.5
+    }
+  },
+  "paired_second_workers": {
+    "gpt": {
+      "cross_wins": 2,
+      "reordered_wins": 13,
+      "sign_p": 0.00738525390625
+    },
+    "claude": {
+      "cross_wins": 0,
+      "reordered_wins": 3,
+      "sign_p": 0.25
+    }
+  }
+}
