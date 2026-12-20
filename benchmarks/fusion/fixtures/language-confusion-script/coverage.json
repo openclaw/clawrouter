@@ -1,0 +1,18 @@
+{
+  "0": {
+    "missing_first": 0,
+    "missing_peer": 0,
+    "paired_nonblank": 6586,
+    "supported": 2694,
+    "union": 6586,
+    "unsupported": 3892
+  },
+  "1": {
+    "missing_first": 0,
+    "missing_peer": 0,
+    "paired_nonblank": 6586,
+    "supported": 2694,
+    "union": 6586,
+    "unsupported": 3892
+  }
+}
