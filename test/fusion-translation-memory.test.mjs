@@ -59,3 +59,29 @@ test('an empty or unmatched pool and a zero limit produce the original request',
   assert.deepEqual(translationRequest({ ...input, examples }).messages.map(m => m.role),
     ['system', 'user', 'assistant', 'user', 'assistant', 'user']);
 });
+
+test('ordered history can include nonmatching sources and preserves text, repeated pairs and order', () => {
+  const pool = [examples[2], examples[0], examples[0]];
+  const result = translationRequest({ ...input, examples: pool, exampleMode: 'history' });
+  assert.deepEqual(result.messages.slice(1, -1).map(m => m.content), pool.flatMap(e => [e.source, e.target]));
+  assert.equal(result.messages.at(-1).content, input.source);
+});
+
+test('history limits skip whole pairs and count Unicode code points on both sides', () => {
+  const pool = [{ source: '🔎', target: 'é' }, { source: 'long', target: 'long' }, { source: 'X', target: 'Y' }];
+  const request = extra => translationRequest({ ...input, exampleMode: 'history', examples: pool, ...extra });
+  assert.deepEqual(request({ historyCharacterBudget: 4 }).messages.slice(1, -1).map(m => m.content), ['🔎', 'é', 'X', 'Y']);
+  assert.deepEqual(request({ historyCharacterBudget: 4, maxExamples: 1 }).messages.slice(1, -1).map(m => m.content), ['🔎', 'é']);
+  assert.deepEqual(request({ historyCharacterBudget: 0 }), translationRequest(input));
+  assert.throws(() => request({ historyCharacterBudget: null }), /nonnegative integer/);
+  assert.throws(() => request({ maxExamples: -1 }), /nonnegative integer/);
+  assert.throws(() => request({ exampleMode: 'unknown' }), /retrieve or history/);
+  assert.throws(() => request({ exampleMode: 'retrieve', historyCharacterBudget: 1 }), /history mode/);
+});
+
+test('a large first example cannot displace a complete later pair that fits the default history budget', () => {
+  const full = { source: '🔎'.repeat(79_999), target: 'X' };
+  const oversized = { source: full.source, target: 'XY' };
+  const request = translationRequest({ ...input, examples: [oversized, full], exampleMode: 'history' });
+  assert.deepEqual(request.messages.slice(1, -1).map(m => m.content), [full.source, full.target]);
+});

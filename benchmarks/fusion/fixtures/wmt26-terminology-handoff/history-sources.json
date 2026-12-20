@@ -1,0 +1,152 @@
+{
+  "data/public/track2/sample.mechanical-engineering.enpl.json": {
+    "blob": "54309d95e935de324419df30c1c77b54b9e653b9",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 73126
+  },
+  "data/public/track2/sample.medical.enpl.json": {
+    "blob": "1365dbb03da144552d52107a74b65f77c30b854e",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 29733
+  },
+  "data/public/track2/text.mechanical-engineering.enpl.json": {
+    "blob": "d159d7d85283e9f03e7b2ffe4a3fa6beb0bbb1f3",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 80764
+  },
+  "data/public/track2/text.medical.enpl.json": {
+    "blob": "8aca7c12d55e3239b5c53c0dd2a01bd02807eff3",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 87348
+  },
+  "data/submissions/agentic-track2-opus-amazon-hyd/track2/agentic_track2_opus_amazon-hyd.noterm.mechanical-engineering.enpl.json": {
+    "blob": "4c53c7c4fe3fa0964e7169fc6319f6b00a07a152",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 96745
+  },
+  "data/submissions/agentic-track2-opus-amazon-hyd/track2/agentic_track2_opus_amazon-hyd.noterm.medical.enpl.json": {
+    "blob": "c6e8b2764dd883614720191efa92e03272000476",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 100170
+  },
+  "data/submissions/agentic-track2-opus-amazon-hyd/track2/agentic_track2_opus_amazon-hyd.sample.mechanical-engineering.enpl.json": {
+    "blob": "de491c010b8c70ec798995bff6b42daa4ab3ea29",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 95056
+  },
+  "data/submissions/agentic-track2-opus-amazon-hyd/track2/agentic_track2_opus_amazon-hyd.sample.medical.enpl.json": {
+    "blob": "7856a979125d801c3e97217f0b2c3e536d31914d",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 99812
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-dict-llm/track2/cuni-ufal-gpt-56-sol-dict-llm.noterm.mechanical-engineering.enpl.json": {
+    "blob": "0bdb413552d7117ddb9b67897c76be027e1d2219",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 97022
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-dict-llm/track2/cuni-ufal-gpt-56-sol-dict-llm.noterm.medical.enpl.json": {
+    "blob": "12325485d58360fad9ed68a263fcfb740271acc1",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 99810
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-dict-llm/track2/cuni-ufal-gpt-56-sol-dict-llm.sample.mechanical-engineering.enpl.json": {
+    "blob": "5ce4577d44d2082fb21f4c5a87f1ddb965f47ffb",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 93183
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-dict-llm/track2/cuni-ufal-gpt-56-sol-dict-llm.sample.medical.enpl.json": {
+    "blob": "fd048aec324057e96ab251b1f9f5cce419115005",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 99421
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-e2e/track2/cuni-ufal-gpt-56-sol-e2e.noterm.machine-tool.eseu.json": {
+    "blob": "4251b8a578e8d4f61bac6f40ed8eb34f40379419",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 291035
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-e2e/track2/cuni-ufal-gpt-56-sol-e2e.noterm.mechanical-engineering.enpl.json": {
+    "blob": "0bdb413552d7117ddb9b67897c76be027e1d2219",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 97022
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-e2e/track2/cuni-ufal-gpt-56-sol-e2e.noterm.medical.enpl.json": {
+    "blob": "12325485d58360fad9ed68a263fcfb740271acc1",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 99810
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-e2e/track2/cuni-ufal-gpt-56-sol-e2e.noterm.railways.eseu.json": {
+    "blob": "db4b9102114275cff78712794a80de061d83637e",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 288795
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-e2e/track2/cuni-ufal-gpt-56-sol-e2e.sample.machine-tool.eseu.json": {
+    "blob": "b14fdb7ab91de088d572114e81fd82854b7d7704",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 291411
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-e2e/track2/cuni-ufal-gpt-56-sol-e2e.sample.mechanical-engineering.enpl.json": {
+    "blob": "c4223e44658af800aa265582082bf39f41bba858",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 92651
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-e2e/track2/cuni-ufal-gpt-56-sol-e2e.sample.medical.enpl.json": {
+    "blob": "69295cd1b42233a97021249e2d25d6e61770fc82",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 99224
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol-e2e/track2/cuni-ufal-gpt-56-sol-e2e.sample.railways.eseu.json": {
+    "blob": "ac596652a385f6b1f29c6dfa70f748c66a5c24ff",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 289318
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track2/cuni-ufal-gpt-56-sol.noterm.machine-tool.eseu.json": {
+    "blob": "4251b8a578e8d4f61bac6f40ed8eb34f40379419",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 291035
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track2/cuni-ufal-gpt-56-sol.noterm.mechanical-engineering.enpl.json": {
+    "blob": "0bdb413552d7117ddb9b67897c76be027e1d2219",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 97022
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track2/cuni-ufal-gpt-56-sol.noterm.medical.enpl.json": {
+    "blob": "12325485d58360fad9ed68a263fcfb740271acc1",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 99810
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track2/cuni-ufal-gpt-56-sol.noterm.railways.eseu.json": {
+    "blob": "db4b9102114275cff78712794a80de061d83637e",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 288795
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track2/cuni-ufal-gpt-56-sol.sample.machine-tool.eseu.json": {
+    "blob": "f82dc6fff51538aa428b144c28a03930791b3fe6",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 290457
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track2/cuni-ufal-gpt-56-sol.sample.mechanical-engineering.enpl.json": {
+    "blob": "49d0686135d0a2c3867d39bdc6f5a3e0ed38ae41",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 92157
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track2/cuni-ufal-gpt-56-sol.sample.medical.enpl.json": {
+    "blob": "c3e4eb16547aa6e42656e2126e186810dc9126fe",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 98961
+  },
+  "data/submissions/cuni-ufal-gpt-56-sol/track2/cuni-ufal-gpt-56-sol.sample.railways.eseu.json": {
+    "blob": "a9075b46c051c35b554c5570c12ee0a6a18f1b3f",
+    "revision": "9dbe22c28a9d1f4b4959735edcc5feabfa80829a",
+    "size": 288176
+  },
+  "data/unified/laniqo.mechanical-engineering.enpl.track2.json": {
+    "blob": "a67960dc831e15a2cd2574644e3fc9d2908ff2fc",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 760774
+  },
+  "data/unified/laniqo.medical.enpl.track2.json": {
+    "blob": "a5f5c6c759352b79e82b6da61b117daa84489638",
+    "revision": "ddb09855b9f104247cdc50175ab369bbca2686cb",
+    "size": 628765
+  }
+}

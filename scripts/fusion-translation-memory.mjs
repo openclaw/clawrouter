@@ -6,6 +6,12 @@ function words(text) {
   return normalize(text).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 }
 
+function validateExample(example) {
+  if (![example?.source, example?.target].every(value => typeof value === 'string' && value.trim())) {
+    throw new TypeError('Each example needs nonempty source and target text.');
+  }
+}
+
 export function createExampleRetriever(examples) {
   if (!Array.isArray(examples)) throw new TypeError('Provide an array of bilingual examples.');
   const entries = [];
@@ -13,9 +19,7 @@ export function createExampleRetriever(examples) {
   const documentFrequency = new Map();
   let totalLength = 0;
   for (const example of examples) {
-    if (![example?.source, example?.target].every(value => typeof value === 'string' && value.trim())) {
-      throw new TypeError('Each example needs nonempty source and target text.');
-    }
+    validateExample(example);
     const { source, target } = example;
     const key = JSON.stringify([normalize(source), normalize(target)]);
     if (seen.has(key)) continue;
@@ -49,4 +53,39 @@ export function createExampleRetriever(examples) {
     matches.sort((a, b) => b.score - a.score || a.index - b.index);
     return matches.slice(0, maxExamples).map(({ index }) => ({ ...entries[index].example }));
   };
+}
+
+function historyPairSize(example, remaining) {
+  let size = 0;
+  for (const text of [example.source, example.target]) {
+    for (const _point of text) {
+      size += 1;
+      if (size > remaining) return size;
+    }
+  }
+  return size;
+}
+
+export function translationExamples({ source, examples = [], exampleMode = 'retrieve', maxExamples, historyCharacterBudget }) {
+  if (exampleMode === 'retrieve') {
+    if (historyCharacterBudget !== undefined) throw new Error('historyCharacterBudget requires history mode.');
+    return createExampleRetriever(examples)(source, maxExamples);
+  }
+  if (exampleMode !== 'history') throw new Error('exampleMode must be retrieve or history.');
+  if (!Array.isArray(examples)) throw new TypeError('Provide an array of bilingual examples.');
+  const limit = maxExamples === undefined ? examples.length : maxExamples;
+  const budget = historyCharacterBudget === undefined ? 80_000 : historyCharacterBudget;
+  if (!Number.isSafeInteger(limit) || limit < 0) throw new RangeError('maxExamples must be a nonnegative integer.');
+  if (!Number.isSafeInteger(budget) || budget < 0) throw new RangeError('historyCharacterBudget must be a nonnegative integer.');
+  const history = [];
+  let remaining = budget;
+  for (const example of examples) {
+    validateExample(example);
+    if (history.length >= limit || remaining === 0) continue;
+    const size = historyPairSize(example, remaining);
+    if (size > remaining) continue;
+    history.push({ source: example.source, target: example.target });
+    remaining -= size;
+  }
+  return history;
 }
