@@ -1,0 +1,90 @@
+{
+  "Numpy": {
+    "qwenBlind": {
+      "tasks": 54,
+      "calls": 64,
+      "held": 36,
+      "full": 35,
+      "gatewayBodies": 10
+    },
+    "qwenRepair": {
+      "tasks": 54,
+      "calls": 64,
+      "held": 36,
+      "full": 36,
+      "gatewayBodies": 10
+    },
+    "llamaBlind": {
+      "tasks": 54,
+      "calls": 64,
+      "held": 35,
+      "full": 35,
+      "gatewayBodies": 10
+    },
+    "llamaRepair": {
+      "tasks": 54,
+      "calls": 64,
+      "held": 36,
+      "full": 36,
+      "gatewayBodies": 10
+    },
+    "repairThenQwenBlind": {
+      "tasks": 54,
+      "calls": 71,
+      "held": 36,
+      "full": 36,
+      "gatewayBodies": 17
+    },
+    "repairThenLlamaBlind": {
+      "tasks": 54,
+      "calls": 71,
+      "held": 36,
+      "full": 36,
+      "gatewayBodies": 17
+    }
+  },
+  "Scipy": {
+    "qwenBlind": {
+      "tasks": 26,
+      "calls": 35,
+      "held": 10,
+      "full": 10,
+      "gatewayBodies": 9
+    },
+    "qwenRepair": {
+      "tasks": 26,
+      "calls": 35,
+      "held": 11,
+      "full": 11,
+      "gatewayBodies": 9
+    },
+    "llamaBlind": {
+      "tasks": 26,
+      "calls": 35,
+      "held": 10,
+      "full": 10,
+      "gatewayBodies": 9
+    },
+    "llamaRepair": {
+      "tasks": 26,
+      "calls": 35,
+      "held": 12,
+      "full": 12,
+      "gatewayBodies": 9
+    },
+    "repairThenQwenBlind": {
+      "tasks": 26,
+      "calls": 43,
+      "held": 11,
+      "full": 11,
+      "gatewayBodies": 17
+    },
+    "repairThenLlamaBlind": {
+      "tasks": 26,
+      "calls": 43,
+      "held": 11,
+      "full": 11,
+      "gatewayBodies": 17
+    }
+  }
+}

@@ -65,18 +65,34 @@ def start_case(context, code, *, categorize=False):
     return pid
 
 
-def case_outcome(pid, *, categorize=False):
+def case_outcome(pid, *, categorize=False, inventory=False):
     _, status = os.waitpid(pid, 0)
     exitcode = os.waitstatus_to_exitcode(status)
     if exitcode == -signal.SIGALRM:
         return "timeout"
     if exitcode == 2:
+        if inventory:
+            return "missing_module"
         raise RuntimeError("missing module in execution environment")
     if categorize and exitcode in (1, 3, 4):
         return {1: "exception", 3: "assertion", 4: "syntax"}[exitcode]
     if exitcode not in (0, 1):
         raise RuntimeError(f"graded child terminated with status {exitcode}")
     return "pass" if exitcode == 0 else "fail"
+
+
+def reference_inventory(tasks):
+    rows = []
+    for item in tasks:
+        count = item["count"]
+        outcomes = []
+        for index in [None, *range(count)]:
+            context = code_for_case(item["context"], index, count)
+            outcomes.append(
+                case_outcome(start_case(context, item["reference"]), inventory=True)
+            )
+        rows.append({"id": item["id"], "outcomes": outcomes})
+    return rows
 
 
 def first_case_reasons(tasks, postprocess):
@@ -124,6 +140,8 @@ def evaluate(payload):
         if (yaml.__version__, dask.__version__) != ("6.0.2", "2023.12.1"):
             raise ValueError("transfer evaluation packages differ")
         support = {"pyyaml": yaml.__version__, "dask": dask.__version__}
+    if payload.get("panel") == "reference-inventory":
+        return reference_inventory(payload["tasks"])
     namespace = {"List": typing.List}  # noqa: UP006 -- exact upstream annotation binding
     exec(payload["postprocessor"], namespace)  # noqa: S102 -- hash-pinned upstream function
     if payload.get("panel") == "matched-public-errors":
