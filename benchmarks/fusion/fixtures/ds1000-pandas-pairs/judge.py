@@ -34,7 +34,7 @@ def code_for_case(context, index, count):
     return compile(ast.fix_missing_locations(tree), "<one upstream case>", "exec")
 
 
-def start_case(context, code):
+def start_case(context, code, *, categorize=False):
 
     import numpy as np
 
@@ -55,22 +55,45 @@ def start_case(context, code):
         except ModuleNotFoundError:
             # A missing runtime dependency needs investigation before grading.
             os._exit(2)
+        except AssertionError:
+            os._exit(3 if categorize else 1)
+        except SyntaxError:
+            os._exit(4 if categorize else 1)
         except BaseException:  # noqa: BLE001 -- any candidate exception fails its case
             os._exit(1)
         os._exit(0)
     return pid
 
 
-def case_outcome(pid):
+def case_outcome(pid, *, categorize=False):
     _, status = os.waitpid(pid, 0)
     exitcode = os.waitstatus_to_exitcode(status)
     if exitcode == -signal.SIGALRM:
         return "timeout"
     if exitcode == 2:
         raise RuntimeError("missing module in execution environment")
+    if categorize and exitcode in (1, 3, 4):
+        return {1: "exception", 3: "assertion", 4: "syntax"}[exitcode]
     if exitcode not in (0, 1):
         raise RuntimeError(f"graded child terminated with status {exitcode}")
     return "pass" if exitcode == 0 else "fail"
+
+
+def first_case_reasons(tasks, postprocess):
+    rows = []
+    for item in tasks:
+        context = code_for_case(item["context"], 0, item["count"])
+        if case_outcome(start_case(context, item["reference"])) != "pass":
+            raise ValueError(f"public reference failed: {item['id']}")
+        text = item["anchor"]
+        code = postprocess(text) if text is not None else None
+        category = "unavailable"
+        if isinstance(code, str) and code.strip():
+            category = case_outcome(
+                start_case(context, code, categorize=True), categorize=True
+            )
+        rows.append({"id": item["id"], "category": category})
+    return rows
 
 
 def evaluate(payload):
@@ -89,7 +112,11 @@ def evaluate(payload):
         raise ValueError("expected scipy 1.12.0")
     warnings.simplefilter("ignore")
     support = {}
-    if payload.get("panel") in ("origin-transfer", "matched-draws"):
+    if payload.get("panel") in (
+        "origin-transfer",
+        "matched-draws",
+        "matched-public-errors",
+    ):
         import dask
         import dask.dataframe
         import yaml
@@ -99,6 +126,8 @@ def evaluate(payload):
         support = {"pyyaml": yaml.__version__, "dask": dask.__version__}
     namespace = {"List": typing.List}  # noqa: UP006 -- exact upstream annotation binding
     exec(payload["postprocessor"], namespace)  # noqa: S102 -- hash-pinned upstream function
+    if payload.get("panel") == "matched-public-errors":
+        return first_case_reasons(payload["tasks"], namespace["postprocess"])
     rows = []
     for item in payload["tasks"]:
         count = item["count"]
