@@ -269,6 +269,94 @@
       "removed_wrong": 10
     }
   },
+  "popularity": {
+    "llama_categories": {
+      "all": {
+        "cases": 66,
+        "correct": 55,
+        "gold_absent": 3,
+        "higher": 4,
+        "invalid_on_menu": 0,
+        "lower": 3,
+        "misses": 11,
+        "tied": 1,
+        "uniform_expected_higher": 1.4675324675324675,
+        "uniform_expected_higher_fraction": "113/77",
+        "valid_on_menu_misses": 8
+      },
+      "by_kind": {
+        "Shadow": {
+          "cases": 33,
+          "correct": 25,
+          "gold_absent": 2,
+          "higher": 4,
+          "invalid_on_menu": 0,
+          "lower": 1,
+          "misses": 8,
+          "tied": 1,
+          "uniform_expected_higher": 1.4675324675324675,
+          "uniform_expected_higher_fraction": "113/77",
+          "valid_on_menu_misses": 6
+        },
+        "Top": {
+          "cases": 33,
+          "correct": 30,
+          "gold_absent": 1,
+          "higher": 0,
+          "invalid_on_menu": 0,
+          "lower": 2,
+          "misses": 3,
+          "tied": 0,
+          "uniform_expected_higher": 0.0,
+          "uniform_expected_higher_fraction": "0",
+          "valid_on_menu_misses": 2
+        }
+      }
+    },
+    "llama_titles": {
+      "all": {
+        "cases": 66,
+        "correct": 52,
+        "gold_absent": 3,
+        "higher": 5,
+        "invalid_on_menu": 0,
+        "lower": 5,
+        "misses": 14,
+        "tied": 1,
+        "uniform_expected_higher": 3.1818181818181817,
+        "uniform_expected_higher_fraction": "35/11",
+        "valid_on_menu_misses": 11
+      },
+      "by_kind": {
+        "Shadow": {
+          "cases": 33,
+          "correct": 23,
+          "gold_absent": 2,
+          "higher": 4,
+          "invalid_on_menu": 0,
+          "lower": 3,
+          "misses": 10,
+          "tied": 1,
+          "uniform_expected_higher": 2.896103896103896,
+          "uniform_expected_higher_fraction": "223/77",
+          "valid_on_menu_misses": 8
+        },
+        "Top": {
+          "cases": 33,
+          "correct": 29,
+          "gold_absent": 1,
+          "higher": 1,
+          "invalid_on_menu": 0,
+          "lower": 2,
+          "misses": 4,
+          "tied": 0,
+          "uniform_expected_higher": 0.2857142857142857,
+          "uniform_expected_higher_fraction": "2/7",
+          "valid_on_menu_misses": 3
+        }
+      }
+    }
+  },
   "reused_requests": 258,
   "routes": {
     "category_overlap": {

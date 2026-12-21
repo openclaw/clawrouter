@@ -53,6 +53,16 @@ The original campaign made 330 distinct requests. The corrected campaign added 7
 
 [Original observations](category-handoff-results.json) · [Corrected observations and token counts by model](category-handoff-no-stubs-results.json)
 
+## Matched Qwen follow-up
+
+The original Qwen category view scored 54/66 versus 44/66 on neutral titles, but the two prompts differ in formatting and instructions. After seeing that comparison, we added a Qwen prompt with identical card objects, order and instructions, leaving all category fields blank. On the corrected cards Qwen scored **53/66 versus 48/66 blank**. It recovered eight blank-card misses and spoiled three correct links (six names won, two lost, paired name sign p=0.289). Qwen needed 31,576 tokens with categories and 20,559 with blank cards. Its two invalid category outputs count as misses. Direct category Llama scored 55/66 with 30,026 tokens. Both category readers missed eight of the same passages. No timing comparison was run.
+
+The matched control required 66 new Qwen reads. The two source journals supplied all 330 corrected reader views. Through the existing batch resolver, direct Llama titles, direct Llama cards, the Llama-first same-family card reread and the Llama-first Qwen card reread reproduced all their respective decisions and token counts. [Matched Qwen receipts and per-model accounting](category-handoff-qwen-blank-results.json)
+
+## Did wrong choices favor popular entities?
+
+The [192-passage retrospective](choice-margin-replication.md#which-wrong-entities-did-the-direct-reader-choose) found 16 higher archived in-link scores among 22 covered, valid Llama errors. On these separate 66 passages, three direct misses had no correct entity on the menu. Of the eleven remaining title-reader errors, five chose a higher in-link score than gold, against 3.18 expected from a uniformly chosen wrong option on each menu. For direct category Llama, four of eight covered errors chose a higher score, against 1.47 expected. The two readers missed different sets of passages. These counts describe their choices and do not identify why the readers made them.
+
 ## Reproduce
 
 The benchmark uses the pinned ShadowLink source files described in [the entity-linking benchmark](contextual-entity.md), the included category snapshot and the same two local model pins as the earlier experiments. Run from this fixture directory.
@@ -71,4 +81,11 @@ Replay the published measurements with both receipts, their seals and the origin
 ```sh
 python3 -B category_handoff.py replay SOURCE_CACHE original.jsonl --expect-sha256 b05e42d8e811061b23c45faa037612f9a6262c9f2dd26240bfdca20d888f40c0
 python3 -B category_handoff.py replay SOURCE_CACHE corrected.jsonl --without-stubs original.jsonl --expect-sha256 63e50c9dad6fd4ff9b715e16f497f40d5e47be0730c0dcf0d041a8af193c9813
+```
+
+For the matched Qwen follow-up, supply the two source journals and a separate blank-control journal. The control binds their checksums before dispatch. Point `--source-pins ORIGINAL_SHA256 CORRECTED_SHA256` at the digests of an independent replication to use its sources.
+
+```sh
+python3 -B category_blank_qwen.py acquire SOURCE_CACHE original.jsonl corrected.jsonl blank-qwen.jsonl
+python3 -B category_blank_qwen.py replay SOURCE_CACHE original.jsonl corrected.jsonl blank-qwen.jsonl --expect-sha256 98e628f7f61ffe9d2555264b80d6a9ba35e036b4f7dbd6468c6810e53411c6ff
 ```

@@ -12,6 +12,7 @@ from contextual_entity import rank
 from lexical_handoff_transfer import plans_for, read_source, report
 from local_receipts import checked_run, key, receipt_digest
 from qampari import FAMILIES, cost
+from reader_popularity import audit
 from resolve_entity import decode, make_request, resolve
 from retrieval_width import paired, validate_cached_reading
 from source_maps import unique_object
@@ -152,6 +153,17 @@ def evaluate(data, journal, *, prior=None):
         ("cross_cards", control)
         for control in ("same_cards", "llama_titles", "llama_categories")
     )
+    popularity = {
+        arm: audit(
+            [
+                (case, list(stages[arm][1].values()), answer)
+                for (case, _, stages, _), answer in zip(
+                    rows, decisions[arm], strict=True
+                )
+            ]
+        )
+        for arm in ("llama_titles", "llama_categories")
+    }
     extra = {}
     if "qwen_blank" in decisions:
         comparisons.append(("qwen_categories", "qwen_blank"))
@@ -172,6 +184,7 @@ def evaluate(data, journal, *, prior=None):
         "names": len({c.name for c in cases}),
         "coverage": coverage,
         "disputes": disagreements,
+        "popularity": popularity,
         "reused_requests": len(expected) - len(missing),
         "routes": metrics,
         "correct_by_kind": by_kind,
