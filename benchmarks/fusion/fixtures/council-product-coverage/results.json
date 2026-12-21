@@ -1,0 +1,514 @@
+{
+  "whole_product_panel": {
+    "tasks": 16,
+    "mean_scores": {
+      "gpt-5.6-sol": 62.763,
+      "gemini-3.8-flash": 61.656,
+      "claude-opus-5": 69.775,
+      "reference_council": 71.15,
+      "direct": 70.35
+    },
+    "whole_candidate_oracle_mean": 72.275,
+    "council_above_every_candidate": 7,
+    "direct_above_every_candidate": 10,
+    "council_minus_direct": 0.8,
+    "council_wins_ties_losses": [
+      8,
+      0,
+      8
+    ],
+    "post_candidate_tokens": {
+      "analyst": 712858,
+      "council_writer": 382803,
+      "direct_writer": 599333
+    }
+  },
+  "same_returned_writer": {
+    "tasks": 12,
+    "mean_scores": {
+      "gpt-5.6-sol": 62.733,
+      "gemini-3.8-flash": 62.008,
+      "claude-opus-5": 68.217,
+      "reference_council": 70.675,
+      "direct": 72.8
+    },
+    "whole_candidate_oracle_mean": 71.092,
+    "council_above_every_candidate": 7,
+    "direct_above_every_candidate": 10,
+    "council_minus_direct": -2.125,
+    "council_wins_ties_losses": [
+      4,
+      0,
+      8
+    ],
+    "post_candidate_tokens": {
+      "analyst": 532827,
+      "council_writer": 291528,
+      "direct_writer": 447534
+    }
+  },
+  "different_returned_writer": {
+    "tasks": 4,
+    "mean_scores": {
+      "gpt-5.6-sol": 62.85,
+      "gemini-3.8-flash": 60.6,
+      "claude-opus-5": 74.45,
+      "reference_council": 72.575,
+      "direct": 63.0
+    },
+    "whole_candidate_oracle_mean": 75.825,
+    "council_above_every_candidate": 0,
+    "direct_above_every_candidate": 0,
+    "council_minus_direct": 9.575,
+    "council_wins_ties_losses": [
+      4,
+      0,
+      0
+    ],
+    "post_candidate_tokens": {
+      "analyst": 180031,
+      "council_writer": 91275,
+      "direct_writer": 151799
+    }
+  },
+  "positive_criterion_counts_by_number_of_supporting_candidates": [
+    {
+      "criteria": 23,
+      "reference_council": 2,
+      "direct": 1
+    },
+    {
+      "criteria": 19,
+      "reference_council": 15,
+      "direct": 7
+    },
+    {
+      "criteria": 34,
+      "reference_council": 30,
+      "direct": 28
+    },
+    {
+      "criteria": 80,
+      "reference_council": 80,
+      "direct": 79
+    }
+  ],
+  "criterion_panel_by_task": {
+    "DRACO-007": [
+      {
+        "criteria": 2,
+        "reference_council": 1,
+        "direct": 1
+      },
+      {
+        "criteria": 6,
+        "reference_council": 5,
+        "direct": 1
+      },
+      {
+        "criteria": 7,
+        "reference_council": 6,
+        "direct": 7
+      },
+      {
+        "criteria": 16,
+        "reference_council": 16,
+        "direct": 16
+      }
+    ],
+    "DRACO-008": [
+      {
+        "criteria": 6,
+        "reference_council": 0,
+        "direct": 0
+      },
+      {
+        "criteria": 5,
+        "reference_council": 4,
+        "direct": 3
+      },
+      {
+        "criteria": 4,
+        "reference_council": 3,
+        "direct": 4
+      },
+      {
+        "criteria": 21,
+        "reference_council": 21,
+        "direct": 21
+      }
+    ],
+    "DRACO-069": [
+      {
+        "criteria": 7,
+        "reference_council": 0,
+        "direct": 0
+      },
+      {
+        "criteria": 7,
+        "reference_council": 6,
+        "direct": 3
+      },
+      {
+        "criteria": 11,
+        "reference_council": 11,
+        "direct": 10
+      },
+      {
+        "criteria": 9,
+        "reference_council": 9,
+        "direct": 8
+      }
+    ],
+    "DRACO-081": [
+      {
+        "criteria": 3,
+        "reference_council": 0,
+        "direct": 0
+      },
+      {
+        "criteria": 0,
+        "reference_council": 0,
+        "direct": 0
+      },
+      {
+        "criteria": 9,
+        "reference_council": 7,
+        "direct": 5
+      },
+      {
+        "criteria": 15,
+        "reference_council": 15,
+        "direct": 15
+      }
+    ],
+    "DRACO-088": [
+      {
+        "criteria": 5,
+        "reference_council": 1,
+        "direct": 0
+      },
+      {
+        "criteria": 1,
+        "reference_council": 0,
+        "direct": 0
+      },
+      {
+        "criteria": 3,
+        "reference_council": 3,
+        "direct": 2
+      },
+      {
+        "criteria": 19,
+        "reference_council": 19,
+        "direct": 19
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "DRACO-003",
+      "scores": {
+        "gpt-5.6-sol": 60.1,
+        "gemini-3.8-flash": 64.2,
+        "claude-opus-5": 64.1,
+        "reference_council": 60.1,
+        "direct": 74.0
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 44006,
+        "council_writer": 22693,
+        "direct_writer": 39791
+      }
+    },
+    {
+      "id": "DRACO-007",
+      "scores": {
+        "gpt-5.6-sol": 84.3,
+        "gemini-3.8-flash": 75.2,
+        "claude-opus-5": 79.7,
+        "reference_council": 91.9,
+        "direct": 86.0
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 40351,
+        "council_writer": 22230,
+        "direct_writer": 29977
+      }
+    },
+    {
+      "id": "DRACO-008",
+      "scores": {
+        "gpt-5.6-sol": 75.5,
+        "gemini-3.8-flash": 71.4,
+        "claude-opus-5": 67.5,
+        "reference_council": 75.2,
+        "direct": 78.6
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 43973,
+        "council_writer": 22505,
+        "direct_writer": 40151
+      }
+    },
+    {
+      "id": "DRACO-015",
+      "scores": {
+        "gpt-5.6-sol": 47.0,
+        "gemini-3.8-flash": 69.4,
+        "claude-opus-5": 74.1,
+        "reference_council": 64.2,
+        "direct": 76.0
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 42172,
+        "council_writer": 21425,
+        "direct_writer": 38841
+      }
+    },
+    {
+      "id": "DRACO-020",
+      "scores": {
+        "gpt-5.6-sol": 49.1,
+        "gemini-3.8-flash": 68.4,
+        "claude-opus-5": 68.6,
+        "reference_council": 71.4,
+        "direct": 75.6
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 42779,
+        "council_writer": 22746,
+        "direct_writer": 42711
+      }
+    },
+    {
+      "id": "DRACO-049",
+      "scores": {
+        "gpt-5.6-sol": 46.2,
+        "gemini-3.8-flash": 56.1,
+        "claude-opus-5": 68.5,
+        "reference_council": 65.5,
+        "direct": 47.1
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6"
+      ],
+      "tokens": {
+        "analyst": 49288,
+        "council_writer": 27982,
+        "direct_writer": 39353
+      }
+    },
+    {
+      "id": "DRACO-050",
+      "scores": {
+        "gpt-5.6-sol": 40.2,
+        "gemini-3.8-flash": 52.6,
+        "claude-opus-5": 64.8,
+        "reference_council": 59.9,
+        "direct": 44.5
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6"
+      ],
+      "tokens": {
+        "analyst": 44411,
+        "council_writer": 23894,
+        "direct_writer": 35151
+      }
+    },
+    {
+      "id": "DRACO-051",
+      "scores": {
+        "gpt-5.6-sol": 77.2,
+        "gemini-3.8-flash": 68.9,
+        "claude-opus-5": 82.1,
+        "reference_council": 87.0,
+        "direct": 84.7
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 50598,
+        "council_writer": 32212,
+        "direct_writer": 38922
+      }
+    },
+    {
+      "id": "DRACO-053",
+      "scores": {
+        "gpt-5.6-sol": 50.6,
+        "gemini-3.8-flash": 41.4,
+        "claude-opus-5": 54.2,
+        "reference_council": 53.8,
+        "direct": 57.9
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 52069,
+        "council_writer": 29584,
+        "direct_writer": 40585
+      }
+    },
+    {
+      "id": "DRACO-060",
+      "scores": {
+        "gpt-5.6-sol": 55.6,
+        "gemini-3.8-flash": 43.9,
+        "claude-opus-5": 52.8,
+        "reference_council": 59.5,
+        "direct": 62.7
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 41309,
+        "council_writer": 24138,
+        "direct_writer": 36574
+      }
+    },
+    {
+      "id": "DRACO-069",
+      "scores": {
+        "gpt-5.6-sol": 67.4,
+        "gemini-3.8-flash": 40.4,
+        "claude-opus-5": 70.2,
+        "reference_council": 73.7,
+        "direct": 66.8
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 41630,
+        "council_writer": 22111,
+        "direct_writer": 33233
+      }
+    },
+    {
+      "id": "DRACO-071",
+      "scores": {
+        "gpt-5.6-sol": 54.4,
+        "gemini-3.8-flash": 58.3,
+        "claude-opus-5": 65.9,
+        "reference_council": 69.7,
+        "direct": 67.2
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 44936,
+        "council_writer": 28120,
+        "direct_writer": 31508
+      }
+    },
+    {
+      "id": "DRACO-076",
+      "scores": {
+        "gpt-5.6-sol": 87.2,
+        "gemini-3.8-flash": 71.9,
+        "claude-opus-5": 81.7,
+        "reference_council": 86.8,
+        "direct": 85.5
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6"
+      ],
+      "tokens": {
+        "analyst": 45361,
+        "council_writer": 22591,
+        "direct_writer": 40611
+      }
+    },
+    {
+      "id": "DRACO-079",
+      "scores": {
+        "gpt-5.6-sol": 67.3,
+        "gemini-3.8-flash": 55.7,
+        "claude-opus-5": 71.5,
+        "reference_council": 73.4,
+        "direct": 74.7
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 42858,
+        "council_writer": 21658,
+        "direct_writer": 35412
+      }
+    },
+    {
+      "id": "DRACO-081",
+      "scores": {
+        "gpt-5.6-sol": 77.8,
+        "gemini-3.8-flash": 61.8,
+        "claude-opus-5": 82.8,
+        "reference_council": 78.1,
+        "direct": 74.9
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6"
+      ],
+      "tokens": {
+        "analyst": 40971,
+        "council_writer": 16808,
+        "direct_writer": 36684
+      }
+    },
+    {
+      "id": "DRACO-088",
+      "scores": {
+        "gpt-5.6-sol": 64.3,
+        "gemini-3.8-flash": 86.9,
+        "claude-opus-5": 67.9,
+        "reference_council": 68.2,
+        "direct": 69.4
+      },
+      "writer_labels": [
+        "grok-4.6-build",
+        "grok-4.6-build"
+      ],
+      "tokens": {
+        "analyst": 46146,
+        "council_writer": 22106,
+        "direct_writer": 39829
+      }
+    }
+  ]
+}
