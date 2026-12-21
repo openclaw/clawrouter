@@ -316,6 +316,8 @@ The result contains a zero-based candidate index for a selection. Each reviewer 
 
 The optional second reviewer is consulted only for an explicit `{"choice":"insufficient"}`. A filtered, refused, incomplete or unparseable response returns `unavailable`; provider exceptions propagate. If every reviewer explicitly abstains, the status is `insufficient`. Both statuses carry a null index. The caller owns the final decision and any tool execution.
 
+When the user gives a decisive requirement that your application can verify, pass `requirementResults` in the original candidate order. Supply `"pass"`, `"fail"` or `"unknown"` for each complete candidate. A pass paired with a fail selects the passing index locally, returning `basis: "requirement"`, `model: null` and zero calls. All other combinations use the configured reviewers. Only use this shortcut for checks that suffice to settle this particular choice. The caller still owns any action. [Two live models with and without explicit checks](../benchmarks/fusion/fixtures/live-ordinal-instructions/README.md)
+
 For reviewers that support Chat Completions JSON Schema output, set `structuredOutput: true` to send a strict `response_format` with the accepted choice labels on every request. The caller still validates the returned verdict. An unsupported schema or provider error follows the usual failure path.
 
 Choose which proposal appears as A in the first request with `firstPresentedIndex` (0 by default, or 1). For randomized presentation, set it once per comparison, for example with `randomInt(2)` from `node:crypto`. Both helpers keep the returned index in the caller’s original candidate array. Reusing the same index across experiment arms gives them matching presentations.

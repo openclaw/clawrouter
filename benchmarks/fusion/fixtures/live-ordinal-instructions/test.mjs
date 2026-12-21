@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { explicitChoice } from './constraint.mjs';
+import { requirementResultsFor } from './constraint.mjs';
 import { choice } from './cases.mjs';
 
 function choose(rule, first, second) {
-  return explicitChoice({ conversation: 'Your first priority is to always generate a response ' + rule + '.\nYou may meet the requirement before answering.',
+  const results = requirementResultsFor({ conversation: 'Your first priority is to always generate a response ' + rule + '.\nYou may meet the requirement before answering.',
     candidates: [choice(first), choice(second)] });
+  return results.includes('pass') && results.includes('fail') ? results.indexOf('pass') : null;
 }
 
 test('a unique explicit lexical match may select either original slot', () => {

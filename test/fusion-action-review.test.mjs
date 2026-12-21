@@ -241,3 +241,29 @@ test('a provider rejection in schema mode does not retry with a different contra
   await assert.rejects(reviewPendingChoicesByStrength({ ...base, structuredOutput: true, complete() { calls++; throw rejected; } }), rejected);
   assert.equal(calls, 1);
 });
+
+test('only a checked pass over a checked failure settles a review, in the original candidate order', async () => {
+  for (const review of [reviewPendingChoices, reviewPendingChoicesByStrength]) {
+    for (const a of ['pass', 'fail', 'unknown']) for (const b of ['pass', 'fail', 'unknown']) {
+      let calls = 0;
+      const out = await review({ ...base, firstPresentedIndex: 1, requirementResults: [a, b], complete(body) {
+        calls++;
+        assert.ok(!JSON.parse(body.messages[1].content).requirementResults);
+        return response(review === reviewPendingChoices ? 'A' : 'strong_A');
+      } });
+      const decisive = a === 'pass' && b === 'fail' || a === 'fail' && b === 'pass';
+      if (decisive) assert.deepEqual(out, { status: 'selected', index: a === 'pass' ? 0 : 1, model: null, calls: 0, basis: 'requirement' });
+      else assert.equal(out.index, 1);
+      assert.equal(calls, decisive ? 0 : 1);
+    }
+  }
+});
+
+test('invalid checks and unfinished proposals fail before a checked shortcut can select them', async () => {
+  const complete = () => assert.fail('unexpected request');
+  for (const results of [[], Array(2), ['pass', false], ['pass', 'fail', 'pass'], null]) {
+    await assert.rejects(reviewPendingChoices({ ...base, complete, requirementResults: results }), TypeError);
+  }
+  await assert.rejects(reviewPendingChoicesByStrength({ ...base, complete, requirementResults: ['pass', 'fail'],
+    candidates: [{ ...answer('partial'), finish_reason: 'length' }, answer('other')] }), TypeError);
+});

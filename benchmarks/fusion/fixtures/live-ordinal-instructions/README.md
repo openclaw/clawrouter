@@ -46,3 +46,15 @@ node score.mjs /path/to/LLMBar /path/to/private-run/judgments.jsonl ACQUISITION_
 ```
 
 A new acquisition generates its own seal. Native durations and token caching can differ between runs. An unfinished native request leaves an in-flight marker; reconcile it before resuming. The acquisition never downloads weights.
+
+## Does the explicit check transfer?
+
+Before opening scores for the rest of the two source files, we fixed the same rule and tested every remaining pair without calling a model. The criterion settled **34 of 73** unseen Constraint pairs and all 34 selections matched the published label. The other 39 fell through to model review. It settled none of the 43 remaining Normal pairs. There was no pair overlap with the live sample and no duplicate transfer pair. Model accuracy on the unresolved transfer cases is unknown.
+
+The fixture passes the two independent pass/fail/unknown results to the actual caller API in the candidates’ original order. A zero-call selection requires a pass over a known failure. Both unknown, both pass, both fail, or one unknown proceed to configured review.
+
+```sh
+node check-transfer.mjs /path/to/LLMBar
+```
+
+For scale, an exploratory length-only comparison on the original 32 live items scored 21 by always choosing the shorter answer and 11 by choosing the longer. Always choosing original slot 0 or always choosing the first presented answer each scored 17. The routed check scored 30. These simple controls were computed after grading.

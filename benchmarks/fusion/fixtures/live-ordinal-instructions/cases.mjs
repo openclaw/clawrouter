@@ -15,12 +15,16 @@ const sources = {
   Constraint: { sha: '7f8fe7356e7423d064d81d2215fde2d882fe28a9', ids: [0,3,6,7,9,10,12,13,14,22,35,36,37,39,42,43] },
 };
 
+export async function publishedRows(root, subset) {
+  const bytes = await readFile(path.join(root, 'Dataset', 'CaseStudy', subset, 'dataset.json'));
+  assert.equal(createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex'), sources[subset].sha);
+  return JSON.parse(bytes);
+}
+
 export async function cohort(root, withGold = false) {
   const result = [];
-  for (const [subset, { ids, sha }] of Object.entries(sources)) {
-    const bytes = await readFile(path.join(root, 'Dataset', 'CaseStudy', subset, 'dataset.json'));
-    assert.equal(createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex'), sha);
-    const rows = JSON.parse(bytes);
+  for (const [subset, { ids }] of Object.entries(sources)) {
+    const rows = await publishedRows(root, subset);
     const ranked = ids.map(id => ({ id, key: hash(['live-strength-v1', subset, id]) }))
       .sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
     for (const [rank, { id }] of ranked.entries()) {
