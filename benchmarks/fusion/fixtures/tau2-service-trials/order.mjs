@@ -52,6 +52,12 @@ async function study({ models, calibration, held }) {
   const firstPeer = tokenCounts[0] <= tokenCounts[1] ? 1 : 2;
   const policies = {};
   for (const policy of ['full', 'legacy', 1, 2]) policies[policy] = await measure(held, policy);
+  if (new Set(models).size === 1) {
+    assert.equal(tokenCounts[0], tokenCounts[1]);
+    for (const k of ['calls', 'turns', 'input', 'output', 'unpriced']) {
+      assert.equal(policies[1][k], policies[2][k]);
+    }
+  }
   return { models, firstPeer, calibrationTokens: tokenCounts, decisions: held.length, policies };
 }
 

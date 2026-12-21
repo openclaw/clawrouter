@@ -38,3 +38,5 @@ python3 -B benchmarks/fusion/fixtures/tau2-service-trials/order_inputs.py CACHE 
   node benchmarks/fusion/fixtures/tau2-service-trials/order.mjs
 node --test test/fusion-corroborated-reader.test.mjs
 ```
+
+The [same-checkpoint replay](repeats.md) measures savings relative to agreement-only stopping when the incumbent and both peers use separate trials of the same model.
