@@ -1,0 +1,401 @@
+{
+  "journal_sha256": "000351a04a30f24f4e725ec8e808425b375911b95af132629e0c285a8b3c18cd",
+  "new_usage": {
+    "calls": 28,
+    "tokens": 2957,
+    "output_tokens": 418,
+    "elapsed_ns": 43233838835,
+    "length_stops": 0
+  },
+  "reused_prior_requests": 2,
+  "metrics": {
+    "deletion": {
+      "original": {
+        "questions": 13,
+        "edits": 0,
+        "coverage": 32,
+        "gold": 75,
+        "restored_question": 0
+      },
+      "lexical": {
+        "questions": 13,
+        "edits": 13,
+        "coverage": 56,
+        "gold": 75,
+        "restored_question": 13
+      },
+      "qwen": {
+        "questions": 13,
+        "edits": 5,
+        "coverage": 38,
+        "gold": 75,
+        "restored_question": 5,
+        "calls": 13,
+        "tokens": 1389,
+        "output_tokens": 215,
+        "elapsed_ns": 16724985041,
+        "length_stops": 0
+      },
+      "llama": {
+        "questions": 13,
+        "edits": 12,
+        "coverage": 53,
+        "gold": 75,
+        "restored_question": 12,
+        "calls": 13,
+        "tokens": 1366,
+        "output_tokens": 173,
+        "elapsed_ns": 25090454918,
+        "length_stops": 0
+      }
+    },
+    "film_discovery": {
+      "original": {
+        "questions": 1,
+        "edits": 0,
+        "coverage": 0,
+        "gold": 9
+      },
+      "lexical": {
+        "questions": 1,
+        "edits": 1,
+        "coverage": 9,
+        "gold": 9
+      },
+      "qwen": {
+        "questions": 1,
+        "edits": 1,
+        "coverage": 9,
+        "gold": 9,
+        "calls": 1,
+        "tokens": 107,
+        "output_tokens": 16,
+        "elapsed_ns": 499822000,
+        "length_stops": 0
+      },
+      "llama": {
+        "questions": 1,
+        "edits": 1,
+        "coverage": 9,
+        "gold": 9,
+        "calls": 1,
+        "tokens": 108,
+        "output_tokens": 15,
+        "elapsed_ns": 4303531084,
+        "length_stops": 0
+      }
+    },
+    "band_discovery": {
+      "original": {
+        "questions": 1,
+        "edits": 0,
+        "coverage": 0,
+        "gold": 1
+      },
+      "lexical": {
+        "questions": 1,
+        "edits": 1,
+        "coverage": 0,
+        "gold": 1
+      },
+      "qwen": {
+        "questions": 1,
+        "edits": 0,
+        "coverage": 0,
+        "gold": 1,
+        "calls": 1,
+        "tokens": 104,
+        "output_tokens": 19,
+        "elapsed_ns": 310063292,
+        "length_stops": 0
+      },
+      "llama": {
+        "questions": 1,
+        "edits": 0,
+        "coverage": 0,
+        "gold": 1,
+        "calls": 1,
+        "tokens": 98,
+        "output_tokens": 11,
+        "elapsed_ns": 1108335584,
+        "length_stops": 0
+      }
+    },
+    "fresh": {
+      "original": {
+        "questions": 310,
+        "edits": 0,
+        "coverage": 137,
+        "gold": 310,
+        "restored_official_topic": 0,
+        "removed_official_topic": 0
+      },
+      "lexical": {
+        "questions": 310,
+        "edits": 0,
+        "coverage": 137,
+        "gold": 310,
+        "restored_official_topic": 0,
+        "removed_official_topic": 0
+      },
+      "qwen": {
+        "questions": 310,
+        "edits": 0,
+        "coverage": 137,
+        "gold": 310,
+        "restored_official_topic": 0,
+        "removed_official_topic": 0
+      },
+      "llama": {
+        "questions": 310,
+        "edits": 0,
+        "coverage": 137,
+        "gold": 310,
+        "restored_official_topic": 0,
+        "removed_official_topic": 0
+      }
+    }
+  },
+  "proposed": [
+    {
+      "group": "deletion",
+      "id": "561__wikidata_simple__dev",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": true,
+        "llama": true
+      },
+      "coverage": {
+        "original": 4,
+        "lexical": 4,
+        "qwen": 4,
+        "llama": 4
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "826__wikidata_simple__test",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": true,
+        "llama": true
+      },
+      "coverage": {
+        "original": 5,
+        "lexical": 6,
+        "qwen": 6,
+        "llama": 6
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "896__wikidata_simple__test",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": true,
+        "llama": true
+      },
+      "coverage": {
+        "original": 0,
+        "lexical": 0,
+        "qwen": 0,
+        "llama": 0
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "904__wikidata_simple__test",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": false,
+        "llama": true
+      },
+      "coverage": {
+        "original": 4,
+        "lexical": 5,
+        "qwen": 4,
+        "llama": 5
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "680__wikidata_simple__test",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": false,
+        "llama": true
+      },
+      "coverage": {
+        "original": 1,
+        "lexical": 7,
+        "qwen": 1,
+        "llama": 7
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "585__wikidata_simple__test",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": true,
+        "llama": true
+      },
+      "coverage": {
+        "original": 2,
+        "lexical": 5,
+        "qwen": 5,
+        "llama": 5
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "785__wikidata_simple__dev",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": false,
+        "llama": false
+      },
+      "coverage": {
+        "original": 2,
+        "lexical": 5,
+        "qwen": 2,
+        "llama": 2
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "924__wikidata_simple__test",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": true,
+        "llama": true
+      },
+      "coverage": {
+        "original": 2,
+        "lexical": 4,
+        "qwen": 4,
+        "llama": 4
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "753__wikidata_simple__dev",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": false,
+        "llama": true
+      },
+      "coverage": {
+        "original": 1,
+        "lexical": 6,
+        "qwen": 1,
+        "llama": 6
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "562__wikidata_simple__test",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": false,
+        "llama": true
+      },
+      "coverage": {
+        "original": 0,
+        "lexical": 4,
+        "qwen": 0,
+        "llama": 4
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "932__wikidata_simple__test",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": false,
+        "llama": true
+      },
+      "coverage": {
+        "original": 3,
+        "lexical": 5,
+        "qwen": 3,
+        "llama": 5
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "858__wikidata_simple__test",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": false,
+        "llama": true
+      },
+      "coverage": {
+        "original": 4,
+        "lexical": 0,
+        "qwen": 4,
+        "llama": 0
+      }
+    },
+    {
+      "group": "deletion",
+      "id": "699__wikidata_simple__dev",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": false,
+        "llama": true
+      },
+      "coverage": {
+        "original": 4,
+        "lexical": 5,
+        "qwen": 4,
+        "llama": 5
+      }
+    },
+    {
+      "group": "film_discovery",
+      "id": "583__wikidata_simple__test",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": true,
+        "llama": true
+      },
+      "coverage": {
+        "original": 0,
+        "lexical": 9,
+        "qwen": 9,
+        "llama": 9
+      }
+    },
+    {
+      "group": "band_discovery",
+      "id": "WebQTest-944",
+      "edits": {
+        "original": false,
+        "lexical": true,
+        "qwen": false,
+        "llama": false
+      },
+      "coverage": {
+        "original": 0,
+        "lexical": 0,
+        "qwen": 0,
+        "llama": 0
+      }
+    }
+  ]
+}

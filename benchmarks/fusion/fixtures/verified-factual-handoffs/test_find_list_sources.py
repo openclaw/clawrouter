@@ -130,7 +130,12 @@ class NameSearchTests(unittest.TestCase):
         q = "What was Van Halen's first album?"
         names = missing_names(q, index)
         self.assertNotEqual(repair_query(q, names), q)
-        for external in ("Van Halen discography", None, "first album"):
+        for external in (
+            "Van Halen discography",
+            None,
+            "first album",
+            "Van Halen or Van Galen",
+        ):
             self.assertEqual(repair_query(q, names, external, confirm=True), q)
         self.assertIn(
             "Van galen", repair_query(q, names, "Van Galen music", confirm=True)

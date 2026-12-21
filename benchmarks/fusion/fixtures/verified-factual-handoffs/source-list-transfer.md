@@ -78,3 +78,13 @@ By default search preserves indexed names and tries to repair a missing capitali
 To request one optional query rewrite when a missing token has corpus neighbours but no unique one-edit repair, pass `--rewriter qwen --journal rewrite.jsonl` or select `llama`. A proposed token must appear next to the same anchor in the same direction both in the rewrite and in the corpus. Other words in the rewrite do not replace the original question. Each model-assisted input needs its own journal. Add `--replay` to reuse sealed responses offline. A question resolved entirely by the lexical rule creates no journal. An existing unrelated journal raises an error. The requested model can still propose a different real person with a similar context; inspect the returned search query when identity matters.
 
 On the previously studied Adoor Gopalakrishnan question, the command corrected the missing letter and retrieved exactly the ten passages that had produced nine verified writing credits. Passing a Llama rewriter on that input made zero model calls. This reproduces the discovery example.
+
+### Confirm a proposed correction
+
+A collection can contain a near match while omitting the person the user actually named. For example, one search collection contained *Van Galen* and omitted *Van Halen*. To give an independent local model a chance to veto a lexical edit, use `--confirm-repairs` with a specific rewriter and journal.
+
+```sh
+python3 -B find_list_sources.py collection.json --caseless --rewriter qwen --confirm-repairs --journal confirmation.jsonl > selected.json
+```
+
+The model receives the original question. A unique corpus spelling must also appear in the rewrite beside the matching anchor. If the model preserves the original name, suggests something else, returns malformed content or omits the relevant context, search retains the user's token. Any unresolved tokens still use the existing corpus-checked fallback. A transport error stops the command and leaves its pending receipt for reconciliation. A question with no candidate requires zero model calls. Each question uses at most one rewrite for all of its tokens. Agreement can still identify the wrong person.

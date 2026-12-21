@@ -173,6 +173,14 @@ def repair_query(question, missing, rewrite=None, *, confirm=False):
     for m in missing:
         value = None if confirm else m.lexical
         if not value and rewritten:
+            if (
+                confirm
+                and m.lexical
+                and any(
+                    m.token in neighbours(rewritten, a, off) for a, off in m.candidates
+                )
+            ):
+                continue
             accepted = set().union(
                 *(
                     neighbours(rewritten, a, off) & choices
