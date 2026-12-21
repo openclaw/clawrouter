@@ -63,7 +63,7 @@ Reproduce the public-only decision against the same final attempts with Node:
 node review-retention.mjs | diff - review-retention.json
 ```
 
-The [second-draft comparison](DRAFT-SELECTION.md) replays all nine paths to test a different use of the fourth call on the same tasks.
+The [second-draft comparison](DRAFT-SELECTION.md) replays all nine paths to test a different use of the fourth call on the same tasks. The [verified second-attempt comparison](VERIFIED-RETRY.md) tests an actual public-check selector on stochastic same-family and cross-family whole-file drafts.
 
 The [candidate audit and edit-format comparison](ANCHORS.md) grades every intermediate submission and compares six new source-anchored drafts with their matched range-edit controls.
 

@@ -1,0 +1,245 @@
+{
+  "draws": {
+    "indent-string": {
+      "llama": {
+        "delta": [
+          [
+            34,
+            35,
+            "\tconst regex = includeEmptyLines ? /^/gm : /^(?!\\s*$)/gm;\n"
+          ],
+          [
+            39,
+            40,
+            "\treturn string.replace(regex, (match, offset) => {\n\t\tif (match === '\\r\\n') {\n\t\t\treturn '\\r' + indent.repeat(count) + '\\n';\n\t\t}\n\t\treturn indent.repeat(count);\n\t});\n"
+          ]
+        ],
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "output_tokens": 343,
+        "prompt_tokens": 408,
+        "request": "715c353627e9e1d3a1253979da42e81a273feb8f1d5cf14316c21f4eba2e5e6c",
+        "source_sha256": "8d47ad271aab5fa4c8105bc54eb1eac186128f3def140969853ae2a88e608a19",
+        "stop": "stop"
+      },
+      "qwen": {
+        "delta": [
+          [
+            40,
+            41,
+            "}"
+          ]
+        ],
+        "model": "qwen3-coder-next:q4_K_M",
+        "output_tokens": 303,
+        "prompt_tokens": 406,
+        "request": "fd7336829e4cdc8a4851fda5543f231877a7c0927df48500adb88adfc5154a0c",
+        "source_sha256": "51f2023e4423a7778f1f11896935318e803c3ea89be8369337f5d4e856a46eba",
+        "stop": "stop"
+      }
+    },
+    "parse-ms": {
+      "llama": {
+        "delta": [
+          [
+            6,
+            7,
+            "\tconst wholeMilliseconds = Math.trunc(milliseconds);\n\tconst fractionalMilliseconds = milliseconds - wholeMilliseconds;\n\tconst scaledNanoseconds = fractionalMilliseconds * 1e6;\n"
+          ],
+          [
+            11,
+            12,
+            "\t\t\tMath.trunc(scaledNanoseconds + (Math.sign(scaledNanoseconds) * SCALING_EPSILON)),\n"
+          ],
+          [
+            17,
+            22,
+            "\t\tdays: Math.trunc(wholeMilliseconds / 86_400_000),\n\t\thours: Math.trunc(wholeMilliseconds / 3_600_000 % 24),\n\t\tminutes: Math.trunc(wholeMilliseconds / 60_000 % 60),\n\t\tseconds: Math.trunc(wholeMilliseconds / 1000 % 60),\n\t\tmilliseconds: Math.trunc(wholeMilliseconds % 1000),\n"
+          ]
+        ],
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "output_tokens": 583,
+        "prompt_tokens": 713,
+        "request": "a7989a767132d56a28db00a0e8fd38f01e2491d6504ebd2e25959b6d69fa3496",
+        "source_sha256": "240d06cd4fd8dfd27b0199946a0ecebc6922bb23a0362b2cb165219a727b9895",
+        "stop": "stop"
+      },
+      "qwen": {
+        "delta": [
+          [
+            5,
+            16,
+            "\t// Extract integer and fractional parts to preserve precision\n\tconst integerPart = Math.trunc(milliseconds);\n\tconst fractionalPart = milliseconds - integerPart;\n\t\n\t// Convert to nanoseconds using BigInt for precision\n\tconst millisecondsBigInt = BigInt(integerPart);\n\tconst nanosecondsFromFraction = Math.round(fractionalPart * 1e6);\n\t\n\t// Total nanoseconds (as a safe integer, since fractionalPart * 1e6 is at most 999,999)\n\tconst totalNanoseconds = nanosecondsFromFraction;\n\t\n\t// Compute time units using BigInt for the integer part to avoid precision loss\n\tconst msInDay = 86_400_000n;\n\tconst msInHour = 3_600_000n;\n\tconst msInMinute = 60_000n;\n\tconst msInSecond = 1_000n;\n\t\n\tconst totalMsBigInt = millisecondsBigInt;\n\t\n\tconst days = Number(totalMsBigInt / msInDay);\n\tconst hours = Number((totalMsBigInt / msInHour) % 24n);\n\tconst minutes = Number((totalMsBigInt / msInMinute) % 60n);\n\tconst seconds = Number((totalMsBigInt / msInSecond) % 60n);\n\tconst millisecondsPart = Number(totalMsBigInt % 1000n);\n\t\n"
+          ],
+          [
+            17,
+            22,
+            "\t\tdays: days,\n\t\thours: hours,\n\t\tminutes: minutes,\n\t\tseconds: seconds,\n\t\tmilliseconds: millisecondsPart,\n"
+          ],
+          [
+            28,
+            28,
+            "\tconst msInDay = 86_400_000n;\n\tconst msInHour = 3_600_000n;\n\tconst msInMinute = 60_000n;\n\tconst msInSecond = 1_000n;\n\t\n"
+          ],
+          [
+            29,
+            33,
+            "\t\tdays: milliseconds / msInDay,\n\t\thours: (milliseconds / msInHour) % 24n,\n\t\tminutes: (milliseconds / msInMinute) % 60n,\n\t\tseconds: (milliseconds / msInSecond) % 60n,\n"
+          ]
+        ],
+        "model": "qwen3-coder-next:q4_K_M",
+        "output_tokens": 684,
+        "prompt_tokens": 777,
+        "request": "fa231487224d3b5ff7fd1999d0e89ff1d0edbac4f9b86cc4caff049d07def100",
+        "source_sha256": "23d0971e157a3618f63c8be504a7c5abb649a7ea3f9f9c3627d03b7227f6f1f2",
+        "stop": "stop"
+      }
+    },
+    "round-to": {
+      "llama": {
+        "delta": [
+          [
+            5,
+            9,
+            "    const order = Math.log10(Math.abs(value));\n    const significantDigits = Math.min(Math.max(15, Math.ceil(order) + 3), 17);\n    // `toPrecision()` always returns a complete number, so `Number()` and `parseFloat()` agree.\n    return Number(value.toPrecision(significantDigits));\n"
+          ],
+          [
+            12,
+            15,
+            "    // Handle different rounding rules for the 'round' method\n    if (method === 'round' && roundingRule) {\n        const scaledPrecise = removeScalingNoise(number * power);\n"
+          ],
+          [
+            16,
+            20,
+            "        switch (roundingRule) {\n            case 'up': {\n                return Math.ceil(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            21,
+            24,
+            "            case 'down': {\n                return Math.floor(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            25,
+            28,
+            "            case 'towardZero': {\n                return Math.trunc(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            29,
+            32,
+            "            case 'awayFromZero': {\n                return (scaledPrecise >= 0 ? Math.ceil(scaledPrecise) : Math.floor(scaledPrecise)) / power;\n            }\n"
+          ],
+          [
+            33,
+            41,
+            "            case 'toNearestOrEven': {\n                // Banker's rounding - check if we're at a tie (halfway between integers)\n                // The noise is already gone, so the fraction has to be exactly one half.\n                if (Math.abs(scaledPrecise - Math.trunc(scaledPrecise)) === 0.5) {\n                    // Round to nearest even integer\n                    const floor = Math.floor(scaledPrecise);\n                    return (floor % 2 === 0 ? floor : floor + 1) / power;\n                }\n"
+          ],
+          [
+            42,
+            45,
+            "                // Not a tie, use normal rounding\n                return Math.round(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            46,
+            53,
+            "            default: {\n                // Traditional rounding - away from zero for 0.5\n                const sign = scaledPrecise < 0 ? -1 : 1;\n                return sign * Math.round(Math.abs(scaledPrecise)) / power;\n            }\n        }\n    }\n"
+          ],
+          [
+            54,
+            56,
+            "    // For ceil/floor methods, use consistent scaling approach\n    return Math[method](removeScalingNoise(number * power)) / power;\n"
+          ],
+          [
+            58,
+            62,
+            "function round(method, number, precision, { roundingRule = 'toNearestOrAwayFromZero' } = {}) {\n    if (typeof number !== 'number') {\n        throw new TypeError('Expected value to be a number');\n    }\n"
+          ],
+          [
+            63,
+            68,
+            "    // A non-finite value, or a precision of `Infinity`, means there is nothing to round.\n    // Neither condition has a side effect, so the order does not matter.\n    if (precision === Infinity || !Number.isFinite(number)) {\n        return number;\n    }\n"
+          ],
+          [
+            69,
+            74,
+            "    // A precision larger than `Number.MAX_SAFE_INTEGER` cannot produce a usable power of ten,\n    // so it is rejected instead of silently returning `NaN`.\n    if (!Number.isSafeInteger(precision)) {\n        throw new TypeError('Expected precision to be an integer');\n    }\n"
+          ],
+          [
+            75,
+            81,
+            "    // If the input is already -0, preserve it\n    // An integer has no decimals to round, and scaling a large one could lose precision or overflow.\n    // eslint-disable-next-line unicorn/prefer-number-is-safe-integer -- The large integers are the ones that need this.\n    if (Object.is(number, -0) || (precision >= 0 && Number.isInteger(number))) {\n        return number;\n    }\n"
+          ],
+          [
+            82,
+            83,
+            "    const power = 10 ** precision;\n"
+          ],
+          [
+            84,
+            85,
+            "    let result = applyRoundingRule(method, number, power, roundingRule);\n"
+          ],
+          [
+            86,
+            90,
+            "    // Ensure rounding operations never return -0, always return 0\n    if (Object.is(result, -0)) {\n        result = 0;\n    }\n"
+          ],
+          [
+            91,
+            92,
+            "    return result;\n"
+          ],
+          [
+            95,
+            96,
+            "    return round('round', number, precision, options);\n"
+          ],
+          [
+            99,
+            100,
+            "    return round('ceil', number, precision);\n"
+          ],
+          [
+            103,
+            104,
+            "    return round('floor', number, precision);\n"
+          ]
+        ],
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "output_tokens": 933,
+        "prompt_tokens": 1032,
+        "request": "376f350315721e3bf191d9ed66d7063396958ea083c626380a5bfdd1661bd301",
+        "source_sha256": "0ca0c87105223397cba203a66289626de59ef7bcf49511de2a17fa61b76432b0",
+        "stop": "stop"
+      },
+      "qwen": {
+        "delta": [
+          [
+            35,
+            37,
+            "\t\t\t\t// Use a small epsilon to handle floating point comparison issues\n\t\t\t\tconst scaledAbs = Math.abs(scaledPrecise);\n\t\t\t\tconst truncated = Math.trunc(scaledAbs);\n\t\t\t\tconst fraction = scaledAbs - truncated;\n\t\t\t\tconst epsilon = 1e-12;\n\t\t\t\t\n\t\t\t\t// Check if fraction is close to 0.5\n\t\t\t\tif (Math.abs(fraction - 0.5) < epsilon) {\n"
+          ],
+          [
+            44,
+            44,
+            "\t\t\t}\n\n\t\t\tcase 'toNearestOrAwayFromZero': {\n\t\t\t\t// Traditional rounding - away from zero for 0.5\n\t\t\t\tconst sign = scaledPrecise < 0 ? -1 : 1;\n\t\t\t\treturn sign * Math.round(Math.abs(scaledPrecise)) / power;\n"
+          ],
+          [
+            84,
+            84,
+            "\t// For extreme precision values, use alternative approach to avoid overflow/underflow\n\tif (precision > 308 || precision < -324) {\n\t\t// Use string-based approach for extreme cases\n\t\tconst str = number.toString();\n\t\tconst [integerPart, decimalPart = ''] = str.split('.');\n\t\t\n\t\tif (precision >= 0) {\n\t\t\t// Rounding to integer places - no decimal part needed\n\t\t\treturn Math[method](number);\n\t\t} else {\n\t\t\t// Rounding to decimal places - handle with string manipulation\n\t\t\tconst absPrecision = Math.abs(precision);\n\t\t\tif (absPrecision > decimalPart.length) {\n\t\t\t\t// Already more precise than requested, return as is\n\t\t\t\treturn number;\n\t\t\t}\n\t\t\t\n\t\t\t// For extreme negative precision, use toFixed with safe conversion\n\t\t\tconst factor = 10 ** absPrecision;\n\t\t\tconst scaled = number * factor;\n\t\t\tconst rounded = Math[method](scaled);\n\t\t\treturn rounded / factor;\n\t\t}\n\t}\n\n"
+          ]
+        ],
+        "model": "qwen3-coder-next:q4_K_M",
+        "output_tokens": 1257,
+        "prompt_tokens": 1043,
+        "request": "219137745f65c9cc2b04f85e261221d8868c6bd9a425bc28f5262533b060ab02",
+        "source_sha256": "7af88932e8b3e968c0d2e5d053ac173561acf380ff91f6f5385295541ee62cc3",
+        "stop": "stop"
+      }
+    }
+  },
+  "models": {
+    "llama3.3:70b-instruct-q4_K_M": "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
+    "qwen3-coder-next:q4_K_M": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"
+  },
+  "seal": "bbdca0d7ca6cdb0d33ffbc7c6a818af7087c5fdae2a030501d99ab42757e9d20"
+}

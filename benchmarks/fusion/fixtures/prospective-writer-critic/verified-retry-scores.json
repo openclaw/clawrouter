@@ -1,0 +1,613 @@
+{
+  "indent-string": {
+    "candidate_scores": {
+      "first-llama": {
+        "feedback": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 13,
+          "total": 15
+        }
+      },
+      "first-qwen": {
+        "feedback": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 14,
+          "total": 15
+        }
+      },
+      "parent": {
+        "feedback": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 14,
+          "total": 15
+        }
+      },
+      "second-llama": {
+        "feedback": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 13,
+          "total": 15
+        }
+      },
+      "second-qwen": {
+        "feedback": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 14,
+          "total": 15
+        }
+      }
+    },
+    "policies": {
+      "llama-then-llama": {
+        "input_tokens": 816,
+        "output_tokens": 684,
+        "potential_solve": false,
+        "requests": [
+          "2ea86f7b32885c3f471c2f69a5084def7474789b66db70b0bd45d34297ca852f",
+          "715c353627e9e1d3a1253979da42e81a273feb8f1d5cf14316c21f4eba2e5e6c"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "llama-then-qwen": {
+        "input_tokens": 814,
+        "output_tokens": 644,
+        "potential_solve": false,
+        "requests": [
+          "2ea86f7b32885c3f471c2f69a5084def7474789b66db70b0bd45d34297ca852f",
+          "fd7336829e4cdc8a4851fda5543f231877a7c0927df48500adb88adfc5154a0c"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "only-llama": {
+        "input_tokens": 408,
+        "output_tokens": 341,
+        "potential_solve": false,
+        "requests": [
+          "2ea86f7b32885c3f471c2f69a5084def7474789b66db70b0bd45d34297ca852f"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "only-qwen": {
+        "input_tokens": 406,
+        "output_tokens": 317,
+        "potential_solve": false,
+        "requests": [
+          "71ec6e293f260c95b3be7872eced7428b3d90a9930a7fe6d15be5239e753e451"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "qwen-then-llama": {
+        "input_tokens": 814,
+        "output_tokens": 660,
+        "potential_solve": false,
+        "requests": [
+          "71ec6e293f260c95b3be7872eced7428b3d90a9930a7fe6d15be5239e753e451",
+          "715c353627e9e1d3a1253979da42e81a273feb8f1d5cf14316c21f4eba2e5e6c"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "qwen-then-qwen": {
+        "input_tokens": 812,
+        "output_tokens": 620,
+        "potential_solve": false,
+        "requests": [
+          "71ec6e293f260c95b3be7872eced7428b3d90a9930a7fe6d15be5239e753e451",
+          "fd7336829e4cdc8a4851fda5543f231877a7c0927df48500adb88adfc5154a0c"
+        ],
+        "selected": "parent",
+        "solved": false
+      }
+    },
+    "public_verdicts": {
+      "first-llama": [
+        false,
+        true,
+        true
+      ],
+      "first-qwen": [
+        false,
+        true,
+        true
+      ],
+      "parent": [
+        false,
+        true,
+        true
+      ],
+      "second-llama": [
+        false,
+        true,
+        true
+      ],
+      "second-qwen": [
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  "parse-ms": {
+    "candidate_scores": {
+      "first-llama": {
+        "feedback": {
+          "executable": true,
+          "passed": 48,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 48,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 5,
+          "total": 5
+        }
+      },
+      "first-qwen": {
+        "feedback": {
+          "executable": true,
+          "passed": 12,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 1,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 8,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 2,
+          "total": 5
+        }
+      },
+      "parent": {
+        "feedback": {
+          "executable": true,
+          "passed": 30,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 30,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 3,
+          "total": 5
+        }
+      },
+      "second-llama": {
+        "feedback": {
+          "executable": true,
+          "passed": 30,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 30,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 3,
+          "total": 5
+        }
+      },
+      "second-qwen": {
+        "feedback": {
+          "executable": true,
+          "passed": 48,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 46,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 4,
+          "total": 5
+        }
+      }
+    },
+    "policies": {
+      "llama-then-llama": {
+        "input_tokens": 713,
+        "output_tokens": 616,
+        "potential_solve": true,
+        "requests": [
+          "73e2a21967ef501c749b2e8d4b3eea4997c54dd191ac3b9c39788e51cc3148a9"
+        ],
+        "selected": "first-llama",
+        "solved": true
+      },
+      "llama-then-qwen": {
+        "input_tokens": 713,
+        "output_tokens": 616,
+        "potential_solve": true,
+        "requests": [
+          "73e2a21967ef501c749b2e8d4b3eea4997c54dd191ac3b9c39788e51cc3148a9"
+        ],
+        "selected": "first-llama",
+        "solved": true
+      },
+      "only-llama": {
+        "input_tokens": 713,
+        "output_tokens": 616,
+        "potential_solve": true,
+        "requests": [
+          "73e2a21967ef501c749b2e8d4b3eea4997c54dd191ac3b9c39788e51cc3148a9"
+        ],
+        "selected": "first-llama",
+        "solved": true
+      },
+      "only-qwen": {
+        "input_tokens": 777,
+        "output_tokens": 683,
+        "potential_solve": false,
+        "requests": [
+          "2a93d62ff82e91fb2c29934b87cbc1f06defa3c28c91f19d1f0ef11401f21f1a"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "qwen-then-llama": {
+        "input_tokens": 1490,
+        "output_tokens": 1266,
+        "potential_solve": false,
+        "requests": [
+          "2a93d62ff82e91fb2c29934b87cbc1f06defa3c28c91f19d1f0ef11401f21f1a",
+          "a7989a767132d56a28db00a0e8fd38f01e2491d6504ebd2e25959b6d69fa3496"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "qwen-then-qwen": {
+        "input_tokens": 1554,
+        "output_tokens": 1367,
+        "potential_solve": false,
+        "requests": [
+          "2a93d62ff82e91fb2c29934b87cbc1f06defa3c28c91f19d1f0ef11401f21f1a",
+          "fa231487224d3b5ff7fd1999d0e89ff1d0edbac4f9b86cc4caff049d07def100"
+        ],
+        "selected": "second-qwen",
+        "solved": false
+      }
+    },
+    "public_verdicts": {
+      "first-llama": [
+        true,
+        true,
+        true
+      ],
+      "first-qwen": [
+        false,
+        false,
+        true
+      ],
+      "parent": [
+        false,
+        true,
+        true
+      ],
+      "second-llama": [
+        false,
+        true,
+        true
+      ],
+      "second-qwen": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "round-to": {
+    "candidate_scores": {
+      "first-llama": {
+        "feedback": {
+          "executable": false,
+          "passed": 0,
+          "total": 78
+        },
+        "public": {
+          "executable": false,
+          "passed": 0,
+          "total": 3
+        },
+        "transfer": {
+          "executable": false,
+          "passed": 0,
+          "total": 78
+        },
+        "upstream": {
+          "complete": false,
+          "passed": 0,
+          "total": 16
+        }
+      },
+      "first-qwen": {
+        "feedback": {
+          "executable": false,
+          "passed": 0,
+          "total": 78
+        },
+        "public": {
+          "executable": false,
+          "passed": 0,
+          "total": 3
+        },
+        "transfer": {
+          "executable": false,
+          "passed": 0,
+          "total": 78
+        },
+        "upstream": {
+          "complete": false,
+          "passed": 0,
+          "total": 16
+        }
+      },
+      "parent": {
+        "feedback": {
+          "executable": true,
+          "passed": 72,
+          "total": 78
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 66,
+          "total": 78
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 13,
+          "total": 16
+        }
+      },
+      "second-llama": {
+        "feedback": {
+          "executable": true,
+          "passed": 72,
+          "total": 78
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 66,
+          "total": 78
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 13,
+          "total": 16
+        }
+      },
+      "second-qwen": {
+        "feedback": {
+          "executable": true,
+          "passed": 72,
+          "total": 78
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 66,
+          "total": 78
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 13,
+          "total": 16
+        }
+      }
+    },
+    "policies": {
+      "llama-then-llama": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "potential_solve": false,
+        "requests": [
+          "3c0c892b5b43244f1636819f3a0cb7819ff7035de68157a40b625d495d5ef107",
+          "376f350315721e3bf191d9ed66d7063396958ea083c626380a5bfdd1661bd301"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "llama-then-qwen": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "potential_solve": false,
+        "requests": [
+          "3c0c892b5b43244f1636819f3a0cb7819ff7035de68157a40b625d495d5ef107",
+          "219137745f65c9cc2b04f85e261221d8868c6bd9a425bc28f5262533b060ab02"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "only-llama": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "potential_solve": false,
+        "requests": [
+          "3c0c892b5b43244f1636819f3a0cb7819ff7035de68157a40b625d495d5ef107"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "only-qwen": {
+        "input_tokens": 1043,
+        "output_tokens": 2048,
+        "potential_solve": false,
+        "requests": [
+          "76311e4638075905b2ed162e00b6e850b25454b14127099850426d90c76a0a58"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "qwen-then-llama": {
+        "input_tokens": 2075,
+        "output_tokens": 2981,
+        "potential_solve": false,
+        "requests": [
+          "76311e4638075905b2ed162e00b6e850b25454b14127099850426d90c76a0a58",
+          "376f350315721e3bf191d9ed66d7063396958ea083c626380a5bfdd1661bd301"
+        ],
+        "selected": "parent",
+        "solved": false
+      },
+      "qwen-then-qwen": {
+        "input_tokens": 2086,
+        "output_tokens": 3305,
+        "potential_solve": false,
+        "requests": [
+          "76311e4638075905b2ed162e00b6e850b25454b14127099850426d90c76a0a58",
+          "219137745f65c9cc2b04f85e261221d8868c6bd9a425bc28f5262533b060ab02"
+        ],
+        "selected": "parent",
+        "solved": false
+      }
+    },
+    "public_verdicts": {
+      "first-llama": null,
+      "first-qwen": null,
+      "parent": [
+        false,
+        true,
+        true
+      ],
+      "second-llama": [
+        false,
+        true,
+        true
+      ],
+      "second-qwen": [
+        false,
+        true,
+        true
+      ]
+    }
+  }
+}
