@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import duckdb
+
 from choices import PREFIX, aligned_cases, load_cases, official_index, paired, verify
 from replay import ARMS, digest
 from strong_member import (
@@ -32,9 +33,8 @@ def clean_hellaswag(text):
     )
 
 
-def everyday_index(con, folder):
+def everyday_rows(con, folder):
     pins = json.loads((HERE / "everyday-sources.json").read_bytes())
-    index = defaultdict(list)
     for task, source in pins.items():
         for split, (_, checksum) in source["files"].items():
             path = folder / f"{task}-{split}.parquet"
@@ -52,8 +52,15 @@ def everyday_index(con, folder):
                     )
                     if labels != list("ABCDE") or gold not in labels:
                         raise ValueError("invalid CommonsenseQA reference")
-                    qid = digest(" ".join(f"{PREFIX}{question} {options}".split()))
-                    index[task, qid].append((labels, gold, split))
+                    body = f"{PREFIX}{question} {options}"
+                    yield (
+                        task,
+                        split,
+                        digest(" ".join(body.split())),
+                        f"{question} {options}",
+                        labels,
+                        gold,
+                    )
             else:
                 rows = con.execute(
                     "SELECT activity_label, ctx_a, ctx_b, endings, label FROM read_parquet(?)",
@@ -69,9 +76,21 @@ def everyday_index(con, folder):
                     if str(label) not in ("0", "1", "2", "3"):
                         raise ValueError("invalid HellaSwag reference")
                     body = f"Context: {context} Which of the following is the most likely continuation? You Must put your final answer letter in a parenthesis. {options}"
-                    index[task, digest(" ".join(body.split()))].append(
-                        (labels, labels[int(label)], split)
+                    prompt = f"Context: {context} Which of the following is the most likely continuation? {options}"
+                    yield (
+                        task,
+                        split,
+                        digest(" ".join(body.split())),
+                        prompt,
+                        labels,
+                        labels[int(label)],
                     )
+
+
+def everyday_index(con, folder):
+    index = defaultdict(list)
+    for task, split, qid, _, labels, gold in everyday_rows(con, folder):
+        index[task, qid].append((labels, gold, split))
     return index
 
 

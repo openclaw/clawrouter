@@ -1,0 +1,322 @@
+{
+  "binding": {
+    "inventory": "89568cdf9865cbdd7d1cf79c88b06b4d308c0d84ed917c17c1c2e2e77873af16",
+    "inputs": "d352b475a58861b2294780edb21e14a26f4091494a35c952e753e6f19f4bfd74",
+    "receipts": "e3fd1404bed513f04bf31c7052cf98a3d3b1b76c9e6deaed95bdc699cbf07be2"
+  },
+  "acquired": {
+    "qwen": {
+      "calls": 80,
+      "promptTokens": 11534,
+      "completionTokens": 569,
+      "elapsedMs": {
+        "sum": 32493,
+        "p50": 223,
+        "p95": 347
+      }
+    },
+    "llama": {
+      "calls": 80,
+      "promptTokens": 11664,
+      "completionTokens": 572,
+      "elapsedMs": {
+        "sum": 251678,
+        "p50": 2125,
+        "p95": 6915
+      }
+    },
+    "review": {
+      "calls": 80,
+      "promptTokens": 13184,
+      "completionTokens": 562,
+      "elapsedMs": {
+        "sum": 271171,
+        "p50": 3125,
+        "p95": 4561
+      }
+    },
+    "repeat": {
+      "calls": 10,
+      "promptTokens": 1281,
+      "completionTokens": 73,
+      "elapsedMs": {
+        "sum": 22019,
+        "p50": 2069,
+        "p95": 2698
+      }
+    }
+  },
+  "tasks": {
+    "commonsense_qa": {
+      "qwen": {
+        "correct": 34,
+        "wrong": 6,
+        "abstained": 0,
+        "calls": 40,
+        "promptTokens": 2761,
+        "completionTokens": 282
+      },
+      "llama": {
+        "correct": 29,
+        "wrong": 11,
+        "abstained": 0,
+        "calls": 40,
+        "promptTokens": 2841,
+        "completionTokens": 280
+      },
+      "review": {
+        "correct": 29,
+        "wrong": 11,
+        "abstained": 0,
+        "calls": 40,
+        "promptTokens": 3601,
+        "completionTokens": 280
+      },
+      "reviewPanel": {
+        "correct": 29,
+        "wrong": 11,
+        "abstained": 0,
+        "calls": 87,
+        "promptTokens": 6223,
+        "completionTokens": 611
+      },
+      "repeatPanel": {
+        "correct": 29,
+        "wrong": 11,
+        "abstained": 0,
+        "calls": 87,
+        "promptTokens": 6090,
+        "completionTokens": 611
+      }
+    },
+    "all": {
+      "qwen": {
+        "correct": 71,
+        "wrong": 9,
+        "abstained": 0,
+        "calls": 80,
+        "promptTokens": 11534,
+        "completionTokens": 569
+      },
+      "llama": {
+        "correct": 67,
+        "wrong": 13,
+        "abstained": 0,
+        "calls": 80,
+        "promptTokens": 11664,
+        "completionTokens": 572
+      },
+      "review": {
+        "correct": 67,
+        "wrong": 13,
+        "abstained": 0,
+        "calls": 80,
+        "promptTokens": 13184,
+        "completionTokens": 562
+      },
+      "reviewPanel": {
+        "correct": 67,
+        "wrong": 13,
+        "abstained": 0,
+        "calls": 170,
+        "promptTokens": 24669,
+        "completionTokens": 1211
+      },
+      "repeatPanel": {
+        "correct": 67,
+        "wrong": 13,
+        "abstained": 0,
+        "calls": 170,
+        "promptTokens": 24479,
+        "completionTokens": 1214
+      }
+    },
+    "hellaswag": {
+      "qwen": {
+        "correct": 37,
+        "wrong": 3,
+        "abstained": 0,
+        "calls": 40,
+        "promptTokens": 8773,
+        "completionTokens": 287
+      },
+      "llama": {
+        "correct": 38,
+        "wrong": 2,
+        "abstained": 0,
+        "calls": 40,
+        "promptTokens": 8823,
+        "completionTokens": 292
+      },
+      "review": {
+        "correct": 38,
+        "wrong": 2,
+        "abstained": 0,
+        "calls": 40,
+        "promptTokens": 9583,
+        "completionTokens": 282
+      },
+      "reviewPanel": {
+        "correct": 38,
+        "wrong": 2,
+        "abstained": 0,
+        "calls": 83,
+        "promptTokens": 18446,
+        "completionTokens": 600
+      },
+      "repeatPanel": {
+        "correct": 38,
+        "wrong": 2,
+        "abstained": 0,
+        "calls": 83,
+        "promptTokens": 18389,
+        "completionTokens": 603
+      }
+    }
+  },
+  "paired": {
+    "commonsense_qa": {
+      "reviewPanel_vs_repeatPanel": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      },
+      "reviewPanel_vs_qwen": {
+        "rescued": 1,
+        "lost": 6,
+        "answerChanged": 7
+      },
+      "reviewPanel_vs_llama": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      },
+      "reviewPanel_vs_review": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      },
+      "review_vs_llama": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      }
+    },
+    "all": {
+      "reviewPanel_vs_repeatPanel": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      },
+      "reviewPanel_vs_qwen": {
+        "rescued": 3,
+        "lost": 7,
+        "answerChanged": 10
+      },
+      "reviewPanel_vs_llama": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      },
+      "reviewPanel_vs_review": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      },
+      "review_vs_llama": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      }
+    },
+    "hellaswag": {
+      "reviewPanel_vs_repeatPanel": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      },
+      "reviewPanel_vs_qwen": {
+        "rescued": 2,
+        "lost": 1,
+        "answerChanged": 3
+      },
+      "reviewPanel_vs_llama": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      },
+      "reviewPanel_vs_review": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      },
+      "review_vs_llama": {
+        "rescued": 0,
+        "lost": 0,
+        "answerChanged": 0
+      }
+    }
+  },
+  "errorLocations": {
+    "commonsense_qa": {
+      "agreement": {
+        "cases": 33,
+        "qwenCorrect": 28,
+        "llamaCorrect": 28,
+        "reviewCorrect": 28,
+        "repeatChanged": 0,
+        "reviewedPanelCorrect": 28,
+        "eitherDirectCorrect": 28
+      },
+      "escalation": {
+        "cases": 7,
+        "qwenCorrect": 6,
+        "llamaCorrect": 1,
+        "reviewCorrect": 1,
+        "repeatChanged": 0,
+        "reviewedPanelCorrect": 1,
+        "eitherDirectCorrect": 7
+      }
+    },
+    "all": {
+      "agreement": {
+        "cases": 70,
+        "qwenCorrect": 64,
+        "llamaCorrect": 64,
+        "reviewCorrect": 64,
+        "repeatChanged": 0,
+        "reviewedPanelCorrect": 64,
+        "eitherDirectCorrect": 64
+      },
+      "escalation": {
+        "cases": 10,
+        "qwenCorrect": 7,
+        "llamaCorrect": 3,
+        "reviewCorrect": 3,
+        "repeatChanged": 0,
+        "reviewedPanelCorrect": 3,
+        "eitherDirectCorrect": 10
+      }
+    },
+    "hellaswag": {
+      "agreement": {
+        "cases": 37,
+        "qwenCorrect": 36,
+        "llamaCorrect": 36,
+        "reviewCorrect": 36,
+        "repeatChanged": 0,
+        "reviewedPanelCorrect": 36,
+        "eitherDirectCorrect": 36
+      },
+      "escalation": {
+        "cases": 3,
+        "qwenCorrect": 1,
+        "llamaCorrect": 2,
+        "reviewCorrect": 2,
+        "repeatChanged": 0,
+        "reviewedPanelCorrect": 2,
+        "eitherDirectCorrect": 3
+      }
+    }
+  }
+}
