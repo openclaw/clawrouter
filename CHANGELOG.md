@@ -1,5 +1,7 @@
 # Changelog
 
+- Review two pending responses against the same conversation before choosing what to show the user.
+
 - Give Fusion draft reviewers the visible chat and caller-supplied references while keeping earlier tool observations available to the final writer.
 
 - Let Fusion draft reviewers use results from completed tool calls in the supplied conversation.
