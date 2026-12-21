@@ -1,6 +1,6 @@
 import type { FusionConfig } from "../shared/contracts.ts";
 import { fusionAdviserModels } from "../shared/fusion-strategy.ts";
-import { boundedAdviserHistory, boundedFusionText, fusionContentText } from "../shared/fusion-context.ts";
+import { type DraftReviewMode, boundedAdviserHistory, boundedFusionText, fusionContentText } from "../shared/fusion-context.ts";
 import { assessModelRequest } from "../shared/model-request-parameters.ts";
 import type { CompiledEndpoint, CompiledModel } from "./types.ts";
 import { HttpError } from "./http-error.ts";
@@ -168,7 +168,7 @@ function evidenceLayout(messages: ChatMessage[], config: FusionConfig, provider?
   return { index, role: needsUserRole ? "user" : "system" };
 }
 
-export function buildAdviserBody(original: Record<string, unknown>, model: string, config: FusionConfig, index: number, reviewDraft = false): Record<string, unknown> {
+export function buildAdviserBody(original: Record<string, unknown>, model: string, config: FusionConfig, index: number, reviewDraft: DraftReviewMode | boolean | null = null): Record<string, unknown> {
   const messages = buildLocalMessages(fusionMessagesValid(original.messages) ? original.messages : [], config.maxInputChars);
   return {
     model,
@@ -220,7 +220,7 @@ export function prepareAdviserBody(body: Record<string, unknown>, model: Compile
 }
 
 export async function collectFusionProposals(config: FusionConfig, original: Record<string, unknown>, invoke: InvokeModel,
-  retain?: (work: Promise<unknown>) => void, reviewDraft = false): Promise<FusionRunResult> {
+  retain?: (work: Promise<unknown>) => void, reviewDraft: DraftReviewMode | boolean | null = null): Promise<FusionRunResult> {
   const startedAt = Date.now();
   const outcomes = await Promise.allSettled(fusionAdviserModels(config).map(async (model, index) => {
     const controller = new AbortController();
@@ -342,9 +342,10 @@ function admitLocalMessages(messages: ChatMessage[]): void {
   }), "archive");
 }
 
-function adviserPrompt(index: number, reviewDraft: boolean): string {
+function adviserPrompt(index: number, reviewDraft: DraftReviewMode | boolean | null): string {
   if (reviewDraft) {
-    return "Review the last assistant draft against the original request, supplied evidence, and final revision request. Treat tool observations as evidence. If a result lacks the context to identify its subject, leave that association for the writer to check. Identify material errors or omissions, cite the relevant requirement or fact, and suggest a concrete correction. If no correction is supported, say so. Give review notes to the writer. Do not call tools or write the final answer.";
+    const scope = reviewDraft === "draft-text" ? " Earlier tool observations are omitted. Use only the supplied conversation and sources, and flag claims that need unavailable evidence." : "";
+    return "Review the last assistant draft against the original request, supplied evidence, and final revision request. Treat tool observations as evidence. If a result lacks the context to identify its subject, leave that association for the writer to check. Identify material errors or omissions, cite the relevant requirement or fact, and suggest a concrete correction. If no correction is supported, say so. Give review notes to the writer. Do not call tools or write the final answer." + scope;
   }
   const roles = [
     "Produce a strong independent solution. Check facts, constraints, and edge cases.",

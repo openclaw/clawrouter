@@ -374,3 +374,19 @@ test("draft review binds parallel observations to user-named subjects using the 
       { role: "user", content: `[Tool result for "${cities[second]}"]\n10` }]);
   }
 });
+
+test("draft-text charges only the visible transcript and validates excluded tool exchanges", () => {
+  const first = { role: "user", content: "Check a schedule." };
+  const calls = { role: "assistant", content: "Checking.", tool_calls: [{ id: "a", type: "function",
+    function: { name: "lookup", arguments: "{}" } }] };
+  const tool = { role: "tool", tool_call_id: "a", content: "x".repeat(24000) };
+  const draft = { role: "assistant", content: "Thursday." }, revision = { role: "user", content: "Check source: Tuesday." };
+  const history = [first, calls, tool, draft, revision];
+  const expected = [first, { role: "assistant", content: calls.content }, draft, revision];
+  const budget = expected.reduce((n, m) => n + m.content.length, 0);
+  assert.deepEqual(draftReviewHistory(history, budget, "draft-text"), { messages: expected });
+  assert.deepEqual(draftReviewHistory(history, budget - 1, "draft-text"), { skip: "input_limit" });
+  assert.deepEqual(draftReviewHistory(history, budget), { skip: "input_limit" });
+  assert.ok(draftReviewHistory([first, calls, draft, revision], budget, "draft-text").error);
+  assert.ok(draftReviewHistory([first, calls, { ...tool, content: [] }, draft, revision], budget, "draft-text").error);
+});

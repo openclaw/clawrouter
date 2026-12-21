@@ -431,13 +431,14 @@ async function proxyFusion(
   const fusionAuth = await selectedAuth(fusionRequest, env, mode, probe, preauthenticated);
   if (fusionAuth instanceof Response) return fusionAuth;
   const hasText = hasFusionText(body.messages);
-  if (review !== null && (review !== "draft" || examplePriority !== null)) {
-    return errorResponse("fusion_review_invalid", "Use draft review with the value draft and without example selection.", 400);
+  const reviewMode = review === "draft" || review === "draft-text" ? review : null;
+  if (review !== null && (!reviewMode || examplePriority !== null)) {
+    return errorResponse("fusion_review_invalid", "Use draft or draft-text review without example selection.", 400);
   }
   const hasAdvisers = fusionAdviserModels(configured).length > 0;
-  const reviewDraft = review === "draft" && hasAdvisers;
+  const reviewDraft = hasAdvisers ? reviewMode : null;
   let projection;
-  if (reviewDraft) projection = draftReviewHistory(body.messages, configured.maxInputChars);
+  if (reviewDraft) projection = draftReviewHistory(body.messages, configured.maxInputChars, reviewDraft);
   else if (hasText && examplePriority !== null && hasAdvisers) {
     projection = pairedAdviserHistory(body.messages, configured.maxInputChars, examplePriority);
   }
@@ -490,7 +491,7 @@ async function proxyFusion(
       id: compoundRequestId, stage: "fusion_synthesizer", index: null, size: compoundRequestSize, startedAtMs: compoundStartedAtMs,
     }, undefined, undefined, aggregatorPreparation);
     const headers = new Headers(response.headers);
-    if (reviewDraft) headers.set("x-clawrouter-fusion-review", "draft");
+    if (reviewDraft) headers.set("x-clawrouter-fusion-review", reviewDraft);
     else headers.delete("x-clawrouter-fusion-review");
     headers.set("x-clawrouter-fusion-strategy", fusionStrategy(config));
     headers.set("x-clawrouter-fusion", result.proposals.length ? "advisers" : "aggregator-only");

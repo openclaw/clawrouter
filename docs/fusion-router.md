@@ -77,6 +77,10 @@ In a panel, the configured advisers review the supplied draft against the conver
 
 Reviewers need the full text within `maxInputChars`, including two UTF-16 units for each system or developer instruction. When it exceeds that allowance, the final model receives the complete original conversation in a single call. A review-enabled panel returns `x-clawrouter-fusion-review: draft`; inspect `x-clawrouter-fusion-adviser-count` for the number of reviews incorporated. Example selection and draft review are separate request options.
 
+Use `x-clawrouter-fusion-review: draft-text` when the final revision request supplies the references to use. The reviewers receive the visible text conversation, including the draft and those references. Earlier tool results are omitted from their input. The final writer retains the original tool calls and all observations. Both modes require completed tool exchanges and report the selected mode in the response when a panel is used.
+
+On the caller, run `node scripts/fusion-draft-sources.mjs request.json documents.json 24000` with the panel’s configured allowance. Supply authorized documents with string `id`, `title` and `content` fields. The helper ranks whole documents by BM25 using earlier user turns, then appends fitting references to the final revision instruction as quoted JSON. A `ready` result contains the body, headers and selected IDs. `no_source_selected` and `history_too_large` produce no request. For a matched self-review, send the same ready body to a single-model Fusion profile with the same final writer.
+
 ### Chat templates with a single system instruction
 
 Some Ollama chat templates render only the first system message. The Fusion
