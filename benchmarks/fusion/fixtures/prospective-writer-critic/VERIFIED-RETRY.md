@@ -10,3 +10,31 @@ The Llama-first round-to control did not deliver a response under its original 1
 
 
 The acquisition matrix runs both second draws for every task to measure candidate coverage and both retry controls. A replay early exit reduces that policy's logical call count. Six physical second calls are still made for the experiment. These data do not measure live early-exit savings or end-to-end deployment latency.
+## Results
+
+| Policy | Complete / 3 | At least one candidate solves / 3 | Logical calls in replay | Transfer / 174 | Upstream / 36 | Input tokens | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| llama → llama | 1 | 1 | 5 | 150 | 32 | unknown | unknown |
+| llama → qwen | 1 | 1 | 5 | 150 | 32 | unknown | unknown |
+| Only llama | 1 | 1 | 3 | 150 | 32 | unknown | unknown |
+| Only qwen | 0 | 0 | 3 | 132 | 30 | 2,226 | 3,048 |
+| qwen → llama | 0 | 0 | 6 | 132 | 30 | 4,379 | 4,907 |
+| qwen → qwen | 0 | 0 | 6 | 148 | 31 | 4,452 | 5,292 |
+
+| Task | Llama → Llama | Llama → Qwen | Qwen → Qwen | Qwen → Llama |
+| --- | --- | --- | --- | --- |
+| indent-string | parent | parent | parent | parent |
+| parse-ms | first-llama (complete) | first-llama (complete) | second-qwen | parent |
+| round-to | parent | parent | parent | parent |
+
+Llama with the public guard solves parse-ms in one call and returns the parent on the other two issues. It passes 32/36 upstream and 150/174 transfer checks, versus 18/36 and 84/174 for the same direct drafts returned unconditionally. Thirteen of the fourteen additional upstream passes come from retaining the round-to parent after the missing direct response. The other additional upstream pass comes from retaining the indent-string parent on a public tie. The unchanged modules alone pass 30/36 upstream and 132/174 transfer checks.
+
+The cross-family retries add no complete repairs over the same-first-family controls. In the Qwen-first routes, a second Qwen draft improves partial coverage on parse-ms without completing it. None of the three stochastic Llama drafts solves a complete task in this draw, so replacing the direct Llama success with an arbitrary Llama sample would be unsound. An early exit in a replay is a policy accounting result. The experiment physically acquired all six stochastic drafts.
+
+Reconstruct [the candidate scores and decisions](verified-retry-scores.json) with the published [second draws](second-draws.json), the primary whole-file report, and the nine checked source files.
+
+```sh
+python3 -B verified_retry.py verify "$cache" | diff - verified-retry-scores.json
+python3 -B verified_retry.py replay "$cache" | diff - second-draws.json
+python3 -B -m unittest -q test_verified_retry
+```
