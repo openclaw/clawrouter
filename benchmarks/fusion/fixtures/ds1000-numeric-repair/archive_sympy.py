@@ -5,7 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from numeric_study import anchors, batch_item, delivered, qualified, read, record
+from direct_pair import complete
+from numeric_study import batch_item, delivered, read, record
 
 # numeric_study installs the shared grader's import path.
 # isort: split
@@ -36,15 +37,21 @@ def supplement(cache, packages):
     for package in packages:
         verify_tree(package)
 
-    (task,) = [t for t in qualified(cache) if t["metadata"]["problem_id"] == 348]
+    tasks, qwen, llama, _ = complete(cache, "replay")
+    (task,) = [t for t in tasks if t["metadata"]["problem_id"] == 348]
     (observed,) = [
         r for r in read("public-observations.json")["rows"] if r["id"] == 348
     ]
     if observed["category"] != "pass":
         raise ValueError("expected the Qwen-led caller to select its original")
-    rid, original = record(anchors(cache, "replay"), "348")
+    rid, original = record(qwen, "348")
+    lid, other = llama[348]
     item = batch_item(task)
-    codes = {"reference": item.pop("reference"), "local": delivered(original)}
+    codes = {
+        "reference": item.pop("reference"),
+        "local": delivered(original),
+        "llama": delivered(other),
+    }
     digests = {}
     for tag, path in MODELS.items():
         row = json.loads(pinned(cache, path, False).splitlines()[348])
@@ -64,7 +71,13 @@ def supplement(cache, packages):
         ],
     }
     (row,) = grade(cache, data, extra_packages=packages)["rows"]
-    return {"packages": TREES, "request": rid, "archiveAnswers": digests, "row": row}
+    return {
+        "packages": TREES,
+        "request": rid,
+        "llamaRequest": lid,
+        "archiveAnswers": digests,
+        "row": row,
+    }
 
 
 if __name__ == "__main__":
