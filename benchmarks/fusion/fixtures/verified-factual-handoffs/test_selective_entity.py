@@ -26,9 +26,17 @@ class SelectiveEntityTest(unittest.TestCase):
         n = counts(self.rows, {0, 2})
         self.assertEqual(
             [n[k] for k in ("correct", "wrong", "correct_withheld", "wrong_withheld")],
-            [1, 1, 1, 1],
+            [1, 1, 1, 0],
         )
+        self.assertEqual(n["invalid_withheld"], 1)
         result = summarize(self.rows)
+        self.assertEqual(
+            result["fixed_quota"][100]["arms"]["cross"]["invalid_selected"], 1
+        )
+        self.assertEqual(
+            result["fixed_quota"][50]["names"],
+            {"cross_gains": 1, "cross_losses": 0, "ties": 1},
+        )
         self.assertEqual(
             result["fixed_quota"][50]["matched_sets"]["only_cross_correct"], 1
         )

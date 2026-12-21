@@ -39,16 +39,21 @@ def answered(rows, arm, percent):
 
 
 def counts(rows, accepted):
+    invalid = sum(not rows[i].valid for i in accepted)
+    invalid_withheld = sum(not row.valid for row in rows) - invalid
     correct = sum(rows[i].correct for i in accepted)
     withheld = len(rows) - len(accepted)
     correct_withheld = sum(r.correct for r in rows) - correct
     return {
-        "answered": len(accepted),
+        "selected_slots": len(accepted),
+        "answered": len(accepted) - invalid,
+        "invalid_selected": invalid,
+        "invalid_withheld": invalid_withheld,
         "correct": correct,
-        "wrong": len(accepted) - correct,
+        "wrong": len(accepted) - correct - invalid,
         "deferred": withheld,
         "correct_withheld": correct_withheld,
-        "wrong_withheld": withheld - correct_withheld,
+        "wrong_withheld": withheld - correct_withheld - invalid_withheld,
     }
 
 
@@ -79,7 +84,17 @@ def summarize(rows):
         shared = accepted["cross"] & accepted["same"]
         only_cross = accepted["cross"] - shared
         only_same = accepted["same"] - shared
+        deltas = [0] * (len(rows) // 2)
+        for i in only_cross:
+            deltas[i // 2] += rows[i].correct
+        for i in only_same:
+            deltas[i // 2] -= rows[i].correct
         fixed[rate] = {
+            "names": {
+                "cross_gains": sum(d > 0 for d in deltas),
+                "cross_losses": sum(d < 0 for d in deltas),
+                "ties": deltas.count(0),
+            },
             "arms": {arm: counts(rows, ids) for arm, ids in accepted.items()},
             "matched_sets": {
                 "shared": len(shared),
