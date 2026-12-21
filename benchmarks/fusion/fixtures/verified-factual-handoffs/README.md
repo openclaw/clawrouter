@@ -35,3 +35,5 @@ python3 replay.py "$CACHE"
 python3 confirm.py "$CACHE"
 python3 -m unittest discover -p 'test*.py'
 ```
+
+[A 1T proposer with a 235B witness](trillion.md) tests whether corroborated answers can bypass GPT-5, including a held-out topic and both fixed open-model controls.
