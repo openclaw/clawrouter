@@ -73,6 +73,15 @@ def evaluate(payload):
     ):
         raise ValueError("runtime differs from pinned evaluation")
     warnings.simplefilter("ignore")
+    support = {}
+    if payload.get("panel") == "origin-transfer":
+        import dask
+        import dask.dataframe
+        import yaml
+
+        if (yaml.__version__, dask.__version__) != ("6.0.2", "2023.12.1"):
+            raise ValueError("transfer evaluation packages differ")
+        support = {"pyyaml": yaml.__version__, "dask": dask.__version__}
     namespace = {"List": typing.List}  # noqa: UP006 -- exact upstream annotation binding
     exec(payload["postprocessor"], namespace)  # noqa: S102 -- hash-pinned upstream function
     rows = []
@@ -96,6 +105,7 @@ def evaluate(payload):
             raise ValueError(f"reference failed: {item['id']}")
         rows.append({"id": item["id"], "origin": item["origin"], "scores": scores})
     return {
+        **support,
         "python": sys.version.split()[0],
         "pandas": pandas.__version__,
         "numpy": numpy.__version__,

@@ -114,7 +114,11 @@ def payload(cache, fetch, panel="groupby"):
         for n in ast.parse(upstream).body
         if isinstance(n, ast.FunctionDef) and n.name == "postprocess"
     ]
-    return {"postprocessor": ast.get_source_segment(upstream, func), "tasks": result}
+    return {
+        "postprocessor": ast.get_source_segment(upstream, func),
+        "tasks": result,
+        "panel": panel,
+    }
 
 
 def grade(cache, data):
