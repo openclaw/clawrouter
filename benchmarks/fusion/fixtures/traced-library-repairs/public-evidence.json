@@ -1,0 +1,408 @@
+{
+  "difflib": {
+    "before": [
+      {
+        "value": {
+          "raised": "AttributeError"
+        }
+      },
+      {
+        "value": {
+          "returned": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              2,
+              1
+            ],
+            [
+              3,
+              3,
+              0
+            ]
+          ]
+        }
+      }
+    ],
+    "expected": [
+      {
+        "value": {
+          "returned": [
+            [
+              0,
+              0,
+              3
+            ],
+            [
+              4,
+              3,
+              2
+            ],
+            [
+              6,
+              5,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "value": {
+          "returned": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              2,
+              1
+            ],
+            [
+              3,
+              3,
+              0
+            ]
+          ]
+        }
+      }
+    ],
+    "trace": {
+      "events": 43,
+      "head": [
+        [
+          "call",
+          1,
+          {
+            "self.a": "'dabzcd'",
+            "self.b": "'dabcd'",
+            "self.matching_blocks": "None"
+          }
+        ],
+        [
+          "line",
+          20,
+          {}
+        ],
+        [
+          "line",
+          22,
+          {}
+        ],
+        [
+          "line",
+          30,
+          {
+            "la": "6",
+            "lb": "5"
+          }
+        ],
+        [
+          "line",
+          31,
+          {
+            "queue": "list[1](tuple)"
+          }
+        ],
+        [
+          "line",
+          32,
+          {
+            "matching_blocks": "list[0]()"
+          }
+        ],
+        [
+          "line",
+          33,
+          {}
+        ],
+        [
+          "line",
+          34,
+          {
+            "ahi": "6",
+            "alo": "0",
+            "bhi": "5",
+            "blo": "0",
+            "queue": "list[0]()"
+          }
+        ],
+        [
+          "line",
+          38,
+          {
+            "i": "0",
+            "j": "0",
+            "k": "3",
+            "x": "Match[3](0, 0, 3)"
+          }
+        ],
+        [
+          "line",
+          39,
+          {}
+        ],
+        [
+          "line",
+          40,
+          {
+            "matching_blocks": "list[1](Match)"
+          }
+        ],
+        [
+          "line",
+          42,
+          {}
+        ],
+        [
+          "line",
+          43,
+          {}
+        ],
+        [
+          "line",
+          32,
+          {
+            "queue": "list[1](tuple)"
+          }
+        ]
+      ],
+      "outcome": {
+        "raised": "AttributeError"
+      },
+      "tail": [
+        [
+          "line",
+          70,
+          {
+            "self.matching_blocks": "list[3](tuple, tuple, tuple)"
+          }
+        ],
+        [
+          "return",
+          70,
+          {},
+          "map"
+        ],
+        [
+          "call",
+          1,
+          {
+            "self.a": "'dabzcd'",
+            "self.b": "'dabcd'",
+            "self.matching_blocks": "list[3](tuple, tuple, tuple)"
+          }
+        ],
+        [
+          "line",
+          20,
+          {}
+        ],
+        [
+          "line",
+          21,
+          {}
+        ],
+        [
+          "return",
+          21,
+          {},
+          "list[3](tuple, tuple, tuple)"
+        ]
+      ]
+    }
+  },
+  "textwrap": {
+    "before": [
+      {
+        "value": {
+          "returned": [
+            "From my desk ",
+            "zzzzzzzzzzzzz",
+            "zzzzz"
+          ]
+        }
+      },
+      {
+        "value": {
+          "returned": [
+            "box and",
+            "lid"
+          ]
+        }
+      }
+    ],
+    "expected": [
+      {
+        "value": {
+          "returned": [
+            "From my desk",
+            "zzzzzzzzzzzzz",
+            "zzzzz"
+          ]
+        }
+      },
+      {
+        "value": {
+          "returned": [
+            "box and",
+            "lid"
+          ]
+        }
+      }
+    ],
+    "trace": {
+      "events": 24,
+      "head": [
+        [
+          "call",
+          1,
+          {
+            "cur_len": "13",
+            "cur_line": "list[6]('From', ' ', 'my')",
+            "reversed_chunks": "list[1]('zzzzzzzzzzzzzzzzzz')",
+            "self.break_long_words": "True",
+            "self.break_on_hyphens": "True",
+            "width": "13"
+          }
+        ],
+        [
+          "line",
+          11,
+          {}
+        ],
+        [
+          "line",
+          14,
+          {}
+        ],
+        [
+          "line",
+          18,
+          {
+            "space_left": "0"
+          }
+        ],
+        [
+          "line",
+          19,
+          {}
+        ],
+        [
+          "line",
+          20,
+          {
+            "end": "0"
+          }
+        ],
+        [
+          "line",
+          21,
+          {
+            "chunk": "'zzzzzzzzzzzzzzzzzz'"
+          }
+        ],
+        [
+          "line",
+          24,
+          {}
+        ],
+        [
+          "line",
+          25,
+          {
+            "hyphen": "-1"
+          }
+        ],
+        [
+          "line",
+          27,
+          {}
+        ],
+        [
+          "line",
+          28,
+          {
+            "cur_line": "list[7]('From', ' ', 'my')"
+          }
+        ],
+        [
+          "return",
+          28,
+          {},
+          "None"
+        ],
+        [
+          "call",
+          1,
+          {
+            "cur_len": "0",
+            "cur_line": "list[0]()",
+            "reversed_chunks": "list[1]('zzzzzzzzzzzzzzzzzz')",
+            "self.break_long_words": "True",
+            "self.break_on_hyphens": "True",
+            "width": "13"
+          }
+        ],
+        [
+          "line",
+          11,
+          {}
+        ]
+      ],
+      "outcome": {
+        "returned": [
+          "From my desk ",
+          "zzzzzzzzzzzzz",
+          "zzzzz"
+        ]
+      },
+      "tail": [
+        [
+          "line",
+          21,
+          {
+            "chunk": "'zzzzzzzzzzzzzzzzzz'"
+          }
+        ],
+        [
+          "line",
+          24,
+          {}
+        ],
+        [
+          "line",
+          25,
+          {
+            "hyphen": "-1"
+          }
+        ],
+        [
+          "line",
+          27,
+          {}
+        ],
+        [
+          "line",
+          28,
+          {
+            "cur_line": "list[1]('zzzzzzzzzzzzz')"
+          }
+        ],
+        [
+          "return",
+          28,
+          {
+            "reversed_chunks": "list[1]('zzzzz')"
+          },
+          "None"
+        ]
+      ]
+    }
+  }
+}

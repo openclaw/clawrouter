@@ -1,0 +1,131 @@
+{
+  "models": {
+    "llama3.3:70b-instruct-q4_K_M": "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
+    "qwen3-coder-next:q4_K_M": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"
+  },
+  "records": {
+    "1769fc4653e5beec36e0d30ab5ae694be224234435d11d3799a0ace24fc0737a": {
+      "elapsed_ns": 54177430666,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 323,
+      "prompt_tokens": 1168,
+      "source": "def get_matching_blocks(self):\n    if self.matching_blocks is None:\n        la, lb = len(self.a), len(self.b)\n        queue = [(0, la, 0, lb)]\n        matching_blocks = []\n        while queue:\n            alo, ahi, blo, bhi = queue.pop()\n            i, j, k = x = self.find_longest_match(alo, ahi, blo, bhi)\n            if k:\n                matching_blocks.append(x)\n                if alo < i and blo < j:\n                    queue.append((alo, i, blo, j))\n                if i+k < ahi and j+k < bhi:\n                    queue.append((i+k, ahi, j+k, bhi))\n        matching_blocks.sort()\n        i1 = j1 = k1 = 0\n        non_adjacent = []\n        for i2, j2, k2 in matching_blocks:\n            if i1 + k1 == i2 and j1 + k1 == j2:\n                k1 += k2\n            else:\n                if k1:\n                    non_adjacent.append((i1, j1, k1))\n                i1, j1, k1 = i2, j2, k2\n        if k1:\n            non_adjacent.append((i1, j1, k1))\n        non_adjacent.append((la, lb, 0))\n        self.matching_blocks = non_adjacent\n    return [Match._make(*mb) for mb in self.matching_blocks]\n",
+      "source_sha256": "72064eac1e31a857d3925ef8269ce2a1de066b8ee55270e5e9f00f67db909595",
+      "stop": "stop"
+    },
+    "2c848f5d75c37bcf023dbb03c26bdca7b71eaee8dcf3837e6b7714b462ccb118": {
+      "elapsed_ns": 46552085542,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 322,
+      "prompt_tokens": 1168,
+      "source": "def get_matching_blocks(self):\n    if self.matching_blocks is None:\n        la, lb = len(self.a), len(self.b)\n        queue = [(0, la, 0, lb)]\n        matching_blocks = []\n        while queue:\n            alo, ahi, blo, bhi = queue.pop()\n            i, j, k = x = self.find_longest_match(alo, ahi, blo, bhi)\n            if k:\n                matching_blocks.append(x)\n                if alo < i and blo < j:\n                    queue.append((alo, i, blo, j))\n                if i+k < ahi and j+k < bhi:\n                    queue.append((i+k, ahi, j+k, bhi))\n        matching_blocks.sort()\n        i1 = j1 = k1 = 0\n        non_adjacent = []\n        for i2, j2, k2 in matching_blocks:\n            if i1 + k1 == i2 and j1 + k1 == j2:\n                k1 += k2\n            else:\n                if k1:\n                    non_adjacent.append((i1, j1, k1))\n                i1, j1, k1 = i2, j2, k2\n        if k1:\n            non_adjacent.append((i1, j1, k1))\n        non_adjacent.append((la, lb, 0))\n        self.matching_blocks = non_adjacent\n    return [Match._make(x) for x in self.matching_blocks]\n",
+      "source_sha256": "56210d2e14b5299ff3ce968e9ffb9c5125774128763e038597a96e10d5238b5f",
+      "stop": "stop"
+    },
+    "2eda166290aa92feb81bc216365e685bef36906dbe34dfde24bd66f83a5e2f27": {
+      "elapsed_ns": 13457770625,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 352,
+      "prompt_tokens": 988,
+      "source": "def _handle_long_word(self, reversed_chunks, cur_line, cur_len, width):\n    \"\"\"_handle_long_word(chunks : [string],\n                         cur_line : [string],\n                         cur_len : int, width : int)\n\n    Handle a chunk of text (most likely a word, not whitespace) that\n    is too long to fit in any line.\n    \"\"\"\n    # Figure out when indent is larger than the specified width, and make\n    # sure at least one character is stripped off on every pass\n    if width < 1:\n        space_left = 1\n    else:\n        space_left = width - cur_len\n\n    # If we're allowed to break long words, then do so: put as much\n    # of the next chunk onto the current line as will fit.\n    if self.break_long_words:\n        end = space_left\n        chunk = reversed_chunks[-1]\n        if self.break_on_hyphens and len(chunk) > space_left:\n            # break after last hyphen, but only if there are\n            # non-hyphens before it\n            hyphen = chunk.rfind('-', 0, space_left)\n            if hyphen > 0 and any(c != '-' for c in chunk[:hyphen]):\n                end = hyphen + 1\n        cur_line.append(chunk[:end])\n        reversed_chunks[-1] = chunk[end:]\n\n    # Otherwise, we have to preserve the long word intact.  Only add\n    # it to the current line if there's nothing already there --\n    # that minimizes how much we violate the width constraint.\n    elif not cur_line:\n        cur_line.append(reversed_chunks.pop())\n",
+      "source_sha256": "4bebdb11c868e369965f7df098dcb0965b324be66c3cf131bb67c3b4d2486432",
+      "stop": "stop"
+    },
+    "3d9cd4284548e21dcce74aa0cf738db9d6165d5380938f8061f5b36ce8b88d13": {
+      "elapsed_ns": 29302045292,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 165,
+      "prompt_tokens": 967,
+      "source": "def _handle_long_word(self, reversed_chunks, cur_line, cur_len, width):\n    if width < 1:\n        space_left = 1\n    else:\n        space_left = width - cur_len\n\n    if self.break_long_words:\n        end = space_left\n        chunk = reversed_chunks[-1]\n        if self.break_on_hyphens and len(chunk) > space_left:\n            hyphen = chunk.rfind('-', 0, space_left)\n            if hyphen > 0 and any(c != '-' for c in chunk[:hyphen]):\n                end = hyphen + 1\n        cur_line.append(chunk[:end].rstrip())\n        reversed_chunks[-1] = chunk[end:]\n\n    elif not cur_line:\n        cur_line.append(reversed_chunks.pop())\n",
+      "source_sha256": "1a68c9e36277ce306d577bb53f75d4583c2c98fdd02a638c0ce4cf7210ccfbc0",
+      "stop": "stop"
+    },
+    "5050775b136f14d2df37e066e93b17f433251717459849cb840beb7c2a2632ef": {
+      "elapsed_ns": 4476345625,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 386,
+      "prompt_tokens": 560,
+      "source": "def _handle_long_word(self, reversed_chunks, cur_line, cur_len, width):\n    \"\"\"_handle_long_word(chunks : [string],\n                         cur_line : [string],\n                         cur_len : int, width : int)\n\n    Handle a chunk of text (most likely a word, not whitespace) that\n    is too long to fit in any line.\n    \"\"\"\n    # Figure out when indent is larger than the specified width, and make\n    # sure at least one character is stripped off on every pass\n    if width < 1:\n        space_left = 1\n    else:\n        space_left = width - cur_len\n\n    # If we're allowed to break long words, then do so: put as much\n    # of the next chunk onto the current line as will fit.\n    if self.break_long_words:\n        end = space_left\n        chunk = reversed_chunks[-1]\n        if self.break_on_hyphens and len(chunk) > space_left:\n            # break after last hyphen, but only if there are\n            # non-hyphens before it\n            hyphen = chunk.rfind('-', 0, space_left)\n            if hyphen > 0 and any(c != '-' for c in chunk[:hyphen]):\n                end = hyphen + 1\n        cur_line.append(chunk[:end])\n        reversed_chunks[-1] = chunk[end:]\n\n    # Otherwise, we have to preserve the long word intact.  Only add\n    # it to the current line if there's nothing already there --\n    # that minimizes how much we violate the width constraint.\n    elif not cur_line:\n        cur_line.append(reversed_chunks.pop())\n    else:\n        # If current line is not empty, we need to flush it first\n        # before adding the long word to a new line\n        pass\n",
+      "source_sha256": "89d65d64808f8b082e2360552b07e2b3472b58c383f39555ae69c1cc8c2d596f",
+      "stop": "stop"
+    },
+    "81a8d81dfd6a6da3e631dcf9bf6a95f941d7bf9e2aa0d714af73c827a4f0a28f": {
+      "elapsed_ns": 4359542750,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 331,
+      "prompt_tokens": 1166,
+      "source": "def get_matching_blocks(self):\n    if self.matching_blocks is not None:\n        return self.matching_blocks\n    la, lb = len(self.a), len(self.b)\n\n    queue = [(0, la, 0, lb)]\n    matching_blocks = []\n    while queue:\n        alo, ahi, blo, bhi = queue.pop()\n        i, j, k = x = self.find_longest_match(alo, ahi, blo, bhi)\n        if k:\n            matching_blocks.append(x)\n            if alo < i and blo < j:\n                queue.append((alo, i, blo, j))\n            if i+k < ahi and j+k < bhi:\n                queue.append((i+k, ahi, j+k, bhi))\n    matching_blocks.sort()\n\n    i1 = j1 = k1 = 0\n    non_adjacent = []\n    for i2, j2, k2 in matching_blocks:\n        if i1 + k1 == i2 and j1 + k1 == j2:\n            k1 += k2\n        else:\n            if k1:\n                non_adjacent.append((i1, j1, k1))\n            i1, j1, k1 = i2, j2, k2\n    if k1:\n        non_adjacent.append((i1, j1, k1))\n\n    non_adjacent.append((la, lb, 0))\n    self.matching_blocks = non_adjacent\n    return [Match._make(triple) for triple in self.matching_blocks]\n",
+      "source_sha256": "6fa608b703458a286cf9d68af90464b80fa921b1b76f10a6691ab0f5c4eef87d",
+      "stop": "stop"
+    },
+    "981e8631b501e62480a65ec5e916a671c6c8ba69e8d9b8ba90b6d0928d3ebf7b": {
+      "elapsed_ns": 30682639625,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 181,
+      "prompt_tokens": 561,
+      "source": "def _handle_long_word(self, reversed_chunks, cur_line, cur_len, width):\n    if width < 1:\n        space_left = 1\n    else:\n        space_left = width - cur_len\n\n    if self.break_long_words:\n        end = space_left\n        chunk = reversed_chunks[-1]\n        if self.break_on_hyphens and len(chunk) > space_left:\n            hyphen = chunk.rfind('-', 0, space_left)\n            if hyphen > 0 and any(c != '-' for c in chunk[:hyphen]):\n                end = hyphen + 1\n        cur_line.append(chunk[:end])\n        reversed_chunks[-1] = chunk[end:]\n        if cur_line and not cur_line[-1].strip():\n            cur_line.pop()\n\n    elif not cur_line:\n        cur_line.append(reversed_chunks.pop())\n",
+      "source_sha256": "9240a4a365c3bf892d44c27badc52f6ca5dcf337682bb6be5641eadc5cba48ac",
+      "stop": "stop"
+    },
+    "d2a4f06206f1dd7b9df05045fb60c14e02768f984853cb41c8a05c1d750f8b9c": {
+      "elapsed_ns": 70583316834,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 339,
+      "prompt_tokens": 1541,
+      "source": "def get_matching_blocks(self):\n    if self.matching_blocks is not None:\n        return [Match._make(x) for x in self.matching_blocks]\n    la, lb = len(self.a), len(self.b)\n\n    queue = [(0, la, 0, lb)]\n    matching_blocks = []\n    while queue:\n        alo, ahi, blo, bhi = queue.pop()\n        i, j, k = x = self.find_longest_match(alo, ahi, blo, bhi)\n        if k:\n            matching_blocks.append(x)\n            if alo < i and blo < j:\n                queue.append((alo, i, blo, j))\n            if i+k < ahi and j+k < bhi:\n                queue.append((i+k, ahi, j+k, bhi))\n    matching_blocks.sort()\n\n    i1 = j1 = k1 = 0\n    non_adjacent = []\n    for i2, j2, k2 in matching_blocks:\n        if i1 + k1 == i2 and j1 + k1 == j2:\n            k1 += k2\n        else:\n            if k1:\n                non_adjacent.append((i1, j1, k1))\n            i1, j1, k1 = i2, j2, k2\n    if k1:\n        non_adjacent.append((i1, j1, k1))\n\n    non_adjacent.append((la, lb, 0))\n    self.matching_blocks = non_adjacent\n    return [Match._make(x) for x in self.matching_blocks]\n",
+      "source_sha256": "74c556760c3ce6c2b68f666e5cca28fe8bc7b20313d32b525de332a82cd3e96d",
+      "stop": "stop"
+    },
+    "d9523196231535b20e9624c18493add71f52922fc4d020fb84ed42b3e3331632": {
+      "elapsed_ns": 36429708375,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 196,
+      "prompt_tokens": 561,
+      "source": "def _handle_long_word(self, reversed_chunks, cur_line, cur_len, width):\n    if width < 1:\n        space_left = 1\n    else:\n        space_left = width - cur_len\n\n    if self.break_long_words:\n        end = space_left\n        chunk = reversed_chunks[-1]\n        if self.break_on_hyphens and len(chunk) > space_left:\n            hyphen = chunk.rfind('-', 0, space_left)\n            if hyphen > 0 and any(c != '-' for c in chunk[:hyphen]):\n                end = hyphen + 1\n        cur_line.append(chunk[:end])\n        reversed_chunks[-1] = chunk[end:]\n        if cur_line[-1] and cur_line[-1][-1] == ' ':\n            cur_line[-1] = cur_line[-1].rstrip()\n\n    elif not cur_line:\n        cur_line.append(reversed_chunks.pop())\n",
+      "source_sha256": "5696562e8329525d6e4c763f40a113669e6f59693242e32cf327de3257d551b9",
+      "stop": "stop"
+    },
+    "e5bf10302cb85f587fb239697c788a0a2a6fcea4e14870d27c247458b36e90b2": {
+      "elapsed_ns": 4709017459,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 335,
+      "prompt_tokens": 1558,
+      "source": "def get_matching_blocks(self):\n    if self.matching_blocks is not None:\n        return list(map(Match._make, self.matching_blocks))\n    la, lb = len(self.a), len(self.b)\n    queue = [(0, la, 0, lb)]\n    matching_blocks = []\n    while queue:\n        alo, ahi, blo, bhi = queue.pop()\n        i, j, k = x = self.find_longest_match(alo, ahi, blo, bhi)\n        if k:\n            matching_blocks.append(x)\n            if alo < i and blo < j:\n                queue.append((alo, i, blo, j))\n            if i+k < ahi and j+k < bhi:\n                queue.append((i+k, ahi, j+k, bhi))\n    matching_blocks.sort()\n    i1 = j1 = k1 = 0\n    non_adjacent = []\n    for i2, j2, k2 in matching_blocks:\n        if i1 + k1 == i2 and j1 + k1 == j2:\n            k1 += k2\n        else:\n            if k1:\n                non_adjacent.append((i1, j1, k1))\n            i1, j1, k1 = i2, j2, k2\n    if k1:\n        non_adjacent.append((i1, j1, k1))\n    non_adjacent.append((la, lb, 0))\n    self.matching_blocks = non_adjacent\n    return list(map(Match._make, self.matching_blocks))\n",
+      "source_sha256": "be4ebc691162a2a42b0022858ac0de65ef75e8cf9fb206e464fbc5d9ce1e1f40",
+      "stop": "stop"
+    },
+    "eb489771dee75d42e644f468b99ef94d9107bcfeb195db3c829f965fd420792c": {
+      "elapsed_ns": 4343240666,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 330,
+      "prompt_tokens": 1166,
+      "source": "def get_matching_blocks(self):\n    if self.matching_blocks is not None:\n        return self.matching_blocks\n    la, lb = len(self.a), len(self.b)\n\n    queue = [(0, la, 0, lb)]\n    matching_blocks = []\n    while queue:\n        alo, ahi, blo, bhi = queue.pop()\n        i, j, k = x = self.find_longest_match(alo, ahi, blo, bhi)\n        if k:\n            matching_blocks.append(x)\n            if alo < i and blo < j:\n                queue.append((alo, i, blo, j))\n            if i+k < ahi and j+k < bhi:\n                queue.append((i+k, ahi, j+k, bhi))\n    matching_blocks.sort()\n\n    i1 = j1 = k1 = 0\n    non_adjacent = []\n    for i2, j2, k2 in matching_blocks:\n        if i1 + k1 == i2 and j1 + k1 == j2:\n            k1 += k2\n        else:\n            if k1:\n                non_adjacent.append((i1, j1, k1))\n            i1, j1, k1 = i2, j2, k2\n    if k1:\n        non_adjacent.append((i1, j1, k1))\n\n    non_adjacent.append((la, lb, 0))\n    self.matching_blocks = non_adjacent\n    return [Match._make(triple) for triple in non_adjacent]\n",
+      "source_sha256": "c98c83fc0d1a9c6a9007da06bd7a72e24d77c22d0de503bc16f688cd9abd46d4",
+      "stop": "stop"
+    },
+    "f70f17dd429ae4e0e5b70311699d2390963174d90414a4a3a2d5f3d6196e7708": {
+      "elapsed_ns": 5456693625,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 471,
+      "prompt_tokens": 560,
+      "source": "def _handle_long_word(self, reversed_chunks, cur_line, cur_len, width):\n    \"\"\"_handle_long_word(chunks : [string],\n                         cur_line : [string],\n                         cur_len : int, width : int)\n\n    Handle a chunk of text (most likely a word, not whitespace) that\n    is too long to fit in any line.\n    \"\"\"\n    # Figure out when indent is larger than the specified width, and make\n    # sure at least one character is stripped off on every pass\n    if width < 1:\n        space_left = 1\n    else:\n        space_left = width - cur_len\n\n    # If we're allowed to break long words, then do so: put as much\n    # of the next chunk onto the current line as will fit.\n    if self.break_long_words:\n        end = space_left\n        chunk = reversed_chunks[-1]\n        if self.break_on_hyphens and len(chunk) > space_left:\n            # break after last hyphen, but only if there are\n            # non-hyphens before it\n            hyphen = chunk.rfind('-', 0, space_left)\n            if hyphen > 0 and any(c != '-' for c in chunk[:hyphen]):\n                end = hyphen + 1\n        cur_line.append(chunk[:end])\n        reversed_chunks[-1] = chunk[end:]\n\n    # Otherwise, we have to preserve the long word intact.  Only add\n    # it to the current line if there's nothing already there --\n    # that minimizes how much we violate the width constraint.\n    elif not cur_line:\n        cur_line.append(reversed_chunks.pop())\n    # If cur_line is not empty and we can't break the long word,\n    # we need to finalize the current line and start a new one with the long word\n    else:\n        # Don't add trailing whitespace to the current line\n        # Remove any trailing whitespace that might have been added\n        if cur_line and cur_line[-1].isspace():\n            cur_line.pop()\n        # Start a new line with the long word\n        reversed_chunks.append(cur_line[-1] if cur_line else '')\n        cur_line.clear()\n        cur_line.append(reversed_chunks.pop())\n",
+      "source_sha256": "43c1bd30e3f34ca7d7141b8241e1ec798040be44291c6f648fd648611f532d2c",
+      "stop": "stop"
+    }
+  },
+  "rows": {
+    "difflib/first/llama": "2c848f5d75c37bcf023dbb03c26bdca7b71eaee8dcf3837e6b7714b462ccb118",
+    "difflib/first/qwen": "81a8d81dfd6a6da3e631dcf9bf6a95f941d7bf9e2aa0d714af73c827a4f0a28f",
+    "difflib/repeat/llama": "1769fc4653e5beec36e0d30ab5ae694be224234435d11d3799a0ace24fc0737a",
+    "difflib/repeat/qwen": "eb489771dee75d42e644f468b99ef94d9107bcfeb195db3c829f965fd420792c",
+    "difflib/trace/llama": "d2a4f06206f1dd7b9df05045fb60c14e02768f984853cb41c8a05c1d750f8b9c",
+    "difflib/trace/qwen": "e5bf10302cb85f587fb239697c788a0a2a6fcea4e14870d27c247458b36e90b2",
+    "textwrap/first/llama": "d9523196231535b20e9624c18493add71f52922fc4d020fb84ed42b3e3331632",
+    "textwrap/first/qwen": "5050775b136f14d2df37e066e93b17f433251717459849cb840beb7c2a2632ef",
+    "textwrap/repeat/llama": "981e8631b501e62480a65ec5e916a671c6c8ba69e8d9b8ba90b6d0928d3ebf7b",
+    "textwrap/repeat/qwen": "f70f17dd429ae4e0e5b70311699d2390963174d90414a4a3a2d5f3d6196e7708",
+    "textwrap/trace/llama": "3d9cd4284548e21dcce74aa0cf738db9d6165d5380938f8061f5b36ce8b88d13",
+    "textwrap/trace/qwen": "2eda166290aa92feb81bc216365e685bef36906dbe34dfde24bd66f83a5e2f27"
+  },
+  "seal": "bc9cac744f77fc1cdbf0e80e11319b092b4ef882eff38b0f6ff7681b5e107451"
+}

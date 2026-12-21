@@ -1,0 +1,38 @@
+{
+  "difflib": {
+    "fixed": {
+      "sha256": "94674796af718372cdc831b520967184bdaddd6ba509086a7598d204b46e78ab",
+      "url": "https://raw.githubusercontent.com/python/cpython/fabefc3c5b9e174e4eef2cb351a6ed8c81d721b0/Lib/difflib.py"
+    },
+    "license": {
+      "sha256": "ff17ce94e102024deb68773eb1cc74ca76da4e658f373531f0ac22d68a6bb1ad",
+      "url": "https://raw.githubusercontent.com/python/cpython/fabefc3c5b9e174e4eef2cb351a6ed8c81d721b0/LICENSE"
+    },
+    "parent": {
+      "sha256": "54fe1935513c26b56d01d318c39c59aaf6d44126a906b993dc4e3fec2ef88fd6",
+      "url": "https://raw.githubusercontent.com/python/cpython/8aa9e4268fae4646b40d230962d74a6b61397217/Lib/difflib.py"
+    },
+    "test": {
+      "sha256": "d8c21591061d4f487e197c7a006f6e3dbb0a789d6c8590c75f4c8f7702dba99d",
+      "url": "https://raw.githubusercontent.com/python/cpython/fabefc3c5b9e174e4eef2cb351a6ed8c81d721b0/Lib/test/test_difflib.py"
+    }
+  },
+  "textwrap": {
+    "fixed": {
+      "sha256": "30f3d833950d53e168cc021961574b553f56aed84458712b2eb29c6495843d46",
+      "url": "https://raw.githubusercontent.com/python/cpython/b1bc743d3668847be3aca2ece1117082bbdd3753/Lib/textwrap.py"
+    },
+    "license": {
+      "sha256": "78b12c3a81360b357002334f0e70ea0e92eebf7a9b358805c03c48484945f3bb",
+      "url": "https://raw.githubusercontent.com/python/cpython/b1bc743d3668847be3aca2ece1117082bbdd3753/LICENSE"
+    },
+    "parent": {
+      "sha256": "26836f5c17cdb4ffdeaff1a5146ed61a262aa410bdf3ad204e2bd0792f010d5e",
+      "url": "https://raw.githubusercontent.com/python/cpython/b367d104edffa2523c0ee040f6ae7494b2dac9e9/Lib/textwrap.py"
+    },
+    "test": {
+      "sha256": "1f16be769aa2aa32028b821bca3e90c3bdfabb37ffdbafa20db09ee627009214",
+      "url": "https://raw.githubusercontent.com/python/cpython/b1bc743d3668847be3aca2ece1117082bbdd3753/Lib/test/test_textwrap.py"
+    }
+  }
+}
