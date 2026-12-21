@@ -62,3 +62,5 @@ Qwen taking over the Llama pretty-bytes draft produced the only complete repair.
 The original 56 local requests are preserved by checksum. One Qwen pretty-bytes draft received a non-executable public verdict during acquisition. Regrading its same edit gives 1/3. The other seven blocks match the corrected protocol byte for byte. The corrected study reused matching request digests and made 6 supplemental calls on the single affected draft (62 actual requests across both journals, $0 new paid inference). The as-sent comparison is recorded under the as_sent key in results.json.
 
 [When can a draft skip its critic?](ADMISSION.md)
+
+[Testing native parser feedback on failed drafts](PARSER.md)

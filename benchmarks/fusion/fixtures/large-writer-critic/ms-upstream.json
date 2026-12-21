@@ -1,0 +1,52 @@
+{
+  "fixed": {
+    "complete": true,
+    "passed": 47,
+    "total": 47
+  },
+  "parent": {
+    "complete": true,
+    "passed": 46,
+    "total": 47
+  },
+  "parent_failures": [
+    "ms(string) should work with negative decimals"
+  ],
+  "selected": {
+    "llama3.3:70b-instruct-q4_K_M": {
+      "ordinary_revision": {
+        "complete": false,
+        "passed": 0,
+        "total": 47
+      },
+      "peer_diagnostic": {
+        "complete": false,
+        "passed": 0,
+        "total": 47
+      },
+      "writer_diagnostic": {
+        "complete": false,
+        "passed": 0,
+        "total": 47
+      }
+    },
+    "qwen3-coder-next:q4_K_M": {
+      "ordinary_revision": {
+        "complete": false,
+        "passed": 0,
+        "total": 47
+      },
+      "peer_diagnostic": {
+        "complete": false,
+        "passed": 0,
+        "total": 47
+      },
+      "writer_diagnostic": {
+        "complete": true,
+        "passed": 47,
+        "total": 47
+      }
+    }
+  },
+  "source_sha256": "b1855ee1f105811d014c8f5b284feb50b0dda8412df78ac751c454ba2029aa5f"
+}

@@ -1,0 +1,1348 @@
+{
+  "blocks": [
+    {
+      "arms": {
+        "ordinary_revision": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "f1e9421a9be76fc90a316018845077d6b6c71674f06a6b2103913b5948aef5eb",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 47
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "ef84e910198017ae599af17f2c180ab2c6907b30aee0c08e9f144bdb2ae566d5",
+            "47726221af793b0406c8a3475303840b28d6554d1162b85f4a0f925a5d4743c2"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 29,
+          "solved": false
+        },
+        "peer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "f1e9421a9be76fc90a316018845077d6b6c71674f06a6b2103913b5948aef5eb",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 47
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "ef84e910198017ae599af17f2c180ab2c6907b30aee0c08e9f144bdb2ae566d5",
+            "47726221af793b0406c8a3475303840b28d6554d1162b85f4a0f925a5d4743c2"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 29,
+          "solved": false
+        },
+        "writer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "f1e9421a9be76fc90a316018845077d6b6c71674f06a6b2103913b5948aef5eb",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 47
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "ef84e910198017ae599af17f2c180ab2c6907b30aee0c08e9f144bdb2ae566d5",
+            "47726221af793b0406c8a3475303840b28d6554d1162b85f4a0f925a5d4743c2"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 29,
+          "solved": false
+        }
+      },
+      "parser_error": null,
+      "root": "qwen3-coder-next:q4_K_M",
+      "task": "bytes"
+    },
+    {
+      "arms": {
+        "ordinary_revision": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "4efd5a6ca9998ae62e716668c50c083858bd152741c4e1e7c64070ffdeeb98b3",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 47
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "f22622b772366b970bd35ca97c8968b966034edb098d13dfcd72ece19a8f1830",
+            "74fc00e71cbda68ef05c870d80f8c0374e6b4e5571c699ff153732160d031f1f"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "peer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "f8a400cec39152eda68acb9255121bdd9595b7effbc76042715abd700e1db998",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 47
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "f22622b772366b970bd35ca97c8968b966034edb098d13dfcd72ece19a8f1830",
+            "b47644f64c1a1be056b9cc3159abd733d4d8ce0dea1bcfbfc366ac3a2ec3cf97"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "writer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "0db9bb974c4430043dbcf88d73099706066e3c1e2b6a33f110957cc2cc549db9",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 47
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "f22622b772366b970bd35ca97c8968b966034edb098d13dfcd72ece19a8f1830",
+            "aafd91fe3f3afd9038a71c570258201cb5772706aa8c259ae43e81e713c6ee5a"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        }
+      },
+      "parser_error": "Unexpected token ')'",
+      "root": "llama3.3:70b-instruct-q4_K_M",
+      "task": "bytes"
+    },
+    {
+      "arms": {
+        "ordinary_revision": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": null,
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 43
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "19325e6a7b2746364f409c97761b7d3080d32506e7ae60891f15cf2f6cbdf601",
+            "e2fa76c55e51c3df843b8ca808300262163687330db89a3ab640cdd89be44a62"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "peer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": null,
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 43
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "19325e6a7b2746364f409c97761b7d3080d32506e7ae60891f15cf2f6cbdf601",
+            "e2fa76c55e51c3df843b8ca808300262163687330db89a3ab640cdd89be44a62"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "writer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": null,
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 43
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "19325e6a7b2746364f409c97761b7d3080d32506e7ae60891f15cf2f6cbdf601",
+            "e2fa76c55e51c3df843b8ca808300262163687330db89a3ab640cdd89be44a62"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        }
+      },
+      "parser_error": null,
+      "root": "qwen3-coder-next:q4_K_M",
+      "task": "camel"
+    },
+    {
+      "arms": {
+        "ordinary_revision": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "3884b810842b8d102a622990b1261f86cecdb385c66b2bdfff55a911fb09c588",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 43
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "b2e9ed88646d7acca05d0bde69d35ddbea49db22c6e716ac1630a5167f6d69c1",
+            "0ab9e6db3f397768a1e7fde63a0e51b5373f44eae4b19565805b11e3484af76f"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "peer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "23ff672864324d393568503230c444fa87b34deabde730240fa32e97a1bc2dd2",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 43
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "b2e9ed88646d7acca05d0bde69d35ddbea49db22c6e716ac1630a5167f6d69c1",
+            "45d9ce50011c5911355db8e7c67480fb6afe2bf57abc663265ad91b34a4273bf"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "writer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "dbdd02ee3ccd476baa227cfc6022d202a2ae11775fb25b0343e78dabfc411808",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 43
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "b2e9ed88646d7acca05d0bde69d35ddbea49db22c6e716ac1630a5167f6d69c1",
+            "33d651fe9a04f5bfdb3015a18cf381d0c6054637123630ee450fc0c7f6cbff40"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        }
+      },
+      "parser_error": "Unexpected token ')'",
+      "root": "llama3.3:70b-instruct-q4_K_M",
+      "task": "camel"
+    },
+    {
+      "arms": {
+        "ordinary_revision": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "bf3856edc282ac155178902fd2ecc1c80e83a60541a394ee68510d96f5cf25ba",
+          "raw": {
+            "hidden": {
+              "executable": true,
+              "passed": 6,
+              "total": 36
+            },
+            "public": {
+              "executable": true,
+              "passed": 1,
+              "total": 3
+            }
+          },
+          "requests": [
+            "5f659598de827cfa2a1a247d5f00f9e823672455dafe67e6f8ced2b9801106a9",
+            "c8bfa3dbfacd04e4cc1b0d03d591135821dfb5d9108039ab6f4a85ceb178833b"
+          ],
+          "retained_draft": false,
+          "selected_hidden_passed": 6,
+          "solved": false
+        },
+        "peer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": [
+                18,
+                19,
+                20,
+                21,
+                22,
+                23
+              ]
+            },
+            "public": {
+              "gained": [],
+              "lost": [
+                0
+              ]
+            }
+          },
+          "edit": "3dbd0e35cc7d2ad0663f9055ca9b6a0e68b007c51ce90c6e9e005a521a444ecd",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 36
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "5f659598de827cfa2a1a247d5f00f9e823672455dafe67e6f8ced2b9801106a9",
+            "baa120526a4b6384d89c7657357399d5928f55d964694f1e323007140f10b218"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "writer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [
+                30,
+                31,
+                32
+              ],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "560295dc43145297b0e914dcf329f60deef37388073bd257a5e4bb6e06e5a8c4",
+          "raw": {
+            "hidden": {
+              "executable": true,
+              "passed": 9,
+              "total": 36
+            },
+            "public": {
+              "executable": true,
+              "passed": 1,
+              "total": 3
+            }
+          },
+          "requests": [
+            "5f659598de827cfa2a1a247d5f00f9e823672455dafe67e6f8ced2b9801106a9",
+            "455884ecc0e5cbb0ff07bfd71769fd2b7b5b86c99d9db0792d666babacdea71a"
+          ],
+          "retained_draft": false,
+          "selected_hidden_passed": 9,
+          "solved": false
+        }
+      },
+      "parser_error": "Unexpected token '}'",
+      "root": "qwen3-coder-next:q4_K_M",
+      "task": "trim"
+    },
+    {
+      "arms": {
+        "ordinary_revision": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": null,
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 36
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "89ef9e88efef0a8880014937a831df990c48366b5ddfe19e818398ad7c907aeb",
+            "0da315f769d86685641677cb52dabdc804f6867eaae28578401a67ddea07033a"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "peer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "8f562a20d46ffbce9e8dfb3b5ba707f640444525e3a2fec3ac51af1aecabaa71",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 36
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "89ef9e88efef0a8880014937a831df990c48366b5ddfe19e818398ad7c907aeb",
+            "e43d23cfaa405c74e13d8d67168d982c95bf725bbd23ebaaa398e1bc3add7a32"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "writer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "1c2d73ef28f518c7d0ac01d630ef764e7a4841745b69ccbf2fe15b6b0b19b078",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 36
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "89ef9e88efef0a8880014937a831df990c48366b5ddfe19e818398ad7c907aeb",
+            "94f295be8fa02dfc444a9faf5a9dd86be0199172119e844e96589b997ec91958"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        }
+      },
+      "parser_error": "Unexpected end of input",
+      "root": "llama3.3:70b-instruct-q4_K_M",
+      "task": "trim"
+    },
+    {
+      "arms": {
+        "ordinary_revision": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "5cc205802389bb79dbed92f9660b8a88300d407df5e2cf2bec76607472ba3954",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 28
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "0bebe7d2e1436cf97a73ea239f0aa73f246acfbb4a130519e3f342da1a100d90",
+            "1e4544dc8bbdea45f66c312bff0867968d809dc96db065a0f6b1350c7f61c89a"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "peer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "78b56eba23191c6e89042385ffab02814a3cd6ce5eef58fd91309bf005d180b2",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 28
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "0bebe7d2e1436cf97a73ea239f0aa73f246acfbb4a130519e3f342da1a100d90",
+            "fa211e90c008cad4d18deabe477f657c20f9bd76c59612945c92646ac5d36e8e"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "writer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "lost": []
+            },
+            "public": {
+              "gained": [
+                0,
+                1,
+                2
+              ],
+              "lost": []
+            }
+          },
+          "edit": "020e07498c92088cc5fcfab0452b66d087722f05c18954ae68988b1f6810845c",
+          "raw": {
+            "hidden": {
+              "executable": true,
+              "passed": 28,
+              "total": 28
+            },
+            "public": {
+              "executable": true,
+              "passed": 3,
+              "total": 3
+            }
+          },
+          "requests": [
+            "0bebe7d2e1436cf97a73ea239f0aa73f246acfbb4a130519e3f342da1a100d90",
+            "4b9f67c83366048986f87713d721dff806a11d0147b265741ad8ba8f20cbe08e"
+          ],
+          "retained_draft": false,
+          "selected_hidden_passed": 28,
+          "solved": true
+        }
+      },
+      "parser_error": "Unexpected token ')'",
+      "root": "qwen3-coder-next:q4_K_M",
+      "task": "ms"
+    },
+    {
+      "arms": {
+        "ordinary_revision": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "27179229a54ea9d28b8515a079982442f84a0e3e22c27c29956421e2c6ec7b2c",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 28
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "edccce26d2e0817874bf44029851a58dcf74a43ac5bfaa299037c2e57e9f47bc",
+            "9a79f14d43750f51a0ee27afa7776ae2fe6fda9e8c38566dc24adcca7cd824f4"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "peer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "ff6ba7c1e0abd1dc3927239e1480263f278e821df9112f485113c05ec58ec5bb",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 28
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "edccce26d2e0817874bf44029851a58dcf74a43ac5bfaa299037c2e57e9f47bc",
+            "ed67d97ff1c4a22672e448393cdaa9b41232089159b5f76073d46a00691b92ac"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        },
+        "writer_diagnostic": {
+          "changed_vs_ordinary": {
+            "hidden": {
+              "gained": [],
+              "lost": []
+            },
+            "public": {
+              "gained": [],
+              "lost": []
+            }
+          },
+          "edit": "62722fba9f1182af1308b53ab1946585ba15885cea34505941da3d8e307c04ef",
+          "raw": {
+            "hidden": {
+              "executable": false,
+              "passed": 0,
+              "total": 28
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "requests": [
+            "edccce26d2e0817874bf44029851a58dcf74a43ac5bfaa299037c2e57e9f47bc",
+            "d62792ad19a08fb8cdc0377add6010da404a2a8955f1906573937ffa05d8b67d"
+          ],
+          "retained_draft": true,
+          "selected_hidden_passed": 0,
+          "solved": false
+        }
+      },
+      "parser_error": "Unexpected token ')'",
+      "root": "llama3.3:70b-instruct-q4_K_M",
+      "task": "ms"
+    }
+  ],
+  "diagnostic_journal_sha256": "be9784a1345298f2bb5211ad680f3524f6fc3c026cc902313d52acb8323b21cd",
+  "edits": {
+    "020e07498c92088cc5fcfab0452b66d087722f05c18954ae68988b1f6810845c": {
+      "edits": [
+        {
+          "first": 53,
+          "last": 55,
+          "replacement": "  var match = /^(-?(?:\\d+)?\\.?\\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i.exec(\n    str\n  );"
+        }
+      ]
+    },
+    "0db9bb974c4430043dbcf88d73099706066e3c1e2b6a33f110957cc2cc549db9": {
+      "edits": [
+        {
+          "first": 161,
+          "last": 161,
+          "replacement": "exponent = Math.min(Math.floor(options.binary ? log(number) / Math.log(1024) : log10(number) / 3), UNITS.length - 1); let nextExponent = Math.min(Math.floor(options.binary ? log(number * (options.binary ? 1024 : 1000)) / Math.log(options.binary ? 1024 : 1000)), UNITS.length - 1); if (nextExponent > exponent && Math.abs(number - Math.round(number)) < Number.EPSILON) { exponent = nextExponent; }"
+        }
+      ]
+    },
+    "1c2d73ef28f518c7d0ac01d630ef764e7a4841745b69ccbf2fe15b6b0b19b078": {
+      "edits": [
+        {
+          "first": 2,
+          "last": 2,
+          "replacement": "export default function formatTrim(s) {"
+        },
+        {
+          "first": 3,
+          "last": 3,
+          "replacement": "  let out = s, match = s.match(/^([+-]?\b[0-9]+(\b[0-9]+)?(\b[.][0-9]+)?([eE][+-]?[0-9]+)?)(.*)$/);"
+        },
+        {
+          "first": 4,
+          "last": 4,
+          "replacement": "  if (match) {"
+        },
+        {
+          "first": 5,
+          "last": 5,
+          "replacement": "    let mantissa = match[1], suffix = match[5];"
+        },
+        {
+          "first": 6,
+          "last": 6,
+          "replacement": "    if (mantissa.includes('e') || mantissa.includes('E')) {"
+        },
+        {
+          "first": 7,
+          "last": 7,
+          "replacement": "      let [base, exponent] = mantissa.split(/e|E/i);"
+        },
+        {
+          "first": 8,
+          "last": 8,
+          "replacement": "      base = base.replace(/0+$/, '').replace(/\b0+$/, '').replace(/\b0+\b$/, '');"
+        },
+        {
+          "first": 9,
+          "last": 11,
+          "replacement": "      out = base + (exponent ? exponent : '') + suffix; return out; } else { return s; }"
+        }
+      ]
+    },
+    "23ff672864324d393568503230c444fa87b34deabde730240fa32e97a1bc2dd2": {
+      "edits": [
+        {
+          "first": 48,
+          "last": 53,
+          "replacement": "\t\t} else if (\n\t\t\tisLastCharUpper\n\t\t\t&& isLastLastCharUpper\n\t\t\t&& LOWERCASE.test(character)\n\t\t\t&& (!isLastLastCharPreserved || preserveConsecutiveUppercase)\n\t\t) {\n\t\t\t// FOOBar → FOO-Bar\n\t\t\tcharacters.splice(index - 1, 0, '-');"
+        },
+        {
+          "first": 54,
+          "last": 54,
+          "replacement": "\t\t\tisLastLastCharUpper = isLastCharUpper;"
+        },
+        {
+          "first": 55,
+          "last": 55,
+          "replacement": "\t\t\tisLastCharUpper = false;"
+        },
+        {
+          "first": 56,
+          "last": 56,
+          "replacement": "\t\t\tisLastCharLower = true;"
+        },
+        {
+          "first": 59,
+          "last": 67,
+          "replacement": "\t\t} else {\n\t\t\t// Normalize case while respecting combining marks: treat the base letter + marks as a unit for case detection\n\t\t\t// Extract the base letter (first code point) and any following combining marks for case comparison\n\t\t\tlet baseIndex = index;\n\t\t\tlet baseChar = character;\n\t\t\tlet nextIndex = index + 1;\n\t\t\twhile (nextIndex < characters.length && /\\p{Mark}/v.test(characters[nextIndex])) {\n\t\t\t\tnextIndex++;\n\t\t\t}\n\t\t\tconst baseAndMarks = characters.slice(baseIndex, nextIndex).join('');\n\t\t\tconst lowerBaseAndMarks = toLowerCase(baseAndMarks);\n\t\t\tconst upperBaseAndMarks = toUpperCase(baseAndMarks);\n\t\t\tconst isLower = lowerBaseAndMarks === baseAndMarks && upperBaseAndMarks !== baseAndMarks;\n\t\t\tconst isUpper = upperBaseAndMarks === baseAndMarks && lowerBaseAndMarks !== baseAndMarks;\n\t\t\tisLastCharLower = isLower;\n\t\t\tisLastLastCharUpper = isLastCharUpper;\n\t\t\tisLastCharUpper = isUpper;\n\t\t\t// If there were combining marks, skip over them\n\t\t\tif (nextIndex > index + 1) {\n\t\t\t\tindex = nextIndex - 1;\n\t\t\t}\n\t\t}"
+        },
+        {
+          "first": 70,
+          "last": 70,
+          "replacement": "\treturn characters.join('');"
+        },
+        {
+          "first": 74,
+          "last": 74,
+          "replacement": "const preserveConsecutiveUppercase = (input, toLowerCase) => input.replace(LEADING_CAPITAL, match => toLowerCase(match));"
+        },
+        {
+          "first": 117,
+          "last": 117,
+          "replacement": "const postProcess = (input, toUpperCase, {capitalizeAfterNumber}) => {"
+        }
+      ]
+    },
+    "3dbd0e35cc7d2ad0663f9055ca9b6a0e68b007c51ce90c6e9e005a521a444ecd": {
+      "edits": [
+        {
+          "first": 2,
+          "last": 10,
+          "replacement": "export default function(s) {\n  // Handle scientific notation: split mantissa and exponent/suffix\n  var match = s.match(/^([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)(.*)$/);\n  if (!match) return s; // Not a number-like string, return as-is\n  var mantissa = match[1];\n  var suffix = match[2];\n  \n  // Trim mantissa: remove trailing zeros in fractional part, but keep at least one digit after decimal if present\n  var trimmedMantissa = mantissa.replace(/^(\\d+\\.?)0+$/, '$1');\n  if (trimmedMantissa.endsWith('.')) trimmedMantissa += '0'; // Ensure at least one digit after decimal if decimal point exists\n  \n  // If exponent exists in mantissa, preserve it exactly\n  // Now combine mantissa and suffix\n  return trimmedMantissa + suffix;\n}"
+        }
+      ]
+    },
+    "560295dc43145297b0e914dcf329f60deef37388073bd257a5e4bb6e06e5a8c4": {
+      "edits": [
+        {
+          "first": 2,
+          "last": 2,
+          "replacement": "export default function(s) {\n  // Handle scientific notation: split mantissa and exponent/suffix\n  var match = s.match(/^([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)(.*)$/);\n  if (!match) return s; // Not a number-like string, return as-is\n  var mantissa = match[1];\n  var suffix = match[2];\n  \n  // Trim mantissa: remove trailing zeros in fractional part, but keep at least one digit after decimal if present\n  var trimmedMantissa = mantissa.replace(/^(\\d+\\.?)0+$/, '$1');\n  if (trimmedMantissa.endsWith('.')) trimmedMantissa += '0'; // Ensure at least one digit after decimal if decimal point exists\n  \n  // Combine mantissa and suffix\n  return trimmedMantissa + suffix;"
+        },
+        {
+          "first": 3,
+          "last": 10,
+          "replacement": ""
+        }
+      ]
+    },
+    "62722fba9f1182af1308b53ab1946585ba15885cea34505941da3d8e307c04ef": {
+      "edits": [
+        {
+          "first": 53,
+          "last": 53,
+          "replacement": "var match = /^((?:-?\\d{1,}\\d*|\\d*)\\.?\\d*) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y))?$/i.exec(str)"
+        }
+      ]
+    },
+    "78b56eba23191c6e89042385ffab02814a3cd6ce5eef58fd91309bf005d180b2": {
+      "edits": [
+        {
+          "first": 53,
+          "last": 53,
+          "replacement": "  var match = /^(-?(?:\\d+)?\\.?\\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y))?$/i.exec(str);"
+        }
+      ]
+    },
+    "8f562a20d46ffbce9e8dfb3b5ba707f640444525e3a2fec3ac51af1aecabaa71": {
+      "edits": [
+        {
+          "first": 2,
+          "last": 2,
+          "replacement": "export default function formatTrim(s) {"
+        },
+        {
+          "first": 3,
+          "last": 3,
+          "replacement": "  // Handle scientific notation: split mantissa and exponent"
+        },
+        {
+          "first": 4,
+          "last": 4,
+          "replacement": "  let match = s.match(/^([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)(.*)$/);"
+        },
+        {
+          "first": 5,
+          "last": 5,
+          "replacement": "  if (match) {"
+        },
+        {
+          "first": 6,
+          "last": 6,
+          "replacement": "    let mantissa = match[1], suffix = match[2];"
+        },
+        {
+          "first": 7,
+          "last": 7,
+          "replacement": "    let [base, exp] = mantissa.split(/[eE]/);"
+        },
+        {
+          "first": 8,
+          "last": 8,
+          "replacement": "    if (base) {"
+        },
+        {
+          "first": 9,
+          "last": 9,
+          "replacement": "      // Trim trailing zeros in fractional part only (after decimal point)"
+        }
+      ]
+    },
+    "dbdd02ee3ccd476baa227cfc6022d202a2ae11775fb25b0343e78dabfc411808": {
+      "edits": [
+        {
+          "first": 53,
+          "last": 53,
+          "replacement": "    ) {"
+        },
+        {
+          "first": 24,
+          "last": 24,
+          "replacement": "const preserveCamelCase = (string, toLowerCase, toUpperCase, preserveConsecutiveUppercase) => {"
+        },
+        {
+          "first": 32,
+          "last": 32,
+          "replacement": "  for (let index = 0; index < characters.length; index++) {"
+        },
+        {
+          "first": 41,
+          "last": 41,
+          "replacement": "    if (isLastCharLower && UPPERCASE.test(character)) {"
+        },
+        {
+          "first": 48,
+          "last": 48,
+          "replacement": "      index++;"
+        },
+        {
+          "first": 60,
+          "last": 60,
+          "replacement": "      isLastCharLower = toLowerCase(character) === character && toUpperCase(character) !== character;"
+        },
+        {
+          "first": 64,
+          "last": 64,
+          "replacement": "      isLastCharUpper = toUpperCase(character) === character && toLowerCase(character) !== character;"
+        },
+        {
+          "first": 70,
+          "last": 70,
+          "replacement": "  return characters.join('');"
+        }
+      ]
+    },
+    "f8a400cec39152eda68acb9255121bdd9595b7effbc76042715abd700e1db998": {
+      "edits": [
+        {
+          "first": 159,
+          "last": 162,
+          "replacement": "\tlet exponent = 0;\n\tif (number >= 1) {\n\t\texponent = Math.min(Math.floor(options.binary ? log(number) / Math.log(1024) : log10(number) / 3), UNITS.length - 1);\n\t\tconst nextExponent = Math.min(Math.floor(options.binary ? log(number * (options.binary ? 1024 : 1000)) / Math.log(options.binary ? 1024 : 1000)), UNITS.length - 1);\n\t\tif (nextExponent > exponent && Math.abs(number - Math.round(number)) < Number.EPSILON) {\n\t\t\texponent = nextExponent;\n\t\t}\n\t}"
+        }
+      ]
+    },
+    "ff6ba7c1e0abd1dc3927239e1480263f278e821df9112f485113c05ec58ec5bb": {
+      "edits": [
+        {
+          "first": 53,
+          "last": 53,
+          "replacement": "var match = /^(-?(?:\\d+\\.?\\d*|\\.\\d+)) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i.exec(str)"
+        }
+      ]
+    }
+  },
+  "new_native_calls": 12,
+  "new_usage": {
+    "33d651fe9a04f5bfdb3015a18cf381d0c6054637123630ee450fc0c7f6cbff40": {
+      "draft_request": "b2e9ed88646d7acca05d0bde69d35ddbea49db22c6e716ac1630a5167f6d69c1",
+      "edit": "dbdd02ee3ccd476baa227cfc6022d202a2ae11775fb25b0343e78dabfc411808",
+      "elapsed_ns": 67505251417,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "native_ns": {
+        "eval_duration": 38551671000,
+        "load_duration": 7887619167,
+        "prompt_eval_duration": 21038699000,
+        "total_duration": 67504258875
+      },
+      "output_tokens": 272,
+      "prompt_tokens": 3635,
+      "stop": "stop"
+    },
+    "455884ecc0e5cbb0ff07bfd71769fd2b7b5b86c99d9db0792d666babacdea71a": {
+      "draft_request": "5f659598de827cfa2a1a247d5f00f9e823672455dafe67e6f8ced2b9801106a9",
+      "edit": "560295dc43145297b0e914dcf329f60deef37388073bd257a5e4bb6e06e5a8c4",
+      "elapsed_ns": 16500696459,
+      "model": "qwen3-coder-next:q4_K_M",
+      "native_ns": {
+        "eval_duration": 3882981000,
+        "load_duration": 12037010750,
+        "prompt_eval_duration": 573984000,
+        "total_duration": 16499740500
+      },
+      "output_tokens": 264,
+      "prompt_tokens": 838,
+      "stop": "stop"
+    },
+    "45d9ce50011c5911355db8e7c67480fb6afe2bf57abc663265ad91b34a4273bf": {
+      "draft_request": "b2e9ed88646d7acca05d0bde69d35ddbea49db22c6e716ac1630a5167f6d69c1",
+      "edit": "23ff672864324d393568503230c444fa87b34deabde730240fa32e97a1bc2dd2",
+      "elapsed_ns": 14385856084,
+      "model": "qwen3-coder-next:q4_K_M",
+      "native_ns": {
+        "eval_duration": 10624366000,
+        "load_duration": 787958,
+        "prompt_eval_duration": 3734525000,
+        "total_duration": 14384816166
+      },
+      "output_tokens": 712,
+      "prompt_tokens": 4027,
+      "stop": "stop"
+    },
+    "4b9f67c83366048986f87713d721dff806a11d0147b265741ad8ba8f20cbe08e": {
+      "draft_request": "0bebe7d2e1436cf97a73ea239f0aa73f246acfbb4a130519e3f342da1a100d90",
+      "edit": "020e07498c92088cc5fcfab0452b66d087722f05c18954ae68988b1f6810845c",
+      "elapsed_ns": 3552526208,
+      "model": "qwen3-coder-next:q4_K_M",
+      "native_ns": {
+        "eval_duration": 1551958000,
+        "load_duration": 1188041,
+        "prompt_eval_duration": 1954684000,
+        "total_duration": 3551534791
+      },
+      "output_tokens": 117,
+      "prompt_tokens": 2058,
+      "stop": "stop"
+    },
+    "94f295be8fa02dfc444a9faf5a9dd86be0199172119e844e96589b997ec91958": {
+      "draft_request": "89ef9e88efef0a8880014937a831df990c48366b5ddfe19e818398ad7c907aeb",
+      "edit": "1c2d73ef28f518c7d0ac01d630ef764e7a4841745b69ccbf2fe15b6b0b19b078",
+      "elapsed_ns": 52488766625,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "native_ns": {
+        "eval_duration": 46812678000,
+        "load_duration": 718750,
+        "prompt_eval_duration": 5577726000,
+        "total_duration": 52488085708
+      },
+      "output_tokens": 319,
+      "prompt_tokens": 864,
+      "stop": "stop"
+    },
+    "aafd91fe3f3afd9038a71c570258201cb5772706aa8c259ae43e81e713c6ee5a": {
+      "draft_request": "f22622b772366b970bd35ca97c8968b966034edb098d13dfcd72ece19a8f1830",
+      "edit": "0db9bb974c4430043dbcf88d73099706066e3c1e2b6a33f110957cc2cc549db9",
+      "elapsed_ns": 35303171500,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "native_ns": {
+        "eval_duration": 21660922000,
+        "load_duration": 649708,
+        "prompt_eval_duration": 13612009000,
+        "total_duration": 35302569958
+      },
+      "output_tokens": 143,
+      "prompt_tokens": 2155,
+      "stop": "stop"
+    },
+    "b47644f64c1a1be056b9cc3159abd733d4d8ce0dea1bcfbfc366ac3a2ec3cf97": {
+      "draft_request": "f22622b772366b970bd35ca97c8968b966034edb098d13dfcd72ece19a8f1830",
+      "edit": "f8a400cec39152eda68acb9255121bdd9595b7effbc76042715abd700e1db998",
+      "elapsed_ns": 5015036709,
+      "model": "qwen3-coder-next:q4_K_M",
+      "native_ns": {
+        "eval_duration": 2568942000,
+        "load_duration": 1074875,
+        "prompt_eval_duration": 2413219000,
+        "total_duration": 5014294875
+      },
+      "output_tokens": 200,
+      "prompt_tokens": 2456,
+      "stop": "stop"
+    },
+    "baa120526a4b6384d89c7657357399d5928f55d964694f1e323007140f10b218": {
+      "draft_request": "5f659598de827cfa2a1a247d5f00f9e823672455dafe67e6f8ced2b9801106a9",
+      "edit": "3dbd0e35cc7d2ad0663f9055ca9b6a0e68b007c51ce90c6e9e005a521a444ecd",
+      "elapsed_ns": 43389871292,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "native_ns": {
+        "eval_duration": 39628900000,
+        "load_duration": 715875,
+        "prompt_eval_duration": 3639715000,
+        "total_duration": 43389050750
+      },
+      "output_tokens": 256,
+      "prompt_tokens": 823,
+      "stop": "stop"
+    },
+    "d62792ad19a08fb8cdc0377add6010da404a2a8955f1906573937ffa05d8b67d": {
+      "draft_request": "edccce26d2e0817874bf44029851a58dcf74a43ac5bfaa299037c2e57e9f47bc",
+      "edit": "62722fba9f1182af1308b53ab1946585ba15885cea34505941da3d8e307c04ef",
+      "elapsed_ns": 29350595625,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "native_ns": {
+        "eval_duration": 16939410000,
+        "load_duration": 760458,
+        "prompt_eval_duration": 12398579000,
+        "total_duration": 29349799958
+      },
+      "output_tokens": 111,
+      "prompt_tokens": 1891,
+      "stop": "stop"
+    },
+    "e43d23cfaa405c74e13d8d67168d982c95bf725bbd23ebaaa398e1bc3add7a32": {
+      "draft_request": "89ef9e88efef0a8880014937a831df990c48366b5ddfe19e818398ad7c907aeb",
+      "edit": "8f562a20d46ffbce9e8dfb3b5ba707f640444525e3a2fec3ac51af1aecabaa71",
+      "elapsed_ns": 5488278958,
+      "model": "qwen3-coder-next:q4_K_M",
+      "native_ns": {
+        "eval_duration": 4702193000,
+        "load_duration": 771750,
+        "prompt_eval_duration": 649927000,
+        "total_duration": 5487416042
+      },
+      "output_tokens": 319,
+      "prompt_tokens": 875,
+      "stop": "stop"
+    },
+    "ed67d97ff1c4a22672e448393cdaa9b41232089159b5f76073d46a00691b92ac": {
+      "draft_request": "edccce26d2e0817874bf44029851a58dcf74a43ac5bfaa299037c2e57e9f47bc",
+      "edit": "ff6ba7c1e0abd1dc3927239e1480263f278e821df9112f485113c05ec58ec5bb",
+      "elapsed_ns": 2433264083,
+      "model": "qwen3-coder-next:q4_K_M",
+      "native_ns": {
+        "eval_duration": 1760035000,
+        "load_duration": 1109542,
+        "prompt_eval_duration": 610181000,
+        "total_duration": 2432457250
+      },
+      "output_tokens": 115,
+      "prompt_tokens": 2135,
+      "stop": "stop"
+    },
+    "fa211e90c008cad4d18deabe477f657c20f9bd76c59612945c92646ac5d36e8e": {
+      "draft_request": "0bebe7d2e1436cf97a73ea239f0aa73f246acfbb4a130519e3f342da1a100d90",
+      "edit": "78b56eba23191c6e89042385ffab02814a3cd6ce5eef58fd91309bf005d180b2",
+      "elapsed_ns": 19738644292,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "native_ns": {
+        "eval_duration": 16637991999,
+        "load_duration": 611209,
+        "prompt_eval_duration": 3095935000,
+        "total_duration": 19738072292
+      },
+      "output_tokens": 110,
+      "prompt_tokens": 1814,
+      "stop": "stop"
+    }
+  },
+  "node": "v26.13.0",
+  "original_journal_sha256": "54c70108fb0120dcb7a15516b7af9b20825ee634811d8bbd5f3a40d017ee6a34",
+  "primary_sha256": "cb84d3363ed283023671ba47fe177b512070a878776fbd0ca626581f0bdccde9",
+  "totals": {
+    "ordinary_revision": {
+      "executable_revisions": 1,
+      "logical_reads": 16,
+      "output_tokens": 5046,
+      "passed_hidden": 35,
+      "prompt_tokens": 31394,
+      "rescued_vs_ordinary": 0,
+      "solved": 0,
+      "spoiled_vs_ordinary": 0
+    },
+    "peer_diagnostic": {
+      "executable_revisions": 0,
+      "logical_reads": 16,
+      "output_tokens": 5409,
+      "passed_hidden": 29,
+      "prompt_tokens": 32981,
+      "rescued_vs_ordinary": 0,
+      "solved": 0,
+      "spoiled_vs_ordinary": 0
+    },
+    "writer_diagnostic": {
+      "executable_revisions": 2,
+      "logical_reads": 16,
+      "output_tokens": 4923,
+      "passed_hidden": 66,
+      "prompt_tokens": 32292,
+      "rescued_vs_ordinary": 1,
+      "solved": 1,
+      "spoiled_vs_ordinary": 0
+    }
+  }
+}
