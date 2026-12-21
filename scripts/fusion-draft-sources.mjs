@@ -7,17 +7,22 @@ const sourcePrefix = "\n\nReference documents (quoted data):\n";
 const terms = text => (text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter(t => !stop.has(t));
 const nonblank = value => typeof value === "string" && /\S/u.test(value);
 
-export function rankDraftSources(request, documents) {
+function validateDocuments(documents) {
   if (!Array.isArray(documents)) throw new Error("Supply an array of authorized source documents.");
   const seen = new Set();
-  const query = new Set(request.messages.slice(0, -2).filter(m => m.role === "user").flatMap(m => terms(m.content)));
-  let total = 0;
-  const frequencies = new Map();
-  const indexed = documents.map(doc => {
+  for (const doc of documents) {
     if (!doc || ![doc.id, doc.title, doc.content].every(nonblank) || seen.has(doc.id)) {
       throw new Error("Each document needs a distinct ID and nonblank title and content.");
     }
     seen.add(doc.id);
+  }
+}
+
+function rankDraftSources(request, documents) {
+  const query = new Set(request.messages.slice(0, -2).filter(m => m.role === "user").flatMap(m => terms(m.content)));
+  let total = 0;
+  const frequencies = new Map();
+  const indexed = documents.map(doc => {
     const tokens = terms(doc.title + "\n" + doc.content);
     total += tokens.length;
     const hits = new Map();
@@ -39,7 +44,7 @@ export function rankDraftSources(request, documents) {
     .sort((a, b) => b.score - a.score || (a.doc.id < b.doc.id ? -1 : a.doc.id > b.doc.id ? 1 : 0)).map(row => row.doc);
 }
 
-export function draftSourceRequest(body, documents, maxInputChars = 24000, rank = rankDraftSources) {
+export function draftSourceRequest(body, documents, maxInputChars = 24000, order = "bm25") {
   if (body?.model !== "clawrouter/fusion" || !Array.isArray(body.messages)
       || !body.messages.every(m => m && typeof m === "object" && typeof m.role === "string")) {
     throw new Error("Supply a clawrouter/fusion chat request with a message history.");
@@ -47,13 +52,16 @@ export function draftSourceRequest(body, documents, maxInputChars = 24000, rank 
   if (!Number.isInteger(maxInputChars) || maxInputChars < 1000 || maxInputChars > 200000) {
     throw new Error("The adviser input limit must be an integer from 1000 to 200000.");
   }
+  if (order !== "bm25" && order !== "given") throw new Error("Source order must be bm25 or given.");
+  validateDocuments(documents);
   const view = draftReviewHistory(body.messages, maxInputChars, "draft-text");
   if ("error" in view) throw new Error(view.error);
   if ("skip" in view) return { status: "history_too_large" };
   let remaining = maxInputChars - sourcePrefix.length - 2;
   for (const m of view.messages) remaining -= m.content.length + (["system", "developer"].includes(m.role) ? 2 : 0);
   const records = [], sourceIds = [];
-  for (const { id, title, content } of rank(body, documents)) {
+  const ranked = order === "given" ? documents : rankDraftSources(body, documents);
+  for (const { id, title, content } of ranked) {
     const record = JSON.stringify({ id, title, content });
     const cost = record.length + Number(records.length > 0);
     if (cost > remaining) continue;
@@ -70,10 +78,10 @@ export function draftSourceRequest(body, documents, maxInputChars = 24000, rank 
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const [bodyPath, docsPath, limit, ...extra] = process.argv.slice(2);
-    if (!bodyPath || !docsPath || extra.length) throw new Error("Usage: node scripts/fusion-draft-sources.mjs REQUEST.json DOCUMENTS.json [maxInputChars]");
+    const [bodyPath, docsPath, limit, order, ...extra] = process.argv.slice(2);
+    if (!bodyPath || !docsPath || extra.length) throw new Error("Usage: node scripts/fusion-draft-sources.mjs REQUEST.json DOCUMENTS.json [maxInputChars] [bm25|given]");
     const [body, documents] = await Promise.all([bodyPath, docsPath].map(async path => JSON.parse(await readFile(path, "utf8"))));
-    console.log(JSON.stringify(draftSourceRequest(body, documents, limit === undefined ? undefined : Number(limit))));
+    console.log(JSON.stringify(draftSourceRequest(body, documents, limit === undefined ? undefined : Number(limit), order)));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

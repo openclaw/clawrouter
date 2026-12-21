@@ -44,3 +44,12 @@ test("whole serialized references and instruction joins fit the exact input allo
   const huge = { ...body, messages: [...body.messages.slice(0, -1), { role: "user", content: "x".repeat(1001) }] };
   assert.deepEqual(draftSourceRequest(huge, docs, 1000), { status: "history_too_large" });
 });
+
+test("keep an external retriever's order while validating the selected corpus", () => {
+  const first = document("first", "Office", "Weekdays only");
+  const second = document("second", "Pickup", "Tuesday");
+  assert.deepEqual(draftSourceRequest(body, [first, second], 1000, "given").sourceIds, ["first", "second"]);
+  assert.deepEqual(draftSourceRequest(body, [first, second], 1000).sourceIds, ["second"]);
+  assert.throws(() => draftSourceRequest(body, [first, first], 1000, "given"), /distinct ID/);
+  assert.throws(() => draftSourceRequest(body, [], 1000, "unknown"), /Source order/);
+});
