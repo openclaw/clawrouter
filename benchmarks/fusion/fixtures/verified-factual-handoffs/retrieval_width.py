@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 from contextual_entity import choice_request, parse, rank
+from plan_shortlist_batch import plan as plan_batch
 from qampari import FAMILIES, cost, hashed
 from shadowlink import select, title
 from shortlist_confirmation import FAMILIES_IN_ORDER, agree
@@ -111,6 +112,43 @@ def paired(cases, baseline, candidate):
     }
 
 
+def repeat_budget(cases, orders, rows):
+    packets = [
+        {
+            "id": hashed("shortlist-budget", c.before + c.mention + c.after),
+            "ranking": order[:8],
+            "proposal": row["qwen", 8][0],
+        }
+        for c, order, row in zip(cases, orders, rows, strict=True)
+    ]
+    cheap = [r["qwen", 8][0] for r in rows]
+    heavy = [r["llama", 8][0] for r in rows]
+    results = {}
+    for percent in (25, 50):
+        quota = len(cases) * percent // 100
+        selected = set(plan_batch(packets, quota))
+        decisions, receipts = [], []
+        for packet, row in zip(packets, rows, strict=True):
+            upgrade = packet["id"] in selected
+            receipts.append(row["qwen", 8][1])
+            if upgrade:
+                receipts.append(row["llama", 8][1])
+            decisions.append(row["llama" if upgrade else "qwen", 8][0])
+        results[str(percent)] = {
+            "correct": sum(a == c.gold for c, a in zip(cases, decisions, strict=True)),
+            "heavy_calls": quota,
+            "uniform_expected_correct": sum(
+                (quota * (h == c.gold) + (len(cases) - quota) * (q == c.gold))
+                / len(cases)
+                for c, h, q in zip(cases, heavy, cheap, strict=True)
+            ),
+            "vs_qwen": paired(cases, cheap, decisions),
+            "vs_llama": paired(cases, heavy, decisions),
+            **cost(receipts),
+        }
+    return results
+
+
 def evaluate(cases, journal):
     orders = [rank(c, "semantic_pop")[0] for c in cases]
     rows = read_panel(cases, orders, journal)
@@ -164,6 +202,7 @@ def evaluate(cases, journal):
         "cases": len(cases),
         "groups": sorted({hashed("group", c.name) for c in cases}),
         "lexical_widened": expanded,
+        "published_rank_control": repeat_budget(cases, orders, rows),
         "retrieval_strata": strata,
         "routes": totals,
         "comparisons": comparisons,
