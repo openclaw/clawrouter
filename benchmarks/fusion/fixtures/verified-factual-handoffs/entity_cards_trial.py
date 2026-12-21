@@ -65,6 +65,7 @@ def evaluate(data, journal):
     metrics = defaultdict(Counter)
     contrasts = defaultdict(Counter)
     groups = defaultdict(Counter)
+    conditional = defaultdict(lambda: defaultdict(Counter))
     for i, c in enumerate(cases):
         answers = {"archive": inputs[i]["preferred"]}
         for arm in STRATEGIES:
@@ -80,6 +81,11 @@ def evaluate(data, journal):
             m[c.kind.lower() + "_correct"] += correct[arm]
             m["invalid"] += pred is None
             groups[arm][c.name] += correct[arm]
+            bucket = conditional[
+                "lead_disagreed" if i in escalation else "lead_agreed"
+            ][arm]
+            bucket["cases"] += 1
+            bucket["correct"] += correct[arm]
         for arm, bases in {
             "cross_cards": (
                 "same_cards",
@@ -103,6 +109,7 @@ def evaluate(data, journal):
         "groups": [hashed("group", p[0].name) for p in pairs],
         "escalations": len(escalation),
         "metrics": metrics,
+        "by_escalation": conditional,
         "paired": contrasts,
         "acquisition": cost(list(journal.done.values())),
     }
