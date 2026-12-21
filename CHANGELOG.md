@@ -1,5 +1,7 @@
 # Changelog
 
+- Compare two returned Excel workbooks locally and list the first cells that need review.
+
 - Interpret a ranking rule once, compute the ordered rows locally, and flag disagreements between two model interpretations.
 
 - Skip paid review when an explicit requirement passes for one proposed response and fails for the other.

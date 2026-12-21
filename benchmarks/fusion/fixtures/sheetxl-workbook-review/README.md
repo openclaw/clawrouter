@@ -87,3 +87,35 @@ python3 peer_grades.py grade "$CACHE" "$CACHE/official-evaluation.py" peer-choic
 cmp "$CACHE/peer-grades.jsonl" peer-grades.jsonl
 python3 peer_grades.py report peer-grades.jsonl
 ```
+
+## Review a pair of local workbooks
+
+Given the original input and two returned workbooks for the same task, compare the cached values in the range the caller requested. The command runs locally with Python's standard library. It reports a count and up to eight differing cell locations in row order within each sheet. The original, peer and input files are read-only. A disagreement identifies a place to inspect. Agreement can hide the same mistake in both workbooks.
+
+```sh
+python3 triage.py compare input.xlsx original.xlsx peer.xlsx "'Monthly Report'!E2:P2"
+```
+
+Use an explicit sheet name or the input workbook's first sheet. For an implicit sheet both outputs must retain that first sheet. Status is `agree`, `review`, or `unavailable` for an unsupported, missing or over-limit target. The limit is 4,096 unique cells. Numeric, text, Boolean and typed error values are distinguished. Blank and missing values compare equal. This checks the saved values of the supplied local files. It cannot compare visual formatting, recover an omitted formula cache or establish that either author's formula is correct. On the real termination-date repair, the command found the single differing cell, E2, among 12 target cells.
+
+### Transfer to previously unused sheet-level tasks
+
+We froze the Opus 5.5 versus Sonnet 5 disagreement rule before examining the other 124 delivered sheet-level tasks or their per-case grades. Their task IDs and input file hashes are disjoint from the cell-level study. One original submission plus one peer submission is needed per task. The archive replay added zero paid inference.
+
+| Grading population | Eligible for this metric | Sent for review | Failures found / present | Expected from same-size random review | Exact one-sided p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Comparable, shipped comparator | 107 | 19 | 2/4 | 0.71 | 0.144 |
+| Comparable, caller's canonical range | 107 | 19 | 2/4 | 0.71 | 0.144 |
+| All delivered, published strict labels | 124 | 19 | 2/7 | 1.07 | 0.291 |
+
+The unmodified comparator passed Opus on 103/107 comparable files and Sonnet on 92/107. Sonnet also failed all four cases Opus missed. Two of those four had identical target values. Even perfect selection between the two existing files could not improve on Opus here.
+
+The 19-item queue contained 17 passing workbooks. Nine of the other tasks exceeded the range cap and eight used unsupported ranges. Three of those 17 failed, reducing coverage-adjusted recall to 29%. The direction transferred, but these counts leave substantial uncertainty about the advantage over random review. This evaluation measures prioritization for inspection. No model was asked to revise a flagged workbook.
+
+```sh
+python3 triage.py observe "$CACHE" "$CACHE/triage-observations.jsonl"
+cmp "$CACHE/triage-observations.jsonl" triage-observations.jsonl
+python3 triage_grades.py grade "$CACHE" "$CACHE/official-evaluation.py" "$CACHE/triage-grades.jsonl"
+cmp "$CACHE/triage-grades.jsonl" triage-grades.jsonl
+python3 triage_grades.py report triage-grades.jsonl
+```

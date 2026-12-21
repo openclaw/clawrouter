@@ -1,7 +1,7 @@
 """Select already-delivered sheet-level artifacts for review without a reference workbook."""
 
+import argparse
 import json
-import sys
 from contextlib import closing
 from pathlib import Path
 
@@ -31,6 +31,28 @@ def cohort():
     return rows
 
 
+def compare_returns(initial, original, peer, spec):
+    """Compare typed, cached values in the complete target and return locations only."""
+    try:
+        coords = targets(spec, initial.sheets, original.sheets)
+        assert targets(spec, initial.sheets, peer.sheets) == coords
+        different = [
+            pos
+            for pos in coords
+            if cell_value(original.cell(*pos)) != cell_value(peer.cell(*pos))
+        ]
+    except ValueError as exc:
+        if str(exc) not in RANGE_ERRORS:
+            raise
+        return {"status": "unavailable", "reason": str(exc)}
+    return {
+        "status": "review" if different else "agree",
+        "checked": len(coords),
+        "different": len(different),
+        "first_differences": [{"sheet": s, "cell": c} for s, c in different[:8]],
+    }
+
+
 def observe(cache):
     cases = cohort()
     paths = sources(cache, cases, authors=("grid",))
@@ -56,21 +78,15 @@ def observe(cache):
                 closing(Workbook(original)) as b,
                 closing(Workbook(peer)) as c,
             ):
-                spec = case["answer_position"].strip()
-                try:
-                    coords = targets(spec, a.sheets, b.sheets)
-                    assert targets(spec, a.sheets, c.sheets) == coords
-                    differences = sum(
-                        cell_value(b.cell(*pos)) != cell_value(c.cell(*pos))
-                        for pos in coords
-                    )
+                result = compare_returns(a, b, c, case["answer_position"].strip())
+                if result["status"] == "unavailable":
+                    item["exclude"] = result["reason"]
+                else:
                     item.update(
-                        count=len(coords), different=differences, review=differences > 0
+                        count=result["checked"],
+                        different=result["different"],
+                        review=result["status"] == "review",
                     )
-                except ValueError as exc:
-                    if str(exc) not in RANGE_ERRORS:
-                        raise
-                    item["exclude"] = str(exc)
             rows.append(item)
     finally:
         verified.tar.close()
@@ -78,7 +94,30 @@ def observe(cache):
 
 
 if __name__ == "__main__":
-    cache, output = map(Path, sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="mode", required=True)
+    compare = sub.add_parser(
+        "compare",
+        help="Inspect two returned local workbooks against the caller's target",
+    )
+    for arg in ("initial", "original", "peer"):
+        compare.add_argument(arg, type=Path)
+    compare.add_argument("target")
+    acquire = sub.add_parser(
+        "observe", help="Rebuild the 124-task benchmark prediction file"
+    )
+    acquire.add_argument("cache", type=Path)
+    acquire.add_argument("output", type=Path)
+    args = parser.parse_args()
+    if args.mode == "compare":
+        with (
+            closing(Workbook(args.initial.read_bytes())) as a,
+            closing(Workbook(args.original.read_bytes())) as b,
+            closing(Workbook(args.peer.read_bytes())) as c,
+        ):
+            print(json.dumps(compare_returns(a, b, c, args.target), indent=2))
+        raise SystemExit(0)
+    cache, output = args.cache, args.output
     rows = observe(cache)
     data = encode(rows)
     with output.open("xb") as f:
