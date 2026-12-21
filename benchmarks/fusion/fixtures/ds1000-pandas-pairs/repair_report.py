@@ -108,20 +108,24 @@ def summarize(rows):
     )
     plans = json.loads(raw.stdout)
     results = {}
-    for arm in ("direct", *CONTROLS, *ARMS):
+    for arm in ("direct", *CONTROLS, *ARMS, "repairThenQwen", "repairThenLlama"):
         counts = dict.fromkeys(
             ("held", "full", "calls", "retryPublicPass", "pairCeiling", *USAGE), 0
         )
         wins, losses, switches, solved = [], [], [], []
+        leg_counts = {"anchor": len(rows)}
         for r in rows:
             anchor = r["anchor"]
             ident = r["id"]
-            plan = plans[str(ident)].get(arm, {"retry": False, "replace": False})
-            other = r["peers"].get(arm)
-            attempts = [anchor, other] if plan["retry"] else [anchor]
-            if plan["replace"]:
+            plan = plans[str(ident)].get(arm, {"reads": [], "choice": "anchor"})
+            attempts = [anchor]
+            for leg in plan["reads"]:
+                attempts.append(r["peers"][leg])
+                leg_counts[leg] = leg_counts.get(leg, 0) + 1
+            chosen = anchor
+            if plan["choice"] != "anchor":
                 switches.append(ident)
-            chosen = other if plan["replace"] else anchor
+                chosen = r["peers"][plan["choice"]]
             held = all(chosen["held"])
             if held:
                 solved.append(ident)
@@ -130,13 +134,14 @@ def summarize(rows):
             counts["held"] += held
             counts["full"] += chosen["full"]
             counts["pairCeiling"] += any(all(x["held"]) for x in attempts)
-            counts["retryPublicPass"] += int(plan["retry"] and other["public"])
+            counts["retryPublicPass"] += sum(int(x["public"]) for x in attempts[1:])
             counts["calls"] += len(attempts)
             for x in attempts:
                 for k in USAGE:
                     counts[k] += x[k]
         results[arm] = {
             **counts,
+            "legCounts": leg_counts,
             "wins": wins,
             "losses": losses,
             "switches": switches,
