@@ -2,12 +2,13 @@
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from math import comb
 from pathlib import Path
 
 from contextual_entity import parse, rank, request
+from plan_shortlist_batch import proposal_rank, select_indices
 from qampari import FAMILIES, cost, hashed
 from shadowlink import select
 from shortlist_confirmation import FAMILIES_IN_ORDER, shortlist
@@ -39,7 +40,7 @@ class Features:
 def observable(c, cheap):
     order, gap = rank(c, "semantic_pop")
     return Features(
-        order.index(cheap) + 1 if cheap in order else 9,
+        proposal_rank(order, cheap),
         rank(c, "tvsm")[0][0] == cheap,
         gap,
         hashed("shortlist-budget", c.before + c.mention + c.after),
@@ -89,10 +90,17 @@ def fit(cases, journal):
 
 
 def schedule(features, priority, quota):
-    if not 0 <= quota <= len(features):
-        raise ValueError("invalid heavy-reader quota")
-    order = sorted(range(len(features)), key=lambda i: (-priority[i], features[i].tie))
-    return set(order[:quota])
+    return set(select_indices([x.tie for x in features], priority, quota))
+
+
+def pair_outcome(cheap, heavy, gold):
+    if cheap == gold:
+        return "both_correct" if heavy == gold else "only_qwen_correct"
+    if heavy == gold:
+        return "only_llama_correct"
+    if cheap is None or heavy is None:
+        return "both_wrong_with_invalid"
+    return "same_wrong_entity" if cheap == heavy else "different_wrong_entities"
 
 
 def random_tail(gains, quota, observed):
@@ -146,6 +154,10 @@ def evaluate(data, journal):
                 "heavy": len(selected),
                 **cost([*cheap, *heavy]),
             }
+            if arm in ("learned", "rank"):
+                quality[percent][arm]["uniform_tail_probability"] = random_tail(
+                    gain, quota, sum(selected_gain)
+                )
             if arm == "margin":
                 quality[percent]["one_reader_margin"] = {
                     "correct": quality[percent][arm]["correct"],
@@ -166,9 +178,6 @@ def evaluate(data, journal):
                     "heavy": len(selected),
                     **cost(heavy),
                 }
-        quality[percent]["learned"]["uniform_tail_probability"] = random_tail(
-            gain, quota, quality[percent]["learned"]["correct"] - cheap_baseline
-        )
         f = quota / len(cases)
         quality[percent]["uniform_expectation"] = {
             "correct": baselines["qwen"]["correct"] + f * sum(gain),
@@ -185,6 +194,10 @@ def evaluate(data, journal):
             a == c.gold for a, c in zip(anchors, cases, strict=True)
         ),
         "baselines": baselines,
+        "paired_outcomes": Counter(
+            pair_outcome(r["qwen"][0], r["llama"][0], c.gold)
+            for c, r in zip(cases, reads, strict=True)
+        ),
         "batch": quality,
         "acquisition": cost(list(journal.done.values())),
     }
