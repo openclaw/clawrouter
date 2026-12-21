@@ -45,3 +45,5 @@ cmp observations.csv rebuilt.csv
 ```
 
 [Official attempt archive at the evaluated revision](https://huggingface.co/datasets/arcprize/arc_agi_v2_public_eval/tree/026789c1c12a4c34580a32e84dcaf5630d7e8f31) · [Evaluation tasks at the evaluated revision](https://github.com/arcprize/ARC-AGI-2/tree/f3283f727488ad98fe575ea6a5ac981e4a188e49/data/evaluation) · [Organizer's scorer](https://github.com/arcprize/arc-agi-benchmarking/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/scoring/scoring.py)
+
+[Demonstration-supported cell repairs](cell-repair.md) tests three frontier models on all 400 official ARC-AGI-1 evaluation puzzles and measures which wrong answers can be repaired within the proposed edit set.
