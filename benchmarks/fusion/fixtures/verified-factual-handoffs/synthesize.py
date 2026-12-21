@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import hashlib
 import json
+import math
 import os
 import re
 import urllib.request
@@ -192,6 +193,13 @@ class Journal:
         return self.done[k]
 
 
+def discordant_p(gains, losses):
+    n = gains + losses
+    return min(
+        1.0, 2 * sum(math.comb(n, k) for k in range(min(gains, losses) + 1)) / 2**n
+    )
+
+
 def joint_counts(results):
     table = {str(n): {"cases": 0, "joint_correct": 0} for n in (0, 1, 2)}
     for a, b, both in zip(
@@ -323,6 +331,22 @@ def run(rows, journal):
             }
             for n in (*ARMS, QWEN, GPT)
             if n != "both"
+        },
+        "primary_exact_p_two_sided": discordant_p(
+            **paired(exacts["both"], exacts["qwen"])
+        ),
+        "per_question": {
+            "arm_order": list(grades),
+            "rows": [
+                {
+                    "question_sha256": digest(o["problem"]).hex(),
+                    "exact": "".join(
+                        "1" if exacts[n][i] == "A" else "0" for n in grades
+                    ),
+                    "semantic": [grades[n][i] for n in grades],
+                }
+                for i, (o, _) in enumerate(rows)
+            ],
         },
         "sparse_vs": {
             n: {
