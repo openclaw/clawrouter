@@ -23,5 +23,13 @@
     "repair_only": true,
     "visible": "534713240660fea701032b69b06330009a4228ecf0554c94b4f773efb1af4689",
     "decisions": "8c1a1f4513d58e872b51190d1e2e347dae528bbb1a9a2c0ede3c299124c1878b"
+  },
+  "calibration": {
+    "cases": 6,
+    "requests": 1,
+    "primary_only": true,
+    "cohort": "dceb726faa3671f1e2fd81c23de9289a538aa8ac1c1cf2e98f49769da3a452c5",
+    "decisions": "34376619eca66ea60cd7d6d6fd51afe0f6fd917ae62da82eed3ced646b17432b",
+    "visible": "868d458c632d621aa62105e74d8fd5b10f5c2053f4f89de8d2af19ae9bfafa40"
   }
 }

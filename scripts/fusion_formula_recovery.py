@@ -15,6 +15,7 @@ from decimal import (
     Overflow,
     localcontext,
 )
+from fractions import Fraction
 
 _ARITHMETIC = Context(
     prec=28,
@@ -132,6 +133,39 @@ def search(examples):
         if all(matches(node, row) for row in examples):
             return expression
     return None
+
+
+def fit_adjustment(rows, expressions):
+    """Fit one bounded rational offset or scale and check it on every visible row."""
+    targets = [Fraction(row["value"]) for row in rows]
+    if len(set(targets)) < 2:
+        return None
+    winners = []
+    for expression in dict.fromkeys(expressions):
+        node = parse(expression)
+        if node is None:
+            continue
+        values = [compute(node, row["fields"]) for row in rows]
+        if None in values or len(set(values)) < 2:
+            continue
+        anchor = next(i for i, value in enumerate(values) if value != 0)
+        adjustments = (
+            ("+", targets[0] - Fraction(values[0])),
+            ("*", targets[anchor] / Fraction(values[anchor])),
+        )
+        basis = expression.strip().removeprefix("=").strip().upper()
+        for op, value in adjustments:
+            if (
+                not value
+                or (op == "*" and value == 1)
+                or max(abs(value.numerator), value.denominator) > 1_000_000
+            ):
+                continue
+            formula = f"({basis}){op}({value})"
+            candidate = parse(formula)
+            if candidate is not None and all(matches(candidate, row) for row in rows):
+                winners.append(formula)
+    return min(winners, key=lambda f: (len(f), f), default=None)
 
 
 def checked_number(value):
