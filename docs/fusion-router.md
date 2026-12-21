@@ -58,6 +58,29 @@ Fusion reserves the complete instruction and task, including two UTF-16 units fo
 
 For translation, run `node scripts/fusion-terminology.mjs panel-request input.json`. Send its `body` and `headers` to the chat endpoint. The caller ranks example sources against the new source text locally. Omit `adviserMaxInputChars` to keep the full example history on the final model. For a solo comparison, send the same body to the same final model with the Fusion profile set to `single`. [Paired context benchmark](../benchmarks/fusion/fixtures/wmt26-terminology-handoff/ADVISER.md)
 
+### Rank rows by a reusable numeric metric
+
+When many rows share a ranking rule, the caller can ask a model to interpret the rule once. `requestMetricPlan` sends the instruction and descriptions of the numeric columns. `rankMetricRows` computes the scores on the caller's data and sorts before rounding. It resolves ties by ascending string ID. A plan supports a numeric column or a ratio of two columns with a positive scale.
+
+```js
+import { requestMetricPlan, rankMetricRows } from "./scripts/fusion-ranked-metric.mjs";
+
+const result = await requestMetricPlan({
+  model, complete, // complete accepts a Chat Completions request with strict JSON Schema output.
+  instruction: "Show the lowest cost per item first.",
+  columns: { cost: "total cost in dollars", quantity: "number of items" },
+});
+if (result.status === "ready") {
+  const ordered = rankMetricRows(result.plan, [
+    { id: "lot-a", values: { cost: 30, quantity: 6 } },
+    { id: "lot-b", values: { cost: 22, quantity: 5 } },
+  ], 2);
+  // Display or store ordered entries, each containing the original ID and numeric score.
+}
+```
+
+A model can return `unsupported` when the columns or rule are insufficient. Invalid and unfinished completions return `unavailable`. Provider exceptions propagate. The caller can inspect the numerator, denominator, scale and direction before reusing the plan. A well-formed plan can still express the wrong units or ordering. The executor rejects missing operands, zero denominators and duplicate IDs. [Live comparison on ranked spreadsheet imports](../benchmarks/fusion/fixtures/live-metric-plans/README.md)
+
 ### Review an existing draft
 
 Send `x-clawrouter-fusion-review: draft` with a text conversation containing the original user request, an assistant draft and a final user instruction describing the revision. The caller can supply earlier conversation turns and system or developer instructions. Ordinary turns have only `role` and nonblank string `content`. Earlier assistant turns can also contain OpenAI function calls followed by one string tool result per call ID. Reviewers see each result as labelled user text in result order. Parallel results carry the matching call position, or a subject named in the preceding user turn when the match is unambiguous. When a result makes sense only with private call arguments, the writer must check the association. The gateway omits function names, arguments and call IDs from reviewer metadata. The result text itself is shared with every configured reviewer. The final model keeps the original tool history.

@@ -1,5 +1,7 @@
 # Changelog
 
+- Let a model interpret a ranking rule once and compute the ordered rows locally across tables.
+
 - Skip paid review when an explicit requirement passes for one proposed response and fails for the other.
 
 - Request a strict one-field decision from Fusion reviewers that support Chat Completions JSON Schema output.
