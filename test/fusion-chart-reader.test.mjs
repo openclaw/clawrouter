@@ -185,3 +185,18 @@ test('field selection changes only the final model and preserves extraction shar
   assert.deepEqual(calls, ['table', 'scout', 'legend-reader', 'scout', 'fallback']);
   assert.throws(() => createChartReader({ imageUrl, model: 'fallback', complete() {}, modelByField: new Map() }), /plain object/);
 });
+
+test('calibrates on native partial credit only when requested', async () => {
+  const models = ['exact', 'near'];
+  const records = [{ field: 'estimate', scores: { exact: 1, near: 0.9 } }, { field: 'estimate', scores: { exact: 0, near: 0.8 } }];
+  assert.throws(() => fitChartFieldProfile(models, records), /binary score/);
+  const profile = fitChartFieldProfile(models, records, { allowPartialCredit: true });
+  const ask = createChartReader({ ...profile, imageUrl, complete: async body => body.model });
+  assert.equal(await ask('Read the plotted value.', { field: 'estimate' }), 'near');
+  const tied = [{ field: 'tick', scores: { exact: 0.3, near: 0.1 } }, { field: 'tick', scores: { exact: false, near: 0.2 } }];
+  assert.equal(fitChartFieldProfile(models, tied, { allowPartialCredit: true }).modelByField.tick, 'exact');
+  for (const score of [-0.1, 1.1, NaN, Infinity, '0.2', null, undefined]) {
+    assert.throws(() => fitChartFieldProfile(models, [{ field: 'x', scores: { exact: 1, near: score } }], { allowPartialCredit: true }), /between zero and one/);
+  }
+  assert.throws(() => fitChartFieldProfile(models, [], { allowPartialCredit: 'yes' }), /must be boolean/);
+});
