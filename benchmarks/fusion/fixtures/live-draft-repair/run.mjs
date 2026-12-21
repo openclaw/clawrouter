@@ -5,14 +5,17 @@ import { draftReviewHistory } from '../../../../shared/fusion-context.ts';
 import { models } from '../live-ordinal-instructions/cases.mjs';
 import { cases, grade, hash, importable, explicitDecline, observedRows } from './cases.mjs';
 
-const [mode, source, dest] = process.argv.slice(2);
+const [mode, source, dest, extension] = process.argv.slice(2);
+assert.ok(extension === undefined || extension === '--independent');
 if (!['acquire','score'].includes(mode) || !source || !dest) throw new Error('Usage: run.mjs acquire|score cars.json private-run');
 const items = await cases(source);
 const endpoint = 'http://127.0.0.1:11434';
 const user = content => ({ role: 'user', content });
 const assistant = content => ({ role: 'assistant', content });
 const writer = models.llama, cache = new Map(), arms = {}, draftAnswers = new Map(), histories = new Map();
-const notes = { self: new Map(), peer: new Map() };
+const advisers = [['self', writer], ['peer', models.qwen]];
+if (extension) advisers.push(['independentSelf',writer], ['independentPeer',models.qwen]);
+const notes = Object.fromEntries(advisers.map(([arm]) => [arm, new Map()]));
 const receiptFile = path.join(dest, 'receipts.jsonl');
 const inflight = path.join(dest, 'in-flight.json');
 const declined = path.join(dest, 'declined.json');
@@ -75,16 +78,19 @@ async function run() {
     const direct = await generate(writer, messages, 144);
     storeArm(item, 'direct', direct, [direct]);
   }
-  for (const [arm, critic] of [['self',writer], ['peer',models.qwen]]) {
+  for (const [arm, critic] of advisers) {
     for (const [id, history] of histories) {
       const instruction = { role:'system', content:'Review the draft against the supplied measurements, ranking rule and import format. Give the original writer concise, concrete corrections and supporting calculations where necessary. If the draft is already correct, say so. Give review notes only.' };
-      const review = await generate(critic, [instruction, ...history], 256);
+      const independent = arm.startsWith('independent');
+      const evidenceInstruction = { role:'system', content:'Independently work out the correct shortlist from the supplied measurements and ranking rule. Give the writer concise supporting calculations and the ordered IDs and values. Give notes only.' };
+      const messages = independent ? [evidenceInstruction, history[0]] : [instruction, ...history];
+      const review = await generate(critic, messages, 256);
       notes[arm].set(id, review);
     }
     if (mode === 'acquire') console.log(arm, 'reviews recorded', notes[arm].size);
   }
   for (const item of items) {
-    for (const arm of ['self','peer']) {
+    for (const [arm] of advisers) {
       const review = notes[arm].get(item.id);
       if (!review) continue;
       const hasNotes = review.done === 'stop' && !!review.text.trim();
@@ -99,7 +105,7 @@ async function run() {
   if (mode === 'acquire') { console.log('completed', cache.size, 'unique calls'); return; }
   const results = items.map(item => {
     const observed = {};
-    for (const arm of ['draft','direct','self','peer']) {
+    for (const arm of ['draft','direct', ...advisers.map(([name]) => name)]) {
       const result = arms[item.id][arm];
       if (!result) { observed[arm] = { format:false, facts:false, joint:false, rows:[], reads:[] }; continue; }
       observed[arm] = { ...grade(result.answer, item), rows:observedRows(result.answer), reads:result.reads.map(r => r.key) };

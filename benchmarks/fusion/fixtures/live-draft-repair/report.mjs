@@ -11,7 +11,9 @@ export function summarize(study, items) {
   assert.deepEqual(results.map(r => r.id), Array.from({length:16}, (_,i) => i));
   const counts = {};
   const used = new Set();
-  for (const arm of ['draft','direct','self','peer']) {
+  const extended = Object.hasOwn(results[0],'independentPeer');
+  const names = ['draft','direct','self','peer', ...(extended ? ['independentSelf','independentPeer'] : [])];
+  for (const arm of names) {
     const t = { rank:0, format:0, facts:0, joint:0, rescued:0, regressed:0, calls:0, input:0, output:0, omittedReviews:0 };
     for (const item of results) {
       const result = item[arm];
@@ -23,7 +25,7 @@ export function summarize(study, items) {
       if (result.joint && !item.draft.joint) t.rescued++;
       if (!result.joint && item.draft.joint) t.regressed++;
       const reads = result.reads.map(key => { assert.ok(ledger.has(key)); used.add(key); return ledger.get(key); });
-      const isPanel = arm === 'self' || arm === 'peer';
+      const isPanel = arm !== 'draft' && arm !== 'direct';
       const draft = ledger.get(item.draft.reads[0]);
       assert.equal(reads.length, arm !== 'draft' && !draft.available ? 0 : isPanel ? 2 : 1);
       if (reads.length) {
@@ -31,7 +33,7 @@ export function summarize(study, items) {
         assert.equal(final.model, models.llama.tag);
         if (!final.available) assert.ok(!result.facts && !result.format);
         if (isPanel) {
-          assert.equal(reads[0].model, (arm === 'peer' ? models.qwen : models.llama).tag);
+          assert.equal(reads[0].model, (['peer','independentPeer'].includes(arm) ? models.qwen : models.llama).tag);
           if (!reads[0].available) {
             t.omittedReviews++;
             assert.equal(final.key,item.direct.reads[0]);
@@ -44,7 +46,9 @@ export function summarize(study, items) {
   }
   assert.equal(used.size, receipts.length);
   const matched = {};
-  for (const [a,b] of [['peer','self'],['peer','direct'],['self','direct']]) {
+  const pairs = [['peer','self'],['peer','direct'],['self','direct']];
+  if (extended) pairs.push(['independentPeer','independentSelf'], ['independentPeer','peer'], ['independentSelf','self']);
+  for (const [a,b] of pairs) {
     const wins = results.filter(r => r[a].joint && !r[b].joint).map(r => r.id);
     const losses = results.filter(r => !r[a].joint && r[b].joint).map(r => r.id);
     matched[a+'Vs'+b] = { wins, losses };
