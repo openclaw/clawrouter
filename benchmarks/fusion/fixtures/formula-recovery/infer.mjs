@@ -32,9 +32,14 @@ const arms = [
   { stage: 'retry', name: 'qwen', seed: 20261222 },
   { stage: 'peer', name: 'llama', seed: 20261221 },
 ];
-const stages = expected.primary_only ? arms.slice(0, 1) : arms;
+const stages = expected.repair_only
+  ? [{ stage: 'repair', name: 'llama', seed: 20261223 }]
+  : expected.primary_only ? arms.slice(0, 1) : arms;
+const systemMessage = expected.repair_only
+  ? instruction.replace('three value-only', 'the supplied value-only')
+  : instruction;
 const queue = stages.flatMap(({ stage, name, seed }) => cases.map(({ id, packet }) => {
-  const messages = [{ role: 'system', content: instruction }, { role: 'user', content: JSON.stringify(packet) }];
+  const messages = [{ role: 'system', content: systemMessage }, { role: 'user', content: JSON.stringify(packet) }];
   const request = native(models[name], { messages, response_format: { json_schema: { schema } } }, 96);
   Object.assign(request.options, { temperature: 0.4, seed });
   return { stage, name, id, request };
