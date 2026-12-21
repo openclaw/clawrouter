@@ -145,6 +145,27 @@ def evaluate(cases, field):
     }
 
 
+def vicuna_switches(cases):
+    changes = {"automatic_tie": [], "strict_score_win": []}
+    for case in cases:
+        auto = {role: case[role][0] for role in ROLES}
+        other = choose(POLICIES["all_gpt_workflows"], auto)
+        if choose(ROLES, auto) == "vicuna":
+            bucket = (
+                "automatic_tie" if auto["vicuna"] == auto[other] else "strict_score_win"
+            )
+            changes[bucket].append(case["vicuna"][1] - case[other][1])
+    return {
+        kind: {
+            "questions": len(diffs),
+            "human_support_change_over_full_panel": round(
+                float(sum(diffs) / len(cases)), 6
+            ),
+        }
+        for kind, diffs in changes.items()
+    }
+
+
 def run(cache):
     c, u = load_archive(cache, "citations"), load_archive(cache, "utility")
     if set(c) != {"asqa", "eli5"} or set(u) != set(c):
@@ -155,6 +176,7 @@ def run(cache):
         results[dataset] = {
             "human_citation_support": evaluate(cases, 1),
             "human_utility": evaluate(cases, 2),
+            "vicuna_switches": vicuna_switches(cases),
         }
     return results
 

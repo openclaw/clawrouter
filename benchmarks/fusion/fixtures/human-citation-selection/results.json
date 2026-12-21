@@ -195,6 +195,16 @@
         "ties": 95,
         "losses": 1
       }
+    },
+    "vicuna_switches": {
+      "automatic_tie": {
+        "questions": 11,
+        "human_support_change_over_full_panel": -0.03
+      },
+      "strict_score_win": {
+        "questions": 2,
+        "human_support_change_over_full_panel": 0.005
+      }
     }
   },
   "eli5": {
@@ -392,6 +402,16 @@
         "wins": 1,
         "ties": 94,
         "losses": 0
+      }
+    },
+    "vicuna_switches": {
+      "automatic_tie": {
+        "questions": 1,
+        "human_support_change_over_full_panel": 0.0
+      },
+      "strict_score_win": {
+        "questions": 1,
+        "human_support_change_over_full_panel": 0.003333
       }
     }
   }
