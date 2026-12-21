@@ -18,18 +18,33 @@ INSTRUCTION = (
 )
 
 
-def request(case, family, reverse):
-    options = case.options[::-1] if reverse else case.options
-    labels = {f"C{i}": uri for i, uri in enumerate(options, 1)}
+def choice_request(family, before, mention, after, choices):
+    labels = {}
+    candidates = {}
+    for i, (candidate_id, value) in enumerate(choices, 1):
+        label = f"C{i}"
+        labels[label] = candidate_id
+        candidates[label] = value
     data = {
-        "before": case.before,
-        "marked_mention": case.mention,
-        "after": case.after,
-        "candidates": {k: title(u) for k, u in labels.items()},
+        "before": before,
+        "marked_mention": mention,
+        "after": after,
+        "candidates": candidates,
     }
     req = payload(FAMILIES[family], INSTRUCTION, data, 32)
     req["format"] = "json"
     return req, labels
+
+
+def request(case, family, reverse):
+    options = case.options[::-1] if reverse else case.options
+    return choice_request(
+        family,
+        case.before,
+        case.mention,
+        case.after,
+        ((uri, title(uri)) for uri in options),
+    )
 
 
 def parse(receipt, labels):

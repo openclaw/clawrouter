@@ -4,10 +4,10 @@ import argparse
 import json
 from pathlib import Path
 
-from contextual_entity import INSTRUCTION, parse
+from contextual_entity import choice_request, parse
 from qampari import FAMILIES, cost
 from source_maps import unique_object
-from synthesize import checked_run, key, payload
+from synthesize import checked_run, key
 
 STRATEGIES = (
     "lead",
@@ -43,28 +43,20 @@ def validate(packet):
 
 def make_request(packet, family, *, reverse=False, cards=False):
     options = packet["candidates"][::-1] if reverse else packet["candidates"]
-    labels = {f"C{i}": c["id"] for i, c in enumerate(options, 1)}
-    values = {}
-    for label, c in zip(labels, options, strict=True):
-        values[label] = (
+    choices = [
+        (
+            c["id"],
             {"title": c["title"], "description": c.get("description", "")}
             if cards
-            else c["title"]
+            else c["title"],
         )
-    req = payload(
-        FAMILIES[family],
-        INSTRUCTION,
-        {
-            "before": packet["before"],
-            "marked_mention": packet["mention"],
-            "after": packet["after"],
-            "candidates": values,
-        },
-        32,
+        for c in options
+    ]
+    req, labels = choice_request(
+        family, packet["before"], packet["mention"], packet["after"], choices
     )
     if sum(len(m["content"].encode()) for m in req["messages"]) > 7400:
         raise ValueError("candidate packet exceeds the supported prompt size")
-    req["format"] = "json"
     return req, labels
 
 
