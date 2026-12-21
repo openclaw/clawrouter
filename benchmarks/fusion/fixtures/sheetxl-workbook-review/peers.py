@@ -34,9 +34,10 @@ def cases():
     return [r for r in map(json.loads, raw.splitlines()) if "exclude" not in r]
 
 
-def sources(cache, cohort):
+def sources(cache, cohort, authors=("grid", "leni")):
     archives = {}
-    for author, (repo, revision, prefix) in SOURCES.items():
+    for author in authors:
+        repo, revision, prefix = SOURCES[author]
         tree = inventory(cache, repo, revision)
         names = {}
         for name in tree:

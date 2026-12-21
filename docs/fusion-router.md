@@ -367,3 +367,7 @@ In the [strength replay](../benchmarks/fusion/fixtures/judgebench-knowledge-orde
 and [scoring](fusion-evaluation.md) are caller-side tools. They neither select
 production models nor authorize extra inference. Historical experiments are
 [archived with their inputs and scripts](README.md#historical-evidence).
+
+## Review two returned Excel workbooks
+
+If two models have already returned workbooks for the same input, compare the values in the requested range locally. The offline command lists up to eight differing cell locations and keeps both files intact. On a held-out sheet-level cohort it flagged 19 of 107 comparable workbooks, including two of the four failing originals. Review is optional and a matching range can still be wrong. [Command and benchmark](../benchmarks/fusion/fixtures/sheetxl-workbook-review/README.md#review-a-pair-of-local-workbooks)
