@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion callers use an evidence score to break a three-reader disagreement while preserving the original selected response.
+
 - Let Fusion callers choose which peer reads first and skip an unnecessary request while keeping the original proposal and source.
 
 - Let scalar Fusion readers skip a third estimate within a caller-specified maximum deviation from the full panel median.
