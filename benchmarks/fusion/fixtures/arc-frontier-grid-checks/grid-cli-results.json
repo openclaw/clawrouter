@@ -1,0 +1,47 @@
+{
+  "arc1_gpt_claude": {
+    "puzzles": 400,
+    "boards": 419,
+    "fallback_requests": 19,
+    "lead_correct": 224,
+    "delivered_correct": 228,
+    "rescued": 4,
+    "lost": 0
+  },
+  "arc1_gpt_qwen": {
+    "puzzles": 400,
+    "boards": 419,
+    "fallback_requests": 19,
+    "lead_correct": 224,
+    "delivered_correct": 226,
+    "rescued": 2,
+    "lost": 0
+  },
+  "arc1_qwen_gpt": {
+    "puzzles": 400,
+    "boards": 419,
+    "fallback_requests": 110,
+    "lead_correct": 112,
+    "delivered_correct": 152,
+    "rescued": 40,
+    "lost": 0
+  },
+  "arc2_gpt_claude": {
+    "puzzles": 94,
+    "boards": 126,
+    "fallback_requests": 0,
+    "lead_correct": 112,
+    "delivered_correct": 112,
+    "rescued": 0,
+    "lost": 0
+  },
+  "arc2_claude_gpt": {
+    "puzzles": 94,
+    "boards": 126,
+    "fallback_requests": 0,
+    "lead_correct": 96,
+    "delivered_correct": 96,
+    "rescued": 0,
+    "lost": 0
+  }
+}
