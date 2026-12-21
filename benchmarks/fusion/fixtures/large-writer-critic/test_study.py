@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from checks import execute, same_json
+from correction import PartialCorrection
 from study import ADVICE, JUDGE, WRITER, accept, apply, generate, key, parse
 
 
@@ -49,6 +50,40 @@ class WriterRepairTests(unittest.TestCase):
         self.assertEqual(
             execute("module.exports = x => -x", [[17]], "commonjs"), [{"value": -17}]
         )
+
+    def test_correction_reuses_old_reads_and_bounds_new_requests(self):
+        from unittest.mock import Mock
+
+        initial = {"role": "user", "content": "original"}
+        draft = {"role": "assistant", "content": "draft"}
+        req = {
+            "model": JUDGE,
+            "messages": [initial, draft, {"role": "user", "content": "recheck"}],
+        }
+        extra = Mock()
+        extra.done = {}
+        extra.ask.return_value = {"new": True}
+        old = {"model": JUDGE, "messages": [initial]}
+        before = {key(old): {"old": True}}
+        pool = PartialCorrection(before, extra, initial, draft)
+        self.assertIs(pool.ask(old, project=None), before[key(old)])
+        extra.ask.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "outside"):
+            pool.ask(
+                {
+                    **req,
+                    "messages": [
+                        initial,
+                        {**draft, "content": "another draft"},
+                        req["messages"][2],
+                    ],
+                },
+                project=None,
+            )
+        self.assertEqual(pool.ask(req, project=None), {"new": True})
+        extra.done = {i: {} for i in range(6)}
+        with self.assertRaisesRegex(ValueError, "exhausted"):
+            pool.ask(req, project=None)
 
     def test_public_nonregression_is_the_only_acceptance_condition(self):
         def sample(n, runs=True):

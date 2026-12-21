@@ -202,7 +202,7 @@ def advice_text(receipt):
     return "(no usable review)"
 
 
-def generate(inputs, checks, journal):
+def generate(inputs, checks, journal, reported_public=None):
     specs, requests = {}, {}
 
     def queue(req):
@@ -220,6 +220,8 @@ def generate(inputs, checks, journal):
         draft = records[block["draft"]]
         source = apply(inputs[name]["parent"], parse(draft))
         public = grade(source, checks[name]["public"])
+        if reported_public is not None and (name, root) in reported_public:
+            public = reported_public[name, root]
         history = [block["first"], {"role": "assistant", "content": draft["answer"]}]
         block.update(public=public, history=history)
         messages = [*history, critic_message(public)]
@@ -262,9 +264,9 @@ def accept(draft, revision):
     )
 
 
-def run(inputs, journal):
+def run(inputs, journal, *, reported_public=None):
     checks = qualify(inputs)
-    specs, records = generate(inputs, checks, journal)
+    specs, records = generate(inputs, checks, journal, reported_public)
     blocks = []
     totals = defaultdict(Counter)
     timing_counts = defaultdict(Counter)

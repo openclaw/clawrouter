@@ -1,11 +1,13 @@
 """Public repair briefs and separately constructed acceptance inputs."""
 
-import hashlib
 import json
-import subprocess
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.append(str(HERE.parent / "large-reader-score-pool"))
+from fetch import check, fetch_file
+
 BRIEFS = {
     "bytes": "Fix rounding across unit boundaries in prettyBytes. When the default displayed magnitude rounds to the next decimal or binary unit, use that unit. Keep existing sign, fractional-digit, unit, and formatting behavior elsewhere.",
     "camel": "Fix camelCase capitalization after decomposed accents. Combining marks belong to their base letter when you locate case boundaries. Composed and decomposed inputs should have canonically equivalent outputs, including with locale-specific casing and preserveConsecutiveUppercase. Preserve existing formatting choices and avoid normalizing the whole returned string.",
@@ -88,21 +90,14 @@ def read_pinned(cache, item, kind, fetch=False):
     rec = item[kind]
     suffix = "-test.js" if kind == "suite" else ".js"
     dest = cache / f"{item['id']}-{rec['revision']}{suffix}"
-    if dest.is_file():
-        raw = dest.read_bytes()
-    elif fetch:
+    if fetch:
         path = rec.get("path", item["path"])
         url = (
             f"https://raw.githubusercontent.com/{item['repo']}/{rec['revision']}/{path}"
         )
-        raw = subprocess.check_output(["curl", "-fsSL", "--max-time", "30", url])
-    else:
-        raise ValueError("missing pinned source: " + dest.name)
-    if hashlib.sha256(raw).hexdigest() != rec["sha256"] or len(raw) != rec["bytes"]:
-        raise ValueError("source checksum differs: " + dest.name)
-    if fetch and not dest.exists():
-        with dest.open("xb") as f:
-            f.write(raw)
+        fetch_file(dest, {"size": rec["bytes"], "sha256": rec["sha256"]}, url)
+    raw = dest.read_bytes()
+    check(raw, {"size": rec["bytes"], "sha256": rec["sha256"]})
     return raw.decode()
 
 

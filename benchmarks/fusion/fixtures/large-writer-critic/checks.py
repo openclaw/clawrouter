@@ -6,9 +6,11 @@ import resource
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 from tasks import HERE, PUBLIC, hidden
 
+EVALUATOR = (HERE / "evaluate.mjs").read_bytes()
 DENO_OPTIONS = [
     "--no-lock",
     "--no-config",
@@ -37,6 +39,9 @@ def execute(source, inputs, module_format):
     if not deno:
         raise FileNotFoundError("deno")
     with tempfile.TemporaryDirectory() as cache, tempfile.TemporaryFile() as stdout:
+        # Each long-running acquisition uses the verifier bytes it started with.
+        script = Path(cache) / "evaluate.mjs"
+        script.write_bytes(EVALUATOR)
         try:
             proc = subprocess.run(
                 [
@@ -44,7 +49,7 @@ def execute(source, inputs, module_format):
                     "run",
                     "--no-code-cache",
                     *DENO_OPTIONS,
-                    str(HERE / "evaluate.mjs"),
+                    str(script),
                 ],
                 input=json.dumps(
                     {"source": source, "format": module_format, "inputs": inputs}

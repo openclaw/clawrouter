@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 from checks import DENO_OPTIONS, limits, qualify
@@ -155,6 +156,43 @@ def verify(cache, result, fetch=False):
         or len(used_requests) != result["distinct_calls"]
     ):
         raise ValueError("incomplete request or task denominator")
+    for arm in ARMS:
+        decisions = [b["arms"][arm] for b in result["blocks"]]
+        bills = [result["usage"][k] for d in decisions for k in d["requests"]]
+        baseline = [b["arms"]["draft"]["solved"] for b in result["blocks"]]
+        expected_totals = {
+            "reads": len(bills),
+            "solved": sum(d["solved"] for d in decisions),
+            "raw_solved": sum(solved(d["raw"]) for d in decisions),
+            "fallback": sum(d["retained_draft"] for d in decisions),
+            "rescued": sum(
+                d["solved"] and not base
+                for d, base in zip(decisions, baseline, strict=True)
+            ),
+            "spoiled": sum(
+                base and not d["solved"]
+                for d, base in zip(decisions, baseline, strict=True)
+            ),
+        }
+        for name in ("prompt_tokens", "output_tokens", "elapsed_ns"):
+            expected_totals[name] = sum(r[name] for r in bills)
+        observations = Counter(k for r in bills for k in r["native_ns"])
+        for name in (
+            "load_duration",
+            "prompt_eval_duration",
+            "eval_duration",
+            "total_duration",
+        ):
+            expected_totals[name] = (
+                sum(r["native_ns"][name] for r in bills)
+                if observations[name] == len(bills)
+                else None
+            )
+        if (
+            expected_totals != result["totals"][arm]
+            or dict(observations) != result["timing_observations"][arm]
+        ):
+            raise ValueError("per-arm costs, timing coverage or grades differ")
     return {
         "checked_blocks": len(seen),
         "checked_arms": len(seen) * len(ARMS),
