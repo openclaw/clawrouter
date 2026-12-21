@@ -149,8 +149,10 @@ def transfer(cases, batch, tags, method):
         for base, n in paired.items():
             n["wins"] += correct["cross"] and not correct[base]
             n["losses"] += correct[base] and not correct["cross"]
+    group_deltas = {}
     for base, n in paired.items():
         ds = [score - groups[base][name] for name, score in groups["cross"].items()]
+        group_deltas[base] = dict(Counter(ds))
         n.update(
             names_gained=sum(d > 0 for d in ds),
             names_lost=sum(d < 0 for d in ds),
@@ -161,6 +163,7 @@ def transfer(cases, batch, tags, method):
         "metrics": metrics,
         "cross_vs": paired,
         "failure_counts": failures,
+        "name_delta_counts": group_deltas,
     }
 
 
