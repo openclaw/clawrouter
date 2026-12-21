@@ -1,0 +1,46 @@
+{
+  "bytes": [
+    {
+      "value": "1 kB"
+    },
+    {
+      "value": "1 KiB"
+    },
+    {
+      "value": "1.01 kB"
+    }
+  ],
+  "camel": [
+    {
+      "value": "caféBar"
+    },
+    {
+      "value": "istanbul"
+    },
+    {
+      "value": "fooBar"
+    }
+  ],
+  "ms": [
+    {
+      "value": -37800000
+    },
+    {
+      "value": 9000000
+    },
+    {
+      "value": "2 minutes"
+    }
+  ],
+  "trim": [
+    {
+      "value": "4.234e+10"
+    },
+    {
+      "value": "1"
+    },
+    {
+      "value": "2.45k"
+    }
+  ]
+}

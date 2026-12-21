@@ -1,0 +1,46 @@
+{
+  "bytes": {
+    "distinct_inputs": 36,
+    "fixed": {
+      "passed": 24,
+      "total": 24
+    },
+    "parent": {
+      "passed": 12,
+      "total": 24
+    }
+  },
+  "camel": {
+    "distinct_inputs": 48,
+    "fixed": {
+      "passed": 24,
+      "total": 24
+    },
+    "parent": {
+      "passed": 18,
+      "total": 24
+    }
+  },
+  "ms": {
+    "distinct_inputs": 18,
+    "fixed": {
+      "passed": 9,
+      "total": 9
+    },
+    "parent": {
+      "passed": 0,
+      "total": 9
+    }
+  },
+  "trim": {
+    "distinct_inputs": 16,
+    "fixed": {
+      "passed": 12,
+      "total": 12
+    },
+    "parent": {
+      "passed": 8,
+      "total": 12
+    }
+  }
+}

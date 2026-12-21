@@ -1,0 +1,242 @@
+{
+  "always": {
+    "blocks": [
+      {
+        "task": "bytes",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 29
+      },
+      {
+        "task": "bytes",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "camel",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "camel",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "trim",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "trim",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "ms",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "ms",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      }
+    ],
+    "totals": {
+      "logicalReviews": 8,
+      "reads": 24,
+      "solved": 0,
+      "skipped": 0,
+      "lost": 0,
+      "gained": 0,
+      "publicPassingImperfect": 0,
+      "relationCaught": 0,
+      "promptTokens": 49251,
+      "outputTokens": 5612
+    }
+  },
+  "public": {
+    "blocks": [
+      {
+        "task": "bytes",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 29
+      },
+      {
+        "task": "bytes",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "camel",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "camel",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "trim",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "trim",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "ms",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "ms",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      }
+    ],
+    "totals": {
+      "logicalReviews": 8,
+      "reads": 24,
+      "solved": 0,
+      "skipped": 0,
+      "lost": 0,
+      "gained": 0,
+      "publicPassingImperfect": 0,
+      "relationCaught": 0,
+      "promptTokens": 49251,
+      "outputTokens": 5612
+    }
+  },
+  "relations": {
+    "blocks": [
+      {
+        "task": "bytes",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 29
+      },
+      {
+        "task": "bytes",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "camel",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "camel",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "trim",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "trim",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "ms",
+        "root": "qwen3-coder-next:q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      },
+      {
+        "task": "ms",
+        "root": "llama3.3:70b-instruct-q4_K_M",
+        "called": true,
+        "solved": false,
+        "logicalReads": 3,
+        "selectedHiddenPassed": 0
+      }
+    ],
+    "totals": {
+      "logicalReviews": 8,
+      "reads": 24,
+      "solved": 0,
+      "skipped": 0,
+      "lost": 0,
+      "gained": 0,
+      "publicPassingImperfect": 0,
+      "relationCaught": 0,
+      "promptTokens": 49251,
+      "outputTokens": 5612
+    }
+  }
+}
