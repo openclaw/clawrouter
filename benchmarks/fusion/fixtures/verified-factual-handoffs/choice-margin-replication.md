@@ -29,6 +29,20 @@ After the quality run, we classified all 37 misses of direct adaptive-width Llam
 
 SelectED studies uncertainty-triggered entity refinement on ZELDA. AELC also changes how candidate entities are retrieved. The three-way diagnostic is retrospective and uses gold labels. [SelectED](https://aclanthology.org/2026.uncertainlp-main.9/) · [AELC](https://aclanthology.org/2025.findings-emnlp.231/)
 
+### Which wrong entities did the direct reader choose?
+
+The 192 post-fit passages include 96 Top and 96 Shadow mentions. For each direct Llama miss, reconstruct the actual 8- or 12-entity request and decode its sealed answer. For a valid wrong choice with the correct entity on the menu, compare its archived popularity score with the correct entity's score. The uniform reference chooses among the *wrong* entities on each of those same menus. Sum their individual probabilities of outranking the correct entity.
+
+| Passages | Direct misses | Gold absent | Valid on-menu misses | Higher popularity | Same | Lower | Uniform expected higher |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Top (96) | 8 | 3 | 5 | 3 | 0 | 2 | 1.38 |
+| Shadow (96) | 29 | 12 | 17 | 13 | 0 | 4 | 7.57 |
+| All (192) | 37 | 15 | 22 | 16 | 0 | 6 | 8.95 |
+
+This distinguishes missing candidates from a reader choosing a more familiar entity despite seeing the correct candidate. The archive supplies a popularity score for each candidate. Semantic fit can correlate with that score. The table establishes an association within errors. A practical next test would give one reader more context about candidate roles, preserving a second reader's name-based evidence. A recent study examines the distinct contributions of prior knowledge and context in pointwise entity rerankers. [How Does Context Reach the Decision?](https://arxiv.org/abs/2612.18440)
+
+Run `python3 -B reader_popularity.py /path/to/source-cache` with the same sealed inputs as the replication. It makes zero model calls. [Per-panel counts and exact uniform expectations](reader-popularity-results.json)
+
 ## What the token counts buy
 
 | Across 192 passages | Qwen input / output | Llama input / output | All tokens |
