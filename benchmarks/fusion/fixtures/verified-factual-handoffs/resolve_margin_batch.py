@@ -20,7 +20,8 @@ from source_maps import unique_object
 
 
 def prepare(packets, policy, quota):
-    validate_policy(policy)
+    if policy is not None:
+        validate_policy(policy)
     if (
         not isinstance(packets, list)
         or not packets
@@ -78,6 +79,7 @@ def run(plans, journal, *, policy, quota):
             {"candidate_id": value, "escalated": i in selected, "signal": row["kind"]}
         )
     return {
+        **({"allocation": "margin"} if policy is None else {}),
         "results": results,
         "dense_packets": len(selected),
         "usage": cost(list(journal.done.values())),
@@ -92,16 +94,26 @@ def main():
     p.add_argument(
         "--quota", required=True, help="number of dense packets or disagreements"
     )
-    p.add_argument(
+    allocation = p.add_mutually_exclusive_group()
+    allocation.add_argument(
+        "--margin-only",
+        action="store_true",
+        help="prioritize invalid responses and then small label margins without a fitted policy",
+    )
+    allocation.add_argument(
         "--calibration",
         type=Path,
         default=Path(__file__).with_name("choice-margin-calibration-results.json"),
     )
     p.add_argument("--expect-sha256")
     a = p.parse_args()
-    policy = json.loads(a.calibration.read_bytes(), object_pairs_hook=unique_object)[
-        "policy"
-    ]
+    policy = None
+    if not a.margin_only:
+        policy = json.loads(
+            a.calibration.read_bytes(), object_pairs_hook=unique_object
+        )["policy"]
+        if policy is None:
+            raise ValueError("invalid routing policy in calibration file")
     quota = a.quota if a.quota == "disagreements" else int(a.quota)
     plans = prepare(
         json.loads(a.packets.read_bytes(), object_pairs_hook=unique_object),
