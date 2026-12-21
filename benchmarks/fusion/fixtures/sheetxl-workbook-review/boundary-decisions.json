@@ -1,0 +1,47 @@
+{
+  "packet": "26c25dca4dc4c098b790a8730bf6c313c31d9e6bc214ed459f4ae64ff278f3fd",
+  "receipts": "ab59e9bb9a46f9315882f4f13d711aa30bb295cfb409d3f14640d9b0474e47ba",
+  "rows": [
+    {
+      "model": "llama",
+      "first": 0,
+      "request": "00943f15117626d09198bbece602212741bec65f0db41a854bcf1682d1e9d09f",
+      "input": 591,
+      "output": 6,
+      "finish": "stop",
+      "choice": "A",
+      "pick": "original"
+    },
+    {
+      "model": "llama",
+      "first": 1,
+      "request": "dbbdcc9509bf2483f0a5c7bf9545d9815b45e37c4ab566419f2bfc075e2c65bc",
+      "input": 591,
+      "output": 6,
+      "finish": "stop",
+      "choice": "A",
+      "pick": "alternative"
+    },
+    {
+      "model": "qwen",
+      "first": 0,
+      "request": "5d0264e3e09a3285d6ed25d5f9d17610bc08343085e23b84322cddaef269fc9c",
+      "input": 751,
+      "output": 6,
+      "finish": "stop",
+      "choice": "A",
+      "pick": "original"
+    },
+    {
+      "model": "qwen",
+      "first": 1,
+      "request": "99330ae4ffce7b55c39421b1d6ea39bb11994a3289930756e4ce8b1101d23fe2",
+      "input": 751,
+      "output": 6,
+      "finish": "stop",
+      "choice": "B",
+      "pick": "original"
+    }
+  ],
+  "selected": "original"
+}
