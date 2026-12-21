@@ -1,0 +1,34 @@
+{
+  "original": {
+    "tasks": 40,
+    "triples": 36000,
+    "defaultCorrect": 34892,
+    "corroboratedCorrect": 34892,
+    "defaultCalls": 76734,
+    "corroboratedCalls": 73044,
+    "defaultPeer": 36000,
+    "corroboratedPeer": 36000,
+    "defaultFallback": 4734,
+    "corroboratedFallback": 1044,
+    "fewerCalls": 3690,
+    "moreCalls": 0,
+    "betterFullVerdict": 208,
+    "worseFullVerdict": 208
+  },
+  "transfer": {
+    "tasks": 32,
+    "triples": 28800,
+    "defaultCorrect": 27118,
+    "corroboratedCorrect": 27118,
+    "defaultCalls": 61092,
+    "corroboratedCalls": 58302,
+    "defaultPeer": 28350,
+    "corroboratedPeer": 28800,
+    "defaultFallback": 3942,
+    "corroboratedFallback": 702,
+    "fewerCalls": 2952,
+    "moreCalls": 162,
+    "betterFullVerdict": 72,
+    "worseFullVerdict": 72
+  }
+}

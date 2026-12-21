@@ -16,7 +16,9 @@ async function bounded(signal, operation) {
 // Caller-owned native verification and budget admission; no provider calls here.
 export async function runAgreementCascade({ draftModel, peerModel = draftModel, fallbackModel,
   expectedTests, expectedComparisons, invokeAndVerify, compare, onStep = () => {},
-  deadlineMs = 900000, signal: callerSignal }) {
+  selectionPolicy = 'fallback', deadlineMs = 900000, signal: callerSignal }) {
+  assert.ok(['fallback', 'corroborated'].includes(selectionPolicy), 'invalid_agreement_policy');
+  const corroborated = selectionPolicy === 'corroborated';
   assert.ok([draftModel, peerModel, fallbackModel].every(modelId), 'invalid_agreement_models');
   assert.ok([expectedTests, expectedComparisons].every(n => Number.isSafeInteger(n) && n > 0), 'invalid_agreement_counts');
   assert.ok(typeof invokeAndVerify === 'function' && typeof compare === 'function' && typeof onStep === 'function', 'invalid_agreement_callback');
@@ -24,7 +26,7 @@ export async function runAgreementCascade({ draftModel, peerModel = draftModel, 
   const deadline = AbortSignal.timeout(deadlineMs);
   const signal = callerSignal ? AbortSignal.any([callerSignal, deadline]) : deadline;
   const started = performance.now(), checks = [], steps = [];
-  let costMicros = 0, agreement = null;
+  let costMicros = 0, agreement = null, corroboration = null;
   async function call(phase, model) {
     assert.ok(steps.length < 3, 'agreement_call_limit');
     const start = performance.now();
@@ -49,21 +51,34 @@ export async function runAgreementCascade({ draftModel, peerModel = draftModel, 
     await bounded(signal, () => onStep({ ...step }));
     return candidate;
   }
-  const finish = candidate => ({ passed: candidate.passed, artifact: candidate.artifact,
-    checks, steps, agreement, costMicros, elapsedMs: performance.now() - started });
-  const first = await call('draft', draftModel);
-  if (first.passed) {
-    const peer = await call('peer', peerModel);
-    if (peer.passed) {
-      const result = await bounded(signal, () => compare({ first: structuredClone(first.artifact), second: structuredClone(peer.artifact), signal }));
-      assert.equal(result?.valid, true, 'incomplete_agreement_comparison');
-      assert.equal(result.compared, expectedComparisons, 'agreement_comparison_count');
-      assert.ok(Number.isSafeInteger(result.mismatches) && result.mismatches >= 0 && result.mismatches <= expectedComparisons,
-        'invalid_agreement_mismatches');
-      assert.equal(result.agreed, result.mismatches === 0, 'invalid_agreement_verdict');
-      agreement = structuredClone(result);
-      if (agreement.agreed) return finish(first);
-    }
+  async function compareArtifacts(left, right) {
+    const result = await bounded(signal, () => compare({
+      first: structuredClone(left.artifact), second: structuredClone(right.artifact), signal,
+    }));
+    assert.equal(result?.valid, true, 'incomplete_agreement_comparison');
+    assert.equal(result.compared, expectedComparisons, 'agreement_comparison_count');
+    assert.ok(Number.isSafeInteger(result.mismatches) && result.mismatches >= 0 && result.mismatches <= expectedComparisons,
+      'invalid_agreement_mismatches');
+    assert.equal(result.agreed, result.mismatches === 0, 'invalid_agreement_verdict');
+    return structuredClone(result);
   }
-  return finish(await call('fallback', fallbackModel));
+  const finish = candidate => ({ passed: candidate.passed, artifact: candidate.artifact,
+    checks, steps, agreement, ...(corroborated ? {corroboration} : {}), costMicros, elapsedMs: performance.now() - started });
+  const first = await call('draft', draftModel);
+  if (!first.passed && (!corroborated || first.artifact === null)) {
+    return finish(await call('fallback', fallbackModel));
+  }
+  const peer = await call('peer', peerModel);
+  if (first.passed && peer.passed) {
+    agreement = await compareArtifacts(first, peer);
+    if (agreement.agreed) return finish(first);
+  }
+  if (corroborated && !peer.passed) return finish(first);
+  const fallback = await call('fallback', fallbackModel);
+  if (!corroborated) return finish(fallback);
+  if (fallback.passed) {
+    corroboration = await compareArtifacts(peer, fallback);
+    if (corroboration.agreed) return finish(fallback);
+  }
+  return finish(first);
 }

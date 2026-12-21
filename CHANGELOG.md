@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion callers keep a strong draft when its peer fails verification, and require the peer to corroborate a replacement.
+
 - Let Fusion callers see which public checks a draft gained or lost when a cascade accepts or rejects it.
 
 - Let Fusion callers keep verified improvements across one or two independent text drafts and skip remaining writers once every named public check passes.
