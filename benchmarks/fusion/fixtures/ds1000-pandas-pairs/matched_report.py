@@ -2,26 +2,19 @@
 
 import argparse
 import ast
-import hashlib
 import json
 import subprocess
 from pathlib import Path
 
-from matched_draws import FAMILIES, PINS, SEEDS, key, requests, tasks
+from matched_draws import FAMILIES, PINS, SEEDS, acquire, tasks
 from replay import HERE, grade, pinned
 
 USAGE = ("prompt_tokens", "output_tokens", "elapsed_ns")
 
 
-def grade_study(cache, part, archive):
-    jobs = requests(cache, part)
-    expected = {label: key(req) for label, req in jobs.items()}
-    if (
-        archive["models"] != PINS
-        or archive["requests"] != expected
-        or set(archive["records"]) != set(expected.values())
-    ):
-        raise ValueError("model or request inventory changed")
+def grade_study(cache, part):
+    archive = acquire(cache, part, "replay")
+    expected = archive["requests"]
     batch = []
     for t in tasks(cache, part):
         m = t["metadata"]
@@ -31,20 +24,7 @@ def grade_study(cache, part, archive):
                 label = family + "/" + draw
                 ident = expected[f"{m['problem_id']}/{label}"]
                 r = archive["records"][ident]
-                text = r["answer"]
-                if (
-                    r["model"] != FAMILIES[family]
-                    or text is not None
-                    and (
-                        r["stop"] != "stop"
-                        or hashlib.sha256(text.encode()).hexdigest()
-                        != r["answer_sha256"]
-                    )
-                ):
-                    raise ValueError("candidate receipt differs")
-                if any(type(r[k]) is not int or r[k] < 0 for k in USAGE):
-                    raise ValueError("invalid recorded usage")
-                codes[label] = text
+                codes[label] = r["answer"]
         batch.append(
             {
                 "id": m["problem_id"],
@@ -174,12 +154,11 @@ if __name__ == "__main__":
     g = sub.add_parser("grade")
     g.add_argument("cache", type=Path)
     g.add_argument("part", choices=("initial", "transfer"))
-    g.add_argument("responses", type=Path)
     s = sub.add_parser("summarize")
     s.add_argument("grades", type=Path)
     a = p.parse_args()
     if a.action == "grade":
-        out = grade_study(a.cache, a.part, json.loads(a.responses.read_bytes()))
+        out = grade_study(a.cache, a.part)
     else:
         out = summarize(json.loads(a.grades.read_bytes())["rows"])
     print(json.dumps(out, indent=2, sort_keys=True))

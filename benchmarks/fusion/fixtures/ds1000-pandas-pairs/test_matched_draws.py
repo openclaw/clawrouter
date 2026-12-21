@@ -1,6 +1,8 @@
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from matched_report import policies, summarize
+from matched_report import grade_study, policies, summarize
 
 
 def result(public, held, *, available=True, tokens=3):
@@ -28,6 +30,17 @@ def task(i, q, q2, l, l2):
 
 
 class MatchedTests(unittest.TestCase):
+    def test_grading_requires_a_sealed_offline_replay(self):
+        cache = Path("cache")
+        with (
+            patch(
+                "matched_report.acquire", side_effect=ValueError("invalid seal")
+            ) as replay,
+            self.assertRaisesRegex(ValueError, "invalid seal"),
+        ):
+            grade_study(cache, "initial")
+        replay.assert_called_once_with(cache, "initial", "replay")
+
     def test_exact_dispatch_cost_and_rescue_against_same_family(self):
         rows = [
             task(
