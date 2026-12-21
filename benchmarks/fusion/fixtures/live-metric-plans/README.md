@@ -42,3 +42,23 @@ node experiment.mjs acquire /path/to/cars.json /path/to/private-run
 node experiment.mjs score /path/to/cars.json /path/to/private-run ../live-draft-repair/observations.json > measured.json
 node report.mjs measured.json /path/to/cars.json
 ```
+
+## Does a numeric unit operand fix reciprocal metrics?
+
+The original schema represents the constant one with a null operand. A matched alternative asked for the numeric literal 1 and normalized it to the same caller plan. The model, task, column descriptions, output limit and runtime settings stayed fixed. Twenty original interpretation requests were reused by exact request hash. Thirty-six new requests cover the alternative on the ten existing briefs and both encodings on four fresh briefs. The fresh tasks use another 112 distinct records. This adds 16 tables but only four independent instruction wordings.
+
+| Output on the 16 newest tables | Llama correct | Qwen correct | Agreements | Correct agreements |
+| --- | ---: | ---: | ---: | ---: |
+| Original null operand | 8 | 12 | 8 | 8 |
+| Numeric 1 operand | 4 | 4 | 8 | 4 |
+
+Both encodings missed the earlier reciprocal fuel calculations and the new 240-mile delivery calculation. On the new plain horsepower ranking, the alternative produced the same wrong displayed result on all four tables. The original correctly ranked all four for both models. The two unsupported briefs kept the same single-model accept/abstain outcomes. Across the 48 tables and 12 supported wordings, the original policy settled 32 and all 32 were correct; Qwen alone was correct on 36. The numeric variant missed its prespecified adoption criteria. Use the public null encoding.
+
+The [new receipts and plans](unit-observations.json) reproduce through the comparison harness. Its numeric arm rejects a raw null operand before normalizing. Independent exact-arithmetic grading verified both encodings across all 48 tables. The latest 16 have no direct text-generation arm.
+
+```sh
+node unit-operands.mjs report /path/to/cars.json unit-observations.json
+node --test unit-request.test.mjs
+```
+
+To repeat the 36 new model calls, use `unit-operands.mjs acquire /path/to/cars.json /path/to/private-unit-run`. Then run `unit-operands.mjs score` with the same paths. The 20 original model calls are read from the published prior fixture.
