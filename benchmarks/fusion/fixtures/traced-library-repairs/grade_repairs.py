@@ -5,6 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 
+from contract_checks import check
 from library import (
     HERE,
     METHODS,
@@ -34,6 +35,7 @@ def grade(cache, task, module, qualification, cases, gold):
     transfer_checks = matches(observed(module, task, cases), gold)
     return {
         "available": module is not None,
+        "contract": check(module, task),
         "checks": {f"public-{i}": passed for i, passed in enumerate(checks)},
         "failed_upstream": [
             name for name, passed in upstream_checks.items() if not passed
@@ -49,7 +51,7 @@ def grade(cache, task, module, qualification, cases, gold):
     }
 
 
-def summarize(rows, plans):
+def summarize(rows, plans, public_rows):
     totals = {}
     for task, policies in plans.items():
         for policy, replay in policies.items():
@@ -66,7 +68,7 @@ def summarize(rows, plans):
             selected = rows[task][replay["selected"]]
             if selected["solved"]:
                 total["solved"].append(task)
-            elif all(selected["checks"].values()):
+            elif all(public_rows[task][replay["selected"]]["checks"].values()):
                 total["public_pass_hidden_fail"].append(task)
             if any(rows[task][label]["solved"] for label in replay["labels"]):
                 total["pair_contains_solve"].append(task)
@@ -116,14 +118,39 @@ def report(cache):
             rows[task][label] = {**graded[module], **usage}
         if rows[task]["parent"]["solved"] or not rows[task]["upstream-fixed"]["solved"]:
             raise ValueError("historical controls differ")
-    public_rows = {
+    if not all(
+        candidates["upstream-fixed"]["contract"] for candidates in rows.values()
+    ):
+        raise ValueError("supplementary public contract rejects the upstream fix")
+    primary = replay(rows, extra_contract=False)
+    supplement = replay(rows, extra_contract=True)
+    # Store complete primary decisions and only changed decisions for the extra check.
+    changed = {
         task: {
-            label: {"available": row["available"], "checks": row["checks"]}
-            for label, row in candidates.items()
-            if label != "upstream-fixed"
+            policy: after
+            for policy, after in policies.items()
+            if after != primary["replays"][task][policy]
         }
-        for task, candidates in rows.items()
+        for task, policies in supplement["replays"].items()
     }
+    return {
+        "candidates": rows,
+        **primary,
+        "with_contract": {"changed_replays": changed, "totals": supplement["totals"]},
+    }
+
+
+def replay(rows, extra_contract):
+    public_rows = {}
+    for task, candidates in rows.items():
+        public_rows[task] = {}
+        for label, row in candidates.items():
+            if label == "upstream-fixed":
+                continue
+            checks = dict(row["checks"])
+            if extra_contract:
+                checks["contract"] = row["contract"]
+            public_rows[task][label] = {"available": row["available"], "checks": checks}
     policy_run = subprocess.run(
         ["node", HERE / "select.mjs"],
         input=encode(public_rows),
@@ -132,7 +159,7 @@ def report(cache):
         check=True,
     )
     plans = json.loads(policy_run.stdout)
-    return {"candidates": rows, "replays": plans, "totals": summarize(rows, plans)}
+    return {"replays": plans, "totals": summarize(rows, plans, public_rows)}
 
 
 if __name__ == "__main__":
