@@ -22,7 +22,7 @@ def collect(cache, mode):
         for t, c in contexts.items()
         for f in whole.FAMILIES
     }
-    receipts, seal = run.stage(cache, mode, "whole-file-second", requests)
+    receipts, seal = whole.stage(cache, mode, "whole-file-second", requests)
     draws = {}
     for (task, family), r in receipts.items():
         code = whole.module_text(r)
@@ -132,8 +132,12 @@ def evaluate(cache, first_study, second_study):
             arms[arm] = {
                 "selected": selected,
                 "requests": [receipts[k][0] for k in read],
-                "input_tokens": sum(receipts[k][1]["prompt_tokens"] for k in read),
-                "output_tokens": sum(receipts[k][1]["output_tokens"] for k in read),
+                "input_tokens": whole.measured_sum(
+                    [receipts[k][1] for k in read], "prompt_tokens"
+                ),
+                "output_tokens": whole.measured_sum(
+                    [receipts[k][1] for k in read], "output_tokens"
+                ),
                 "solved": run.complete(metrics[selected]),
                 "potential_solve": any(run.complete(metrics[k]) for k in potential),
             }
