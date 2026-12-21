@@ -35,6 +35,8 @@ At the primary quota the learned policy fixed six Qwen answers and broke five. U
 
 Both readers were right together on 61 cases. Only Llama was right on 12, only Qwen on eight. Of the 15 both missed, they selected the same wrong entity eight times and different wrong entities seven times. Four misses were unavoidable once retrieval discarded the target. Even perfect selection between these two outputs tops out at 81/96. A new source of evidence or a different answer generator would be needed for the remaining cases. The 192 new local calls consumed 43,927 tokens. The transfer journal digest is `d4154a5f25e8dea225af5ad5c6ef751e1292fe37e1c1cdb4a7636e2b140ffa15`.
 
+A post-hoc retrieval diagnostic separates two possible interventions. Expanding from eight to twelve restores all four missing targets on this transfer; appending the best candidates from the two lexical rankers to the original eight restores three. The other eleven joint misses already had the target among the eight. On ten of the fifteen joint misses, at least one of the three full-pool rankers placed the target first. These are ceilings on answer availability. No reader was run on the expanded lists, and choosing which ranker to trust would require another decision.
+
 ## Plan a batch without reference answers
 
 The optional rank control accepts a JSON array with one record per cheap-reader proposal. Supply a stable case ID and the eight candidate IDs in the original retrieval order. An invalid or null proposal goes first, followed by lower-ranked proposals. Ties sort by stable case ID. The study used the SHA-256 of the UTF-8 string formed from `shortlist-budget`, a NUL byte, and the original passage. Do not use reference answers to assign IDs.

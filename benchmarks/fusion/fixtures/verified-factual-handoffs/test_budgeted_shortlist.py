@@ -67,3 +67,26 @@ class BudgetedShortlistTests(unittest.TestCase):
         ]
         for a, b, outcome in rows:
             self.assertEqual(pair_outcome(a, b, "g"), outcome)
+
+    def test_retrieval_ceiling_preserves_gold_outside_reader_menu(self):
+        from budgeted_shortlist import retrieval_ceiling
+
+        ids = tuple(str(i) for i in range(13))
+        scores = {v: (v == "12", v == "9", 1 - i / 13, 0) for i, v in enumerate(ids)}
+        base = replace(make_case("Top", *example()), options=ids, scores=scores)
+        cases = [replace(base, gold=v) for v in ("12", "9", "0", "4")]
+        wrong = {"qwen": ("3",), "llama": ("1",)}
+        counts = retrieval_ceiling(
+            cases, [wrong, wrong, wrong, {"qwen": ("4",), "llama": ("1",)}]
+        )
+        self.assertEqual(
+            counts,
+            {
+                "outside_eight": 2,
+                "recovered_at_twelve": 1,
+                "recovered_by_adding_lexical_winners": 2,
+                "both_readers_wrong": 3,
+                "both_wrong_with_gold_in_eight": 1,
+                "both_wrong_with_gold_atop_any_ranker": 3,
+            },
+        )

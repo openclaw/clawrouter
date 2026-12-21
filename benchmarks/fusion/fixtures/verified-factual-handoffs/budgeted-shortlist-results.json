@@ -317,5 +317,13 @@
     "global_gain": 0.09375,
     "journal_sha256": "85fa1992fbd4d4ff277ec493db7817ab2a1c3ee43ba6e22355bd5e595dd7bdb1"
   },
-  "retained": 92
+  "retained": 92,
+  "retrieval_ceiling": {
+    "both_readers_wrong": 15,
+    "both_wrong_with_gold_atop_any_ranker": 10,
+    "both_wrong_with_gold_in_eight": 11,
+    "outside_eight": 4,
+    "recovered_at_twelve": 4,
+    "recovered_by_adding_lexical_winners": 3
+  }
 }

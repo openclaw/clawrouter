@@ -115,8 +115,27 @@ def random_tail(gains, quota, observed):
     return count / comb(len(gains), quota)
 
 
+def retrieval_ceiling(full_cases, reads):
+    counts = Counter()
+    for case, row in zip(full_cases, reads, strict=True):
+        order, _ = rank(case, "semantic_pop")
+        lexical = {rank(case, method)[0][0] for method in ("tvsm", "vsm")}
+        if case.gold not in order[:8]:
+            counts["outside_eight"] += 1
+            counts["recovered_at_twelve"] += case.gold in order[:12]
+            counts["recovered_by_adding_lexical_winners"] += case.gold in lexical
+        if case.gold not in (row["qwen"][0], row["llama"][0]):
+            counts["both_readers_wrong"] += 1
+            counts["both_wrong_with_gold_in_eight"] += case.gold in order[:8]
+            counts["both_wrong_with_gold_atop_any_ranker"] += (
+                case.gold == order[0] or case.gold in lexical
+            )
+    return counts
+
+
 def evaluate(data, journal):
-    cases, policy = data
+    full_cases, policy = data
+    cases = [shortlist(c) for c in full_cases]
     reads = readings(cases, journal)
     features = [observable(c, r["qwen"][0]) for c, r in zip(cases, reads, strict=True)]
     gain = [
@@ -194,6 +213,7 @@ def evaluate(data, journal):
             a == c.gold for a, c in zip(anchors, cases, strict=True)
         ),
         "baselines": baselines,
+        "retrieval_ceiling": retrieval_ceiling(full_cases, reads),
         "paired_outcomes": Counter(
             pair_outcome(r["qwen"][0], r["llama"][0], c.gold)
             for c, r in zip(cases, reads, strict=True)
@@ -214,9 +234,13 @@ def main():
     wide, _ = select(a.cache, sizes=range(13, 31), exclude=previous)
     if len(wide) < 96:
         raise ValueError("incomplete transfer cohort")
-    cases = [shortlist(c) for pair in wide[:96] for c in pair]
+    cases = [c for pair in wide[:96] for c in pair]
     policy = checked_run(
-        cases[:96], a.training_journal, "replay", TRAIN_SHA, evaluate=fit
+        [shortlist(c) for c in cases[:96]],
+        a.training_journal,
+        "replay",
+        TRAIN_SHA,
+        evaluate=fit,
     )
     result = checked_run(
         (cases[96:], policy),
