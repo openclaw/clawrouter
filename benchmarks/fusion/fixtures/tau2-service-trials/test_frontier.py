@@ -1,6 +1,7 @@
 from itertools import permutations
 import unittest
 
+from order_inputs import project
 from service_archive import Trial
 from study import arm, report_usage, usage
 
@@ -22,3 +23,15 @@ class FrontierTests(unittest.TestCase):
         self.assertEqual(outcomes, [.25])
         self.assertEqual(r["equal_attempt_usage"]["trajectories"], 72)
         self.assertEqual(r["early_usage"]["trajectories"], 72)
+
+    def test_project_repeated_trials_tracks_each_distinct_transcript(self):
+        tasks = {(str(t), i): Trial(f"proposal-{i}", 0, .2, .1, 10, 15, 2, f"transcript-{t}-{i}")
+                 for t in range(10) for i in range(4)}
+        projected = project("retail", {"m": tasks}, repeated_model="m")
+        rows = projected["calibration"] + projected["held"]
+        self.assertEqual(projected["models"], ["m"] * 3)
+        self.assertEqual(len(rows), 240)
+        self.assertEqual(len({tuple(r["digests"]) for r in rows}), 240)
+        for row in rows:
+            self.assertEqual(len(set(row["digests"])), 3)
+            self.assertEqual(row["expectedDigest"], row["digests"][0])
