@@ -77,6 +77,11 @@ def judgments(record, ids):
     return scores
 
 
+def signed_score(weights, points):
+    positive = sum(w for w in weights.values() if w > 0)
+    return 100 * sum(w * points[cid] for cid, w in weights.items()) / (4 * positive)
+
+
 def coverage(weights, scores):
     cells = [Counter({"criteria": 0, COUNCIL: 0, DIRECT: 0, SOLO: 0}) for _ in range(4)]
     for cid, w in weights.items():
@@ -174,10 +179,12 @@ def study(path):
             [r for r in csv_rows("data_v3/stage3_scores.csv") if r["task_id"] in tasks],
             lambda r: (r["task_id"], r["arm"]),
         )
+        supplement = csv_rows("data_supplement/analysis/scores.csv")
+        secondary = {}
         extra = keyed(
             [
                 r
-                for r in csv_rows("data_supplement/analysis/scores.csv")
+                for r in supplement
                 if r["task_id"] in tasks and r["judge_id"] == "primary"
             ],
             lambda r: (r["task_id"], r["arm"]),
@@ -276,6 +283,42 @@ def study(path):
                     },
                 }
             )
+            other_judge = keyed(
+                [
+                    r
+                    for r in supplement
+                    if r["task_id"] == tid and r["judge_id"] == "secondary"
+                ],
+                lambda r: r["arm"],
+            )
+            if other_judge:
+                if set(other_judge) != set("CDGL"):
+                    raise ValueError("partial secondary judge panel")
+                scores_by_arm = {}
+                for label, r in other_judge.items():
+                    primary = extra[tid, label]
+                    j = record(f"data_supplement/secondary/{label}/{tid}.json")
+                    if (
+                        j["response_model"] != "glm-5.3-flash"
+                        or j["task_id"] != tid
+                        or primary["answer_file"] != r["answer_file"]
+                        or j["source_answer_record"] != r["answer_file"]
+                    ):
+                        raise ValueError(
+                            "secondary judge evaluated a different answer or task"
+                        )
+                    weights = {c["id"]: c["weight"] for c in j["criteria"]}
+                    points = judgments(j, weights)
+                    if (
+                        abs(signed_score(weights, points) - float(r["score"]))
+                        > 0.050001
+                    ):
+                        raise ValueError("secondary judgment disagrees with summary")
+                    scores_by_arm[label] = {
+                        "primary": float(primary["score"]),
+                        "secondary": float(r["score"]),
+                    }
+                secondary[tid] = scores_by_arm
             if tid not in PANEL:
                 continue
             judges = {m: record(r["judgment_record"]) for m, r in arms.items()}
@@ -319,11 +362,7 @@ def study(path):
                         "graded answer, question or criterion text differs"
                     )
                 scores[m] = judgments(j, weights)
-                score = (
-                    100
-                    * sum(w * scores[m][cid] for cid, w in weights.items())
-                    / (4 * sum(w for w in weights.values() if w > 0))
-                )
+                score = signed_score(weights, scores[m])
                 if abs(score - whole[m]) > 0.050001:
                     raise ValueError(
                         f"criterion scores do not reproduce signed score: {tid} {m}"
@@ -348,6 +387,7 @@ def study(path):
         ),
         "positive_criterion_counts_by_number_of_supporting_candidates": panel_cells,
         "criterion_panel_by_task": by_task,
+        "secondary_judge_by_task": secondary,
         "tasks": rows,
     }
 

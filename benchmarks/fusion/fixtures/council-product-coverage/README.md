@@ -30,6 +30,8 @@ On the nine tasks with all three Grok labels matched, direct fusion beat every i
 
 All 19 single-candidate criteria belonged to tasks with matching returned writer labels. The analyst workflow retained more of those criteria. The full score also rewards partial credit and applies signed weights and penalties. Selecting the workflow by its mean total score can therefore give a different result from selecting it to retain facts covered by only one candidate. Newly credited criteria depend on the original judge's interpretation.
 
+The supplement also includes a second judge (GLM 5.3 Flash) for four product comparisons. It ranked direct fusion below solo Claude on all four. Only DRACO-069 and DRACO-088 have matching labels across all three Grok runs and a second judge. On both, switching judges reversed the order between direct fusion and two-stage Council. On DRACO-088, direct fusion also moved from above to below solo Claude. The publisher supplied these four cases, so they cannot resolve the ranking on the other twelve. The per-task JSON names the archive arms C (Council), D (direct), G (solo Grok) and L (solo Claude).
+
 ## Reproduce
 
 Download the authors' [v8 arXiv source archive](https://arxiv.org/e-print/2604.02923v8) once. Run `python3 replay.py submission.tar.gz` and `python3 -m unittest discover` from this directory with Python 3.11+. The archive is read in memory. The replay checks its SHA-256, verifies the checksum of each restored record it uses, compares candidate and analyst input text, and reproduces the five panels' scores from their actual judge requests and signed criteria. [Per-task results and token counts](results.json)

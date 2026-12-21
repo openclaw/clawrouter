@@ -307,6 +307,80 @@
       }
     ]
   },
+  "secondary_judge_by_task": {
+    "DRACO-050": {
+      "C": {
+        "primary": 59.9,
+        "secondary": 59.3
+      },
+      "D": {
+        "primary": 44.5,
+        "secondary": 41.4
+      },
+      "G": {
+        "primary": 41.4,
+        "secondary": 39.4
+      },
+      "L": {
+        "primary": 64.8,
+        "secondary": 69.5
+      }
+    },
+    "DRACO-069": {
+      "C": {
+        "primary": 73.7,
+        "secondary": 67.9
+      },
+      "D": {
+        "primary": 66.8,
+        "secondary": 68.0
+      },
+      "G": {
+        "primary": 22.9,
+        "secondary": 19.4
+      },
+      "L": {
+        "primary": 70.2,
+        "secondary": 72.3
+      }
+    },
+    "DRACO-076": {
+      "C": {
+        "primary": 86.8,
+        "secondary": 85.8
+      },
+      "D": {
+        "primary": 85.5,
+        "secondary": 83.1
+      },
+      "G": {
+        "primary": 57.8,
+        "secondary": 54.4
+      },
+      "L": {
+        "primary": 81.7,
+        "secondary": 85.8
+      }
+    },
+    "DRACO-088": {
+      "C": {
+        "primary": 68.2,
+        "secondary": 80.6
+      },
+      "D": {
+        "primary": 69.4,
+        "secondary": 76.8
+      },
+      "G": {
+        "primary": 55.1,
+        "secondary": 59.8
+      },
+      "L": {
+        "primary": 67.9,
+        "secondary": 79.2
+      }
+    }
+  },
   "tasks": [
     {
       "id": "DRACO-003",
