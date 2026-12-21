@@ -21,3 +21,13 @@ test('native fitting and fixed comparison preserve partial credit on held cases'
   assert.equal(result.source.covered, 0);
   assert.equal(result.domain.covered, 0);
 });
+
+test('an unseen intent uses the global fallback fitted with that arm’s own objective', () => {
+  const row = (task, index, scores) => ({ task, index, domain: task, intent: task, images: [task + index], field: null, scores });
+  const result = replay({ models: ['a', 'b'], calibration: [], target: [
+    row('one', 0, { a: 1, b: 0.8 }), row('one', 1, { a: 0, b: 0.8 }),
+    row('two', 0, { a: 1, b: 0.8 }), row('two', 1, { a: 0, b: 0.8 }),
+  ] });
+  assert.deepEqual(result.domain.arms.native.calls, { b: 4 });
+  assert.deepEqual(result.domain.arms.perfect.calls, { a: 4 });
+});

@@ -6,7 +6,7 @@ A field router fitted on 3,990 descriptive CharXiv questions earned **68.16% mea
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Frozen CharXiv profile | 123 | 68.16% | 62.30% | 71.84% | 68.16% | — | 82.67% |
 | Within-task reserved tail | 26 | 69.49% | 64.20% | 74.91% | 74.72% | 70.13% | 84.66% |
-| Leave one domain out | 123 | 68.16% | 62.30% | 71.84% | 67.18% | 68.28% | 82.67% |
+| Leave one domain out | 123 | 68.16% | 62.30% | 71.84% | 67.18% | 62.32% | 82.67% |
 
 Each row compares one historical answer per question. The oracle picks the highest-scoring released answer after grading. It describes the sample's headroom. The repeated-measure experiments in [Why LLM Routing Is Hard](https://arxiv.org/abs/2612.26120) explain why one set of such answers cannot establish reproducible specialization.
 
@@ -18,7 +18,7 @@ The source transport uses a manual annotation of question intent. Only one Figur
 
 For local calibration, the last fifth of each task in official query order is held out, rounding up. Purging three calibration questions that share images with any held row leaves 94 training and 26 evaluation examples. Partial credit occurs in 264 of 369 released scores. Keeping that credit during fitting beat the perfect-only comparator by 4.59 points on the tail. It gained on two held questions and lost on five compared with fixed Gemini. Equal task weights give 74.57% for native fitting and 74.68% for fixed Gemini.
 
-Six additional folds hold out electricity (three tasks together), traffic, humidity, exchange rates, general chart VQA and FigureQA. The local router fits a coarser task intent using the other domains. Task groups called “estimate” in the release include next-interval predictions as well as average humidity. An unseen intent gets the global calibration winner. There were 81 covered questions. Fixed Gemini also won every global calibration fold. These coarse groups and small ordered test sets limit generalization. No tested router beat the strongest fixed reader here.
+Six additional folds hold out electricity (three tasks together), traffic, humidity, exchange rates, general chart VQA and FigureQA. The local router fits a coarser task intent using the other domains. Task groups called “estimate” in the release include next-interval predictions as well as average humidity. Each objective fits its own global fallback for unseen intents. There were 81 covered questions. Fixed Gemini also won every global calibration fold. These coarse groups and small ordered test sets limit generalization. No tested router beat the strongest fixed reader here.
 
 ## Reproduce
 

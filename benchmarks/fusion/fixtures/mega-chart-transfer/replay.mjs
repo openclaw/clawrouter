@@ -31,13 +31,14 @@ function fit(models, training, field, perfect) {
 }
 
 function choose(models, train, held, field) {
-  const global = fit(models, train.map(row => ({ ...row, group: 'all' })), 'group', false);
-  const fallback = global.modelByField.all ?? models[0];
+  const pooled = train.map(row => ({ ...row, group: 'all' }));
+  const fallback = fit(models, pooled, 'group', false).modelByField.all ?? models[0];
+  const perfectFallback = fit(models, pooled, 'group', true).modelByField.all ?? models[0];
   const native = fit(models, train, field, false);
   const perfect = fit(models, train, field, true);
   return held.map(row => ({
     row, global: fallback,
-    native: native.modelByField[row[field]] ?? fallback, perfect: perfect.modelByField[row[field]] ?? fallback,
+    native: native.modelByField[row[field]] ?? fallback, perfect: perfect.modelByField[row[field]] ?? perfectFallback,
     covered: Object.hasOwn(native.modelByField, row[field]),
   }));
 }
