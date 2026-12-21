@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from inputs import aligned_queries
+from inputs import aligned_queries, images_key
 from mega_release import FILES, TASKS, chart_tasks
 
 OPEN_FILES = {
@@ -21,6 +21,7 @@ def inputs(cache, fetch):
     rows = []
     for name, index, row, aligned in aligned_queries(releases, NUMERIC_TASKS):
         rows.append(dict(task=name, index=index, target=float(row["correct_answer"]["Answer"]),
+                         images=[images_key(path) for path in row["images"]],
                          answers={m: r["response"] for m, r in aligned.items()},
                          native={m: r["scores"]["query"] for m, r in aligned.items()}))
     return {"panels": PANELS, "models": {m: f[0] for m, f in roster.items()}, "rows": rows}

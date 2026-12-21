@@ -84,3 +84,23 @@ const { value, observations } = await readNumericChart({
 ```
 
 A refusal, truncated turn, or malformed number abstains. An all-abstaining panel returns `value: null`. Transport errors reject the operation. Record provider usage in your transport if you need accounting on failures. The conditional median gained about two points over the strongest fixed reader on two archived model pools and lost on both reserved slices. [Benchmark and call costs](../benchmarks/fusion/fixtures/mega-chart-transfer/numeric.md)
+
+## Decide whether an estimate reaches a threshold
+
+Use `readChartThreshold` when the application needs a yes/no decision. Give the question and cutoff in the same units. The readers still estimate a number independently. If the first two numbers are both at or above the cutoff, or both below it, the third cannot change which side contains the median.
+
+```js
+import { readChartThreshold } from './scripts/fusion-numeric-chart.mjs';
+
+const { atOrAbove, observations } = await readChartThreshold({
+  models: [firstModel, secondModel, thirdModel],
+  imageUrl,
+  question: 'Estimate average relative humidity as a fraction between zero and one.',
+  threshold: 0.7,
+  complete,
+});
+```
+
+`atOrAbove` includes equality. A split or an abstention requests the third estimate. If only two numbers are usable, their midpoint determines the result; one number stands alone and three abstentions return `null`. Each observation includes the original response and its usage. Transport failures reject the operation. For an application that already makes its own scalar requests, call `readNumericThreshold({ models, threshold, read })` from the same module. Its `read(model)` callback returns a non-streaming Chat Completions response containing a number in the agreed units.
+
+Across two panels on the same 17 chart alerts, the helper preserved every full-panel decision using 71 of 102 possible calls. [Chart alert replay](../benchmarks/fusion/fixtures/mega-chart-transfer/threshold.md)

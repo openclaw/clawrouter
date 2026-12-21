@@ -1,5 +1,7 @@
 # Changelog
 
+- Skip the third numeric reader when two estimates already determine whether the panel median reaches a caller-supplied threshold.
+
 - Combine numeric chart estimates from three vision readers, skipping the third request when the first two agree.
 
 - Calibrate chart readers on fractional benchmark scores with the optional `allowPartialCredit` setting.
