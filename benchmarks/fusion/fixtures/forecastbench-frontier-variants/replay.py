@@ -51,8 +51,8 @@ EFFORT = {
 HIGH = {m: config["high"] for m, config in EFFORT.items()}
 
 
-def pinned(cache, name, fetch):
-    url, size, digest = FILES[name]
+def pinned(cache, name, fetch, files=FILES):
+    url, size, digest = files[name]
     path = cache / name
 
     def verify(candidate):
@@ -80,10 +80,12 @@ def pinned(cache, name, fetch):
     return path
 
 
-def roster(day):
+def roster(day, variants=None):
+    if variants is None:
+        variants = {m: VARIANTS if day == DAY else (HIGH[m],) for m in MODELS}
     files = {}
     for label, (provider, model) in MODELS.items():
-        for variant in (VARIANTS if day == DAY else (HIGH[label],)):
+        for variant in variants.get(label, ()):
             filename = f"{day}.ForecastBench.{provider}.{model}-run-variant-{variant:02d}-zero-shot-with-freeze-values.json"
             files[f"forecastbench-processed-forecast-sets/{day}/{filename}"] = (label, variant)
     return files
@@ -128,8 +130,8 @@ def unique_rows(rows, selected):
     return by_item
 
 
-def read_systems(path, selected, day):
-    wanted = roster(day)
+def read_systems(path, selected, day, variants=None):
+    wanted = roster(day, variants)
     systems, labels = {}, {}
     with tarfile.open(path, "r|gz") as archive:
         for member in archive:
@@ -216,22 +218,22 @@ def summarize(cases):
             "mixedLossesAgainstBestPanel": sum(row["mixed-1"] > row[best_same] for row in squared)}
 
 
-def load_cohort(cache, archive, day, horizons, fetch):
+def load_cohort(cache, archive, day, horizons, fetch, *, variants=None, files=FILES):
     qname, rname = source_names(day)
-    questions = json.loads(pinned(cache, qname, fetch).read_bytes())
-    resolutions = json.loads(pinned(cache, rname, fetch).read_bytes())
+    questions = json.loads(pinned(cache, qname, fetch, files).read_bytes())
+    resolutions = json.loads(pinned(cache, rname, fetch, files).read_bytes())
     if any(release["forecast_due_date"] != day for release in (questions, resolutions)):
         raise ValueError("source forecast origin mismatch")
     selected = cohort(questions["questions"], day, horizons)
-    systems, labels = read_systems(archive, selected, day)
+    systems, labels = read_systems(archive, selected, day, variants)
     cases, dropped = aligned(selected, unique_rows(resolutions["resolutions"], selected), systems, day)
     return selected, cases, dropped, labels
 
 
-def as_of_training(cases, release):
-    if release["forecast_due_date"] != DAY:
+def as_of_training(cases, release, day=DAY):
+    if release["forecast_due_date"] != day:
         raise ValueError("unexpected calibration origin")
-    horizon = (date.fromisoformat(DAY) + timedelta(days=7)).isoformat()
+    horizon = (date.fromisoformat(day) + timedelta(days=7)).isoformat()
     rows = [r for r in cases if r[0][1] == horizon]
     original = unique_rows(release["resolutions"], {r[0] for r in rows})
     for key, _, y, _ in rows:

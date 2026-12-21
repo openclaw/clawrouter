@@ -40,3 +40,5 @@ python3 -B -m unittest discover -s "$fixture"
 ```
 
 Omit `--fetch` when reusing the release cache. The output contains the exact system settings, each arm's mean squared probability error, exclusions and stratum-level counts. [Organizer's release index](https://forecastbench.org/datasets/) · [Pinned questions and resolutions](https://github.com/forecastingresearch/forecastbench-datasets/tree/60083a99368ec6ef2217904a40fce58eed38c081/datasets) · [Forecast archive metadata](https://storage.googleapis.com/storage/v1/b/www.forecastbench.org/o/assets%2Fdata%2Fprocessed-forecast-sets%2Fprocessed_forecast_sets.tar.gz?generation=1797757108486374)
+
+[December confirmation with observed base rates](base-rates.md) compares two published medium-effort systems with a zero-call historical baseline on a third forecast origin.
