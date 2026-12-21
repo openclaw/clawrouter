@@ -1,0 +1,161 @@
+{
+  "december": {
+    "brier": {
+      "cal_claude": 0.16702692307692307,
+      "cal_gpt": 0.26069370213492454,
+      "cal_mean": 0.21020889423076922,
+      "claude": 0.16702692307692307,
+      "gpt": 0.29718365384615386,
+      "mean": 0.21020889423076922,
+      "rate": 0.25369873240180074
+    },
+    "calibrated_mean_vs": {
+      "cal_claude": {
+        "improvement": -0.043181971153846144,
+        "losses": 35,
+        "ties": 4,
+        "wins": 13
+      },
+      "cal_gpt": {
+        "improvement": 0.05048480790415533,
+        "losses": 17,
+        "ties": 0,
+        "wins": 35
+      },
+      "rate": {
+        "improvement": 0.043489838171031525,
+        "losses": 19,
+        "ties": 0,
+        "wins": 33
+      }
+    },
+    "items": 52,
+    "logical_model_forecasts": {
+      "cal_claude": 52,
+      "cal_gpt": 52,
+      "cal_mean": 104,
+      "claude": 52,
+      "gpt": 52,
+      "mean": 104,
+      "rate": 0
+    },
+    "mean_squared_spread_over_four": 0.021896394230769226,
+    "positive": 27.0
+  },
+  "december_new_series": {
+    "brier": {
+      "cal_claude": 0.1549,
+      "cal_gpt": 0.25921233961302814,
+      "cal_mean": 0.19965824999999998,
+      "claude": 0.1549,
+      "gpt": 0.294693,
+      "mean": 0.19965824999999998,
+      "rate": 0.25020292128222726
+    },
+    "calibrated_mean_vs": {
+      "cal_claude": {
+        "improvement": -0.04475824999999999,
+        "losses": 18,
+        "ties": 1,
+        "wins": 6
+      },
+      "cal_gpt": {
+        "improvement": 0.05955408961302814,
+        "losses": 6,
+        "ties": 0,
+        "wins": 19
+      },
+      "rate": {
+        "improvement": 0.050544671282227255,
+        "losses": 8,
+        "ties": 0,
+        "wins": 17
+      }
+    },
+    "items": 25,
+    "logical_model_forecasts": {
+      "cal_claude": 25,
+      "cal_gpt": 25,
+      "cal_mean": 50,
+      "claude": 25,
+      "gpt": 25,
+      "mean": 50,
+      "rate": 0
+    },
+    "mean_squared_spread_over_four": 0.025138249999999994,
+    "positive": 12.0
+  },
+  "model_weight_twentieths": {
+    "claude": 20,
+    "gpt": 7,
+    "mean": 20
+  },
+  "november_calibration": {
+    "brier": {
+      "cal_claude": 0.2127811320754717,
+      "cal_gpt": 0.2448291086740042,
+      "cal_mean": 0.22929174528301888,
+      "claude": 0.2127811320754717,
+      "gpt": 0.25462094339622643,
+      "mean": 0.22929174528301888,
+      "rate": 0.24780529350104824
+    },
+    "calibrated_mean_vs": {
+      "cal_claude": {
+        "improvement": -0.016510613207547164,
+        "losses": 30,
+        "ties": 3,
+        "wins": 20
+      },
+      "cal_gpt": {
+        "improvement": 0.015537363390985331,
+        "losses": 19,
+        "ties": 0,
+        "wins": 34
+      },
+      "rate": {
+        "improvement": 0.01851354821802937,
+        "losses": 21,
+        "ties": 0,
+        "wins": 32
+      }
+    },
+    "items": 53,
+    "logical_model_forecasts": {
+      "cal_claude": 53,
+      "cal_gpt": 53,
+      "cal_mean": 106,
+      "claude": 53,
+      "gpt": 53,
+      "mean": 106,
+      "rate": 0
+    },
+    "mean_squared_spread_over_four": 0.004409292452830189,
+    "positive": 24.0
+  },
+  "october_rate": 0.4583333333333333,
+  "origins": {
+    "2026-10-25": {
+      "dropped": {},
+      "questions": 46,
+      "scored": 46
+    },
+    "2026-11-22": {
+      "dropped": {},
+      "questions": 53,
+      "scored": 53
+    },
+    "2026-12-06": {
+      "dropped": {
+        "unresolved": 1
+      },
+      "questions": 53,
+      "scored": 52
+    }
+  },
+  "systems": {
+    "claude-3": "claude-opus-5-5-medium-web-search-128k-zero-shot-with-freeze-values",
+    "gpt-3": "gpt-6.1-sol-standard-medium-web-search-zero-shot-with-freeze-values"
+  },
+  "updated_rate": 0.45544554455445546
+}

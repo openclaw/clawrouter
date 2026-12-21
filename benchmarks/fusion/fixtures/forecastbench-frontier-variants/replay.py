@@ -95,13 +95,15 @@ def iso_day(value):
     return date.fromisoformat(value.removesuffix("T00:00:00.000")).isoformat()
 
 
-def cohort(questions, day, horizons):
+def cohort(questions, day, horizons, *, source="serpapi"):
     selected = {}
     for row in questions:
-        if row["source"] != "serpapi":
+        if row["source"] != source:
             continue
         title = row["question"]
-        if title.startswith("Will the listed price in USD"):
+        if source == "fred":
+            stratum = "fred"
+        elif title.startswith("Will the listed price in USD"):
             stratum = "retail"
         elif title.startswith("Will the departure delay in minutes"):
             stratum = "flights"
@@ -110,16 +112,18 @@ def cohort(questions, day, horizons):
         for days in horizons:
             horizon = (date.fromisoformat(day) + timedelta(days=days)).isoformat()
             key = (row["id"], horizon)
+            if source == "fred" and horizon not in row["resolution_dates"]:
+                continue
             if horizon not in row["resolution_dates"] or key in selected:
                 raise ValueError("missing horizon or duplicate source item")
             selected[key] = stratum
     return selected
 
 
-def unique_rows(rows, selected):
+def unique_rows(rows, selected, *, source="serpapi"):
     by_item = {}
     for row in rows:
-        if row["source"] != "serpapi":
+        if row["source"] != source:
             continue
         key = (row["id"], iso_day(row["resolution_date"]))
         if key not in selected:
@@ -145,7 +149,7 @@ def archive_releases(path, wanted):
         raise ValueError("missing system variant")
 
 
-def read_systems(path, selected, day, variants=None):
+def read_systems(path, selected, day, variants=None, *, source="serpapi"):
     systems, labels = {}, {}
     for key, release in archive_releases(path, roster(day, variants)):
         model = MODELS[key[0]][1]
@@ -156,12 +160,12 @@ def read_systems(path, selected, day, variants=None):
         effort = next(name for name, number in EFFORT[key[0]].items() if number == key[1])
         if f"-{effort}-web-search-" not in release["model"]:
             raise ValueError("unexpected web-search effort configuration")
-        systems[key] = unique_rows(release["forecasts"], selected)
+        systems[key] = unique_rows(release["forecasts"], selected, source=source)
         labels[f"{key[0]}-{key[1]}"] = release["model"]
     return systems, labels
 
 
-def aligned(selected, resolutions, systems, day):
+def aligned(selected, resolutions, systems, day, *, historical_snapshot=False):
     cases, dropped = [], Counter()
     for key, stratum in selected.items():
         truth = resolutions.get(key)
@@ -176,8 +180,8 @@ def aligned(selected, resolutions, systems, day):
             row = records.get(key)
             if row is None or row["imputed"] is True:
                 continue
-            if (iso_day(row["forecast_due_date"]) != day or row["resolved"] is not True
-                    or row["resolved_to"] != y or row["imputed"] is not False):
+            if (iso_day(row["forecast_due_date"]) != day or row["imputed"] is not False
+                    or (not historical_snapshot and (row["resolved"] is not True or row["resolved_to"] != y))):
                 raise ValueError("model origin or outcome differs from official resolution")
             value = row["forecast"]
             if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
@@ -223,15 +227,16 @@ def summarize(cases):
             "mixedLossesAgainstBestPanel": sum(row["mixed-1"] > row[best_same] for row in squared)}
 
 
-def load_cohort(cache, archive, day, horizons, fetch, *, variants=None, files=FILES):
+def load_cohort(cache, archive, day, horizons, fetch, *, variants=None, files=FILES, source="serpapi", snapshot=None):
     qname, rname = source_names(day)
     questions = json.loads(pinned(cache, qname, fetch, files).read_bytes())
-    resolutions = json.loads(pinned(cache, rname, fetch, files).read_bytes())
+    resolutions = json.loads(pinned(cache, snapshot or rname, fetch, files).read_bytes())
     if any(release["forecast_due_date"] != day for release in (questions, resolutions)):
         raise ValueError("source forecast origin mismatch")
-    selected = cohort(questions["questions"], day, horizons)
-    systems, labels = read_systems(archive, selected, day, variants)
-    cases, dropped = aligned(selected, unique_rows(resolutions["resolutions"], selected), systems, day)
+    selected = cohort(questions["questions"], day, horizons, source=source)
+    systems, labels = read_systems(archive, selected, day, variants, source=source)
+    cases, dropped = aligned(selected, unique_rows(resolutions["resolutions"], selected, source=source), systems, day,
+                             historical_snapshot=snapshot is not None)
     return selected, cases, dropped, labels
 
 
