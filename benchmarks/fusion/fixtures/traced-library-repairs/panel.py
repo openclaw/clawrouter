@@ -15,6 +15,7 @@ from library import (
     execute,
     observed,
     pinned,
+    replace,
     runner,
     transfer,
     upstream,
@@ -52,6 +53,8 @@ def qualify(cache):
         current, trace = public_view(cache, task)
         fixed = pinned(cache, task, "fixed")
         parent = pinned(cache, task, "parent")
+        if replace(parent, task, definition(fixed, task)) != fixed:
+            raise ValueError("upstream repair exceeds the target method: " + task)
         public = observed(fixed, task, PUBLIC[task])
         if (
             current[0] == public[0]

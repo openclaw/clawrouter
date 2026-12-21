@@ -118,11 +118,12 @@ def runner(module, task):
 
 
 def observed(module, task, cases):
-    return execute(
-        "_observe",
-        runner(module, task) if module is not None else None,
-        [[case] for case in cases],
-    )
+    source = runner(module, task) if module is not None else None
+    results = []
+    for start in range(0, len(cases), 48):
+        batch = cases[start : start + 48]
+        results.extend(execute("_observe", source, [[case] for case in batch]))
+    return results
 
 
 def test_groups(cache, task):

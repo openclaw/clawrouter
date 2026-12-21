@@ -17,3 +17,8 @@ The [trace-based repair study](https://aclanthology.org/2025.knowledgenlp-1.17/)
 ## Source controls
 
 The pinned fixed implementations pass all 40 selected upstream groups. The original wrap method fails two groups and passes 183/216 transfer inputs. The original matching method fails the cache regression group and passes 10/40 transfer inputs. The grading suite uses the exact upstream method bodies in the selected test classes with the module under test bound to the historical source.
+
+
+### Secondary comparison registered before grading
+
+Replay the same responses with one additional public contract per issue. On "tea  abcdefghijklmnop" at width five, check whitespace retention, unbroken long words and trimming across the corresponding textwrap options. For difflib compare cold and warm named match fields before and after changing the first sequence, then check indicated slices and the terminal sentinel. See `contract_checks.py` for the exact fixed inputs and assertions. Compare available repairs and selected repairs under two versus three named checks. This secondary selector intervention starts after acquisition began and before inspecting the submissions or grades. Report its results separately from the registered trace comparison.
