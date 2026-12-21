@@ -64,7 +64,7 @@ def read_record(fields, readers, *, policy="plurality"):
     check_fields(fields)
     if len(readers) != 3 or not all(callable(reader) for reader in readers):
         raise ValueError("expected three ordered reader callbacks")
-    if policy not in ("plurality", "whole", "fill"):
+    if policy not in ("plurality", "whole", "fill", "corroborated"):
         raise ValueError("unknown record policy")
     records = []
     for reader in readers:
@@ -78,7 +78,15 @@ def read_record(fields, readers, *, policy="plurality"):
         elif len(records) == 2 and all(normalize(row.get(k)) is not None
                                        and normalize(row[k]) == normalize(records[0].get(k)) for k in fields):
             break
-    if policy == "plurality":
+    if policy == "corroborated":
+        source = 0
+        if len(records) == 3 and all(normalize(records[1].get(k)) is not None and
+                                     normalize(records[1][k]) == normalize(records[2].get(k)) for k in fields):
+            source = 1
+        row = records[source]
+        available = {k: row[k] for k in fields if normalize(row.get(k)) is not None}
+        result = {"record": available, "sources": dict.fromkeys(available, source)}
+    elif policy == "plurality":
         result = assemble(fields, records)
     elif policy == "whole":
         result = whole_record(fields, records)
