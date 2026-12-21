@@ -257,3 +257,34 @@ test('a two-model vote skips the second request after a decisive answer and call
     assert.equal(result.calls.length, sent.length);
   }
 });
+
+test('a deciding worker can revisit the same model with its own frozen instruction', async () => {
+  const panel = input();
+  panel.workers[2].model = panel.workers[1].model;
+  panel.workers[2].instruction = 'Check the most plausible alternative.';
+  const bodies = [];
+  const result = await runFusionVote(panel, { ...options, fetcher: async (_url, request) => {
+    bodies.push(JSON.parse(request.body));
+    panel.workers[2].instruction = 'Changed after dispatch.';
+    return Response.json(envelope(bodies.length === 1 ? 'A' : 'B'));
+  } });
+  assert.equal(result.status, 'ok');
+  assert.equal(result.answer, 'B');
+  assert.equal(bodies.length, 3);
+  assert.deepEqual(bodies[0].messages, bodies[1].messages);
+  assert.equal(bodies[2].model, bodies[1].model);
+  assert.equal(bodies[2].messages[0].content, 'Check the most plausible alternative.\n' + bodies[1].messages[0].content);
+  assert.deepEqual(bodies[2].messages[1], bodies[1].messages[1]);
+  assert.deepEqual(bodies[2].response_format, bodies[1].response_format);
+  assert.ok(!JSON.stringify(result).includes('plausible'));
+});
+
+test('an invalid later worker instruction fails before the first request', async () => {
+  for (const instruction of [42, null, '   ', 'é'.repeat(2049)]) {
+    const panel = input();
+    panel.workers[2].instruction = instruction;
+    let calls = 0;
+    await assert.rejects(runFusionVote(panel, { ...options, fetcher: () => { calls++; } }), /invalid_vote_instruction/);
+    assert.equal(calls, 0);
+  }
+});
