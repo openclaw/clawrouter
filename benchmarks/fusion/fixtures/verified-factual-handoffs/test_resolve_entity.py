@@ -3,9 +3,8 @@ import unittest
 from types import SimpleNamespace
 
 from contextual_entity import request
-from entity_cards_trial import packet
 from resolve_entity import planned, resolve, run
-from shadowlink import make_case
+from shadowlink import make_case, title
 from synthesize import key
 from test_contextual_entity import example
 
@@ -14,11 +13,20 @@ class ResolveEntityTest(unittest.TestCase):
     def setUp(self):
         raw, scores = example()
         self.case = make_case("Top", raw, scores)
-        cards = {
-            u: {"description": "A supplied short description."}
-            for u in self.case.options
+        self.p = {
+            "before": self.case.before,
+            "mention": self.case.mention,
+            "after": self.case.after,
+            "preferred": self.case.gold,
+            "candidates": [
+                {
+                    "id": u,
+                    "title": title(u),
+                    "description": "A supplied short description.",
+                }
+                for u in self.case.options
+            ],
         }
-        self.p = packet(self.case, cards)
 
     def test_title_only_requests_match_the_baseline(self):
         first, second = planned(self.p, "cross_titles")
