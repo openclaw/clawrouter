@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse an extracted chart table across questions while giving the answer model the original image.
+
 - Let the Fusion translation review example check both incumbent scores before generating a challenger.
 
 - Translate reports and manuals with document-specific instructions in solo and Fusion panel requests.

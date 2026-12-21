@@ -1,0 +1,33 @@
+# Ask several questions about a chart
+
+The chart reader gives a vision model the original image, a machine-extracted table, and your question. All questions sent through one reader share one successful extraction. This is useful for a dashboard or report where several questions refer to the same chart.
+
+Use a stable image URL or an image data URL accepted by both vision models. Set the gateway's OpenAI-compatible base URL (including `/v1`) and choose two configured vision-capable model IDs. The extractor sees the image before any question is sent. The answer model sees the image on every request.
+
+```js
+import OpenAI from 'openai';
+import { createChartReader } from './scripts/fusion-chart-reader.mjs';
+
+const client = new OpenAI({
+  baseURL: process.env.CLAWROUTER_BASE_URL,
+  apiKey: process.env.CLAWROUTER_API_KEY,
+});
+const complete = body => client.chat.completions.create(body);
+const ask = createChartReader({
+  imageUrl: process.env.CHART_IMAGE_URL,
+  extractorModel: process.env.CHART_EXTRACTOR_MODEL,
+  model: process.env.CHART_ANSWER_MODEL,
+  complete,
+});
+
+const [peak, units] = await Promise.all([
+  ask('Which month had the highest revenue?'),
+  ask('In what units is revenue reported?'),
+]);
+```
+
+Each result is the original answer-model completion, including its usage. To account for the whole workflow, record usage for each invocation of `complete`, including the extractor. Two concurrent questions normally result in one extraction and two answers. Create a new reader for a changed image. A failed or truncated extraction rejects the question and can be retried by asking again. Once an extraction succeeds, a failed answer leaves the table available to that reader.
+
+For a dedicated plot-to-table model such as DePlot, supply `extractTable: async imageUrl => …` returning the table string. For an already extracted table, pass `table` directly. Use only one table source. Omitting all three table options sends the image and question directly. To inspect or submit a request with your own transport, import `chartTableRequest({ model, imageUrl })` or `chartQuestionRequest({ model, imageUrl, table, question })`.
+
+The published paired experiment used DePlot and the same LLaVA 13B vision reader on both arms. Adding its table produced 93 more correct answers on 1,680 binary questions about synthetic charts. Among two larger readers, image-only Qwen 72B outscored the panel using table-assisted LLaVA to break disagreements by four individual answers. An OpenAI-compatible vision extractor is another implementation; its quality needs measuring on your chart distribution. [Source experiment and controls](../benchmarks/fusion/fixtures/chartbench-extracted-tables/README.md)
