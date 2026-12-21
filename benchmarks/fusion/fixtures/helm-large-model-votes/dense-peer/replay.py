@@ -7,7 +7,7 @@ from pathlib import Path
 
 from adjudicate import LETTERS, decision
 from panel import DEV, HERE, TEST, cohorts, project, read_lines, require, select_disagreements
-from rank import BALLOTS, select
+from rank import BALLOTS, confirm_rankings, select
 
 
 def paired(left, right, gold):
@@ -71,6 +71,7 @@ def score(rows, observations, *, confirmation=False):
 
 def order_effect(rows, observations):
     native, reverse, gold = [], [], []
+    confirmed, incumbents, confirmation_usage = [], [], Counter()
     stable = stable_correct = top_flips = invalid = 0
     usage = Counter()
     for r in rows:
@@ -80,6 +81,11 @@ def order_effect(rows, observations):
         order = second["ranking"]
         require(order is None or (order in BALLOTS and second["finish"] == "stop"), "invalid reversed ballot")
         pair = [r["answers"]["gpt"], r["answers"]["claude"]]
+        new = confirm_rankings(pair[::-1], observations[key]["ballot"], lambda second=second: second)
+        confirmed.append(new["answer"])
+        incumbents.append(pair[1])
+        confirmation_usage["calls"] += len(new["calls"])
+        confirmation_usage["tokens"] += sum(c["input_tokens"] + c["output_tokens"] for c in new["calls"])
         native.append(select(first, pair))
         reverse.append(select(order, pair))
         gold.append(r["gold"][0])
@@ -93,7 +99,9 @@ def order_effect(rows, observations):
         for k in ("input_tokens", "output_tokens"):
             require(type(second[k]) is int and second[k] >= 0, "missing reversed usage")
             usage[k] += second[k]
-    return {"n": len(rows), "reversed_calls": len(rows), "usage": dict(usage), "incomplete_pairs": invalid,
+    return {"n": len(rows), "reversed_calls": len(rows), "usage": dict(usage),
+            "confirmed_challenger": {"correct": sum(a == g for a, g in zip(confirmed, gold)),
+                                     **paired(confirmed, incumbents, gold), **confirmation_usage}, "incomplete_pairs": invalid,
             "top_flips_among_complete": top_flips, "decision_flips_including_fallback": sum(a != b for a, b in zip(native, reverse)),
             "stable_completed": stable, "stable_correct": stable_correct,
             "original_correct": sum(a == g for a, g in zip(native, gold)),

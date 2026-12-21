@@ -16,6 +16,8 @@ The first command sends the question and all four options once. The judge suppli
 
 The [matched 8B, 70B and 405B comparison](archive.md) gives the source data, native request checks and complete first-stage denominators.
 
+[Confirm a challenger across option orders](confirm-challenger.md) documents the optional incumbent-first decision and its independent population test.
+
 ## Local comparison
 
 The live judge is Llama **3.3** 70B Instruct Q4_K_M, a different version from the archived 3.1 models. Ollama 0.40.18 verified manifest `a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa` and reported 70,553,706,560 dense parameters. All calls used a 4,096-token context window, 128-token output limit, temperature 0 and seed 431. The first split uses public relations, psychology, macroeconomics and microeconomics. Confirmation uses management, econometrics, government and politics, and professional accounting. Before any live inference we selected up to 12 GPT/Claude disagreements per subject by sorting SHA-256 of `dense-peer-v1/` plus the HELM question-and-options digest. This yields 45 initial questions and 35 confirmation questions. The local model sees the question and options without grading fields, worker identities or the archived 405B answer. The archived workers used the original HELM few-shot, single-letter prompt. Local calls use a zero-shot JSON response containing a fact and an answer or ranking, so absolute differences also include a prompt-format change.
