@@ -1,0 +1,241 @@
+{
+  "arms": [
+    {
+      "edit": {
+        "edits": [
+          {
+            "first": 159,
+            "last": 164,
+            "replacement": "let exponent = 0;\nif (number >= 1) {\n\texponent = Math.min(Math.floor(options.binary ? log(number) / Math.log(1024) : log10(number) / 3), UNITS.length - 1);\n}\n\nnumber = divide(number, (options.binary ? 1024 : 1000) ** exponent);\n\n// Round to appropriate precision before checking overflow\nif (!localeOptions) {\n\tconst minPrecision = Math.max(3, Math.floor(number).toString().length);\n\tnumber = Number(number.toPrecision(minPrecision));\n}\n\n// Check if rounding caused overflow to next unit\nconst roundedValue = parseFloat(number.toFixed(15));\nconst base = options.binary ? 1024 : 1000;\nif (roundedValue >= base && exponent < UNITS.length - 1) {\n\texponent++;\n\tnumber = divide(number, base);\n\tconst newLocaleOptions = buildLocaleOptions(options);\n\tconst newNumberString = toLocaleString(number, options.locale, newLocaleOptions);\n\tconst result = prefix + newNumberString + separator + UNITS[exponent];\n\treturn applyFixedWidth(result, options.fixedWidth);\n}\n\n// If no overflow, format the current value\nconst numberString = toLocaleString(number, options.locale, localeOptions);"
+          },
+          {
+            "first": 165,
+            "last": 171,
+            "replacement": ""
+          },
+          {
+            "first": 172,
+            "last": 183,
+            "replacement": ""
+          },
+          {
+            "first": 184,
+            "last": 186,
+            "replacement": "const result = prefix + numberString + separator + UNITS[exponent];\nreturn applyFixedWidth(result, options.fixedWidth);"
+          }
+        ]
+      },
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 453,
+      "prompt_tokens": 2169,
+      "raw": {
+        "hidden": {
+          "executable": true,
+          "passed": 47,
+          "total": 47
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 96,
+          "total": 96
+        },
+        "upstream": {
+          "complete": true,
+          "failed_cases": [],
+          "passed": 19,
+          "total": 19
+        }
+      },
+      "request": "3c0986920bfc1315b4c11e659be97965f72114b5745d7c5f4f20b5f6473495fa",
+      "stop": "stop",
+      "treatment": "counts_only"
+    },
+    {
+      "edit": {
+        "edits": [
+          {
+            "first": 159,
+            "last": 186,
+            "replacement": "let exponent = 0;\n\tif (number >= 1) {\n\t\texponent = Math.min(Math.floor(options.binary ? log(number) / Math.log(1024) : log10(number) / 3), UNITS.length - 1);\n\t}\n\n\tnumber = divide(number, (options.binary ? 1024 : 1000) ** exponent);\n\n\tif (!localeOptions) {\n\t\tconst minPrecision = Math.max(3, Math.floor(number).toString().length);\n\t\tnumber = Number(number.toPrecision(minPrecision));\n\t}\n\n\tconst numberString = toLocaleString(number, options.locale, localeOptions);\n\n\t// Check if rounding caused overflow to next unit\n\tconst roundedValue = parseFloat(numberString);\n\tconst base = options.binary ? 1024 : 1000;\n\tif (roundedValue >= base && exponent < UNITS.length - 1) {\n\t\texponent++;\n\t\tnumber = divide(number, base);\n\t\tconst newLocaleOptions = buildLocaleOptions(options);\n\t\tconst newNumberString = toLocaleString(number, options.locale, newLocaleOptions);\n\t\tconst result = prefix + newNumberString + separator + UNITS[exponent];\n\t\treturn applyFixedWidth(result, options.fixedWidth);\n\t}\n\n\t// Re-check after rounding: if the rounded value is >= base, we must increment exponent again\n\t// This handles cases like 999500 -> 999.5 -> 1000 -> 1.000 (but should become 1 MB)\n\tconst reRoundedValue = parseFloat(numberString);\n\tif (reRoundedValue >= base && exponent < UNITS.length - 1) {\n\t\texponent++;\n\t\tnumber = divide(number, base);\n\t\tconst newLocaleOptions = buildLocaleOptions(options);\n\t\tconst newNumberString = toLocaleString(number, options.locale, newLocaleOptions);\n\t\tconst result = prefix + newNumberString + separator + UNITS[exponent];\n\t\treturn applyFixedWidth(result, options.fixedWidth);\n\t}\n\n\tconst result = prefix + numberString + separator + UNITS[exponent];\n\treturn applyFixedWidth(result, options.fixedWidth);"
+          }
+        ]
+      },
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 558,
+      "prompt_tokens": 2205,
+      "raw": {
+        "hidden": {
+          "executable": true,
+          "passed": 47,
+          "total": 47
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 80,
+          "total": 96
+        },
+        "upstream": {
+          "complete": true,
+          "failed_cases": [
+            "rounding carries with presentation options"
+          ],
+          "passed": 18,
+          "total": 19
+        }
+      },
+      "request": "9b18f33d7fc36729afd3e7cddf3d05ae22bac5bff622f6911b861a0b9954c8b3",
+      "stop": "stop",
+      "treatment": "counterexample"
+    },
+    {
+      "edit": {
+        "edits": [
+          {
+            "first": 160,
+            "last": 162,
+            "replacement": "exponent = Math.min(Math.floor(options.binary ? log(number) / Math.log(1024) : log10(number) / 3), UNITS.length - 1);"
+          },
+          {
+            "first": 174,
+            "last": 183,
+            "replacement": "const roundedValue = parseFloat(numberString);\nconst base = options.binary ? 1024 : 1000;\nif (roundedValue >= base && exponent < UNITS.length - 1) {\n  exponent++;\n  number = divide(number, base);\n  const newLocaleOptions = buildLocaleOptions(options);\n  const newNumberString = toLocaleString(number, options.locale, newLocaleOptions);\n  const result = prefix + newNumberString + separator + UNITS[exponent];\n  return applyFixedWidth(result, options.fixedWidth);\n}"
+          },
+          {
+            "first": 185,
+            "last": 186,
+            "replacement": "const result = prefix + numberString + separator + UNITS[exponent];"
+          }
+        ]
+      },
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 252,
+      "prompt_tokens": 1884,
+      "raw": {
+        "hidden": {
+          "executable": true,
+          "passed": 19,
+          "total": 47
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 16,
+          "total": 96
+        },
+        "upstream": {
+          "complete": true,
+          "failed_cases": [
+            "throws on invalid input",
+            "converts bytes to human readable strings",
+            "rounding carries across every decimal unit boundary",
+            "rounding carries across every binary unit boundary",
+            "rounding carries BigInt values across unit boundaries",
+            "rounding carries with presentation options",
+            "fractional digit options do not carry across unit boundaries",
+            "rounding does not carry beyond the largest unit",
+            "supports negative number",
+            "locale option",
+            "signed option",
+            "bits option",
+            "binary option",
+            "bits and binary option",
+            "fractional digits options",
+            "space option",
+            "nonBreakingSpace option",
+            "fixedWidth option"
+          ],
+          "passed": 1,
+          "total": 19
+        }
+      },
+      "request": "7738c202557f108743d532c6cc6e9a9477d1318ca3eb71ccc32afac3d1aa8d0c",
+      "stop": "stop",
+      "treatment": "counts_only"
+    },
+    {
+      "edit": {
+        "edits": [
+          {
+            "first": 174,
+            "last": 183,
+            "replacement": "const roundedValue = parseFloat(numberString);\nconst base = options.binary ? 1024 : 1000;\nif (roundedValue >= base && exponent < UNITS.length - 1) {\n  exponent++;\n  number = divide(number, base);\n  const newLocaleOptions = buildLocaleOptions(options);\n  const newNumberString = toLocaleString(number, options.locale, newLocaleOptions);\n  return applyFixedWidth(prefix + newNumberString + separator + UNITS[exponent], options.fixedWidth);\n}"
+          }
+        ]
+      },
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 144,
+      "prompt_tokens": 1914,
+      "raw": {
+        "hidden": {
+          "executable": true,
+          "passed": 47,
+          "total": 47
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 80,
+          "total": 96
+        },
+        "upstream": {
+          "complete": true,
+          "failed_cases": [
+            "rounding carries with presentation options"
+          ],
+          "passed": 18,
+          "total": 19
+        }
+      },
+      "request": "757196b4818e3b6a7789b32874a50d735a1c9bc3d0acdf8ed5431f04531ea901",
+      "stop": "stop",
+      "treatment": "counterexample"
+    }
+  ],
+  "baseline": {
+    "hidden": {
+      "executable": true,
+      "passed": 47,
+      "total": 47
+    },
+    "public": {
+      "executable": true,
+      "passed": 3,
+      "total": 3
+    },
+    "transfer": {
+      "executable": true,
+      "passed": 80,
+      "total": 96
+    },
+    "upstream": {
+      "complete": true,
+      "failed_cases": [
+        "rounding carries with presentation options"
+      ],
+      "passed": 18,
+      "total": 19
+    }
+  },
+  "initial_edit": "6fbbc260ef83e9410174c70e6ae0b5d75f8fbbe38fb794db739b4f494c87f4d7",
+  "journal_sha256": "ca92e30144f139aa178c63a21eb2ea6329e7c49aa2ff255ad065b37d1f461d64",
+  "new_native_calls": 4,
+  "new_paid_cost_usd": 0
+}
