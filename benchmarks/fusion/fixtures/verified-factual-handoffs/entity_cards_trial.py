@@ -110,6 +110,19 @@ def evaluate(data, journal):
         "escalations": len(escalation),
         "metrics": metrics,
         "by_escalation": conditional,
+        "name_delta_counts": {
+            base: dict(
+                Counter(
+                    score - groups[arm][name]
+                    for name, score in groups["cross_ranked"].items()
+                )
+            )
+            for base, arm in (
+                ("lead", "lead"),
+                ("same", "same_ranked"),
+                ("archive", "archive"),
+            )
+        },
         "paired": contrasts,
         "acquisition": cost(list(journal.done.values())),
     }
