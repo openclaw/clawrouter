@@ -1,5 +1,7 @@
 # Changelog
 
+- Combine numeric chart estimates from three vision readers, skipping the third request when the first two agree.
+
 - Calibrate chart readers on fractional benchmark scores with the optional `allowPartialCredit` setting.
 
 - Choose a chart reader from a caller-supplied field and per-model calibration examples, using one answer call for a direct read.

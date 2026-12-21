@@ -23,8 +23,8 @@ TASKS = {
 }
 
 
-def chart_tasks(cache, model, fetch=False):
-    name, size, digest = FILES[model]
+def chart_tasks(cache, model, fetch=False, *, files=FILES):
+    name, size, digest = files[model]
     path = cache / name / "data_with_scores_core.json"
     missing = not path.exists()
     if missing and fetch:

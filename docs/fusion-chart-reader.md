@@ -67,3 +67,20 @@ Choose the fallback reader first in `modelIds`. Ties follow the given model orde
 In an archived comparison on published chart questions, calibration on other papers gained 75 correct descriptive answers at one call per question. Applying the same role assignments to an older model pool lost 199 versus its strongest reader. [Benchmark, call counts and transfer controls](../benchmarks/fusion/fixtures/charxiv-frontier-consensus/field-routing.md)
 
 For graders that award partial credit, pass `{ allowPartialCredit: true }` as the third argument to `fitChartFieldProfile`. Give each model its native score between zero and one on every calibration question. This selects the reader with the highest total credit for each field. On MEGA-Bench's held-out chart questions, keeping fractional scores earned 74.72%, compared with 70.13% for fitting on perfect answers alone. The strongest fixed reader earned 74.91%. [Independent transfer benchmark](../benchmarks/fusion/fixtures/mega-chart-transfer/README.md)
+
+## Combine three numeric estimates
+
+Use this opt-in helper for a question asking for a single number in specified units. Supply the model IDs in call order. The first two readers see the same chart in parallel. A disagreement or missing number triggers the third. Read `value` for the median estimate and `observations` for each completed call, parsed value and original response (including usage).
+
+```js
+import { readNumericChart } from './scripts/fusion-numeric-chart.mjs';
+
+const { value, observations } = await readNumericChart({
+  models: [firstModel, secondModel, thirdModel],
+  imageUrl,
+  question: 'Estimate average relative humidity as a fraction between zero and one.',
+  complete,
+});
+```
+
+A refusal, truncated turn, or malformed number abstains. An all-abstaining panel returns `value: null`. Transport errors reject the operation. Record provider usage in your transport if you need accounting on failures. The conditional median gained about two points over the strongest fixed reader on two archived model pools and lost on both reserved slices. [Benchmark and call costs](../benchmarks/fusion/fixtures/mega-chart-transfer/numeric.md)
