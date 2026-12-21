@@ -301,14 +301,35 @@ def regrade(cache, study):
     return metrics
 
 
+def supplemental(cache, study):
+    from shifted_inputs import scored, supplemental_check
+
+    ctxs = run.qualify(cache)
+    out = {}
+    for item in json.loads((HERE / "sources.json").read_bytes()):
+        task = item["id"]
+        ctx = ctxs[task]
+        check = supplemental_check(cache, item, ctx)
+        out[task] = {}
+        for arm, row in study["cases"][task].items():
+            code = materialize(ctx["parent"], row["delta"])
+            if row["source_sha256"] != (
+                run.sha(code.encode()) if code is not None else None
+            ):
+                raise ValueError("source hash differs")
+            out[task][arm] = scored(task, code, check)
+    return out
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["acquire", "replay", "verify"])
+    p.add_argument("mode", choices=["acquire", "replay", "verify", "supplemental"])
     p.add_argument("cache", type=Path)
     args = p.parse_args()
-    result = (
-        regrade(args.cache, json.loads((HERE / "whole-file-results.json").read_bytes()))
-        if args.mode == "verify"
-        else generate(args.cache, args.mode)
-    )
+    if args.mode in ("verify", "supplemental"):
+        study = json.loads((HERE / "whole-file-results.json").read_bytes())
+        evaluate = regrade if args.mode == "verify" else supplemental
+        result = evaluate(args.cache, study)
+    else:
+        result = generate(args.cache, args.mode)
     print(json.dumps(result, sort_keys=True, indent=2))
