@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import random
 import re
 from collections import Counter
 from pathlib import Path
@@ -136,6 +137,26 @@ def score(values, aliases):
     }
 
 
+def paired_interval(packets, route, baseline):
+    # Resample whole requests: slots from the same packet share documents and model calls.
+    rng = random.Random(701)
+    pairs = [
+        (
+            len(p["scores"][route]),
+            p["scores"][route].count("A") - p["scores"][baseline].count("A"),
+        )
+        for p in packets
+    ]
+    if not pairs:
+        raise ValueError("empty packet sample")
+    samples = []
+    for _ in range(5000):
+        draw = rng.choices(pairs, k=len(pairs))
+        samples.append(100 * sum(g for _, g in draw) / sum(n for n, _ in draw))
+    samples.sort()
+    return [round(samples[124], 3), round(samples[4874], 3)]
+
+
 def study(packets, journal):
     from synthesize import JUDGE as QWEN
     from synthesize import WRITER as LLAMA
@@ -159,6 +180,7 @@ def study(packets, journal):
                 seen.add(key(req))
                 retries[sid, m] = (parsed(entry["answer"], docs), entry)
     stats = {}
+    packet_scores = []
     counts = Counter()
     position = 0
     for sid, q, docs, aliases in packets:
@@ -220,9 +242,13 @@ def study(packets, journal):
                 "reread_llama_gaps",
             )
         }
+        per_packet = {}
         for name, (values, calls) in plans.items():
             metric = stats.setdefault(name, Counter())
             outcomes = score(values, aliases)
+            per_packet[name] = "".join(
+                "A" if outcomes[s] else "B" if values[s] else "C" for s in docs
+            )
             metric["correct"] += sum(outcomes.values())
             metric["missing"] += sum(v is None for v in values.values())
             metric["incorrect_grounded"] += sum(
@@ -240,6 +266,7 @@ def study(packets, journal):
                 metric["losses_vs_" + target] += sum(
                     not v and other[s] for s, v in outcomes.items()
                 )
+        packet_scores.append({"id": sid, "scores": per_packet})
     for metric in stats.values():
         metric["correct_minus_wrong"] = metric["correct"] - metric["incorrect_grounded"]
     if seen != set(journal.done):
@@ -249,6 +276,13 @@ def study(packets, journal):
         "slots": sum(len(d) for _, _, d, _ in packets),
         "conflicts": counts,
         "routes": stats,
+        "paired_slot_accuracy_interval_pp": {
+            name: {
+                m: paired_interval(packet_scores, name, m) for m in ("qwen", "llama")
+            }
+            for name in ("fill_qwen", "fill_llama", "adjudicated")
+        },
+        "per_packet": packet_scores,
         "unique_acquired_calls": len(seen),
         "unique_acquired_tokens": sum(
             r["prompt_tokens"] + r["output_tokens"] for r in journal.done.values()
