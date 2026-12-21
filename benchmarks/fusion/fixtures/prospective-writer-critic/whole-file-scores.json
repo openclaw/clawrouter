@@ -1,0 +1,530 @@
+{
+  "indent-string": {
+    "direct-llama": {
+      "changed": true,
+      "input_tokens": 408,
+      "output_tokens": 341,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 13,
+          "total": 15
+        }
+      },
+      "serial_request_ns": 79837153042,
+      "solved": false
+    },
+    "direct-qwen": {
+      "changed": true,
+      "input_tokens": 406,
+      "output_tokens": 317,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 14,
+          "total": 15
+        }
+      },
+      "serial_request_ns": 5367466584,
+      "solved": false
+    },
+    "llama-to-llama": {
+      "changed": true,
+      "input_tokens": 833,
+      "output_tokens": 543,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 26,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 26,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 6,
+          "total": 15
+        }
+      },
+      "serial_request_ns": 109232779333,
+      "solved": false
+    },
+    "llama-to-qwen": {
+      "changed": true,
+      "input_tokens": 831,
+      "output_tokens": 559,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 14,
+          "total": 15
+        }
+      },
+      "serial_request_ns": 61597642875,
+      "solved": false
+    },
+    "qwen-to-llama": {
+      "changed": true,
+      "input_tokens": 831,
+      "output_tokens": 543,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 26,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 26,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 6,
+          "total": 15
+        }
+      },
+      "serial_request_ns": 73642788042,
+      "solved": false
+    },
+    "qwen-to-qwen": {
+      "changed": true,
+      "input_tokens": 829,
+      "output_tokens": 559,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 14,
+          "total": 15
+        }
+      },
+      "serial_request_ns": 26007651584,
+      "solved": false
+    }
+  },
+  "parse-ms": {
+    "direct-llama": {
+      "changed": true,
+      "input_tokens": 713,
+      "output_tokens": 616,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 48,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 48,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 5,
+          "total": 5
+        }
+      },
+      "serial_request_ns": 135045248625,
+      "solved": true
+    },
+    "direct-qwen": {
+      "changed": true,
+      "input_tokens": 777,
+      "output_tokens": 683,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 12,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 1,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 8,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 2,
+          "total": 5
+        }
+      },
+      "serial_request_ns": 11308677084,
+      "solved": false
+    },
+    "llama-to-llama": {
+      "changed": true,
+      "input_tokens": 1443,
+      "output_tokens": 872,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 48,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 48,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 5,
+          "total": 5
+        }
+      },
+      "serial_request_ns": 202729317125,
+      "solved": true
+    },
+    "llama-to-qwen": {
+      "changed": true,
+      "input_tokens": 1507,
+      "output_tokens": 1024,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 12,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 1,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 8,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 2,
+          "total": 5
+        }
+      },
+      "serial_request_ns": 86231931500,
+      "solved": false
+    },
+    "qwen-to-llama": {
+      "changed": true,
+      "input_tokens": 1507,
+      "output_tokens": 872,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 48,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 48,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 5,
+          "total": 5
+        }
+      },
+      "serial_request_ns": 149363348666,
+      "solved": true
+    },
+    "qwen-to-qwen": {
+      "changed": true,
+      "input_tokens": 1571,
+      "output_tokens": 1024,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 12,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 1,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 8,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 2,
+          "total": 5
+        }
+      },
+      "serial_request_ns": 32865963041,
+      "solved": false
+    }
+  },
+  "round-to": {
+    "direct-llama": {
+      "changed": false,
+      "input_tokens": null,
+      "output_tokens": null,
+      "score": {
+        "feedback": {
+          "executable": false,
+          "passed": 0,
+          "total": 78
+        },
+        "public": {
+          "executable": false,
+          "passed": 0,
+          "total": 3
+        },
+        "transfer": {
+          "executable": false,
+          "passed": 0,
+          "total": 78
+        },
+        "upstream": {
+          "complete": false,
+          "passed": 0,
+          "total": 16
+        }
+      },
+      "serial_request_ns": null,
+      "solved": false
+    },
+    "direct-qwen": {
+      "changed": false,
+      "input_tokens": 1043,
+      "output_tokens": 2048,
+      "score": {
+        "feedback": {
+          "executable": false,
+          "passed": 0,
+          "total": 78
+        },
+        "public": {
+          "executable": false,
+          "passed": 0,
+          "total": 3
+        },
+        "transfer": {
+          "executable": false,
+          "passed": 0,
+          "total": 78
+        },
+        "upstream": {
+          "complete": false,
+          "passed": 0,
+          "total": 16
+        }
+      },
+      "serial_request_ns": 34237989541,
+      "solved": false
+    },
+    "llama-to-llama": {
+      "changed": true,
+      "input_tokens": 2081,
+      "output_tokens": 1189,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 72,
+          "total": 78
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 66,
+          "total": 78
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 13,
+          "total": 16
+        }
+      },
+      "serial_request_ns": 233032706959,
+      "solved": false
+    },
+    "llama-to-qwen": {
+      "changed": true,
+      "input_tokens": 2092,
+      "output_tokens": 1869,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 72,
+          "total": 78
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 66,
+          "total": 78
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 13,
+          "total": 16
+        }
+      },
+      "serial_request_ns": 83213547209,
+      "solved": false
+    },
+    "qwen-to-llama": {
+      "changed": true,
+      "input_tokens": 2092,
+      "output_tokens": 1189,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 72,
+          "total": 78
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 66,
+          "total": 78
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 13,
+          "total": 16
+        }
+      },
+      "serial_request_ns": 184419109625,
+      "solved": false
+    },
+    "qwen-to-qwen": {
+      "changed": true,
+      "input_tokens": 2103,
+      "output_tokens": 1869,
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 72,
+          "total": 78
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 66,
+          "total": 78
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 13,
+          "total": 16
+        }
+      },
+      "serial_request_ns": 34599949875,
+      "solved": false
+    }
+  }
+}

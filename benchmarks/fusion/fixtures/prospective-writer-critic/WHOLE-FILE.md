@@ -17,3 +17,25 @@ After inspecting available direct-draft grades, add a secondary preservation che
 All six planners reached 256 output tokens and none produced an end-of-turn response. The registered policy discarded each and used the missing-plan marker. Identical prompts consequently collapse each editor's two planned arms into a single actual request per task. Those arms measure the missing-plan fallback. They cannot compare real advice from the two families.
 
 Before inspecting planned-editor scores, register a separate six-request correction. Keep Qwen as the editor on all three repositories, using each already-recorded planner's nonempty assistant content verbatim with a fixed note that generation ended at the limit. No planner redraw. All other request fields and the complete-module scoring rule stay the same. Compare the two live-advice arms to one another, the recorded missing-plan Qwen edit, and direct Qwen and Llama. Qwen is a single fixed editor with no complete direct wins on this panel; this secondary comparison cannot identify the effect for Llama as editor. Count a mixed-policy signal only when it solves at least two tasks beyond same-family advice with no lost solve. Record any smaller result. Final modules that reach their cap still fail. No extra model or resource.
+## Results
+
+| Planner → editor | Complete / 3 | Executed / 3 | Public / 9 | Feedback / 174 | Transfer / 174 | Upstream / 36 | Input tokens | Output tokens | Serial request seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct llama | 1 | 2 | 5 | 84 | 84 | 18 | unknown | unknown | unknown |
+| Direct qwen | 0 | 2 | 3 | 48 | 44 | 16 | 2,226 | 3,048 | 50.9 |
+| llama → llama | 1 | 3 | 7 | 146 | 140 | 24 | 4,357 | 2,604 | 545.0 |
+| llama → qwen | 0 | 3 | 5 | 120 | 110 | 29 | 4,430 | 3,452 | 231.0 |
+| qwen → llama | 1 | 3 | 7 | 146 | 140 | 24 | 4,430 | 2,604 | 407.4 |
+| qwen → qwen | 0 | 3 | 5 | 120 | 110 | 29 | 4,503 | 3,452 | 93.5 |
+
+| Task | Complete policies | Highest upstream score |
+| --- | --- | ---: |
+| indent-string | None | 14 / 15 |
+| parse-ms | direct-llama, llama-to-llama, qwen-to-llama | 5 / 5 |
+| round-to | None | 13 / 16 |
+
+18 distinct requests were attempted. 6 planners returned no complete advice. 1 module response ended at the output cap. One direct request timed out before returning usage.
+
+All six planners reached the cap. On each task both planner families give a particular editor byte-identical missing-plan requests. Those rows therefore contain identical edits, while their logical token and timing totals differ because the planner calls differ. The 24 scheduled logical draws (six plans, six independent drafts, twelve planned edits) required eighteen distinct attempts after deduplication. Seventeen returned native usage. Serial request seconds sum individual local runtimes, including model loading, for each policy across all three repairs.
+
+Direct Llama solved parse-ms, passing all five upstream cases and the 24 supplemental BigInt probes. It is the same task solved by both Llama missing-plan arms. Direct Qwen solved zero. The edit-format/cap change produced a valid candidate on a panel where the earlier 24 patch submissions contained none. The earlier and later trials change representation, output allowance and prompt together. The single-model repair does not establish an advantage from model fusion.
