@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion advisers review a supplied draft against the original conversation before the final model revises it.
+
 - Let Fusion callers score disagreements using only the reader calls already needed for agreement.
 
 - Let Fusion callers use an evidence score to break a three-reader disagreement while preserving the original selected response.

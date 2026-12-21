@@ -168,7 +168,7 @@ function evidenceLayout(messages: ChatMessage[], config: FusionConfig, provider?
   return { index, role: needsUserRole ? "user" : "system" };
 }
 
-export function buildAdviserBody(original: Record<string, unknown>, model: string, config: FusionConfig, index: number): Record<string, unknown> {
+export function buildAdviserBody(original: Record<string, unknown>, model: string, config: FusionConfig, index: number, reviewDraft = false): Record<string, unknown> {
   const messages = buildLocalMessages(fusionMessagesValid(original.messages) ? original.messages : [], config.maxInputChars);
   return {
     model,
@@ -177,7 +177,7 @@ export function buildAdviserBody(original: Record<string, unknown>, model: strin
     messages: [
       {
         role: "system",
-        content: adviserPrompt(index),
+        content: adviserPrompt(index, reviewDraft),
       },
       ...messages,
     ],
@@ -220,7 +220,7 @@ export function prepareAdviserBody(body: Record<string, unknown>, model: Compile
 }
 
 export async function collectFusionProposals(config: FusionConfig, original: Record<string, unknown>, invoke: InvokeModel,
-  retain?: (work: Promise<unknown>) => void): Promise<FusionRunResult> {
+  retain?: (work: Promise<unknown>) => void, reviewDraft = false): Promise<FusionRunResult> {
   const startedAt = Date.now();
   const outcomes = await Promise.allSettled(fusionAdviserModels(config).map(async (model, index) => {
     const controller = new AbortController();
@@ -228,7 +228,7 @@ export async function collectFusionProposals(config: FusionConfig, original: Rec
     const timeout = setTimeout(() => controller.abort(new InternalHttpAbort("deadline", "fusion adviser deadline exceeded")), config.adviserTimeoutMs);
     let bodyComplete = false;
     try {
-      const invocation = invoke(model, buildAdviserBody(original, model, config, index), config.adviserTimeoutMs, index, controller.signal).then(response => {
+      const invocation = invoke(model, buildAdviserBody(original, model, config, index, reviewDraft), config.adviserTimeoutMs, index, controller.signal).then(response => {
         // Discarded responses still own upstream resources and delivery-based accounting.
         if (controller.signal.aborted || !response.ok) {
           const cleanup = response.body?.cancel(controller.signal.reason ?? new InternalHttpAbort("upstream", "fusion adviser rejected")).catch(() => undefined);
@@ -342,7 +342,10 @@ function admitLocalMessages(messages: ChatMessage[]): void {
   }), "archive");
 }
 
-function adviserPrompt(index: number): string {
+function adviserPrompt(index: number, reviewDraft: boolean): string {
+  if (reviewDraft) {
+    return "Review the last assistant draft against the original request, supplied evidence, and final revision request. Identify material errors or omissions, cite the relevant requirement or fact, and suggest a concrete correction. If no correction is supported, say so. Give review notes to the writer. Do not call tools or write the final answer.";
+  }
   const roles = [
     "Produce a strong independent solution. Check facts, constraints, and edge cases.",
     "Act as a skeptical reviewer. Find hidden assumptions and propose a more reliable answer.",

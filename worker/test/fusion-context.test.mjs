@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { boundedAdviserHistory, boundedFusionText, hasFusionText } from "../../shared/fusion-context.ts";
+import { boundedAdviserHistory, boundedFusionText, draftReviewHistory, hasFusionText } from "../../shared/fusion-context.ts";
 
 test("adviser context needs nonblank text rather than media or tools alone", () => {
   for (const messages of [[], [{ content: null }], [{ content: " \n\t" }], [{ content: [null, 1,
@@ -316,5 +316,21 @@ test("a suffix-only Unicode fallback cannot spend omitted-marker space on a subj
     assert.equal(projected.length, names.length + 1);
     assert.ok(projected.reduce((sum, m) => sum + m.content.length, 0) <= budget);
     assert.ok(projected.every(m => m.content.isWellFormed()));
+  }
+});
+
+test("draft reviewers receive the whole text including space for single-system joins", () => {
+  const history = [
+    { role: "system", content: "one" }, { role: "developer", content: "two" },
+    { role: "user", content: "task" }, { role: "assistant", content: "draft" }, { role: "user", content: "revise" },
+  ];
+  const budget = history.reduce((n, m) => n + m.content.length, 4);
+  assert.deepEqual(draftReviewHistory(history, budget), { messages: history });
+  assert.deepEqual(draftReviewHistory(history, budget - 1), { skip: "input_limit" });
+  for (const invalid of [history.slice(-2), history.slice(0, -1),
+    [...history.slice(0, -1), { role: "user", content: " " }],
+    [{ role: "user", content: [{ type: "text", text: "task" }] }, ...history.slice(-2)],
+    [...history.slice(0, -2), { ...history.at(-2), tool_calls: [] }, history.at(-1)]]) {
+    assert.ok(draftReviewHistory(invalid, 0).error);
   }
 });

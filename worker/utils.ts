@@ -10,7 +10,7 @@ const corsHeaders = {
     "authorization", "content-type", "idempotency-key", "cancel-after", "x-api-key", "anthropic-beta", "anthropic-version", "anthropic-user-profile-id", "anthropic-workspace-id", "openai-organization", "openai-project", "x-client-request-id",
     "x-request-id", "traceparent", "session-id", "thread-id", "session_id", "x-clawrouter-session-id",
     "x-clawrouter-agent-id", "x-clawrouter-parent-agent-id", "x-clawrouter-project-id",
-    "x-clawrouter-fusion-examples", "x-clawrouter-client", "x-claude-code-session-id", "x-claude-code-agent-id",
+    "x-clawrouter-fusion-examples", "x-clawrouter-fusion-review", "x-clawrouter-client", "x-claude-code-session-id", "x-claude-code-agent-id",
     "x-claude-code-parent-agent-id", "anthropic-dangerous-direct-browser-access",
     "x-stainless-retry-count", "x-stainless-timeout", "x-stainless-lang",
     "x-stainless-package-version", "x-stainless-os", "x-stainless-arch",
@@ -19,7 +19,7 @@ const corsHeaders = {
   ].join(","),
   "access-control-expose-headers": [
     "retry-after", "server-timing", "request-id", "x-request-id", "x-clawrouter-request-id", "x-clawrouter-error-code", "x-clawrouter-content-retention", "x-clawrouter-upstream-provider", "x-clawrouter-fusion",
-    "x-clawrouter-fusion-strategy", "x-clawrouter-fusion-aggregator", "x-clawrouter-fusion-adviser-count", "x-clawrouter-fusion-failed-count",
+    "x-clawrouter-fusion-strategy", "x-clawrouter-fusion-review", "x-clawrouter-fusion-aggregator", "x-clawrouter-fusion-adviser-count", "x-clawrouter-fusion-failed-count",
     "x-clawrouter-fusion-latency-ms", "x-clawrouter-fusion-advisers", "x-clawrouter-background-recovery",
   ].join(","),
   "access-control-max-age": "600",

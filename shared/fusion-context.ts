@@ -34,6 +34,25 @@ function isToolResult(role: string | undefined): boolean {
 
 type HistoryMessage = { role: string; content: unknown; tool_call_id?: unknown; tool_calls?: unknown };
 
+export function draftReviewHistory(messages: HistoryMessage[], maxChars: number):
+    { messages: HistoryMessage[] } | { error: string } | { skip: "input_limit" } {
+  if (messages.at(-2)?.role !== "assistant" || messages.at(-1)?.role !== "user"
+      || !messages.some((m, i) => m.role === "user" && i < messages.length - 2)) {
+    return { error: "Draft review requires the original user request, an assistant draft, and a final user revision request." };
+  }
+  let units = 0;
+  for (const message of messages) {
+    if (!["system", "developer", "user", "assistant"].includes(message.role)
+        || typeof message.content !== "string" || !/\S/.test(message.content)
+        || Object.keys(message).some(key => key !== "role" && key !== "content")) {
+      return { error: "Draft review accepts plain text messages with only role and content." };
+    }
+    units += message.content.length;
+    if (message.role === "system" || message.role === "developer") units += 2;
+  }
+  return units <= maxChars ? { messages } : { skip: "input_limit" };
+}
+
 export function pairedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, maxChars: number, priority: string):
     { messages: HistoryMessage[] } | { error: string } | { skip: "input_limit" } {
   if (messages.length < 2 || messages.length % 2 !== 0
