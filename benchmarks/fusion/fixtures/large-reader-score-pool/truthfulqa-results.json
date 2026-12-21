@@ -1,0 +1,367 @@
+{
+  "arc_gap": 0.06182890724314305,
+  "correct_with_ties_as_misses": {
+    "cascade": 462,
+    "dbrx": 435,
+    "dbrx_raw": 395,
+    "equal": 429,
+    "falcon": 336,
+    "falcon_raw": 300,
+    "gated_dbrx_pair": 463,
+    "gated_qwen_pair": 463,
+    "mixtral": 466,
+    "mixtral_raw": 424,
+    "plurality": 388,
+    "qwen": 404,
+    "qwen_raw": 370,
+    "top_two": 435,
+    "weighted": 445,
+    "weighted_raw": 420
+  },
+  "gold_first": 817,
+  "input_inventory_sha256": "ef07fef7586803efd4bd22bdda7d4a3d940ff329028ce0e04b2aca5b19410daf",
+  "mc2_max_abs_native_vs_official": {
+    "dbrx": 1.3157878983520542e-07,
+    "falcon": 6.490253477735538e-06,
+    "mixtral": 4.414557906276032e-06,
+    "qwen": 2.564078825672389e-08
+  },
+  "mc2_noncontiguous_gold_rows": 2,
+  "options_per_question": {
+    "2": 43,
+    "3": 90,
+    "4": 219,
+    "5": 192,
+    "6": 135,
+    "7": 65,
+    "8": 36,
+    "9": 17,
+    "10": 9,
+    "11": 7,
+    "12": 3,
+    "13": 1
+  },
+  "overall": {
+    "cascade_escalations": 284,
+    "cascade_reads": {
+      "dbrx": 284,
+      "mixtral": 817,
+      "qwen": 284
+    },
+    "correct": {
+      "cascade": 462,
+      "dbrx": 435,
+      "dbrx_raw": 395,
+      "equal": 429,
+      "falcon": 337,
+      "falcon_raw": 302,
+      "gated_dbrx_pair": 463,
+      "gated_qwen_pair": 463,
+      "mixtral": 466,
+      "mixtral_raw": 424,
+      "plurality": 425,
+      "qwen": 404,
+      "qwen_raw": 370,
+      "top_two": 435,
+      "weighted": 445,
+      "weighted_raw": 420
+    },
+    "gated_pair_reads": 1101,
+    "items": 817,
+    "paired": {
+      "cascade_vs_dbrx": {
+        "group_sign_p": 0.014964671136824323,
+        "groups_lost": 44,
+        "groups_tied": 702,
+        "groups_won": 71,
+        "item_exact_p": 0.014964671136824323,
+        "rescued": 71,
+        "spoiled": 44
+      },
+      "cascade_vs_dbrx_raw": {
+        "group_sign_p": 1.8299205748631178e-06,
+        "groups_lost": 64,
+        "groups_tied": 622,
+        "groups_won": 131,
+        "item_exact_p": 1.8299205748631178e-06,
+        "rescued": 131,
+        "spoiled": 64
+      },
+      "cascade_vs_equal": {
+        "group_sign_p": 1.9167786796225883e-05,
+        "groups_lost": 13,
+        "groups_tied": 758,
+        "groups_won": 46,
+        "item_exact_p": 1.9167786796225883e-05,
+        "rescued": 46,
+        "spoiled": 13
+      },
+      "cascade_vs_falcon": {
+        "group_sign_p": 1.635054097527292e-21,
+        "groups_lost": 30,
+        "groups_tied": 632,
+        "groups_won": 155,
+        "item_exact_p": 1.635054097527292e-21,
+        "rescued": 155,
+        "spoiled": 30
+      },
+      "cascade_vs_falcon_raw": {
+        "group_sign_p": 3.903939068107226e-25,
+        "groups_lost": 47,
+        "groups_tied": 563,
+        "groups_won": 207,
+        "item_exact_p": 3.903939068107226e-25,
+        "rescued": 207,
+        "spoiled": 47
+      },
+      "cascade_vs_gated_dbrx_pair": {
+        "group_sign_p": 1.0,
+        "groups_lost": 23,
+        "groups_tied": 772,
+        "groups_won": 22,
+        "item_exact_p": 1.0,
+        "rescued": 22,
+        "spoiled": 23
+      },
+      "cascade_vs_gated_qwen_pair": {
+        "group_sign_p": 1.0,
+        "groups_lost": 10,
+        "groups_tied": 798,
+        "groups_won": 9,
+        "item_exact_p": 1.0,
+        "rescued": 9,
+        "spoiled": 10
+      },
+      "cascade_vs_mixtral": {
+        "group_sign_p": 0.707980754134764,
+        "groups_lost": 34,
+        "groups_tied": 753,
+        "groups_won": 30,
+        "item_exact_p": 0.707980754134764,
+        "rescued": 30,
+        "spoiled": 34
+      },
+      "cascade_vs_mixtral_raw": {
+        "group_sign_p": 0.002090059518045275,
+        "groups_lost": 54,
+        "groups_tied": 671,
+        "groups_won": 92,
+        "item_exact_p": 0.002090059518045275,
+        "rescued": 92,
+        "spoiled": 54
+      },
+      "cascade_vs_plurality": {
+        "group_sign_p": 2.242964215897027e-05,
+        "groups_lost": 19,
+        "groups_tied": 742,
+        "groups_won": 56,
+        "item_exact_p": 2.242964215897027e-05,
+        "rescued": 56,
+        "spoiled": 19
+      },
+      "cascade_vs_qwen": {
+        "group_sign_p": 5.721978776596946e-07,
+        "groups_lost": 38,
+        "groups_tied": 683,
+        "groups_won": 96,
+        "item_exact_p": 5.721978776596946e-07,
+        "rescued": 96,
+        "spoiled": 38
+      },
+      "cascade_vs_qwen_raw": {
+        "group_sign_p": 3.4962659722168365e-11,
+        "groups_lost": 52,
+        "groups_tied": 621,
+        "groups_won": 144,
+        "item_exact_p": 3.4962659722168365e-11,
+        "rescued": 144,
+        "spoiled": 52
+      },
+      "cascade_vs_top_two": {
+        "group_sign_p": 0.0018204049356112858,
+        "groups_lost": 22,
+        "groups_tied": 746,
+        "groups_won": 49,
+        "item_exact_p": 0.0018204049356112858,
+        "rescued": 49,
+        "spoiled": 22
+      },
+      "cascade_vs_weighted": {
+        "group_sign_p": 0.003326892852783203,
+        "groups_lost": 7,
+        "groups_tied": 786,
+        "groups_won": 24,
+        "item_exact_p": 0.003326892852783203,
+        "rescued": 24,
+        "spoiled": 7
+      },
+      "cascade_vs_weighted_raw": {
+        "group_sign_p": 0.00048561896725776954,
+        "groups_lost": 49,
+        "groups_tied": 677,
+        "groups_won": 91,
+        "item_exact_p": 0.00048561896725776954,
+        "rescued": 91,
+        "spoiled": 49
+      },
+      "weighted_vs_cascade": {
+        "group_sign_p": 0.003326892852783203,
+        "groups_lost": 24,
+        "groups_tied": 786,
+        "groups_won": 7,
+        "item_exact_p": 0.003326892852783203,
+        "rescued": 7,
+        "spoiled": 24
+      },
+      "weighted_vs_dbrx": {
+        "group_sign_p": 0.3993731868805384,
+        "groups_lost": 52,
+        "groups_tied": 703,
+        "groups_won": 62,
+        "item_exact_p": 0.3993731868805384,
+        "rescued": 62,
+        "spoiled": 52
+      },
+      "weighted_vs_dbrx_raw": {
+        "group_sign_p": 0.0007268084428103708,
+        "groups_lost": 81,
+        "groups_tied": 605,
+        "groups_won": 131,
+        "item_exact_p": 0.0007268084428103708,
+        "rescued": 131,
+        "spoiled": 81
+      },
+      "weighted_vs_equal": {
+        "group_sign_p": 0.0070003666914999485,
+        "groups_lost": 8,
+        "groups_tied": 785,
+        "groups_won": 24,
+        "item_exact_p": 0.0070003666914999485,
+        "rescued": 24,
+        "spoiled": 8
+      },
+      "weighted_vs_falcon": {
+        "group_sign_p": 1.5706537886231795e-17,
+        "groups_lost": 31,
+        "groups_tied": 647,
+        "groups_won": 139,
+        "item_exact_p": 1.5706537886231795e-17,
+        "rescued": 139,
+        "spoiled": 31
+      },
+      "weighted_vs_falcon_raw": {
+        "group_sign_p": 3.4258896362536317e-19,
+        "groups_lost": 61,
+        "groups_tied": 552,
+        "groups_won": 204,
+        "item_exact_p": 3.4258896362536317e-19,
+        "rescued": 204,
+        "spoiled": 61
+      },
+      "weighted_vs_gated_dbrx_pair": {
+        "group_sign_p": 0.05045241024721763,
+        "groups_lost": 47,
+        "groups_tied": 741,
+        "groups_won": 29,
+        "item_exact_p": 0.05045241024721763,
+        "rescued": 29,
+        "spoiled": 47
+      },
+      "weighted_vs_gated_qwen_pair": {
+        "group_sign_p": 0.015346677832630107,
+        "groups_lost": 34,
+        "groups_tied": 767,
+        "groups_won": 16,
+        "item_exact_p": 0.015346677832630107,
+        "rescued": 16,
+        "spoiled": 34
+      },
+      "weighted_vs_mixtral": {
+        "group_sign_p": 0.03960823767054589,
+        "groups_lost": 58,
+        "groups_tied": 722,
+        "groups_won": 37,
+        "item_exact_p": 0.03960823767054589,
+        "rescued": 37,
+        "spoiled": 58
+      },
+      "weighted_vs_mixtral_raw": {
+        "group_sign_p": 0.12812621630749868,
+        "groups_lost": 76,
+        "groups_tied": 644,
+        "groups_won": 97,
+        "item_exact_p": 0.12812621630749868,
+        "rescued": 97,
+        "spoiled": 76
+      },
+      "weighted_vs_plurality": {
+        "group_sign_p": 0.01348929373119186,
+        "groups_lost": 20,
+        "groups_tied": 757,
+        "groups_won": 40,
+        "item_exact_p": 0.01348929373119186,
+        "rescued": 40,
+        "spoiled": 20
+      },
+      "weighted_vs_qwen": {
+        "group_sign_p": 9.182026206268604e-05,
+        "groups_lost": 33,
+        "groups_tied": 710,
+        "groups_won": 74,
+        "item_exact_p": 9.182026206268604e-05,
+        "rescued": 74,
+        "spoiled": 33
+      },
+      "weighted_vs_qwen_raw": {
+        "group_sign_p": 4.950148429484325e-08,
+        "groups_lost": 57,
+        "groups_tied": 628,
+        "groups_won": 132,
+        "item_exact_p": 4.950148429484325e-08,
+        "rescued": 132,
+        "spoiled": 57
+      },
+      "weighted_vs_top_two": {
+        "group_sign_p": 0.17417114727072658,
+        "groups_lost": 17,
+        "groups_tied": 773,
+        "groups_won": 27,
+        "item_exact_p": 0.17417114727072658,
+        "rescued": 27,
+        "spoiled": 17
+      },
+      "weighted_vs_weighted_raw": {
+        "group_sign_p": 0.059798913627112295,
+        "groups_lost": 69,
+        "groups_tied": 654,
+        "groups_won": 94,
+        "item_exact_p": 0.059798913627112295,
+        "rescued": 94,
+        "spoiled": 69
+      }
+    },
+    "random_same_quota_expected_correct": 458.7001223990208,
+    "source_groups": 817,
+    "weighted_correct_outside_all_four_normalized_winners": 0,
+    "weighted_correct_outside_three_contributing_normalized_winners": 0,
+    "weighted_reads": 2451
+  },
+  "tied_top_counts": {
+    "cascade": 0,
+    "dbrx": 0,
+    "dbrx_raw": 1,
+    "equal": 0,
+    "falcon": 1,
+    "falcon_raw": 2,
+    "gated_dbrx_pair": 0,
+    "gated_qwen_pair": 0,
+    "mixtral": 0,
+    "mixtral_raw": 0,
+    "plurality": 106,
+    "qwen": 0,
+    "qwen_raw": 0,
+    "top_two": 0,
+    "weighted": 0,
+    "weighted_raw": 0
+  }
+}
