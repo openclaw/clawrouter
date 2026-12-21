@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from collections import Counter, defaultdict
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -118,15 +118,13 @@ def evaluate(data, journal):
         }
     anchors = [rank(c, "semantic_pop")[0][0] for c in cases]
     quality = defaultdict(dict)
+    cheap = [r["qwen"][1] for r in reads]
+    cheap_baseline = baselines["qwen"]["correct"]
     for percent in (25, 50, 75):
         quota = len(cases) * percent // 100
         for arm, score in priorities.items():
             selected = schedule(features, score, quota)
-            cheap_baseline = sum(
-                r["qwen"][0] == c.gold for c, r in zip(cases, reads, strict=True)
-            )
             heavy = [reads[i]["llama"][1] for i in sorted(selected)]
-            cheap = [r["qwen"][1] for r in reads]
             quality[percent][arm] = {
                 "correct": cheap_baseline + sum(gain[i] for i in selected),
                 "heavy": len(selected),
