@@ -176,3 +176,41 @@ test('the first presentation can change without reordering the caller’s candid
     await assert.rejects(reviewPendingChoicesByStrength({ ...base, firstPresentedIndex: invalid, complete: () => assert.fail() }), TypeError);
   }
 });
+
+test('an early peer preserves decisive choices across both initial orders and short-circuits on agreement', async () => {
+  for (const start of [0, 1]) for (const a of ['A', 'B', 'insufficient']) {
+    for (const b of ['A', 'B', 'insufficient']) for (const peer of ['A', 'B', 'insufficient']) {
+      async function run(checkOrder) {
+        const calls = [];
+        const output = await reviewPendingChoices({ ...base, firstPresentedIndex: start, checkOrder, complete(body) {
+          const data = JSON.parse(body.messages[1].content);
+          const reversed = Number(Boolean(data.A.calls)) !== start;
+          calls.push([body.model, reversed]);
+          return response(body.model === 'peer' ? peer : reversed ? b : a);
+        } });
+        return { calls, output };
+      }
+      const standard = await run(true), early = await run('peer-first');
+      assert.equal(early.output.index, standard.output.index);
+      assert.equal(early.output.status, standard.output.status);
+      const agree = a !== 'insufficient' && a === peer;
+      assert.deepEqual(early.calls, agree ? [['primary', false], ['peer', false]] :
+        [['primary', false], ['peer', false], ['primary', true]]);
+      assert.equal(early.output.calls, early.calls.length);
+    }
+  }
+});
+
+test('the early peer can terminate the review before the reversed primary read', async () => {
+  for (const position of [1, 2, 3]) {
+    let calls = 0;
+    const out = await reviewPendingChoices({ ...base, checkOrder: 'peer-first', complete() {
+      if (++calls === position) return { choices: [{ ...answer('filtered'), finish_reason: 'content_filter' }] };
+      return response(calls === 1 ? 'A' : 'B');
+    } });
+    assert.equal(calls, position);
+    assert.equal(out.status, 'unavailable');
+    assert.equal(out.index, null);
+  }
+  await assert.rejects(reviewPendingChoicesByStrength({ ...base, checkOrder: 'peer-first', complete: () => assert.fail() }), TypeError);
+});
