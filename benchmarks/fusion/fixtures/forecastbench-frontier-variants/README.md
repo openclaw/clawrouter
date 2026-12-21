@@ -16,7 +16,7 @@ All nine configurations used the organizer's zero-shot prompts with freeze value
 
 ## Chronological transfer
 
-A second comparison fits the choice of one high-effort reader on the October seven-day outcomes, which were available on November 1. It freezes that choice before forecasting the eligible November 22 questions. The 30-day October outcomes would have been unavailable then and are excluded from training.
+A second comparison fits the choice of one high-effort reader on the October seven-day outcomes, which were available on November 1. It freezes that choice before forecasting the eligible November 22 questions. Every calibration label matches a resolution snapshot published November 17, before the holdout origin. The 30-day October outcomes would have been unavailable then and are excluded from training. The system predictions come from a later immutable archive bearing the original forecast dates. [Pre-holdout resolution snapshot](https://github.com/forecastingresearch/forecastbench-datasets/blob/b5e875dbad31cd81b7ec53ceb70e5eb0a465e558/datasets/resolution_sets/2026-10-25_resolution_set.json)
 
 | Seven-day forecast from November 22 | Items | Fixed GPT high | Fixed Claude high | Fixed Gemini high | Mean of three | Calibrated choice by stratum |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

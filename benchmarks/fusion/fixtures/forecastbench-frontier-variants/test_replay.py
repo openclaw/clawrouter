@@ -1,6 +1,6 @@
 import unittest
 
-from replay import DAY, HIGH, MODELS, aligned, chronological, cohort, estimates, unique_rows
+from replay import DAY, HIGH, MODELS, aligned, as_of_training, chronological, cohort, estimates, unique_rows
 
 
 class ForecastPanelTests(unittest.TestCase):
@@ -44,3 +44,14 @@ class ForecastPanelTests(unittest.TestCase):
         self.assertEqual(report["routedCalls"], {"gpt": 1})
         self.assertEqual(report["groups"]["unseen"]["brier"]["routed"], 1)
         self.assertEqual(report["groups"]["seen"]["cases"], 0)
+
+    def test_training_verifies_every_label_in_a_snapshot_published_before_the_holdout(self):
+        key = ("retail-price", "2026-11-01")
+        case = (key, "retail", 1, {})
+        entry = dict(id=key[0], source="serpapi", resolution_date=key[1], direction=None,
+                     resolved=True, resolved_to=1)
+        release = {"forecast_due_date": DAY, "resolutions": [entry]}
+        self.assertEqual(as_of_training([case, (("later", "2026-11-24"), "retail", 1, {})], release), [case])
+        entry["resolved_to"] = 0
+        with self.assertRaisesRegex(ValueError, "revised"):
+            as_of_training([case], release)

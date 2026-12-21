@@ -18,6 +18,9 @@ REV = "60083a99368ec6ef2217904a40fce58eed38c081"
 GEN = "1797757108486374"
 BASE = f"https://raw.githubusercontent.com/forecastingresearch/forecastbench-datasets/{REV}"
 ARCHIVE = "processed_forecast_sets.tar.gz"
+CAL_REV = "b5e875dbad31cd81b7ec53ceb70e5eb0a465e558"
+CAL_FILE = f"pre-holdout/{CAL_REV}/{DAY}_resolution_set.json"
+
 def source_names(day):
     return f"datasets/question_sets/{day}-llm.json", f"datasets/resolution_sets/{day}_resolution_set.json"
 
@@ -25,6 +28,8 @@ def source_names(day):
 QUESTIONS, RESOLUTIONS = source_names(DAY)
 HELD_QUESTIONS, HELD_RESOLUTIONS = source_names(HELD_DAY)
 FILES = {
+    CAL_FILE: (f"https://raw.githubusercontent.com/forecastingresearch/forecastbench-datasets/{CAL_REV}/{RESOLUTIONS}",
+               116886, "eacdf2df661e0ace61b0a2be993a660ab1247de433c7837303316d12aff59078"),
     ARCHIVE: (f"https://storage.googleapis.com/www.forecastbench.org/assets/data/processed-forecast-sets/{ARCHIVE}?generation={GEN}",
               94956962, "c747636e9fc16bc140582ad65717e6aef98a212b64c3cb8da0858e1c17d608ec"),
     QUESTIONS: (f"{BASE}/{QUESTIONS}", 1473008, "3a362bac485d182657183acf36526e6fc9823e4f49627078823b27e8ac33bb39"),
@@ -213,6 +218,19 @@ def load_cohort(cache, archive, day, horizons, fetch):
     return selected, cases, dropped, labels
 
 
+def as_of_training(cases, release):
+    if release["forecast_due_date"] != DAY:
+        raise ValueError("unexpected calibration origin")
+    horizon = (date.fromisoformat(DAY) + timedelta(days=7)).isoformat()
+    rows = [r for r in cases if r[0][1] == horizon]
+    original = unique_rows(release["resolutions"], {r[0] for r in rows})
+    for key, _, y, _ in rows:
+        outcome = original.get(key)
+        if not outcome or outcome["resolved"] is not True or outcome["resolved_to"] != y:
+            raise ValueError("calibration label missing or revised since pre-holdout snapshot")
+    return rows
+
+
 def best_reader(training):
     if not training:
         raise ValueError("missing calibration cases")
@@ -254,7 +272,7 @@ def replay(cache, fetch=False):
     held_selected, held_cases, held_dropped, held_labels = load_cohort(cache, archive, HELD_DAY, [7], fetch)
     if any(labels[arm] != name for arm, name in held_labels.items()):
         raise ValueError("high-effort settings changed between origins")
-    training = [r for r in cases if r[0][1] == (date.fromisoformat(DAY) + timedelta(days=7)).isoformat()]
+    training = as_of_training(cases, json.loads(pinned(cache, CAL_FILE, fetch).read_bytes()))
     transfer = chronological(training, held_cases)
     transfer.update(origin=HELD_DAY, eligible=len(held_selected), dropped={why: n for (_, why), n in held_dropped.items()})
     return {"origin": DAY, "systems": labels, "horizons": horizons, "chronological": transfer}
