@@ -32,9 +32,11 @@ const arms = [
   { stage: 'retry', name: 'qwen', seed: 20261222 },
   { stage: 'peer', name: 'llama', seed: 20261221 },
 ];
+const requestedStages = expected.stages ?? (expected.primary_only ? ['primary'] : null);
 const stages = expected.repair_only
   ? [{ stage: 'repair', name: 'llama', seed: 20261223 }]
-  : expected.primary_only ? arms.slice(0, 1) : arms;
+  : arms.filter(arm => requestedStages === null || requestedStages.includes(arm.stage));
+if (requestedStages) assert.deepEqual(stages.map(arm => arm.stage), requestedStages);
 const systemMessage = expected.repair_only
   ? instruction.replace('three value-only', 'the supplied value-only')
   : instruction;

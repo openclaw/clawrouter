@@ -85,6 +85,24 @@ def queue(cases):
     return selections, visible
 
 
+def save_dispatch(folder, cases):
+    decisions, visible = queue(cases)
+    folder.mkdir(exist_ok=True, mode=0o700)
+    for name, rows in [
+        ("cohort", cases),
+        ("decisions", decisions),
+        ("visible", visible),
+    ]:
+        raw = encoded(rows)
+        path = folder / (name + ".json")
+        if path.exists():
+            assert path.read_bytes() == raw
+        else:
+            with path.open("xb") as f:
+                f.write(raw)
+        print(name, len(rows), sha256(raw).hexdigest())
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     for field in ("cache", "pilot", "transfer", "folder"):
@@ -97,18 +115,4 @@ if __name__ == "__main__":
     p.add_argument("--prior-equity", type=Path)
     a = p.parse_args()
     cases = prepare(a.cache, a.pilot, a.transfer, a.source, a.prior_equity)
-    decisions, visible = queue(cases)
-    a.folder.mkdir(exist_ok=True, mode=0o700)
-    for name, rows in [
-        ("cohort", cases),
-        ("decisions", decisions),
-        ("visible", visible),
-    ]:
-        raw = encoded(rows)
-        path = a.folder / (name + ".json")
-        if path.exists():
-            assert path.read_bytes() == raw
-        else:
-            with path.open("xb") as f:
-                f.write(raw)
-        print(name, len(rows), sha256(raw).hexdigest())
+    save_dispatch(a.folder, cases)

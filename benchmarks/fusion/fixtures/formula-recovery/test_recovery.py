@@ -4,6 +4,7 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+from deco_score import answer
 from extra_row import choose_row, plan_case
 from fusion_formula_recovery import compute, matches, parse, search
 from intervention import compare, pilot_templates
@@ -89,6 +90,23 @@ class FormulaRecovery(unittest.TestCase):
         fields = [{"A": 0}, {"A": 1}]
         self.assertEqual(choose_row([parse("1/A"), parse("NOFIELD")], fields), (1, 1))
         self.assertEqual(choose_row([parse("A"), parse("A")], fields), (0, 0))
+
+    def test_deco_staged_calls_and_observed_formula_checks(self):
+        rows = [{"fields": {"A": a}, "value": a * a + 7} for a in [1, 2, 5]]
+        miss = {"formula": "A+1"}
+        hit = {"formula": "A*A+7"}
+        pool = {"primary": miss, "peer": hit}
+        self.assertEqual(
+            answer(rows, None, pool, ("primary", "peer"), False),
+            ("A*A+7", [miss, hit], "peer"),
+        )
+        self.assertEqual(
+            answer(rows, None, {"primary": hit}, ("primary", "peer"), False),
+            ("A*A+7", [hit], "primary"),
+        )
+        self.assertEqual(
+            answer(rows, "A*A+7", {}, ("primary", "peer"), True), ("A*A+7", [], "local")
+        )
 
     def test_exact_literal(self):
         self.assertEqual(

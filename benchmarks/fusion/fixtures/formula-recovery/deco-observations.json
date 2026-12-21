@@ -1,0 +1,142 @@
+{
+  "seal": "6733d3e6d5948f312cfb94a6c354f89b5a3dac66ab91c2c602d790f8968dd937",
+  "actual_calls": 20,
+  "actual_tokens": 5592,
+  "cases": 24,
+  "hidden_rows": 2525,
+  "arms": {
+    "local": {
+      "outcome": {
+        "unresolved": 10,
+        "correct": 14
+      },
+      "source": {
+        "unresolved": 10,
+        "local": 14
+      },
+      "calls": 0,
+      "tokens": 0,
+      "perturbed": 10
+    },
+    "calibrated_local": {
+      "outcome": {
+        "correct": 19,
+        "unresolved": 5
+      },
+      "source": {
+        "local": 19,
+        "unresolved": 5
+      },
+      "calls": 0,
+      "tokens": 0,
+      "perturbed": 15
+    },
+    "qwen": {
+      "outcome": {
+        "unresolved": 8,
+        "correct": 16
+      },
+      "source": {
+        "unresolved": 8,
+        "local": 14,
+        "primary": 2
+      },
+      "calls": 10,
+      "tokens": 3170,
+      "perturbed": 12
+    },
+    "llama": {
+      "outcome": {
+        "unresolved": 9,
+        "correct": 15
+      },
+      "source": {
+        "unresolved": 9,
+        "local": 14,
+        "peer": 1
+      },
+      "calls": 10,
+      "tokens": 2422,
+      "perturbed": 11
+    },
+    "cross_family": {
+      "outcome": {
+        "unresolved": 8,
+        "correct": 16
+      },
+      "source": {
+        "unresolved": 8,
+        "local": 14,
+        "primary": 2
+      },
+      "calls": 18,
+      "tokens": 5149,
+      "perturbed": 12
+    },
+    "calibrated_qwen": {
+      "outcome": {
+        "correct": 20,
+        "unresolved": 4
+      },
+      "source": {
+        "local": 19,
+        "unresolved": 4,
+        "primary": 1
+      },
+      "calls": 5,
+      "tokens": 1456,
+      "perturbed": 16
+    },
+    "calibrated_cross_family": {
+      "outcome": {
+        "correct": 20,
+        "unresolved": 4
+      },
+      "source": {
+        "local": 19,
+        "unresolved": 4,
+        "primary": 1
+      },
+      "calls": 9,
+      "tokens": 2411,
+      "perturbed": 16
+    },
+    "calibrated_cross_family_then_fit_models": {
+      "outcome": {
+        "correct": 20,
+        "unresolved": 4
+      },
+      "source": {
+        "local": 19,
+        "unresolved": 4,
+        "primary": 1
+      },
+      "calls": 9,
+      "tokens": 2411,
+      "perturbed": 16
+    }
+  },
+  "calibrated_cross_family_vs": {
+    "calibrated_local": {
+      "rescues": 1,
+      "harms": 0
+    },
+    "qwen": {
+      "rescues": 4,
+      "harms": 0
+    },
+    "llama": {
+      "rescues": 5,
+      "harms": 0
+    },
+    "cross_family": {
+      "rescues": 4,
+      "harms": 0
+    },
+    "calibrated_qwen": {
+      "rescues": 0,
+      "harms": 0
+    }
+  },
+  "rows_digest": "1dee86fca7e0c6568c5a4f2ddeae1559781b0493bf3a3b37d68efb1dea97b396"
+}
