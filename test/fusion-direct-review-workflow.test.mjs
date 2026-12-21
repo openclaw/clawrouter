@@ -200,3 +200,15 @@ test('pretty-bytes replay keeps the regressing edit out without hiding the succe
     ['llama3.3', 'counterexample', false, 18, 80],
   ]);
 });
+
+test('retention rejects shared-backed inputs before verification and shared verification feedback before dispatch', async () => {
+  const view = new Uint8Array(new SharedArrayBuffer(2));
+  const nested = new Map([[view, 1]]);
+  nested.set('self', nested);
+  for (const [artifact, verdict] of [[nested, good], [initial, { ...good, feedback: new Set([view]) }]]) {
+    const f = fixture([], { initial: verdict });
+    await assert.rejects(runDirectReviewWorkflow({ ...f, artifact, retainPassingOnRegression: true }), /shared_review_data/);
+    assert.equal(f.requests.length, 0);
+    assert.equal(f.checks.length, artifact === nested ? 0 : 1);
+  }
+});

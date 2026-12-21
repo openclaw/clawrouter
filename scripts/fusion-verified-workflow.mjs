@@ -167,6 +167,30 @@ export async function runMentoredWorkflow({ models, artifact, initialCostMicros 
   return finish(current);
 }
 
+// A retained verdict must describe bytes that later adapters cannot mutate.
+function assertUnsharedReviewData(root) {
+  if (typeof SharedArrayBuffer === 'undefined') return;
+  const pending = [root], seen = new Set();
+  while (pending.length) {
+    const value = pending.pop();
+    if (!value || typeof value !== 'object' || seen.has(value)) continue;
+    seen.add(value);
+    if (value instanceof SharedArrayBuffer ||
+      ((ArrayBuffer.isView(value) || (typeof WebAssembly !== 'undefined' && value instanceof WebAssembly.Memory)) &&
+        value.buffer instanceof SharedArrayBuffer)) {
+      throw new Error('shared_review_data_cannot_be_retained');
+    }
+    if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) continue;
+    if (value instanceof Map) {
+      for (const [key, entry] of value) pending.push(key, entry);
+    } else if (value instanceof Set) {
+      for (const entry of value) pending.push(entry);
+    } else {
+      for (const key of Object.getOwnPropertyNames(value)) pending.push(value[key]);
+    }
+  }
+}
+
 /**
  * Review and edit an existing artifact in one call, with at most one repair.
  * A caller-supplied predicate may request one more review/repair pair. Callers
@@ -186,6 +210,7 @@ export async function runDirectReviewWorkflow({ model, artifact, initialCostMicr
   const inputArtifact = structuredClone(artifact), steps = [], started = performance.now();
   let costMicros = initialCostMicros, followupRequested = false;
   async function check(value, stage, feedback) {
+    if (retainPassingOnRegression && value !== null) assertUnsharedReviewData(value);
     if (value === null) return { runtimePassed: false, compilerPassed: false,
       feedback: structuredClone(feedback ?? 'No usable revision.') };
     const result = await bounded(signal, () => verify({ artifact: structuredClone(value), stage, model, signal }));
@@ -193,7 +218,9 @@ export async function runDirectReviewWorkflow({ model, artifact, initialCostMicr
       || (result.advisoryPassed !== undefined && typeof result.advisoryPassed !== 'boolean')) {
       throw new Error('invalid_verification_receipt');
     }
-    return structuredClone(result);
+    const snapshot = structuredClone(result);
+    if (retainPassingOnRegression) assertUnsharedReviewData(snapshot);
+    return snapshot;
   }
   let current = { artifact: structuredClone(inputArtifact), verification: null };
   current.verification = await check(current.artifact, 'initial');
