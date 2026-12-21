@@ -12,9 +12,7 @@ from inputs import HERE, verify
 IMAGE = "python@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db"
 
 
-def execute(cache, jobs):
-    binary = (cache / "jq-linux-arm64").resolve(strict=True)
-    verify(binary.name, binary.read_bytes())
+def run_native(payload, script, *, mounts=()):
     command = [
         "docker",
         "run",
@@ -30,27 +28,36 @@ def execute(cache, jobs):
         "--user=65534:65534",
         "--cap-drop=ALL",
         "--security-opt=no-new-privileges",
-        "--mount",
-        f"type=bind,src={binary},dst=/jq,readonly",
+        *mounts,
         "--entrypoint=python3",
         "-i",
         IMAGE,
         "-IS",
         "-c",
-        (HERE / "jq_runner.py").read_text(),
-    ]
-    native_input = [
-        {"code": code, "inputs": [c["input"] for c in cases]} for code, cases in jobs
+        script,
     ]
     result = subprocess.run(
         command,
-        input=wire(native_input),
+        input=wire(payload),
         text=True,
         capture_output=True,
         timeout=900,
         check=True,
     )
-    result = json.loads(result.stdout)
+    return json.loads(result.stdout)
+
+
+def execute(cache, jobs):
+    binary = (cache / "jq-linux-arm64").resolve(strict=True)
+    verify(binary.name, binary.read_bytes())
+    native_input = [
+        {"code": code, "inputs": [c["input"] for c in cases]} for code, cases in jobs
+    ]
+    result = run_native(
+        native_input,
+        (HERE / "jq_runner.py").read_text(),
+        mounts=("--mount", f"type=bind,src={binary},dst=/jq,readonly"),
+    )
     if len(result) != len(jobs) or any(
         len(out) != len(cases) for out, (_, cases) in zip(result, jobs, strict=True)
     ):
