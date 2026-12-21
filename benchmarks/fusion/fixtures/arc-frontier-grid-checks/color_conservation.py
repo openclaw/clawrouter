@@ -72,7 +72,7 @@ def align(pairs, task, length, model):
     return aligned
 
 
-def source(cache):
+def aligned_boards(cache):
     hashes = {}
     paths = sorted(
         p
@@ -103,12 +103,10 @@ def source(cache):
         complete = True
         for i, case in enumerate(tests):
             query = case["input"]
-            wanted = conservation(train, query)
             options = {}
             for k in KEYS:
                 attempt = attempts[k[:-1]].get(i, {}).get("attempt_" + k[-1])
                 answer = attempt["answer"] if attempt is not None else None
-                option = signs(train, query, wanted, answer)
                 correct = exact(case["output"], answer)
                 if (
                     attempt
@@ -116,19 +114,15 @@ def source(cache):
                     and attempt["correct"] != correct
                 ):
                     raise ValueError("upstream grade mismatch")
-                options[k] = {
-                    "gate": option,
-                    "returned": answer is not None,
-                    "correct": correct,
-                }
+                options[k] = answer
                 complete &= answer is not None
             batch.append(
                 {
                     "task": path.stem,
                     "index": i,
-                    "eligible": bool(wanted),
-                    "gold_breaks_count": bool(wanted)
-                    and not signs(train, query, wanted, case["output"])["conserves"],
+                    "train": train,
+                    "query": query,
+                    "gold": case["output"],
                     "options": options,
                 }
             )
@@ -136,6 +130,34 @@ def source(cache):
     return boards, hashlib.sha256(
         json.dumps(hashes, sort_keys=True).encode()
     ).hexdigest()
+
+
+def source(cache):
+    aligned, digest = aligned_boards(cache)
+    boards = []
+    for board in aligned:
+        train, query, gold = board["train"], board["query"], board["gold"]
+        wanted = conservation(train, query)
+        options = {
+            name: {
+                "gate": signs(train, query, wanted, answer),
+                "returned": answer is not None,
+                "correct": exact(gold, answer),
+            }
+            for name, answer in board["options"].items()
+        }
+        boards.append(
+            {
+                "task": board["task"],
+                "index": board["index"],
+                "complete": board["complete"],
+                "eligible": bool(wanted),
+                "gold_breaks_count": bool(wanted)
+                and not signs(train, query, wanted, gold)["conserves"],
+                "options": options,
+            }
+        )
+    return boards, digest
 
 
 def select(rule, eligible, first, peer):
