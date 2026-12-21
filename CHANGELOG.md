@@ -1,5 +1,7 @@
 # Changelog
 
+- Recover scaled or offset spreadsheet formulas locally from three numeric examples before requesting an optional model proposal.
+
 - Skip the model request when local formula search already matches all three example rows.
 
 - Check a proposed numeric formula against known example rows and try a peer formula or local search when it fails.

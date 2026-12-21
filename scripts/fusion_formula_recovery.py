@@ -15,6 +15,7 @@ from decimal import (
     Overflow,
     localcontext,
 )
+from fractions import Fraction
 
 _ARITHMETIC = Context(
     prec=28,
@@ -56,12 +57,15 @@ def parse(text):
         return None
 
 
-def compute(node, values):
+def compute(node, values, *, exact_rational=False):
+    """Use decimal workbook semantics by default, or exact fractions for fitting."""
+    number = Fraction if exact_rational else Decimal
+
     def visit(n):
         if isinstance(n, ast.Name) and WORDS.fullmatch(n.id):
-            return Decimal(str(values[n.id]))
+            return number(str(values[n.id]))
         if isinstance(n, ast.Constant) and isinstance(n.value, Decimal):
-            return n.value
+            return Fraction(n.value) if exact_rational else n.value
         if isinstance(n, ast.UnaryOp) and type(n.op) in (ast.UAdd, ast.USub):
             v = visit(n.operand)
             return v if isinstance(n.op, ast.UAdd) else -v
@@ -87,10 +91,12 @@ def compute(node, values):
                 case "ABS" if len(args) == 1:
                     return abs(args[0])
                 case "ROUND" if (
-                    len(args) == 2
-                    and args[1] == args[1].to_integral()
-                    and abs(args[1]) <= 12
+                    len(args) == 2 and abs(args[1]) <= 12 and args[1] == int(args[1])
                 ):
+                    if exact_rational:
+                        scale = Fraction(10) ** int(args[1])
+                        units = int(abs(args[0]) * scale + Fraction(1, 2))
+                        return (units if args[0] >= 0 else -units) / scale
                     return args[0].quantize(
                         Decimal(1).scaleb(-int(args[1])), rounding=ROUND_HALF_UP
                     )
@@ -99,7 +105,7 @@ def compute(node, values):
     try:
         with localcontext(_ARITHMETIC):
             result = visit(node)
-            return result if result.is_finite() else None
+            return result if exact_rational or result.is_finite() else None
     except (KeyError, ValueError, DecimalException, ArithmeticError):
         return None
 
@@ -132,6 +138,39 @@ def search(examples):
         if all(matches(node, row) for row in examples):
             return expression
     return None
+
+
+def fit_adjustment(rows, expressions):
+    """Fit one bounded rational offset or scale and check it on every visible row."""
+    targets = [Fraction(row["value"]) for row in rows]
+    if len(set(targets)) < 2:
+        return None
+    winners = []
+    for expression in dict.fromkeys(expressions):
+        node = parse(expression)
+        if node is None:
+            continue
+        values = [compute(node, row["fields"], exact_rational=True) for row in rows]
+        if None in values or len(set(values)) < 2:
+            continue
+        anchor = next(i for i, value in enumerate(values) if value != 0)
+        adjustments = (
+            ("+", targets[0] - values[0]),
+            ("*", targets[anchor] / values[anchor]),
+        )
+        basis = expression.strip().removeprefix("=").strip().upper()
+        for op, value in adjustments:
+            if (
+                not value
+                or (op == "*" and value == 1)
+                or max(abs(value.numerator), value.denominator) > 1_000_000
+            ):
+                continue
+            formula = f"({basis}){op}({value})"
+            candidate = parse(formula)
+            if candidate is not None and all(matches(candidate, row) for row in rows):
+                winners.append(formula)
+    return min(winners, key=lambda f: (len(f), f), default=None)
 
 
 def checked_number(value):
@@ -220,12 +259,22 @@ def recover_formula(formula, examples, *, peer_formula=_USE_SEARCH):
     }
 
 
-def recover_with_model(examples, propose):
-    """Try the local library first. Call the supplied zero-argument model callback at most once."""
+def recover_with_model(examples, propose=None, *, fit_constants=False):
+    """Try fixed formulas, optionally fit one constant, and call a supplied provider on a miss."""
     rows = checked_examples(examples)
     from_search = search(rows)
     if from_search is not None:
         return {"status": "search", "formula": from_search, "model_called": False}
+    if fit_constants:
+        calibrated = fit_adjustment(rows, library(rows[0]["fields"]))
+        if calibrated is not None:
+            return {
+                "status": "calibrated",
+                "formula": calibrated,
+                "model_called": False,
+            }
+    if propose is None:
+        return {"status": "unresolved", "formula": None, "model_called": False}
     formula = propose()
     if formula is not None and not isinstance(formula, str):
         raise ValueError("The model callback must return a formula string or null")
@@ -244,14 +293,25 @@ if __name__ == "__main__":
         description="Check a proposed scalar formula against three example rows and try simple alternatives if needed."
     )
     p.add_argument("input", type=Path, help="JSON file with formula and examples")
+    p.add_argument(
+        "--fit-constants",
+        action="store_true",
+        help="Recover a local formula from an examples-only file, allowing one fitted scale or offset",
+    )
     args = p.parse_args()
     try:
         data = json.loads(args.input.read_bytes(), parse_float=Decimal)
-        if not isinstance(data, dict) or set(data) not in (
-            {"formula", "examples"},
-            {"formula", "examples", "peer_formula"},
-        ):
-            raise ValueError("Input requires formula and examples")
-        print(json.dumps(recover_formula(**data), indent=2))
+        if args.fit_constants:
+            if not isinstance(data, dict) or set(data) != {"examples"}:
+                raise ValueError("--fit-constants requires an examples-only input")
+            result = recover_with_model(data["examples"], fit_constants=True)
+        else:
+            if not isinstance(data, dict) or set(data) not in (
+                {"formula", "examples"},
+                {"formula", "examples", "peer_formula"},
+            ):
+                raise ValueError("Input requires formula and examples")
+            result = recover_formula(**data)
+        print(json.dumps(result, indent=2))
     except (TypeError, ValueError, OSError) as exc:
         p.exit(2, f"formula recovery: {exc}\n")

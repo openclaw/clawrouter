@@ -1,0 +1,296 @@
+{
+  "pilot": {
+    "cases": 13,
+    "held": 509,
+    "arms": {
+      "local": {
+        "outcome": {
+          "correct": 7,
+          "unresolved": 6
+        },
+        "calls": 0,
+        "tokens": 0,
+        "perturbed": 7,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 1
+      },
+      "local_fit": {
+        "outcome": {
+          "correct": 9,
+          "unresolved": 4
+        },
+        "calls": 0,
+        "tokens": 0,
+        "perturbed": 9,
+        "rescues_vs_deferred": 1,
+        "harms_vs_deferred": 0
+      },
+      "calibrated_caller": {
+        "outcome": {
+          "correct": 9,
+          "unresolved": 4
+        },
+        "calls": 4,
+        "tokens": 1065,
+        "perturbed": 9,
+        "rescues_vs_deferred": 1,
+        "harms_vs_deferred": 0
+      },
+      "deferred": {
+        "outcome": {
+          "correct": 8,
+          "unresolved": 5
+        },
+        "calls": 6,
+        "tokens": 1504,
+        "perturbed": 8,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "deferred_then_local_fit": {
+        "outcome": {
+          "correct": 9,
+          "unresolved": 4
+        },
+        "calls": 6,
+        "tokens": 1504,
+        "perturbed": 9,
+        "rescues_vs_deferred": 1,
+        "harms_vs_deferred": 0
+      },
+      "deferred_then_model_fit": {
+        "outcome": {
+          "correct": 8,
+          "unresolved": 5
+        },
+        "calls": 6,
+        "tokens": 1504,
+        "perturbed": 8,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "deferred_then_either_fit": {
+        "outcome": {
+          "correct": 9,
+          "unresolved": 4
+        },
+        "calls": 6,
+        "tokens": 1504,
+        "perturbed": 9,
+        "rescues_vs_deferred": 1,
+        "harms_vs_deferred": 0
+      },
+      "fit_before_model": {
+        "outcome": {
+          "correct": 9,
+          "unresolved": 4
+        },
+        "calls": 4,
+        "tokens": 1065,
+        "perturbed": 9,
+        "rescues_vs_deferred": 1,
+        "harms_vs_deferred": 0
+      }
+    },
+    "rows_digest": "ea0c5a26d618bbd01236505f8d5a2e22e324ba36fbac99b95bf766ea5813c201"
+  },
+  "transfer": {
+    "cases": 21,
+    "held": 338,
+    "arms": {
+      "local": {
+        "outcome": {
+          "correct": 15,
+          "unresolved": 6
+        },
+        "calls": 0,
+        "tokens": 0,
+        "perturbed": 13,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 1
+      },
+      "local_fit": {
+        "outcome": {
+          "correct": 19,
+          "unresolved": 2
+        },
+        "calls": 0,
+        "tokens": 0,
+        "perturbed": 17,
+        "rescues_vs_deferred": 3,
+        "harms_vs_deferred": 0
+      },
+      "calibrated_caller": {
+        "outcome": {
+          "correct": 19,
+          "wrong": 1,
+          "unresolved": 1
+        },
+        "calls": 2,
+        "tokens": 584,
+        "perturbed": 17,
+        "rescues_vs_deferred": 3,
+        "harms_vs_deferred": 0
+      },
+      "deferred": {
+        "outcome": {
+          "correct": 16,
+          "unresolved": 4,
+          "wrong": 1
+        },
+        "calls": 6,
+        "tokens": 1558,
+        "perturbed": 14,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "deferred_then_local_fit": {
+        "outcome": {
+          "correct": 19,
+          "wrong": 1,
+          "unresolved": 1
+        },
+        "calls": 6,
+        "tokens": 1558,
+        "perturbed": 17,
+        "rescues_vs_deferred": 3,
+        "harms_vs_deferred": 0
+      },
+      "deferred_then_model_fit": {
+        "outcome": {
+          "correct": 16,
+          "unresolved": 4,
+          "wrong": 1
+        },
+        "calls": 6,
+        "tokens": 1558,
+        "perturbed": 14,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "deferred_then_either_fit": {
+        "outcome": {
+          "correct": 19,
+          "wrong": 1,
+          "unresolved": 1
+        },
+        "calls": 6,
+        "tokens": 1558,
+        "perturbed": 17,
+        "rescues_vs_deferred": 3,
+        "harms_vs_deferred": 0
+      },
+      "fit_before_model": {
+        "outcome": {
+          "correct": 19,
+          "wrong": 1,
+          "unresolved": 1
+        },
+        "calls": 2,
+        "tokens": 584,
+        "perturbed": 17,
+        "rescues_vs_deferred": 3,
+        "harms_vs_deferred": 0
+      }
+    },
+    "rows_digest": "64ef24c80efa58d955cef3b5f3c33d925c5276964855909ccaca26b01805ce73"
+  },
+  "prospective": {
+    "seal": "0949a09ad72a46aed145be07a7301bce6b00105fbc097eb3995880b2e3f09a5a",
+    "actual_calls": 1,
+    "actual_tokens": 590,
+    "cases": 6,
+    "held": 48,
+    "arms": {
+      "local": {
+        "outcome": {
+          "correct": 5,
+          "unresolved": 1
+        },
+        "calls": 0,
+        "tokens": 0,
+        "perturbed": 4,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "local_fit": {
+        "outcome": {
+          "correct": 5,
+          "unresolved": 1
+        },
+        "calls": 0,
+        "tokens": 0,
+        "perturbed": 4,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "calibrated_caller": {
+        "outcome": {
+          "correct": 5,
+          "unresolved": 1
+        },
+        "calls": 1,
+        "tokens": 590,
+        "perturbed": 4,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "deferred": {
+        "outcome": {
+          "correct": 5,
+          "unresolved": 1
+        },
+        "calls": 1,
+        "tokens": 590,
+        "perturbed": 4,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "deferred_then_local_fit": {
+        "outcome": {
+          "correct": 5,
+          "unresolved": 1
+        },
+        "calls": 1,
+        "tokens": 590,
+        "perturbed": 4,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "deferred_then_model_fit": {
+        "outcome": {
+          "correct": 5,
+          "unresolved": 1
+        },
+        "calls": 1,
+        "tokens": 590,
+        "perturbed": 4,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "deferred_then_either_fit": {
+        "outcome": {
+          "correct": 5,
+          "unresolved": 1
+        },
+        "calls": 1,
+        "tokens": 590,
+        "perturbed": 4,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      },
+      "fit_before_model": {
+        "outcome": {
+          "correct": 5,
+          "unresolved": 1
+        },
+        "calls": 1,
+        "tokens": 590,
+        "perturbed": 4,
+        "rescues_vs_deferred": 0,
+        "harms_vs_deferred": 0
+      }
+    },
+    "rows_digest": "b215a841b7a76119825e67b20c1c11ac978b3c423135fde7cd95d67fa5038a9d"
+  }
+}

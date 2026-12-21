@@ -2,13 +2,13 @@ import json
 import subprocess
 import sys
 import unittest
-from decimal import Inexact, localcontext
+from decimal import Decimal, Inexact, localcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from fusion_formula_recovery import recover_formula, recover_with_model
+from fusion_formula_recovery import compute, parse, recover_formula, recover_with_model
 
 
 class FormulaCaller(unittest.TestCase):
@@ -49,6 +49,76 @@ class FormulaCaller(unittest.TestCase):
         self.assertEqual(
             recover_with_model(missing, lambda: "A-1")["status"], "unresolved"
         )
+
+    def test_calibrate_bounded_scale_offset_and_nonlinear_miss(self):
+        for xs, ys, expected in [
+            ((0, 4, 12), (0, -3, -9), -15),
+            ((1, 3, 9), ("1.375", "3.375", "9.375"), "20.375"),
+        ]:
+            samples = [
+                {"fields": {"A": x}, "value": y} for x, y in zip(xs, ys, strict=True)
+            ]
+            with localcontext() as ctx:
+                ctx.prec = 2
+                ctx.traps[Inexact] = True
+                res = recover_with_model(samples, self.fail, fit_constants=True)
+            self.assertEqual(
+                (res["status"], res["model_called"]), ("calibrated", False)
+            )
+            self.assertEqual(
+                compute(parse(res["formula"]), {"A": 20}), Decimal(expected)
+            )
+        for ys in [(12, 15, 21), (0, 0, 0), (1000002, 1000003, 1000004)]:
+            samples = [
+                {"fields": {"A": x}, "value": y}
+                for x, y in zip((1, 2, 3), ys, strict=True)
+            ]
+            self.assertEqual(
+                recover_with_model(samples, fit_constants=True),
+                {"status": "unresolved", "formula": None, "model_called": False},
+            )
+        self.assertEqual(
+            recover_with_model(samples, lambda: "A+1000001", fit_constants=True)[
+                "status"
+            ],
+            "model",
+        )
+
+    def test_scale_of_repeating_ratio_and_exact_half_rounding(self):
+        rows = [
+            {"fields": {"A": a, "B": b}, "value": y}
+            for a, b, y in [(1, 3, 1), (10, 6, 5), (54, 9, 18)]
+        ]
+        answer = recover_with_model(rows, self.fail, fit_constants=True)
+        self.assertEqual(answer["status"], "calibrated")
+        self.assertEqual(
+            compute(parse(answer["formula"]), {"A": 17, "B": 2}), Decimal("25.5")
+        )
+        for x, expected in [("-1.25", "-1.3"), ("1.25", "1.3")]:
+            self.assertEqual(
+                compute(parse("ROUND(A,1)"), {"A": x}, exact_rational=True),
+                Decimal(expected),
+            )
+
+    def test_calibration_cli_and_default_behavior(self):
+        rows = [{"fields": {"B": v}, "value": v + 5} for v in (1, 4, 11)]
+        self.assertEqual(recover_with_model(rows, lambda: None)["status"], "unresolved")
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sample.json"
+            path.write_text(json.dumps({"examples": rows}))
+            result = json.loads(
+                subprocess.check_output(
+                    [
+                        sys.executable,
+                        SCRIPTS / "fusion_formula_recovery.py",
+                        "--fit-constants",
+                        path,
+                    ]
+                )
+            )
+            self.assertEqual(
+                (result["status"], result["model_called"]), ("calibrated", False)
+            )
 
     def test_provider_error_propagates_without_retry(self):
         calls = []
