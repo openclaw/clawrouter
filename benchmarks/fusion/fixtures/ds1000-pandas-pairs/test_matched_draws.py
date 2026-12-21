@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -30,6 +31,43 @@ def task(i, q, q2, l, l2):
 
 
 class MatchedTests(unittest.TestCase):
+    def test_published_panels_have_disjoint_origins_and_requests(self):
+        published = json.loads(
+            Path(__file__).with_name("matched-results.json").read_bytes()
+        )
+        origins, requests = set(), set()
+        families = {"qwen/first", "qwen/second", "llama/first", "llama/second"}
+        for part, count in (("initial", 24), ("transfer", 40)):
+            path = Path(__file__).with_name(f"matched-{part}.json")
+            study = json.loads(path.read_bytes())
+            self.assertEqual((study["part"], len(study["rows"])), (part, count))
+            computed = summarize(study["rows"])
+            self.assertEqual(
+                published[part], {k: computed[k] for k in ("paired", "policies")}
+            )
+            self.assertRegex(study["seal"], r"^[0-9a-f]{64}$")
+            for row in study["rows"]:
+                self.assertNotIn(row["origin"], origins)
+                origins.add(row["origin"])
+                scores = row["scores"]
+                self.assertEqual(set(scores), families | {"reference"})
+                reference = scores["reference"]
+                self.assertTrue(
+                    reference["public"] and all(reference["held"]) and reference["full"]
+                )
+                self.assertGreater(len(reference["held"]), 0)
+                for label in families:
+                    score = scores[label]
+                    self.assertNotIn(score["request"], requests)
+                    requests.add(score["request"])
+                    self.assertRegex(score["request"], r"^[0-9a-f]{64}$")
+                    self.assertRegex(score["answer_sha256"], r"^[0-9a-f]{64}$")
+                    self.assertEqual(len(score["held"]), len(reference["held"]))
+                    self.assertEqual(
+                        score["full"], score["public"] and all(score["held"])
+                    )
+        self.assertEqual((len(origins), len(requests)), (64, 256))
+
     def test_grading_requires_a_sealed_offline_replay(self):
         cache = Path("cache")
         with (
