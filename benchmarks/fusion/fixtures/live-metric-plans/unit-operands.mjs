@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { models } from '../live-ordinal-instructions/cases.mjs';
 import { catalogRows, grade, hash } from '../live-draft-repair/cases.mjs';
-import { rankMetricAgreement, rankMetricRows, requestMetricPlan } from '../../../../scripts/fusion-ranked-metric.mjs';
+import { rankMetricAgreement, rankMetricRows } from '../../../../scripts/fusion-ranked-metric.mjs';
 import { columns, taskSet } from './tasks.mjs';
+import { requestUnitComparison } from './unit-request.mjs';
 import { native, nativeBatch } from './native-batch.mjs';
 
 const [mode,source,location]=process.argv.slice(2);
@@ -28,7 +29,7 @@ assert.equal(new Set(items.flatMap(x=>x.rows.map(r=>r.id))).size,336);
 const chat=(content,done='stop')=>({choices:[{finish_reason:done,message:{role:'assistant',content}}]});
 const queue=[];
 async function interpret(name,id,unitOperand,complete){
-  return requestMetricPlan({model:models[name].tag,instruction:instructions[id],columns,unitOperand,complete});
+  return requestUnitComparison({model:models[name].tag,instruction:instructions[id],columns,unitOperand,complete});
 }
 for(const [name,model] of Object.entries(models)){
   for(const [id] of instructions.entries()){
@@ -64,7 +65,8 @@ else {
       receipts.push({...metadata,model:name,id,stage,outputHash:hash(text)});
     }
     study={seal:batch.sealed,originalSeal:legacy.seal,plans,receipts};
-    console.log(JSON.stringify(study,null,2));
+    console.log('{\n  "seal": '+JSON.stringify(study.seal)+',\n  "originalSeal": '+JSON.stringify(study.originalSeal)
+      +',\n  "plans": '+JSON.stringify(plans)+',\n  "receipts": [\n'+receipts.map(r=>'    '+JSON.stringify(r)).join(',\n')+'\n  ]\n}');
   }
 }
 if(study){

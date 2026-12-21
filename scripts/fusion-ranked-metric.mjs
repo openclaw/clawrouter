@@ -13,22 +13,20 @@ function validPlan(plan, hasColumn) {
 }
 
 /** Interpret a reusable ratio or a single numeric column without sending any rows to the model. */
-export async function requestMetricPlan({ model, instruction, columns, complete, unitOperand = 'null' }) {
+export async function requestMetricPlan({ model, instruction, columns, complete }) {
   if (typeof model !== 'string' || !model.trim() || typeof instruction !== 'string' || !instruction.trim()
     || columns === null || typeof columns !== 'object' || Array.isArray(columns) || !Object.keys(columns).length
     || !Object.entries(columns).every(([k,v]) => k.trim() && typeof v === 'string' && v.trim()) || typeof complete !== 'function') {
     throw new TypeError('Supply a model, ranking instruction, numeric column descriptions and completion callback.');
   }
-  if (unitOperand !== 'null' && unitOperand !== 'one') throw new TypeError('Unknown unit operand encoding.');
   const names = Object.keys(columns);
   const allowed = new Set(names);
-  const unit = unitOperand === 'one' ? { type:'number', enum:[1] } : { type:'null' };
-  const operand = { anyOf:[{ type:'string', enum:names },unit] };
+  const operand = { anyOf:[{ type:'string', enum:names },{ type:'null' }] };
   const shape = { type:'object', additionalProperties:false, required:[...properties], properties:{
     numerator:operand, denominator:operand, scale:{type:'number'}, direction:{type:'string',enum:[...directions]},
   } };
   const response = await complete({ model, messages:[
-    { role:'system', content:'Translate the requested ranking into a reusable numeric rule. Compute scale times numerator divided by denominator. Each operand is a column name or ' + (unitOperand === 'one' ? 'the number 1' : 'null') + ' for the constant one. Use a positive numeric scale and the requested sort direction. If the supplied columns and this rule cannot express the instruction, set plan to null. Return the JSON object only.' },
+    { role:'system', content:'Translate the requested ranking into a reusable numeric rule. Compute scale times numerator divided by denominator. Each operand is a column name or null for the constant one. Use a positive numeric scale and the requested sort direction. If the supplied columns and this rule cannot express the instruction, set plan to null. Return the JSON object only.' },
     { role:'user', content:JSON.stringify({ instruction, columns }) },
   ], response_format:{ type:'json_schema', json_schema:{ name:'metric_plan', strict:true, schema:{
     type:'object', required:['plan'], additionalProperties:false, properties:{plan:{anyOf:[shape,{type:'null'}]}},
@@ -41,13 +39,6 @@ export async function requestMetricPlan({ model, instruction, columns, complete,
   try { parsed = JSON.parse(message.content); } catch { return { status:'unavailable' }; }
   if (!exactKeys(parsed,['plan'])) return {status:'unavailable'};
   if (parsed.plan === null) return {status:'unsupported'};
-  if (unitOperand === 'one' && exactKeys(parsed.plan, properties)) {
-    for (const key of ['numerator','denominator']) {
-      const value = parsed.plan[key];
-      if (value === 1) parsed.plan[key] = null;
-      else if (typeof value !== 'string' || !allowed.has(value)) return { status:'unavailable' };
-    }
-  }
   if (!validPlan(parsed.plan, key => allowed.has(key))) return {status:'unavailable'};
   return { status:'ready', plan:parsed.plan };
 }

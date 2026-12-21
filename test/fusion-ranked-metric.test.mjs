@@ -82,13 +82,3 @@ test('keeps distinct representable subnormal scores in numeric order',()=>{
   assert.deepEqual(ordered.map(r=>r.id),['B','A']);
   assert.ok(ordered[0].score > ordered[1].score && ordered[1].score > 0);
 });
-
-test('normalizes the numeric unit only after checking its wire representation',async()=>{
-  const unitPlan={...plan,numerator:1};
-  const read=(unitOperand,value)=>requestMetricPlan({...opts,unitOperand,complete:()=>reply(JSON.stringify({plan:value}))});
-  assert.deepEqual(await read('one',unitPlan),{status:'ready',plan:{...plan,numerator:null}});
-  assert.deepEqual(await read('one',{...plan,numerator:null}),{status:'unavailable'});
-  assert.deepEqual(await read('null',unitPlan),{status:'unavailable'});
-  assert.deepEqual(await read('null',{...plan,numerator:null}),{status:'ready',plan:{...plan,numerator:null}});
-  assert.deepEqual(await read('one',{...plan,denominator:2}),{status:'unavailable'});
-});
