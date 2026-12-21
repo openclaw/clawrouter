@@ -92,7 +92,8 @@ def panel(cache, *, topics=TOPICS, models=MODELS):
     return keys, rows, subset_ids
 
 
-def aligned(keys, rows, subset_ids, repeat, models=MODELS):
+def aligned(keys, rows, subset_ids, repeat, models=MODELS, *, required_text=None):
+    required_text = set(models) if required_text is None else set(required_text)
     out, exclusions = [], Counter()
     arms = [
         (split, m)
@@ -118,13 +119,16 @@ def aligned(keys, rows, subset_ids, repeat, models=MODELS):
         ):
             exclusions["different_native_prompt"] += 1
             continue
-        if not all(usable(r) for r in values):
+        if any(
+            not usable(r) for (_, model), r in by_arm.items() if model in required_text
+        ):
             exclusions["no_returned_text"] += 1
             continue
         if any(
             r["prediction"] not in ("A", "B", "C")
             or r["score"] != int(r["prediction"] == "A")
             for r in values
+            if usable(r)
         ):
             exclusions["unusable_source_grade"] += 1
             continue

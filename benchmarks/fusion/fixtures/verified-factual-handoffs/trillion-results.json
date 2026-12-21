@@ -1,0 +1,189 @@
+{
+  "previous_topics": {
+    "verified": 738,
+    "reserved": 74,
+    "exclusions": {
+      "changed_reference": 105,
+      "missing_or_ambiguous_member": 46,
+      "no_returned_text": 1
+    },
+    "cases": 512,
+    "missing_responses": {
+      "qwen3-235b-a22b-2507": 1
+    },
+    "routes": {
+      "kimi-k2-0905": {
+        "incorrect": 380,
+        "utility": -250,
+        "rescues_vs_gpt": 29,
+        "losses_vs_gpt": 165,
+        "flagship_skips": 512,
+        "requests": 512,
+        "tokens": 47124,
+        "correct": 130,
+        "unattempted": 2,
+        "requests_by_model": {
+          "kimi-k2-0905": 512
+        },
+        "recorded_usd": "0.0548220"
+      },
+      "qwen3-235b-a22b-2507": {
+        "incorrect": 218,
+        "utility": 72,
+        "rescues_vs_gpt": 116,
+        "losses_vs_gpt": 92,
+        "flagship_skips": 512,
+        "requests": 512,
+        "tokens": 59537,
+        "correct": 290,
+        "missing": 1,
+        "unattempted": 3,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 512
+        },
+        "recorded_usd": "0.02668509"
+      },
+      "gpt-5": {
+        "incorrect": 230,
+        "utility": 36,
+        "rescues_vs_gpt": 0,
+        "losses_vs_gpt": 0,
+        "flagship_skips": 0,
+        "requests": 512,
+        "tokens": 688976,
+        "correct": 266,
+        "unattempted": 16,
+        "requests_by_model": {
+          "gpt-5": 512
+        },
+        "recorded_usd": "6.76460875"
+      },
+      "short": {
+        "incorrect": 254,
+        "utility": -9,
+        "rescues_vs_gpt": 5,
+        "losses_vs_gpt": 26,
+        "flagship_skips": 90,
+        "requests": 934,
+        "tokens": 629754,
+        "correct": 245,
+        "unattempted": 13,
+        "requests_by_model": {
+          "kimi-k2-0905": 512,
+          "gpt-5": 422
+        },
+        "recorded_usd": "5.77439825"
+      },
+      "corroborated": {
+        "incorrect": 229,
+        "utility": 38,
+        "rescues_vs_gpt": 1,
+        "losses_vs_gpt": 0,
+        "flagship_skips": 6,
+        "requests": 1108,
+        "tokens": 738283,
+        "correct": 267,
+        "accepted_kimi_correct": 6,
+        "unattempted": 16,
+        "requests_by_model": {
+          "kimi-k2-0905": 512,
+          "gpt-5": 506,
+          "qwen3-235b-a22b-2507": 90
+        },
+        "recorded_usd": "6.78391133"
+      }
+    }
+  },
+  "held_other": {
+    "verified": 102,
+    "reserved": 10,
+    "exclusions": {
+      "changed_reference": 9,
+      "missing_or_ambiguous_member": 4
+    },
+    "cases": 79,
+    "missing_responses": {
+      "qwen3-235b-a22b-2507": 1
+    },
+    "routes": {
+      "kimi-k2-0905": {
+        "incorrect": 61,
+        "utility": -43,
+        "rescues_vs_gpt": 6,
+        "losses_vs_gpt": 24,
+        "flagship_skips": 79,
+        "requests": 79,
+        "tokens": 7283,
+        "correct": 18,
+        "requests_by_model": {
+          "kimi-k2-0905": 79
+        },
+        "recorded_usd": "0.0086290"
+      },
+      "qwen3-235b-a22b-2507": {
+        "correct": 44,
+        "utility": 10,
+        "rescues_vs_gpt": 20,
+        "losses_vs_gpt": 12,
+        "flagship_skips": 79,
+        "requests": 79,
+        "tokens": 12206,
+        "incorrect": 34,
+        "missing": 1,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 79
+        },
+        "recorded_usd": "0.00592063"
+      },
+      "gpt-5": {
+        "incorrect": 37,
+        "utility": -1,
+        "rescues_vs_gpt": 0,
+        "losses_vs_gpt": 0,
+        "flagship_skips": 0,
+        "requests": 79,
+        "tokens": 97967,
+        "correct": 36,
+        "unattempted": 6,
+        "requests_by_model": {
+          "gpt-5": 79
+        },
+        "recorded_usd": "0.96113750"
+      },
+      "short": {
+        "incorrect": 38,
+        "utility": -2,
+        "rescues_vs_gpt": 1,
+        "losses_vs_gpt": 1,
+        "flagship_skips": 15,
+        "requests": 143,
+        "tokens": 91421,
+        "correct": 36,
+        "unattempted": 5,
+        "requests_by_model": {
+          "kimi-k2-0905": 79,
+          "gpt-5": 64
+        },
+        "recorded_usd": "0.83467025"
+      },
+      "corroborated": {
+        "incorrect": 37,
+        "utility": -1,
+        "rescues_vs_gpt": 0,
+        "losses_vs_gpt": 0,
+        "flagship_skips": 1,
+        "requests": 172,
+        "tokens": 105023,
+        "correct": 36,
+        "unattempted": 6,
+        "accepted_kimi_correct": 1,
+        "requests_by_model": {
+          "kimi-k2-0905": 79,
+          "gpt-5": 78,
+          "qwen3-235b-a22b-2507": 15
+        },
+        "recorded_usd": "0.95783132"
+      }
+    }
+  }
+}
