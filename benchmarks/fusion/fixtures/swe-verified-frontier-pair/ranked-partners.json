@@ -1,0 +1,154 @@
+{
+  "input_sha256": "1209504d38212e12584e0ada1e5934cad603ff0760e7514c15d2c1302160c498",
+  "issues": 25,
+  "paired_tasks": {
+    "different mass": 7,
+    "equal ceiling": 22,
+    "higher ceiling": 3
+  },
+  "pairs": {
+    "DeepSeek V4.1 Flash + DeepSeek V4.1 Flash": {
+      "both": "21/25",
+      "discordant": "2/15",
+      "neither": "2/75",
+      "selected": {
+        "1": "73/75",
+        "1/2": "68/75",
+        "3/4": "47/50"
+      },
+      "strict_break_even": "1/2"
+    },
+    "GPT-6.1 Sol + DeepSeek V4.1 Flash": {
+      "both": "19/25",
+      "discordant": "1/5",
+      "neither": "1/25",
+      "selected": {
+        "1": "24/25",
+        "1/2": "43/50",
+        "3/4": "91/100"
+      },
+      "strict_break_even": "11/15"
+    },
+    "GPT-6.1 Sol + GPT-6.1 Sol": {
+      "both": "59/75",
+      "discordant": "4/75",
+      "neither": "4/25",
+      "selected": {
+        "1": "21/25",
+        "1/2": "61/75",
+        "3/4": "62/75"
+      },
+      "strict_break_even": "unreachable"
+    },
+    "GPT-6.1 Sol + Kimi K3.1 Pro": {
+      "both": "53/75",
+      "discordant": "14/75",
+      "neither": "8/75",
+      "selected": {
+        "1": "67/75",
+        "1/2": "4/5",
+        "3/4": "127/150"
+      },
+      "strict_break_even": "unreachable"
+    },
+    "Kimi K3.1 Pro + DeepSeek V4.1 Flash": {
+      "both": "172/225",
+      "discordant": "37/225",
+      "neither": "16/225",
+      "selected": {
+        "1": "209/225",
+        "1/2": "127/150",
+        "3/4": "799/900"
+      },
+      "strict_break_even": "32/37"
+    },
+    "Kimi K3.1 Pro + Kimi K3.1 Pro": {
+      "both": "11/15",
+      "discordant": "8/75",
+      "neither": "4/25",
+      "selected": {
+        "1": "21/25",
+        "1/2": "59/75",
+        "3/4": "61/75"
+      },
+      "strict_break_even": "unreachable"
+    },
+    "Opus 5.5 + DeepSeek V4.1 Flash": {
+      "both": "62/75",
+      "discordant": "2/15",
+      "neither": "1/25",
+      "selected": {
+        "1": "24/25",
+        "1/2": "67/75",
+        "3/4": "139/150"
+      },
+      "strict_break_even": "3/5"
+    },
+    "Opus 5.5 + GPT-6.1 Sol": {
+      "both": "61/75",
+      "discordant": "1/15",
+      "neither": "3/25",
+      "selected": {
+        "1": "22/25",
+        "1/2": "127/150",
+        "3/4": "259/300"
+      },
+      "strict_break_even": "unreachable"
+    },
+    "Opus 5.5 + Kimi K3.1 Pro": {
+      "both": "34/45",
+      "discordant": "7/45",
+      "neither": "4/45",
+      "selected": {
+        "1": "41/45",
+        "1/2": "5/6",
+        "3/4": "157/180"
+      },
+      "strict_break_even": "34/35"
+    },
+    "Opus 5.5 + Opus 5.5": {
+      "both": "64/75",
+      "discordant": "4/75",
+      "neither": "7/75",
+      "selected": {
+        "1": "68/75",
+        "1/2": "22/25",
+        "3/4": "67/75"
+      },
+      "strict_break_even": "unreachable"
+    },
+    "ranked pair": {
+      "both": "62/75",
+      "discordant": "2/15",
+      "neither": "1/25",
+      "selected": {
+        "1": "24/25",
+        "1/2": "67/75",
+        "3/4": "139/150"
+      },
+      "strict_break_even": "3/5"
+    },
+    "repeat winner": {
+      "both": "64/75",
+      "discordant": "4/75",
+      "neither": "7/75",
+      "selected": {
+        "1": "68/75",
+        "1/2": "22/25",
+        "3/4": "67/75"
+      },
+      "strict_break_even": "unreachable"
+    }
+  },
+  "ranked_first_two": {
+    "Opus 5.5 > DeepSeek V4.1 Flash": 25
+  },
+  "single": {
+    "DeepSeek V4.1 Flash": "68/75",
+    "GPT-6.1 Sol": "61/75",
+    "Kimi K3.1 Pro": "59/75",
+    "Opus 5.5": "22/25",
+    "forecast winner": "22/25"
+  },
+  "single_benchmark": "68/75"
+}
