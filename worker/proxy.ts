@@ -47,7 +47,7 @@ import { nativeDispatchQuery, qualifyNativeQuery } from "./native-query.ts";
 import { assertRequestTariffDestination } from "./request-tariff.ts";
 import { policyRequestCost } from "../shared/request-pricing.ts";
 import { fusionAdviserModels, fusionStrategy } from "../shared/fusion-strategy.ts";
-import { hasFusionText, pairedAdviserHistory } from "../shared/fusion-context.ts";
+import { draftReviewHistory, hasFusionText, pairedAdviserHistory } from "../shared/fusion-context.ts";
 import { inspectGrantCredentials } from "./grant-credentials.ts";
 import { assertControlCallerLive, authorizeResponseControl, publicControlAuthorization } from "./response-control-authorization.ts";
 import { SelectedGrantCredentialFailure } from "./grant-credential-failure.ts";
@@ -417,7 +417,9 @@ async function proxyFusion(
   const compoundRequestId = randomId("fusion");
   const fusionHeaders = new Headers(request.headers);
   const examplePriority = fusionHeaders.get("x-clawrouter-fusion-examples");
+  const review = fusionHeaders.get("x-clawrouter-fusion-review");
   fusionHeaders.delete("x-clawrouter-fusion-examples");
+  fusionHeaders.delete("x-clawrouter-fusion-review");
   fusionHeaders.set("x-request-id", requestId);
   // The original body was already parsed. Concrete routes serialize their transformed body separately.
   const fusionRequest = new Request(request.url, { method: request.method, headers: fusionHeaders, signal: request.signal });
@@ -429,8 +431,16 @@ async function proxyFusion(
   const fusionAuth = await selectedAuth(fusionRequest, env, mode, probe, preauthenticated);
   if (fusionAuth instanceof Response) return fusionAuth;
   const hasText = hasFusionText(body.messages);
-  const projection = hasText && examplePriority !== null && fusionAdviserModels(configured).length
-    ? pairedAdviserHistory(body.messages, configured.maxInputChars, examplePriority) : undefined;
+  if (review !== null && (review !== "draft" || examplePriority !== null)) {
+    return errorResponse("fusion_review_invalid", "Use draft review with the value draft and without example selection.", 400);
+  }
+  const hasAdvisers = fusionAdviserModels(configured).length > 0;
+  const reviewDraft = review === "draft" && hasAdvisers;
+  let projection;
+  if (reviewDraft) projection = draftReviewHistory(body.messages, configured.maxInputChars);
+  else if (hasText && examplePriority !== null && hasAdvisers) {
+    projection = pairedAdviserHistory(body.messages, configured.maxInputChars, examplePriority);
+  }
   if (projection && "error" in projection) return errorResponse("fusion_history_invalid", projection.error, 400);
   const config = !hasText || (projection && "skip" in projection) ? { ...configured, adviserModels: [] } : configured;
   const compoundRequestSize = fusionAdviserModels(config).length + 1;
@@ -474,12 +484,14 @@ async function proxyFusion(
       }
       selection.body = prepareAdviserBody(selection.body as Record<string, unknown>, selection.model, selection.endpoint, certificate.config, selection.provider.id);
       return proxySelected(adviserRequest, env, context, mode, selection, new URL(adviserRequest.url).searchParams, preauthenticated, undefined, compound, aggregatorBudget.auth);
-    }, work => context.waitUntil(work));
+    }, work => context.waitUntil(work), reviewDraft);
     const aggregatorBody = certificate.assemble(result.proposals);
     const response = await proxyConcreteOpenAi(fusionRequest, env, context, "/v1/chat/completions", mode, aggregatorBody, preauthenticated, undefined, aggregatorBudget, {
       id: compoundRequestId, stage: "fusion_synthesizer", index: null, size: compoundRequestSize, startedAtMs: compoundStartedAtMs,
     }, undefined, undefined, aggregatorPreparation);
     const headers = new Headers(response.headers);
+    if (reviewDraft) headers.set("x-clawrouter-fusion-review", "draft");
+    else headers.delete("x-clawrouter-fusion-review");
     headers.set("x-clawrouter-fusion-strategy", fusionStrategy(config));
     headers.set("x-clawrouter-fusion", result.proposals.length ? "advisers" : "aggregator-only");
     headers.set("x-clawrouter-fusion-aggregator", config.aggregatorModel);

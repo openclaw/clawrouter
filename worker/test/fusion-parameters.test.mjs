@@ -82,6 +82,67 @@ test("per-request example priorities change only adviser inputs", async t => {
   assert.equal(f.ledgerCalls.length, charged);
 });
 
+test("draft reviewers see the full conversation and the writer receives their evidence", async t => {
+  const path = "/v1/chat/completions", header = "x-clawrouter-fusion-review";
+  const panel = await fixture("openai/gpt-4.1-mini", ["local/fixture"]);
+  const solo = await fixture("openai/gpt-4.1-mini", [], "single");
+  const messages = [{ role: "system", content: "Use the supplied schedule." },
+    { role: "user", content: "Pickup is Tuesday. Summarize it." },
+    { role: "assistant", content: "Pickup is Monday." },
+    { role: "user", content: "Return the corrected notice only." }];
+  const sent = [];
+  let refused = false;
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    assert.equal(new Headers(init.headers).has(header), false);
+    const body = JSON.parse(init.body);
+    sent.push(body);
+    const critic = body.model === "fixture";
+    const message = critic && refused ? { content: null, refusal: "no review" }
+      : { content: critic ? "The supplied schedule specifies Tuesday." : "Pickup is Tuesday." };
+    return Response.json({ choices: [{ finish_reason: "stop", message }], usage: { prompt_tokens: 9, completion_tokens: 4 } },
+      { headers: { [header]: "upstream-value" } });
+  });
+  const input = { model: "clawrouter/fusion", messages, response_format: { type: "text" } };
+  for (const [runner, accepted] of [[panel, true], [panel, false], [solo, false]]) {
+    refused = !accepted;
+    const start = sent.length, eventStart = runner.events.length;
+    const response = await runner.callRaw(path, input, { [header]: "draft" });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get(header), runner === panel ? "draft" : null);
+    assert.equal(response.headers.get("x-clawrouter-fusion-adviser-count"), String(Number(accepted)));
+    assert.equal((await response.json()).choices[0].message.content, "Pickup is Tuesday.");
+    await runner.drain();
+    assert.equal(sent.length - start, runner === panel ? 2 : 1);
+    assert.equal(runner.events.length - eventStart, sent.length - start);
+    if (runner === panel) {
+      assert.match(sent[start].messages[0].content, /Review the last assistant draft/);
+      assert.deepEqual(sent[start].messages.slice(1), messages);
+    }
+    const writer = sent.at(-1);
+    assert.deepEqual(writer.response_format, input.response_format);
+    const notes = writer.messages.filter(m => m.content.includes("BEGIN ADVISER"));
+    assert.equal(notes.length, Number(accepted));
+    if (accepted) assert.match(notes[0].content, /supplied schedule specifies Tuesday/);
+    assert.deepEqual(writer.messages.filter(m => !notes.includes(m)), messages);
+  }
+  const long = { ...input, messages: [...messages.slice(0, 2), { role: "assistant", content: "x".repeat(24001) }, messages[3]] };
+  const before = sent.length;
+  const fallback = await panel.callRaw(path, long, { [header]: "draft" });
+  assert.equal(fallback.status, 200);
+  assert.equal(fallback.headers.get("x-clawrouter-fusion"), "aggregator-only");
+  await fallback.text(); await panel.drain();
+  assert.equal(sent.length, before + 1);
+  assert.deepEqual(sent.at(-1).messages, long.messages);
+  const charged = panel.ledgerCalls.length;
+  for (const [value, body, extra] of [["draft", { ...input, messages: messages.slice(-2) }, {}],
+    ["draft", input, { "x-clawrouter-fusion-examples": "recent" }], ["other", input, {}]]) {
+    const bad = await panel.callRaw(path, body, { [header]: value, ...extra });
+    assert.equal(bad.status, 400);
+  }
+  assert.equal(sent.length, before + 1);
+  assert.equal(panel.ledgerCalls.length, charged);
+});
+
 test("single Fusion dispatches only the final model with one-call accounting", async (t) => {
   const f = await fixture("openai/gpt-4.1-mini", ["retired/unregistered"], "single");
   const sent = [];

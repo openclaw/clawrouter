@@ -58,6 +58,25 @@ Fusion reserves the complete instruction and task, including two UTF-16 units fo
 
 For translation, run `node scripts/fusion-terminology.mjs panel-request input.json`. Send its `body` and `headers` to the chat endpoint. The caller ranks example sources against the new source text locally. Omit `adviserMaxInputChars` to keep the full example history on the final model. For a solo comparison, send the same body to the same final model with the Fusion profile set to `single`. [Paired context benchmark](../benchmarks/fusion/fixtures/wmt26-terminology-handoff/ADVISER.md)
 
+### Review an existing draft
+
+Send `x-clawrouter-fusion-review: draft` with a text conversation containing the original user request, an assistant draft and a final user instruction describing the revision. The caller can supply earlier conversation turns and system or developer instructions. Each message has only `role` and nonblank string `content`.
+
+```json
+{
+  "model": "clawrouter/fusion",
+  "messages": [
+    {"role": "user", "content": "Pickup moved to Tuesday. Write a short customer notice."},
+    {"role": "assistant", "content": "Pickup is Monday."},
+    {"role": "user", "content": "Check the notice against the schedule and return the revised notice."}
+  ]
+}
+```
+
+In a panel, the configured advisers review the supplied draft against the conversation and suggest evidence-backed corrections. The final model receives the original messages and any completed reviews. To revise with the original writer, set the final model to the one that produced the supplied draft. A single-model profile with the same body provides a direct self-revision control.
+
+Reviewers need the full text within `maxInputChars`, including two UTF-16 units for each system or developer instruction. When it exceeds that allowance, the final model receives the complete original conversation in a single call. A review-enabled panel returns `x-clawrouter-fusion-review: draft`; inspect `x-clawrouter-fusion-adviser-count` for the number of reviews incorporated. Example selection and draft review are separate request options.
+
 ### Chat templates with a single system instruction
 
 Some Ollama chat templates render only the first system message. The Fusion
