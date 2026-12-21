@@ -1,0 +1,241 @@
+{
+  "seal": "d70e77be74b90a149d4e67c97ad3673b247f96e2e0267554aff7f050f9685889",
+  "actual_calls": 125,
+  "actual_tokens": 26290,
+  "final_order_changes": 12,
+  "by_stage_response_quality": {
+    "primary": {
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "retry": {
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "peer": {
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "qwen_full": {
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "llama_full": {
+      "truncated": 0,
+      "malformed_complete": 0
+    }
+  },
+  "truncated": 0,
+  "unusable_responses": 0,
+  "rows_digest": "ae7ffc3f92c15367b60e3576e531194f2aa088956091cf3f43f4ef41d7fe1fcb",
+  "cases": 25,
+  "final_queries": 50,
+  "oracle_qwen_llama": 24,
+  "oracle_two_qwen": 24,
+  "routes": {
+    "qwen": {
+      "outcomes": {
+        "correct": 24,
+        "wrong": 1
+      },
+      "calls": 25,
+      "tokens": 5582
+    },
+    "llama": {
+      "outcomes": {
+        "correct": 23,
+        "wrong": 2
+      },
+      "calls": 25,
+      "tokens": 4638
+    },
+    "qwen_second": {
+      "outcomes": {
+        "correct": 24,
+        "wrong": 1
+      },
+      "calls": 25,
+      "tokens": 5589
+    },
+    "qwen_all_labels": {
+      "outcomes": {
+        "correct": 24,
+        "wrong": 1
+      },
+      "calls": 25,
+      "tokens": 5692
+    },
+    "llama_all_labels": {
+      "outcomes": {
+        "correct": 24,
+        "wrong": 1
+      },
+      "calls": 25,
+      "tokens": 4789
+    },
+    "qwen_witness": {
+      "outcomes": {
+        "correct": 24,
+        "unresolved": 1
+      },
+      "calls": 25,
+      "tokens": 5582
+    },
+    "qwen_then_retry": {
+      "outcomes": {
+        "correct": 24,
+        "unresolved": 1
+      },
+      "calls": 26,
+      "tokens": 5818
+    },
+    "qwen_then_llama": {
+      "outcomes": {
+        "correct": 24,
+        "unresolved": 1
+      },
+      "calls": 26,
+      "tokens": 5806
+    },
+    "qwen_then_all_labels": {
+      "outcomes": {
+        "correct": 24,
+        "wrong": 1
+      },
+      "calls": 26,
+      "tokens": 5816
+    },
+    "qwen_then_llama_all_labels": {
+      "outcomes": {
+        "correct": 24,
+        "wrong": 1
+      },
+      "calls": 26,
+      "tokens": 5813
+    }
+  },
+  "paired_changes": {
+    "qwen_to_qwen_then_llama": {
+      "rescues": 0,
+      "harms": 0,
+      "call_delta": 1,
+      "token_delta": 224
+    },
+    "llama_to_qwen_then_llama": {
+      "rescues": 1,
+      "harms": 0,
+      "call_delta": 1,
+      "token_delta": 1168
+    },
+    "qwen_then_retry_to_qwen_then_llama": {
+      "rescues": 0,
+      "harms": 0,
+      "call_delta": 0,
+      "token_delta": -12
+    },
+    "qwen_all_labels_to_qwen_then_llama": {
+      "rescues": 0,
+      "harms": 0,
+      "call_delta": 1,
+      "token_delta": 114
+    },
+    "llama_all_labels_to_qwen_then_llama": {
+      "rescues": 0,
+      "harms": 0,
+      "call_delta": 1,
+      "token_delta": 1017
+    },
+    "qwen_to_qwen_all_labels": {
+      "rescues": 0,
+      "harms": 0,
+      "call_delta": 0,
+      "token_delta": 110
+    },
+    "llama_to_llama_all_labels": {
+      "rescues": 1,
+      "harms": 0,
+      "call_delta": 0,
+      "token_delta": 151
+    },
+    "qwen_to_qwen_then_all_labels": {
+      "rescues": 0,
+      "harms": 0,
+      "call_delta": 1,
+      "token_delta": 234
+    },
+    "qwen_then_llama_to_qwen_then_all_labels": {
+      "rescues": 0,
+      "harms": 0,
+      "call_delta": 0,
+      "token_delta": 10
+    },
+    "qwen_then_llama_to_qwen_then_llama_all_labels": {
+      "rescues": 0,
+      "harms": 0,
+      "call_delta": 0,
+      "token_delta": 7
+    }
+  },
+  "by_category": {
+    "bikes": {
+      "cases": 1,
+      "correct": {
+        "qwen": 1,
+        "llama": 1,
+        "qwen_second": 1,
+        "qwen_all_labels": 1,
+        "llama_all_labels": 1,
+        "qwen_witness": 1,
+        "qwen_then_retry": 1,
+        "qwen_then_llama": 1,
+        "qwen_then_all_labels": 1,
+        "qwen_then_llama_all_labels": 1
+      }
+    },
+    "institution": {
+      "cases": 4,
+      "correct": {
+        "qwen": 3,
+        "llama": 3,
+        "qwen_second": 3,
+        "qwen_all_labels": 3,
+        "llama_all_labels": 3,
+        "qwen_witness": 3,
+        "qwen_then_retry": 3,
+        "qwen_then_llama": 3,
+        "qwen_then_all_labels": 3,
+        "qwen_then_llama_all_labels": 3
+      }
+    },
+    "name": {
+      "cases": 9,
+      "correct": {
+        "qwen": 9,
+        "llama": 9,
+        "qwen_second": 9,
+        "qwen_all_labels": 9,
+        "llama_all_labels": 9,
+        "qwen_witness": 9,
+        "qwen_then_retry": 9,
+        "qwen_then_llama": 9,
+        "qwen_then_all_labels": 9,
+        "qwen_then_llama_all_labels": 9
+      }
+    },
+    "phone": {
+      "cases": 11,
+      "correct": {
+        "qwen": 11,
+        "llama": 10,
+        "qwen_second": 11,
+        "qwen_all_labels": 11,
+        "llama_all_labels": 11,
+        "qwen_witness": 11,
+        "qwen_then_retry": 11,
+        "qwen_then_llama": 11,
+        "qwen_then_all_labels": 11,
+        "qwen_then_llama_all_labels": 11
+      }
+    }
+  }
+}

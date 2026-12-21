@@ -25,6 +25,8 @@ def summarize(cases):
         output[name] = {
             "outcomes": dict(Counter(c["outcome"] for c in cells)),
             "tokens": sum(c["tokens"] for c in cells),
+            "truncated": sum(c["truncated"] for c in cells),
+            "malformed_complete": sum(c["malformed_complete"] for c in cells),
         }
     changes = {}
     for first, second in (
@@ -90,6 +92,8 @@ def measure(folder):
             row[cell] = {
                 "outcome": grade_stage(ordering, r, labels)["outcome"],
                 "tokens": r["input"] + r["output"],
+                "truncated": r["finish"] == "length",
+                "malformed_complete": r["finish"] == "stop" and r["values"] is None,
             }
         evidence.append(row)
     return {

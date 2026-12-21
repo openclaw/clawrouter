@@ -17,3 +17,28 @@ python3 prepare.py "$CACHE" "$RUN"
 node infer.mjs acquire "$RUN"
 python3 score.py "$RUN"
 ```
+
+## Measured outcomes
+
+| Route | Correct | Wrong | Unresolved | Staged calls | Tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen, limited view | 24 | 1 | 0 | 25 | 5,582 |
+| Llama, limited view | 23 | 2 | 0 | 25 | 4,638 |
+| Qwen, require both witnesses | 24 | 0 | 1 | 25 | 5,582 |
+| Qwen, then a checked Qwen retry | 24 | 0 | 1 | 26 | 5,818 |
+| Qwen, then a checked Llama peer | 24 | 0 | 1 | 26 | 5,806 |
+| Qwen, all labels | 24 | 1 | 0 | 25 | 5,692 |
+| Llama, all labels | 24 | 1 | 0 | 25 | 4,789 |
+
+The witness check caught Qwen's sole wrong answer without rejecting any correct final prediction. Only one task escalated. Neither alternate could recover it. A perfect chooser from the limited Qwen/Llama pair could solve 24; a chooser from the two Qwen attempts had the same ceiling. The one-call witness check therefore achieved the same coverage and accuracy as both cascades on these tasks. Giving all known labels to the second-stage Qwen or Llama still delivered a wrong answer on the sole escalation. The original five controls used 125 actual local calls and 26,290 tokens, with no clipping or malformed responses. [Paired results and category breakdown](observations.json)
+
+## Additional labels and query presentation
+
+For Qwen we filled in the two missing combinations: limited demonstrations with only the final queries, and all five labelled demonstrations with the same mixed query list. These controls were specified before inspecting the original predictions or grades. All four combinations solved exactly the same 24 tasks. At fixed query shape, the two additional labelled rows cost 1,038 tokens with the mixed list and 1,057 with the final-only list. Requesting final outputs only saved 947 or 928 tokens respectively. Query count, positions, and sometimes final-query order change together in this last comparison. All responses were complete and well formed.
+
+The two additional arms used 50 genuine Qwen calls and 11,255 tokens. Across both studies we acquired 175 calls and 37,545 tokens. The presentation study reuses the two original corners. [Four-way comparison](presentation-observations.json)
+
+```sh
+node infer.mjs acquire "$RUN" presentation
+python3 presentation.py "$RUN"
+```
