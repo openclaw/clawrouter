@@ -24,8 +24,10 @@ def source(parent, blocks, edits, policy, stage):
     return run.apply(parent, edit)
 
 
-def replay(cache, study):
+def replay(cache, raw_study):
+    study = json.loads(raw_study)
     context = run.qualify(cache)
+    primary = run.regrade(context, study)
     rows = {}
     for task, ctx in context.items():
         blocks = study["cases"][task]
@@ -91,13 +93,22 @@ def replay(cache, study):
                 "score": measured,
                 "solved": run.complete(measured),
             }
+        for policy in run.PATHS:
+            baseline = primary["paths"][task][policy]
+            arms[policy + "_four"] = {
+                "requests": blocks[policy]["ids"],
+                "input_tokens": baseline["input_tokens"],
+                "output_tokens": baseline["output_tokens"],
+                "score": baseline["raw"],
+                "solved": baseline["raw_solved"],
+            }
         rows[task] = {
             "selected": who,
             "public": {f: compact(v) for f, v in public.items()},
             "arms": arms,
         }
     return {
-        "primary_sha256": run.sha((run.HERE / "results.json").read_bytes()),
+        "primary_sha256": run.sha(raw_study),
         "new_native_calls": 0,
         "cases": rows,
     }
@@ -109,7 +120,7 @@ if __name__ == "__main__":
     args = p.parse_args()
     print(
         json.dumps(
-            replay(args.cache, json.loads((run.HERE / "results.json").read_bytes())),
+            replay(args.cache, (run.HERE / "results.json").read_bytes()),
             sort_keys=True,
             indent=2,
         )
