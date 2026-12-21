@@ -145,3 +145,29 @@ python3 deferred_cohort.py "$CACHE" "$CONF/cohort.json" "$TRANSFER/cohort.json" 
 node infer.mjs acquire "$CALIBRATION" calibration
 python3 calibration.py "$CONF" "$TRANSFER" --prospective "$CALIBRATION"
 ```
+
+## Prospective comparison on the DECO spreadsheet corpus
+
+We tested the landed calibration rule without tuning it on a separately sourced spreadsheet collection. The [DECO archive](https://github.com/ddenron/deco_dataset/tree/39d72ec07f40dd01065f936eee7e6dce24d0c5f6/annotated_files) contains 1,163 XLSX files. We selected 192 of the 1,151 eligible paths in fixed hash order. Screening those candidates in the predeclared study order reached the 24-workbook cap after 162 files. Of those, 138 had no qualifying formula; 30 selected files remained unscreened. Every enrolled workbook and its complete numeric rows were disjoint from the four earlier cohorts and other enrolled workbooks. The study measures numeric formula recovery from value-only exports.
+
+A workbook passes only if the proposed expression fits all three visible examples and every withheld real row. The 24 workbooks contained 2,525 withheld rows in total. Fixed search hit on 14 workbooks. We sent only the other ten three-example packets to both Qwen3-Coder-Next 79.7B and Llama 3.3 70B. This supplied the paired controls for measuring calls under each ordering. Direct-model outcomes on the 14 locally solved workbooks were unobserved.
+
+| Route | Correct workbooks | Wrong deliveries | Unresolved | Staged model calls | Model tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed local search | 14 | 0 | 10 | 0 | 0 |
+| Calibrated local search | 19 | 0 | 5 | 0 | 0 |
+| Fixed search, then Qwen | 16 | 0 | 8 | 10 | 3,170 |
+| Fixed search, then Llama | 15 | 0 | 9 | 10 | 2,422 |
+| Fixed search, then Qwen and Llama on misses | 16 | 0 | 8 | 18 | 5,149 |
+| Calibrated search, then Qwen | **20** | **0** | **4** | **5** | **1,456** |
+| Calibrated search, then Qwen and Llama on misses | 20 | 0 | 4 | 9 | 2,411 |
+
+Calibration added five correct local answers. Using Qwen after calibration added one more, saving half the calls of the previous Qwen route while recovering four more workbooks. Llama returned no further passing answer after Qwen; fitting the remaining model proposals yielded none either. Four of the 20 passing formulas failed at least one synthetic single-field perturbation. The real-row result supports this task on observed spreadsheet data, with limited evidence for extrapolation. Acquisition across controls used 20 actual local calls and 5,592 tokens. [Sealed results](deco-observations.json)
+
+The generator verifies the source archive and the four prior cohort hashes. It streams the formula cells while leaving unrelated pivot-cache contents unread. Regenerating the four earlier cohorts produced byte-identical results. Use the same verified cache and acquire the miss packets once.
+
+```sh
+python3 deco_cohort.py "$CACHE" "$DECO" "$CONF/cohort.json" "$TRANSFER/cohort.json" "$EQUITY/cohort.json" "$CALIBRATION/cohort.json"
+node infer.mjs acquire "$DECO" deco
+python3 deco_score.py "$DECO"
+```
