@@ -1,5 +1,8 @@
 import copy
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import whole_file as w
@@ -22,6 +25,51 @@ class WholeFileTest(unittest.TestCase):
         }
         self.assertEqual(w.module_text(r), "export default 1;\n")
         self.assertIsNone(w.module_text({**r, "stop": "length"}))
+
+    def test_timeout_continuation_skips_every_started_request(self):
+        requests = {
+            name: {"model": w.run.WRITER, "messages": [name]}
+            for name in ("finished", "timed_out", "unattempted")
+        }
+        finished = w.run.key(requests["finished"])
+        lost = w.run.key(requests["timed_out"])
+        start = {"event": "start", "key": finished, "model": w.run.WRITER}
+        receipt = {
+            **start,
+            "event": "finish",
+            "answer": "ok",
+            "prompt_tokens": 1,
+            "output_tokens": 1,
+        }
+        contents = "".join(
+            json.dumps(x) + "\n" for x in (start, receipt, {**start, "key": lost})
+        ).encode()
+
+        with tempfile.TemporaryDirectory() as folder:
+            cache = Path(folder)
+            journal = cache / "whole-file-initial.jsonl"
+            journal.write_bytes(contents)
+            with (
+                patch.object(w, "TIMEOUT_JOURNAL", w.run.sha(contents)),
+                patch.object(w, "TIMEOUT_REQUEST", lost),
+                patch.object(
+                    w,
+                    "stage",
+                    return_value=({"unattempted": {"stop": "stop"}}, "new-seal"),
+                ) as resume,
+            ):
+                rows, seals = w.initial_stage(cache, "replay", requests)
+            resume.assert_called_once_with(
+                cache,
+                "replay",
+                "whole-file-resume",
+                {"unattempted": requests["unattempted"]},
+            )
+            self.assertEqual(rows["finished"], receipt)
+            self.assertIsNone(rows["timed_out"]["prompt_tokens"])
+            self.assertEqual(rows["timed_out"]["stop"], "transport_timeout")
+            self.assertEqual(seals, [w.run.sha(contents), "new-seal"])
+            self.assertEqual(journal.read_bytes(), contents)
 
     def test_crossed_request_ids_cannot_be_relabelled(self):
         task = "indent-string"
