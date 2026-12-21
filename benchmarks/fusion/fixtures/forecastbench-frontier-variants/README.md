@@ -1,0 +1,40 @@
+# Do three frontier forecasters beat three settings of the same model?
+
+On 74 resolved seven-day questions about retail prices and airline delays, the mean of the first published configurations of GPT‑6.1 Sol, Claude Opus 5.5 and Gemini 4 Argon scored **0.15451 Brier loss**. Three settings of Gemini averaged **0.15169**. A single Gemini high-effort run scored **0.14757**. Lower is better.
+
+| October 25 forecast | 7 days · 74 items | 30 days · 74 items |
+| --- | ---: | ---: |
+| Mean of the three families, variant 01 | 0.15451 | 0.13822 |
+| Median of the same three | 0.15792 | 0.13714 |
+| GPT low, medium and high mean | 0.15908 | 0.14353 |
+| Claude low, medium and high mean | 0.15619 | 0.13888 |
+| Gemini low, medium and high mean | 0.15169 | 0.13651 |
+| Best fixed setting among nine | 0.14757 · Gemini high | 0.13693 · Gemini medium |
+| Constant 0.5 | 0.25000 | 0.25000 |
+
+All nine configurations used the organizer's zero-shot prompts with freeze values and web search. Ordinal variant 01 means high effort for GPT and Claude and low effort for Gemini. The code verifies the model labels and also reports the high/high/high mix, six permutations of variants 01/02/03, and every singleton. The three settings per family differ in effort. They measure a same-family strategy at equal numbers of published forecasts. The release supplies no matched token budgets, prices or wall times for this replay. A benchmark forecast may involve more than one underlying API or search call.
+
+## Chronological transfer
+
+A second comparison fits the choice of one high-effort reader on the October seven-day outcomes, which were available on November 1. It freezes that choice before forecasting the eligible November 22 questions. The 30-day October outcomes would have been unavailable then and are excluded from training.
+
+| Seven-day forecast from November 22 | Items | Fixed GPT high | Fixed Claude high | Fixed Gemini high | Mean of three | Calibrated choice by stratum |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 83 | 0.11990 | 0.13104 | **0.11565** | 0.12018 | 0.11900 |
+| Retail prices | 55 | 0.05528 | 0.07103 | **0.05392** | 0.05762 | 0.05392 |
+| Flight delays | 28 | 0.24683 | 0.24891 | **0.23691** | 0.24304 | 0.24683 |
+| Previously unseen item IDs | 48 | 0.12579 | 0.13564 | **0.12346** | 0.12651 | 0.12891 |
+
+Global calibration chose Gemini high. Fitting separately by stratum chose Gemini for retail and GPT for flights. The switch cost 0.00334 Brier loss overall. The October origin had 51 retail questions and 23 flight questions with original, resolved forecasts at each horizon. The seven-day target occurred in 17 of 74 cases, and the 30-day target occurred in 13. November added 48 new item IDs and repeated 35. Multiple questions can share a retailer, route or date; these counts describe this sample.
+
+## Reproduce
+
+Use Python 3.11 or newer. The October 25 and November 22 question and resolution sets are pinned by revision and digest. The processed forecast archive is pinned by Google Storage generation and SHA-256. Only the named dated members are read; no inference or archive extraction is required. The origin, source, item ID, direction, horizon, resolved outcome and imputation flag are checked before comparison. One October item lacked an official resolution at each horizon. Every eligible November item had all three original forecasts.
+
+```sh
+fixture=benchmarks/fusion/fixtures/forecastbench-frontier-variants
+python3 -B "$fixture/replay.py" "$FORECASTBENCH_CACHE" --fetch
+python3 -B -m unittest discover -s "$fixture"
+```
+
+Omit `--fetch` when reusing the release cache. The output contains the exact system settings, each arm's mean squared probability error, exclusions and stratum-level counts. [Organizer's release index](https://forecastbench.org/datasets/) · [Pinned questions and resolutions](https://github.com/forecastingresearch/forecastbench-datasets/tree/60083a99368ec6ef2217904a40fce58eed38c081/datasets) · [Forecast archive metadata](https://storage.googleapis.com/storage/v1/b/www.forecastbench.org/o/assets%2Fdata%2Fprocessed-forecast-sets%2Fprocessed_forecast_sets.tar.gz?generation=1797757108486374)
