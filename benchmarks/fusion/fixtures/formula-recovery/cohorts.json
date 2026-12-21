@@ -1,0 +1,12 @@
+{
+  "pilot": {
+    "cases": 13,
+    "cohort": "8b4129103516a55526f46f8ff42a71643bb4fc2cdd94fddce87c185d6bd32c65",
+    "visible": "26159af666f7fd69dd72feaac14e3a79756fdc098b1979a4c6c5452c31a462ee"
+  },
+  "transfer": {
+    "cases": 21,
+    "cohort": "70b129e7f7ad79eb0c44a21b2913dab4425a79c09692d94ea6fd2ef9f88ff044",
+    "visible": "d0bb489a034d8aff6c8211c36e24d3fefb758206b70238fc387f68367a042669"
+  }
+}

@@ -1,0 +1,1182 @@
+{
+  "cohort": "70b129e7f7ad79eb0c44a21b2913dab4425a79c09692d94ea6fd2ef9f88ff044",
+  "receipts": "5b38f61ae9c3b2bfae06105534dc42df9e5fb1362a3a2f9c5f220f5788ee32fa",
+  "rows": [
+    {
+      "id": "32895",
+      "input_hash": "2f8c049b867dd8d448f9a45d19e03e5353e6b84937ad9956a85897291d1da434",
+      "group": "7319eead0d0b24392394ffe74727e5c7f4022b05e30935b1981eb673d5663759",
+      "relation_hash": "5ef6c49d256be2842e9d4cd7d74a7331d5227b58f6ec04b0a085837b8d3d5a53",
+      "half": 1,
+      "n_held": 3,
+      "n_perturbed": 18,
+      "arms": {
+        "primary": {
+          "request": "a703e5e6fbbb40b495d27463320b55e6ea0af6ebff30ce4d9099064bc5340bfe",
+          "input": 201,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "90ffdba679eb3dc2069e19c8aee90673caebf6a1f3c59bce1740fd5821de6461",
+          "visible": 3,
+          "held": 3,
+          "perturbed": 18
+        },
+        "retry": {
+          "request": "2dcbdd8e1829a24d816b33269e6a3c0eb47c246b0edcf84b2683a9f60cf553d5",
+          "input": 201,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "90ffdba679eb3dc2069e19c8aee90673caebf6a1f3c59bce1740fd5821de6461",
+          "visible": 3,
+          "held": 3,
+          "perturbed": 18
+        },
+        "peer": {
+          "request": "5a90b82f99d5e405fc4882ac77405b568c9ee5ce6a44f5ea05ed8bf3cae6c994",
+          "input": 187,
+          "output": 9,
+          "finish": "stop",
+          "expression_hash": "5ef6c49d256be2842e9d4cd7d74a7331d5227b58f6ec04b0a085837b8d3d5a53",
+          "visible": 3,
+          "held": 3,
+          "perturbed": 18
+        },
+        "search": {
+          "expression_hash": "5ef6c49d256be2842e9d4cd7d74a7331d5227b58f6ec04b0a085837b8d3d5a53",
+          "visible": 3,
+          "held": 3,
+          "perturbed": 18
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "59643",
+      "input_hash": "1f97d647627e3e2113166d4d324a36273817f888a56790bc9b8d0033ccc39fac",
+      "group": "6f0744cf6c36f8a7c17b71c5d073ef40e8ca1e3c28aa6fc54ecc4324c9ce9b01",
+      "relation_hash": "82d339f05e4207827759145e9fca0ef8cd4fd9feaf32266491711df213475f3a",
+      "half": 1,
+      "n_held": 6,
+      "n_perturbed": 48,
+      "arms": {
+        "primary": {
+          "request": "66c847fca4df3cea0c62d326acd439c18ae0eae11e92a5acbd10606056646e62",
+          "input": 400,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "2f3f4b8d9c5f2bd6f6c9b1b3e2c05b879a70799055c59e5eb87fd8981a1b7573",
+          "visible": 3,
+          "held": 6,
+          "perturbed": 48
+        },
+        "retry": {
+          "request": "42ed22466a1f04e8ddbdee62777029d9b98c75b7da0961c59fc47712db181860",
+          "input": 400,
+          "output": 19,
+          "finish": "stop",
+          "expression_hash": "6eb7493a9743dd908d5a32a3d34ec0af249aef0d65a63b48fd3e64895f3a48b3",
+          "visible": 0,
+          "held": 1,
+          "perturbed": 4
+        },
+        "peer": {
+          "request": "dd4f91773015ac86fe4a729bfa4c6a2de3b245889d2453223c4ecff75a86d9ba",
+          "input": 275,
+          "output": 8,
+          "finish": "stop",
+          "expression_hash": "82d339f05e4207827759145e9fca0ef8cd4fd9feaf32266491711df213475f3a",
+          "visible": 3,
+          "held": 6,
+          "perturbed": 48
+        },
+        "search": {
+          "expression_hash": "82d339f05e4207827759145e9fca0ef8cd4fd9feaf32266491711df213475f3a",
+          "visible": 3,
+          "held": 6,
+          "perturbed": 48
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "49278",
+      "input_hash": "e0e3bcbce9435ab35fbd988944023aa0a14dc416c1579331664b59c5aafe6745",
+      "group": "1038638609a8ad7df5250c83a4b6fe85abda2ccb995f6745261f6612a0446db7",
+      "relation_hash": "9103667b0560abcc91f4877937cb8c36da7adafd34c17231655e32b22567bccf",
+      "half": 0,
+      "n_held": 3,
+      "n_perturbed": 36,
+      "arms": {
+        "primary": {
+          "request": "3f88c6f0d76694576e0cb2f9847b5539e20abcc89ce0c6da5516abab806dcbb4",
+          "input": 341,
+          "output": 34,
+          "finish": "stop",
+          "expression_hash": "7832ba9a1a815462925cc3db343d00c61e4e6f886615266784eca3843c1e7e7c",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "retry": {
+          "request": "3585ce72d6d74e8e7494a447718346df57e3cff779ea804ae96180109794ad9d",
+          "input": 341,
+          "output": 18,
+          "finish": "stop",
+          "expression_hash": "89c0b77760b40b2d635f1d23db86e9002e1196e684e9b0348dc01857bb57fb18",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "peer": {
+          "request": "3c45286624f16a45c74465248f87eac7a07aeb3ce2a89fa6b617c9cade5db377",
+          "input": 259,
+          "output": 8,
+          "finish": "stop",
+          "expression_hash": "9103667b0560abcc91f4877937cb8c36da7adafd34c17231655e32b22567bccf",
+          "visible": 3,
+          "held": 3,
+          "perturbed": 36
+        },
+        "search": {
+          "expression_hash": "9103667b0560abcc91f4877937cb8c36da7adafd34c17231655e32b22567bccf",
+          "visible": 3,
+          "held": 3,
+          "perturbed": 36
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "peer",
+        "Qwen + search": "search"
+      }
+    },
+    {
+      "id": "45181",
+      "input_hash": "0a1e0f59bad22a40c6311de0e2926ca67e44aef533bdabb93e3bea69558a0e10",
+      "group": "8a2a9ef8c868a75683e2fded4dd11bd5c532cd471f92295a0fb1bafda0d9cfae",
+      "relation_hash": "03a39f8cd4eef833cab7b159b2d597ac9d0b48c7d0b2c028b3c98d0832947f78",
+      "half": 0,
+      "n_held": 16,
+      "n_perturbed": 64,
+      "arms": {
+        "primary": {
+          "request": "116464f046aefec2fab073712e95068cdbc45ef246368a55e73bbe123dca2a80",
+          "input": 209,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "7ecd516bcdfa8f6bb818810ba6840800b3d2832534e61a5523fcfc488d79ce7c",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "retry": {
+          "request": "a7beaa55465ea1065e94448d30ef4610e701ed33dab0e596e7e21069fba81e92",
+          "input": 209,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "7ecd516bcdfa8f6bb818810ba6840800b3d2832534e61a5523fcfc488d79ce7c",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "peer": {
+          "request": "03c7d13a53911e5c7e381318031bdd54ce2404fcc5ea6ef447b056de4d710e86",
+          "input": 181,
+          "output": 8,
+          "finish": "stop",
+          "expression_hash": "bb0af475c161a16d2850357064711332a21fbb76884ae9de364d8ca759842e5c",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "search": {
+          "expression_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "CF_24784",
+      "input_hash": "9ba8f22c1ad0ae893f1563b94a6fd42e7d811ac025312ee0daee9f164359019b",
+      "group": "9fb52567d24e4d155fd42144abb7c545e8a64bfa6dcba39e768aa43caf831a04",
+      "relation_hash": "06bc4631c1c4619019b56040d98b9494faa2abedac16f226aaaf49d5969a595e",
+      "half": 1,
+      "n_held": 11,
+      "n_perturbed": 44,
+      "arms": {
+        "primary": {
+          "request": "7d721a7560545cd805ae382cc2b07d1ea0682995185e11522cf37c79b8dbc09f",
+          "input": 182,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "097feac421c2e3b3efcf1f6b79e6a96169ff05870e21ec32c9de155a6f69fae8",
+          "visible": 3,
+          "held": 11,
+          "perturbed": 44
+        },
+        "retry": {
+          "request": "dec9d3720f268a84f7ef2e9e9c247ee4d876bce818e58c3ffcd42fb1518d537e",
+          "input": 182,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "097feac421c2e3b3efcf1f6b79e6a96169ff05870e21ec32c9de155a6f69fae8",
+          "visible": 3,
+          "held": 11,
+          "perturbed": 44
+        },
+        "peer": {
+          "request": "711358e5da19357d3ade335c15b3f6c7c59644e1dd4f4142dce8793b83583bff",
+          "input": 172,
+          "output": 9,
+          "finish": "stop",
+          "expression_hash": "06bc4631c1c4619019b56040d98b9494faa2abedac16f226aaaf49d5969a595e",
+          "visible": 3,
+          "held": 11,
+          "perturbed": 44
+        },
+        "search": {
+          "expression_hash": "06bc4631c1c4619019b56040d98b9494faa2abedac16f226aaaf49d5969a595e",
+          "visible": 3,
+          "held": 11,
+          "perturbed": 44
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "48357",
+      "input_hash": "c5f1312b40276b1cdf3b6c9a296c8f166b9184f0b025b8c684743d98d7a8e538",
+      "group": "22eb91b37801d402aba325d9abc073fce761b6c22c4f9246e7ae880cb6afbaca",
+      "relation_hash": "9f837e0e201879780cbe5dc7d182bee7630d3f1e9c51e3136c0807312a610290",
+      "half": 1,
+      "n_held": 17,
+      "n_perturbed": 170,
+      "arms": {
+        "primary": {
+          "request": "97fcd77a175849a1fea0b15913aa25e1ac567d59a44e5e832a7f6e874503edaa",
+          "input": 232,
+          "output": 24,
+          "finish": "stop",
+          "expression_hash": "efd1ff1072176ccf7ff80486ba21c1975b82fc28b00428fd58ae1f1cd25b3243",
+          "visible": 1,
+          "held": 1,
+          "perturbed": 12
+        },
+        "retry": {
+          "request": "aad8a48a74c91783a49e5e9d8a48786cd399fa6392ec18130c518c3828103502",
+          "input": 232,
+          "output": 18,
+          "finish": "stop",
+          "expression_hash": "4e00eda547f8ce096f0f1d92fd1fec753f6222276d028e65adb6f0d3d47dacb8",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "peer": {
+          "request": "e631943ad3dab30db882ae59fa1a1b85745ef6bb5a69261cec6b612734fd3994",
+          "input": 213,
+          "output": 11,
+          "finish": "stop",
+          "expression_hash": "002e8be64890c0afe2c8c3944736dc505071df23bf520945dd6508444cee9dcc",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "search": {
+          "expression_hash": "9f837e0e201879780cbe5dc7d182bee7630d3f1e9c51e3136c0807312a610290",
+          "visible": 3,
+          "held": 17,
+          "perturbed": 170
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "search"
+      }
+    },
+    {
+      "id": "44287",
+      "input_hash": "0342e275832b2ac10c6e28e93750d6ce40e97ab40016064ce09e54f24206ad1b",
+      "group": "bee93b084148fe7cd66371ee5bc88105f412fc15dc64bcd72e9c0074d56357b6",
+      "relation_hash": "cd045dd9c71bc81511b2fa015c942988122e9ac918912150ac19faa3a0058fc6",
+      "half": 1,
+      "n_held": 15,
+      "n_perturbed": 180,
+      "arms": {
+        "primary": {
+          "request": "0e434adb2e2dea4287346f04dc26c3d4d767f2677b0ce593a05671ad645c9437",
+          "input": 281,
+          "output": 31,
+          "finish": "stop",
+          "expression_hash": "0305b985bb6e73ec9d6054f2d790304b20519f50c75a1f9a0b008119df0eafc7",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "retry": {
+          "request": "3b8e00ad0389164da28618ab09ce99ba895efb4925c0fa7e8d2e2b4119d043a3",
+          "input": 281,
+          "output": 18,
+          "finish": "stop",
+          "expression_hash": "d362a0276b9f2bad87b5b6150b47ce4a6b909444a45eae1d6568248782b35f5e",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 2
+        },
+        "peer": {
+          "request": "ea34c847bb6ef45ec2bc07b1e464f583dcda6288116ac09671bd47318199a68f",
+          "input": 254,
+          "output": 7,
+          "finish": "stop",
+          "expression_hash": "cd045dd9c71bc81511b2fa015c942988122e9ac918912150ac19faa3a0058fc6",
+          "visible": 3,
+          "held": 15,
+          "perturbed": 180
+        },
+        "search": {
+          "expression_hash": "cd045dd9c71bc81511b2fa015c942988122e9ac918912150ac19faa3a0058fc6",
+          "visible": 3,
+          "held": 15,
+          "perturbed": 180
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "peer",
+        "Qwen + search": "search"
+      }
+    },
+    {
+      "id": "37615",
+      "input_hash": "4eee00e05d38968854e87e62ba63a508b15f448c4e1d0b2b7aa2c2901751a67b",
+      "group": "758c4996c0abcc33cb390a50b9f68d2abfb4214f7c6f043ecd9f0cbd0ca33d43",
+      "relation_hash": "ba514af08d446fd121f7f5b9ae6796b68578e183dab7e91f92edadcca0f09bd2",
+      "half": 0,
+      "n_held": 6,
+      "n_perturbed": 36,
+      "arms": {
+        "primary": {
+          "request": "6d504ea438831ec2d62c6255e54743754d45b086599b06cb059ee7032b0b20f8",
+          "input": 281,
+          "output": 17,
+          "finish": "stop",
+          "expression_hash": "a225cc137c20efdfa4478b45bfa3dab5e0322666dc7abc487a5ea2d930c48497",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "retry": {
+          "request": "d0f9721102db31d610d726ffc7637602ba02e70e9a53eb30c12852440e7b80f0",
+          "input": 281,
+          "output": 17,
+          "finish": "stop",
+          "expression_hash": "a225cc137c20efdfa4478b45bfa3dab5e0322666dc7abc487a5ea2d930c48497",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "peer": {
+          "request": "168ace268016a8e46e03a4c6f954ea01b4b10a0b416262de3d074d2e0f4f8934",
+          "input": 224,
+          "output": 9,
+          "finish": "stop",
+          "expression_hash": "160fe7646e08a3bd34fb102e22285ecaede353c64081791eaa98e383d6a2b550",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "search": {
+          "expression_hash": "ba514af08d446fd121f7f5b9ae6796b68578e183dab7e91f92edadcca0f09bd2",
+          "visible": 3,
+          "held": 6,
+          "perturbed": 36
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "search"
+      }
+    },
+    {
+      "id": "42798",
+      "input_hash": "5839a5d6806445fd6abf3b21433e5482ba0fb5b7924b6149093fb82987c43d30",
+      "group": "289e7ce0b602275475557b2600fbd6911707fd8fea7c0cc4ffd7ecc63ae07183",
+      "relation_hash": "9005a5c3242d2e7a95b9a885e4a6bb080d0b248d0cf51e206a43fa2e8fc2f52f",
+      "half": 0,
+      "n_held": 12,
+      "n_perturbed": 48,
+      "arms": {
+        "primary": {
+          "request": "a262c30a4657c86ac6e2d01aad8a726e36913c6d52205da011eedefcf4fbe7e6",
+          "input": 197,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "784193682e2330e640fedeeba3a94f86b089131dbcbd75dcaca97331d8d4bdd9",
+          "visible": 3,
+          "held": 12,
+          "perturbed": 48
+        },
+        "retry": {
+          "request": "45c01bc7205d0a26f6f7d36ce5e224e9634e54cff9c3a4168264377b30ddfbce",
+          "input": 197,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "784193682e2330e640fedeeba3a94f86b089131dbcbd75dcaca97331d8d4bdd9",
+          "visible": 3,
+          "held": 12,
+          "perturbed": 48
+        },
+        "peer": {
+          "request": "2749d17dac8d21d4d2e03e81c41ffa5703a282987c443b221391f031cd095a53",
+          "input": 178,
+          "output": 9,
+          "finish": "stop",
+          "expression_hash": "e76002f8aff1ce606517d496781fb06233afc4f6dea35f33e81e274d8969eb11",
+          "visible": 3,
+          "held": 12,
+          "perturbed": 48
+        },
+        "search": {
+          "expression_hash": "e76002f8aff1ce606517d496781fb06233afc4f6dea35f33e81e274d8969eb11",
+          "visible": 3,
+          "held": 12,
+          "perturbed": 48
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "55039",
+      "input_hash": "47eb61dd533e43e182472a057cb84b8837a3138d1dcbaa28f2b8955425d635cb",
+      "group": "01b901b39da2764098b870264577876344780438925c989eefc244ac56582d71",
+      "relation_hash": "45f5af25ff8481aacd26cc9a6bfb561049c95650c9951471029a401d55d718fa",
+      "half": 1,
+      "n_held": 143,
+      "n_perturbed": 1716,
+      "arms": {
+        "primary": {
+          "request": "5c2bbfc1671f761e91a358d1ea4586e562bc6f5876f0aedd2434cbb94927196e",
+          "input": 456,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "fa64949ecf7a81f77643d4937a8480fcc9255cfc216ed2f3094e59659841a22d",
+          "visible": 3,
+          "held": 143,
+          "perturbed": 858
+        },
+        "retry": {
+          "request": "f110939c685d671413f398c87d4c9360e8ba5e3b1a2bc139e29e996757ea5c28",
+          "input": 456,
+          "output": 10,
+          "finish": "stop",
+          "expression_hash": "e25572d3e5a4cc456a7791782eca7be2845235b6e17a0174cad770d936b67a11",
+          "visible": 2,
+          "held": 111,
+          "perturbed": 444
+        },
+        "peer": {
+          "request": "41ac3974e3e104038600922f80f5f89c2593bc04025894ed1b83dad330cb1fc2",
+          "input": 313,
+          "output": 7,
+          "finish": "stop",
+          "expression_hash": "e25572d3e5a4cc456a7791782eca7be2845235b6e17a0174cad770d936b67a11",
+          "visible": 2,
+          "held": 111,
+          "perturbed": 444
+        },
+        "search": {
+          "expression_hash": "9a46f900a5e62326d80649e011e08f84817525fb525eb34bfd7f40d92f27e234",
+          "visible": 3,
+          "held": 143,
+          "perturbed": 858
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "50154",
+      "input_hash": "ca735d6e64af282f4518c69e3d3129c8567e64fe94f4e7fb24ab3a4f39a30b4b",
+      "group": "00c7847cf92a11be6ed7a761161eb42b0c9a44a645ed97f2e01fd54a2bef2227",
+      "relation_hash": "522f2216762c6779e967dc44d02350875d1c8c6c2d7d712e365b73a74447a772",
+      "half": 0,
+      "n_held": 3,
+      "n_perturbed": 24,
+      "arms": {
+        "primary": {
+          "request": "415c3cd0ae0c73c81c2aadf4313ed3f323e3f329b697ed302cbc6f8efa0e2e77",
+          "input": 226,
+          "output": 21,
+          "finish": "stop",
+          "expression_hash": "fac6ddd3bc9fecd58a57e9a34efb53446f16e5eb6d1e5c854dfb82ff24938d56",
+          "visible": 3,
+          "held": 2,
+          "perturbed": 13
+        },
+        "retry": {
+          "request": "a1ffaf25663873d76442b786331f3bc086e4ffddc72c7d54e18c49ae5aa7291a",
+          "input": 226,
+          "output": 21,
+          "finish": "stop",
+          "expression_hash": "fac6ddd3bc9fecd58a57e9a34efb53446f16e5eb6d1e5c854dfb82ff24938d56",
+          "visible": 3,
+          "held": 2,
+          "perturbed": 13
+        },
+        "peer": {
+          "request": "a6b857c0e74a13e932c700a8e44e4b6a6dfdc26413ea5972249387c3cd0ed23c",
+          "input": 208,
+          "output": 11,
+          "finish": "stop",
+          "expression_hash": "163cd1d4fee0d13cc19b13fc18cded4450d3eb9f5d817481726606935fc3cdd6",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "search": {
+          "expression_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "CF_22493",
+      "input_hash": "d01aaa2056242274ecfcbd347d0de13cb03f17a1c263aa1e3698ace0f8a14a7f",
+      "group": "5c93715ac835c5a864c4f8957fc6217f09f85e319eb6e97092c895fb0eb28f4a",
+      "relation_hash": "5ec11ebdfeb9ec5eb5181ed7a6f2b25d877096ababb5ec507d4fafa02ba6975a",
+      "half": 0,
+      "n_held": 9,
+      "n_perturbed": 54,
+      "arms": {
+        "primary": {
+          "request": "9eb8e31335924b34cce9504c1ecece120d5684f15715dc9978c6e46aa99146c3",
+          "input": 227,
+          "output": 10,
+          "finish": "stop",
+          "expression_hash": "cd045dd9c71bc81511b2fa015c942988122e9ac918912150ac19faa3a0058fc6",
+          "visible": 3,
+          "held": 9,
+          "perturbed": 36
+        },
+        "retry": {
+          "request": "7770ee2f53c0fd1a763429f1ec758c3e2c53ec75cfba3a358e347d9a79b35aed",
+          "input": 227,
+          "output": 10,
+          "finish": "stop",
+          "expression_hash": "cd045dd9c71bc81511b2fa015c942988122e9ac918912150ac19faa3a0058fc6",
+          "visible": 3,
+          "held": 9,
+          "perturbed": 36
+        },
+        "peer": {
+          "request": "45004fa92c98d5e23ffd3a329d5c8ce357e475f3126d55a15b098ecaf83e667d",
+          "input": 199,
+          "output": 7,
+          "finish": "stop",
+          "expression_hash": "cd045dd9c71bc81511b2fa015c942988122e9ac918912150ac19faa3a0058fc6",
+          "visible": 3,
+          "held": 9,
+          "perturbed": 36
+        },
+        "search": {
+          "expression_hash": "cd045dd9c71bc81511b2fa015c942988122e9ac918912150ac19faa3a0058fc6",
+          "visible": 3,
+          "held": 9,
+          "perturbed": 36
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "50442",
+      "input_hash": "f97f2feedd643a1f330fb0906c022857d4cb461525be9360dba82f43713f63d8",
+      "group": "55926fe1a820211e6886d1fbef0223ba0657472c858cf3786ab34e1107743532",
+      "relation_hash": "8b9c9c74919b7db440b3bb0bfe7046157a02a5e92b36c431625e1af44e396038",
+      "half": 1,
+      "n_held": 4,
+      "n_perturbed": 31,
+      "arms": {
+        "primary": {
+          "request": "2150fb35a06ce64ebdc5ce2c97c1aceef0316638351cf176f8659f3e18622e87",
+          "input": 386,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "943c1976ea610b7b2fdff51ac7985de16aaa10d28d37eb130cbb249221095ea9",
+          "visible": 3,
+          "held": 4,
+          "perturbed": 31
+        },
+        "retry": {
+          "request": "d8dff990863faa6630bca61f301c33563acb4dcb005292954304d637828eca3c",
+          "input": 386,
+          "output": 12,
+          "finish": "stop",
+          "expression_hash": "943c1976ea610b7b2fdff51ac7985de16aaa10d28d37eb130cbb249221095ea9",
+          "visible": 3,
+          "held": 4,
+          "perturbed": 31
+        },
+        "peer": {
+          "request": "a91a43fd621b8b7b49f7712a448fbee0e1ed12ae9293dc0863254a5597674985",
+          "input": 268,
+          "output": 8,
+          "finish": "stop",
+          "expression_hash": "8b9c9c74919b7db440b3bb0bfe7046157a02a5e92b36c431625e1af44e396038",
+          "visible": 3,
+          "held": 4,
+          "perturbed": 31
+        },
+        "search": {
+          "expression_hash": "8b9c9c74919b7db440b3bb0bfe7046157a02a5e92b36c431625e1af44e396038",
+          "visible": 3,
+          "held": 4,
+          "perturbed": 31
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "CF_6540",
+      "input_hash": "da1e266217a2b478bef82b55ec23fe993fb144cd8f4e931a4d70684ff27d3121",
+      "group": "41ea9bb136cc09595c6ed9699e29c2d98486e5f92a84708c313e5d486ab66bc4",
+      "relation_hash": "dd192069dbb211d2dc6f55bf02df60c00bf13a725f15221bab88c21c2a9c114c",
+      "half": 0,
+      "n_held": 25,
+      "n_perturbed": 200,
+      "arms": {
+        "primary": {
+          "request": "6bd24f0bbb46b55d5e35ed26b71b60f1e2ff005d1c1bf7e7084a5dd66252c627",
+          "input": 245,
+          "output": 20,
+          "finish": "stop",
+          "expression_hash": "bbb5262fa9c2492accb1fac8d582c7e630a8a9b14151d965c5f622868d7bb07a",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 3
+        },
+        "retry": {
+          "request": "f326e627e0cf69b44d3133d6347ef2bbe5cf7dfcd331c5c168d5a72580f9581d",
+          "input": 245,
+          "output": 21,
+          "finish": "stop",
+          "expression_hash": "2dbb4b07faf17c4f4b9271a198718da39d52c9bbabdd2805d1fb2e1423e3f334",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "peer": {
+          "request": "46109d7fe2737b39aa8f40c84dee10fcfbf45f546d1b4b02627b125acb3396e8",
+          "input": 212,
+          "output": 17,
+          "finish": "stop",
+          "expression_hash": "bbb5262fa9c2492accb1fac8d582c7e630a8a9b14151d965c5f622868d7bb07a",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 3
+        },
+        "search": {
+          "expression_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "CF_13993",
+      "input_hash": "495cb6cdb0004adead8a57ab6b52e9fdac939fcd7426eb84393788fc90931b5a",
+      "group": "02ab980a390e2af3a2ce5c1091cf399a44ab453c281763e828c755bc50895f18",
+      "relation_hash": "5ec11ebdfeb9ec5eb5181ed7a6f2b25d877096ababb5ec507d4fafa02ba6975a",
+      "half": 1,
+      "n_held": 2,
+      "n_perturbed": 24,
+      "arms": {
+        "primary": {
+          "request": "e3c82aa1d1be38165db42781a413a320dd46742229be5363472cd755e404caf2",
+          "input": 223,
+          "output": 20,
+          "finish": "stop",
+          "expression_hash": "432a05bda073a0eebdaa0922cfe291ba5c9a96f46b2b5f4e9db2f61e539413ba",
+          "visible": 1,
+          "held": 0,
+          "perturbed": 0
+        },
+        "retry": {
+          "request": "a098758da03f2660058faa420f2c45f7e632c9f4d0b8dce6750314fba712c848",
+          "input": 223,
+          "output": 20,
+          "finish": "stop",
+          "expression_hash": "432a05bda073a0eebdaa0922cfe291ba5c9a96f46b2b5f4e9db2f61e539413ba",
+          "visible": 1,
+          "held": 0,
+          "perturbed": 0
+        },
+        "peer": {
+          "request": "7ee73859a266cb81ed1e5c56c8408ea3e73b9c72793d448ab2d70fd81a90b042",
+          "input": 225,
+          "output": 10,
+          "finish": "stop",
+          "expression_hash": "c4b241dbfc9950321685c280ff78ba0be1d89ba07f17e07d22ed344974cdc235",
+          "visible": 1,
+          "held": 0,
+          "perturbed": 1
+        },
+        "search": {
+          "expression_hash": "5ec11ebdfeb9ec5eb5181ed7a6f2b25d877096ababb5ec507d4fafa02ba6975a",
+          "visible": 3,
+          "held": 2,
+          "perturbed": 24
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "search"
+      }
+    },
+    {
+      "id": "39946",
+      "input_hash": "f8ace651bacd5f0de46fc65dfc67ece14e88dfb4be0a0d148290e788217703bf",
+      "group": "be65d9b1f588fb054d86281cd410aa198813738a46466864408ccf06fc1f9f9d",
+      "relation_hash": "5b8a872e832e5e6be4c27439739047ea9c2abe826acd385d74ba5bf578f3091a",
+      "half": 0,
+      "n_held": 5,
+      "n_perturbed": 40,
+      "arms": {
+        "primary": {
+          "request": "6e6f787b1db3c324cc694224e5bb543ddcf935de306ee0c78d58b7c2b08dfc92",
+          "input": 242,
+          "output": 27,
+          "finish": "stop",
+          "expression_hash": "3f482348207fd27b94e77da8f4eaea599087a2b05bdf76e918f39df0da3ed5f7",
+          "visible": 1,
+          "held": 0,
+          "perturbed": 0
+        },
+        "retry": {
+          "request": "b7eb1a2ee857738b053388fac85add2e1a450939966ef65679499ca334d2050d",
+          "input": 242,
+          "output": 32,
+          "finish": "stop",
+          "expression_hash": "24ddad14647d228d40588eabc1ce01cf120da3605d236f627f5b0cced69d6dbc",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "peer": {
+          "request": "bfbbd0ad0e0f6675516e6a09fd53c80ccbb4065ddf4ebc2fc1ea66ddf381f379",
+          "input": 208,
+          "output": 6,
+          "finish": "stop",
+          "expression_hash": "aa61870c76b8f6f57889888fbf24c006487753f3139494f7790353cf5a998492",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "search": {
+          "expression_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "40467",
+      "input_hash": "32bba52cd571c2d6e3f9398dbae0a947f176a1f881c96a310e98058cabea8735",
+      "group": "1fa56f11612f7afbde3c684b0f2451e32caaf7d67d1af012518a5a9a08433f1e",
+      "relation_hash": "090e8089ca9ecb8f76ac381dc60641cedee7780e7bca84955aeadf83585f889d",
+      "half": 0,
+      "n_held": 7,
+      "n_perturbed": 28,
+      "arms": {
+        "primary": {
+          "request": "c0b1e49c96d8323386c282347415c90c7936f41337d8b54c0e88fd2a9f38f882",
+          "input": 206,
+          "output": 13,
+          "finish": "stop",
+          "expression_hash": "0dd8198430a3d9bd9b1f36ab0304318ebaeba1fee11e9841dacd7bc86c1a8642",
+          "visible": 3,
+          "held": 7,
+          "perturbed": 28
+        },
+        "retry": {
+          "request": "f7d31fd9fd74d83c791b9a504779bdc69a4fe2a798f7cf2f3a2dc6d2efc0700b",
+          "input": 206,
+          "output": 13,
+          "finish": "stop",
+          "expression_hash": "0dd8198430a3d9bd9b1f36ab0304318ebaeba1fee11e9841dacd7bc86c1a8642",
+          "visible": 3,
+          "held": 7,
+          "perturbed": 28
+        },
+        "peer": {
+          "request": "0c47d69a2cf0c9be303fde665813ef58804d5bd289b24a0e02cf52114659daed",
+          "input": 181,
+          "output": 10,
+          "finish": "stop",
+          "expression_hash": "0dd8198430a3d9bd9b1f36ab0304318ebaeba1fee11e9841dacd7bc86c1a8642",
+          "visible": 3,
+          "held": 7,
+          "perturbed": 28
+        },
+        "search": {
+          "expression_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "58523",
+      "input_hash": "cb2adf7d9f0b7dcd3ca854609118a7c7d59725a201acc61d7a93c8d9cb330b08",
+      "group": "3315b4966ad8daf488c29e3d4cc3d80177634e3678ac9ac4ff2063ad4a33a3fd",
+      "relation_hash": "ee15e6c00c4d6e9a7393071e7e82bff8b5701807669a20564aae8d4e4c091424",
+      "half": 1,
+      "n_held": 2,
+      "n_perturbed": 12,
+      "arms": {
+        "primary": {
+          "request": "0ed228768f856eb40ddf57e711a1d5af6a6e270bb4fa3ea6c536365a0c30255f",
+          "input": 210,
+          "output": 20,
+          "finish": "stop",
+          "expression_hash": "fc81103b0de52a2a12c38247436324a6606d8452ff2b9adcdfaf996b1836862d",
+          "visible": 1,
+          "held": 0,
+          "perturbed": 0
+        },
+        "retry": {
+          "request": "b24e719d5cd5a698ddfea35c762cfd43e36ecb4d68a63ebfc65d697a3ffd318b",
+          "input": 210,
+          "output": 20,
+          "finish": "stop",
+          "expression_hash": "fc81103b0de52a2a12c38247436324a6606d8452ff2b9adcdfaf996b1836862d",
+          "visible": 1,
+          "held": 0,
+          "perturbed": 0
+        },
+        "peer": {
+          "request": "260ada793b5bd77263d2b31e35e8f695c6b2770bdfe9ab5beff45be62729d7fc",
+          "input": 190,
+          "output": 7,
+          "finish": "stop",
+          "expression_hash": "ee15e6c00c4d6e9a7393071e7e82bff8b5701807669a20564aae8d4e4c091424",
+          "visible": 3,
+          "held": 2,
+          "perturbed": 12
+        },
+        "search": {
+          "expression_hash": "ee15e6c00c4d6e9a7393071e7e82bff8b5701807669a20564aae8d4e4c091424",
+          "visible": 3,
+          "held": 2,
+          "perturbed": 12
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "peer",
+        "Qwen + search": "search"
+      }
+    },
+    {
+      "id": "14625",
+      "input_hash": "d07258c7fcc70a421b457e0910acb962a5c26eec76f8c114419b56e47a61f40f",
+      "group": "b1f88ed5e39c4d5ff14da705f56bf8f16562a99e7a94ac7713cebcd6a090e251",
+      "relation_hash": "e037360710007b94fc3f478936d974042c5287a5bdbb486c3fc2b8c6c4351920",
+      "half": 0,
+      "n_held": 15,
+      "n_perturbed": 120,
+      "arms": {
+        "primary": {
+          "request": "e0987b321ba530bb51e3a4a006073cdab7d3ef9861b400eb95e41145090534be",
+          "input": 440,
+          "output": 36,
+          "finish": "stop",
+          "expression_hash": "088badd2977f61f9fa9c86e7c822788959825236e9e403ff25ed51a56253879d",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "retry": {
+          "request": "1dbd8b8e672ab1ff9a36edb78c0085ca62f52d985265d0d2ad37e9c3af31d2d2",
+          "input": 440,
+          "output": 20,
+          "finish": "stop",
+          "expression_hash": "ebd204f69152c5e099cc645b65d6c7218604792d734eeef1e5599ba53c1c195f",
+          "visible": 3,
+          "held": 15,
+          "perturbed": 120
+        },
+        "peer": {
+          "request": "c8791b45ae596965258c6da8af69373eee57bab5354d8027b0b721d2e0123c72",
+          "input": 285,
+          "output": 17,
+          "finish": "stop",
+          "expression_hash": "ebd204f69152c5e099cc645b65d6c7218604792d734eeef1e5599ba53c1c195f",
+          "visible": 3,
+          "held": 15,
+          "perturbed": 120
+        },
+        "search": {
+          "expression_hash": "e037360710007b94fc3f478936d974042c5287a5bdbb486c3fc2b8c6c4351920",
+          "visible": 3,
+          "held": 15,
+          "perturbed": 120
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "retry",
+        "Qwen + Llama": "peer",
+        "Qwen + search": "search"
+      }
+    },
+    {
+      "id": "58656",
+      "input_hash": "e8ad2d127d2681cb1f27cd64eb36400a89513da9b024b253e01d0ca51eec78a9",
+      "group": "12c52428310a99a422de0202b33c743cf35f55877c0d34f27c54693143c409ef",
+      "relation_hash": "90f877581e9053b264302f7aa6ddb33fde6850e0727c947c2df46601c617d1c8",
+      "half": 0,
+      "n_held": 30,
+      "n_perturbed": 240,
+      "arms": {
+        "primary": {
+          "request": "98456d3b9467369c5fe7413d7c98496c819a88a151bbdcf89f041212b25225f4",
+          "input": 315,
+          "output": 22,
+          "finish": "stop",
+          "expression_hash": "ce2f433c0de3ae958bd7f38871e68694a7378f61a408dcac2d923f38cb3253ca",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "retry": {
+          "request": "b7cfb181e52e221831f4cc980e723d4e38743a6e141400582641aa8a48d91119",
+          "input": 315,
+          "output": 22,
+          "finish": "stop",
+          "expression_hash": "ce2f433c0de3ae958bd7f38871e68694a7378f61a408dcac2d923f38cb3253ca",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "peer": {
+          "request": "2760020d3ad3e704336780c7ab1f368e55c029e074463ca19980e193c8f71abd",
+          "input": 239,
+          "output": 8,
+          "finish": "stop",
+          "expression_hash": "f1921018fbdc4c4dd722070d7b015cd6c96e6bdd1f3dc2c893acc708fa0686df",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "search": {
+          "expression_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "primary"
+      }
+    },
+    {
+      "id": "58890",
+      "input_hash": "4198bff436b0b8c9ede67ff6c5d53462af7a299f19df6d32a38bc502e40219f9",
+      "group": "4507c2552d3d719fc9887a7f072455c3154f1afee348f29f80cf22e497277025",
+      "relation_hash": "c9b51aeaa12031e81a2dd233045d8b66041139bd559f23af6b12d25b7f3eb5e1",
+      "half": 1,
+      "n_held": 4,
+      "n_perturbed": 48,
+      "arms": {
+        "primary": {
+          "request": "4de2ad169f48c24b99fc17003717e6fdf90239a53adc9896f091cfa86a8f235e",
+          "input": 406,
+          "output": 22,
+          "finish": "stop",
+          "expression_hash": "1efa452e5f9e8eec5228c47a581c15a6117beffc2ea69836e78a3f7e24b596e5",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "retry": {
+          "request": "bbbff71ff4ec8e8114f08d201b4ab4207f3c9f6058b7d271bf01460e06a25dce",
+          "input": 406,
+          "output": 21,
+          "finish": "stop",
+          "expression_hash": "ff7fe4ad20acae0155467dd91283bb737e035b8fbc8c97cf93c8f3ba646d23f2",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "peer": {
+          "request": "1a58549ca3f7282eb909084a1041eeb812e9ccc69d074519a243a642ab0a3334",
+          "input": 292,
+          "output": 8,
+          "finish": "stop",
+          "expression_hash": "12ddb7319b2b212842bcfeba67807785e01cd5bf5b12d65d15aac14c3b81342a",
+          "visible": 0,
+          "held": 0,
+          "perturbed": 0
+        },
+        "search": {
+          "expression_hash": "c9b51aeaa12031e81a2dd233045d8b66041139bd559f23af6b12d25b7f3eb5e1",
+          "visible": 3,
+          "held": 4,
+          "perturbed": 48
+        }
+      },
+      "selected": {
+        "Qwen": "primary",
+        "Qwen retry": "retry",
+        "Llama": "peer",
+        "Fixed search": "search",
+        "Qwen + retry": "primary",
+        "Qwen + Llama": "primary",
+        "Qwen + search": "search"
+      }
+    }
+  ]
+}

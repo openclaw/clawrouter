@@ -5,11 +5,15 @@ import { join } from 'node:path';
 import { models } from '../live-ordinal-instructions/cases.mjs';
 import { native, nativeBatch } from '../live-metric-plans/native-batch.mjs';
 
-const [mode, folder] = process.argv.slice(2);
+const [mode, folder, cohort = 'pilot'] = process.argv.slice(2);
+const cohorts = JSON.parse(await readFile(new URL('./cohorts.json', import.meta.url), 'utf8'));
+assert.ok(Object.hasOwn(cohorts, cohort));
+const expected = cohorts[cohort];
 assert.ok(['acquire', 'score'].includes(mode));
 const raw = await readFile(join(folder, 'visible.json'));
-assert.equal(createHash('sha256').update(raw).digest('hex'), '26159af666f7fd69dd72feaac14e3a79756fdc098b1979a4c6c5452c31a462ee');
+assert.equal(createHash('sha256').update(raw).digest('hex'), expected.visible);
 const cases = JSON.parse(raw);
+assert.equal(cases.length, expected.cases);
 const schema = { type: 'object', properties: { formula: { type: 'string' } },
   required: ['formula'], additionalProperties: false };
 const instruction = 'Recover a reusable spreadsheet formula from three value-only example rows. Each example gives named numeric fields and the computed value as decimal strings. Infer one scalar expression that will work on further rows. Use field letters without row numbers, numeric literals, parentheses, + - * /, or SUM, AVERAGE, MIN, MAX, ROUND, ABS functions. Decimal point is a period. Output a JSON object with the formula string, or ABSTAIN if you cannot infer a plausible rule. Do not fit a polynomial to the examples or list row-specific constants.';
@@ -24,7 +28,7 @@ const queue = arms.flatMap(({ stage, name, seed }) => cases.map(({ id, packet })
   Object.assign(request.options, { temperature: 0.4, seed });
   return { stage, name, id, request };
 }));
-const result = await nativeBatch(mode, join(folder, 'calls'), queue, 39);
+const result = await nativeBatch(mode, join(folder, 'calls'), queue, expected.cases * arms.length);
 if (result) {
   const rows = result.records.map((r, i) => {
     const { id, stage, name, request } = queue[i];

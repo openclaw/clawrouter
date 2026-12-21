@@ -17,8 +17,9 @@ from openpyxl.utils import column_index_from_string, get_column_letter
 sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "sheetxl-workbook-review")
 )
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
 from audit import Verified
-from expressions import matches, parse
+from fusion_formula_recovery import matches, parse
 from workbook import Workbook, xy
 
 
@@ -171,18 +172,13 @@ def encoded(obj):
     return json.dumps(obj, separators=(",", ":"), ensure_ascii=True).encode()
 
 
-if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("cache", type=Path)
-    p.add_argument("folder", type=Path)
-    a = p.parse_args()
-    rows = prepare(a.cache)
-    a.folder.mkdir(exist_ok=True, parents=True, mode=0o700)
+def save(folder, rows):
+    folder.mkdir(exist_ok=True, parents=True, mode=0o700)
     for name, obj in [
         ("cohort.json", rows),
         ("visible.json", [{"id": r["id"], "packet": packet(r)} for r in rows]),
     ]:
-        dest = a.folder / name
+        dest = folder / name
         raw = encoded(obj)
         if dest.exists():
             assert raw == dest.read_bytes()
@@ -196,3 +192,12 @@ if __name__ == "__main__":
         "hidden rows",
         sum(len(r["held"]) for r in rows),
     )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("cache", type=Path)
+    p.add_argument("folder", type=Path)
+    a = p.parse_args()
+    rows = prepare(a.cache)
+    save(a.folder, rows)

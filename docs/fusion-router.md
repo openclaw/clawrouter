@@ -371,3 +371,24 @@ production models nor authorize extra inference. Historical experiments are
 ## Review two returned Excel workbooks
 
 If two models have already returned workbooks for the same input, compare the values in the requested range locally. The offline command lists up to eight differing cell locations and keeps both files intact. On a held-out sheet-level cohort it flagged 19 of 107 comparable workbooks, including two of the four failing originals. Review is optional and a matching range can still be wrong. [Command and benchmark](../benchmarks/fusion/fixtures/sheetxl-workbook-review/README.md#review-a-pair-of-local-workbooks)
+
+## Check a proposed formula against observed rows
+
+For a numeric table whose formulas were lost in an export, give the local caller three distinct input rows and their known results. The caller keeps the proposed expression if it matches all three. Otherwise it searches a fixed library of simple arithmetic expressions and returns the first match. It reports `unresolved` if neither step finds one. A match is evidence from those examples and can fail on other rows.
+
+Save an input file such as the following and run `python3 scripts/fusion_formula_recovery.py input.json` from the repository root. The command uses Python's standard library. The example returns `search` with `A*B`.
+
+```json
+{
+  "formula": "A+B",
+  "examples": [
+    {"fields": {"A": 2, "B": 3}, "value": 6},
+    {"fields": {"A": 4, "B": 5}, "value": 20},
+    {"fields": {"A": 3, "B": 4}, "value": 12}
+  ]
+}
+```
+
+Use one to six matching Excel column letters per row. Supply finite numeric values or decimal strings. A null formula starts with the fixed search. Expressions use field letters, literals, arithmetic, parentheses and the functions SUM, AVERAGE, MIN, MAX, ABS and ROUND. To compare two model proposals, include an optional `peer_formula` string in the same JSON object. The caller keeps the primary if it fits all three examples, uses the peer only if it fits all three and the primary fails, and returns `unresolved` otherwise. A null peer represents an unavailable second answer. Omit the key to use local search as the alternative. Neither mode assigns a confidence score.
+
+The result is a scalar expression over named fields. In Python, apply it to another row with `compute(parse(result["formula"]), fields)` from the same module. This caller does not edit a workbook or dispatch a model request. [Benchmark and limits](../benchmarks/fusion/fixtures/formula-recovery/README.md)

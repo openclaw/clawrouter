@@ -40,3 +40,32 @@ python3 score.py score "$CONF" "$CONF/measurements.json"
 ```
 
 Public observations contain request hashes, formula hashes and per-case outcomes. The replay regenerates measurements from the sealed private ledger. This is a derived formula-recovery workload and does not measure completing the original spreadsheet author's task.
+
+## Disjoint workbook transfer
+
+The same rule, prompt and model settings were frozen before preparing the original 912-task release. We excluded all 400 pilot-release task IDs and any duplicate source bytes. Only the first input workbook per remaining task was eligible. Of the 512 new IDs, 490 had no eligible relation and one shared a complete numeric input/output row with an enrolled case. The remaining **21 workbooks** contain 338 withheld rows and 20 distinct source expression strings. All complete numeric rows are disjoint within the transfer cohort and across the two cohorts. Both releases originate from SpreadsheetBench. [Pinned 912-task archive](https://github.com/RUCKBReasoning/SpreadsheetBench/blob/49b73a94775fb489063f60ca1865e3a650079a79/data/spreadsheetbench_912_v0.1.tar.gz)
+
+| Policy | Correct workbooks / 21 | Staged calls | Staged tokens |
+| --- | ---: | ---: | ---: |
+| Qwen first attempt | 8 | 21 | 6,307 |
+| Qwen second attempt | 7 | 21 | 6,266 |
+| Llama | 11 | 21 | 4,957 |
+| Fixed search | 15 | 0 | 0 |
+| Qwen + Qwen retry | 9 | 33 | 9,971 |
+| Qwen + Llama | **12** | **33** | **9,205** |
+| Qwen + fixed search | **16** | **21** | **6,307** |
+
+Cross-family selection rescued four cases over Qwen and preserved all eight of its successes. It added one correct answer over Llama alone at the cost of 12 more calls. The matched-seed-change retry rescued one. The model-plus-search policy rescued eight over Qwen and preserved all eight successes. Both the two-family and search policies improved over Qwen in both source-hash halves. Pure search came within one case of the best policy while requiring zero model calls. Running all three attempts for measurement took 63 actual local calls and 17,530 tokens.
+
+The caller returns an expression only if it matches all three visible examples. On transfer, the search mode delivered 17 answers, 16 correct and one wrong, and marked four unresolved. Peer mode delivered 13 answers, 12 correct and one wrong, and marked eight unresolved. The benchmark's retain-primary-on-no-match control has the same correct totals in these cohorts. Two search-mode formulas that passed every hidden real row failed at least one of their synthetic field perturbations. Reliable extrapolation to novel input combinations remains unestablished.
+
+Run the [local caller](../../../../docs/fusion-router.md#check-a-proposed-formula-against-observed-rows) on an existing model response to compare it with a peer or simple arithmetic alternatives. Its Decimal evaluation uses a fixed 28-digit context. The benchmark replays this same caller on all 34 cases and compares its selected formula's results with the sealed observations.
+
+For full transfer reproduction, keep one copy of `spreadsheetbench_912_v0.1.tar.gz` in CACHE. The generator verifies SHA-256 `9cf7228b54f1edcdd4b372eb736774adf29cb4f804c9920229bac6c154833399`. The pilot cohort file comes from the earlier generator. The offline report reads the published measurements with no model service.
+
+```sh
+python3 transfer.py "$CACHE" "$CONF/cohort.json" "$TRANSFER"
+python3 score.py report transfer-observations.json
+node infer.mjs acquire "$TRANSFER" transfer
+python3 score.py score "$TRANSFER" "$TRANSFER/measured.json" --cohort transfer
+```

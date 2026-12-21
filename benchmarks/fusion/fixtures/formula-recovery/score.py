@@ -3,15 +3,17 @@
 import argparse
 import json
 import subprocess
+import sys
 from collections import Counter
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 
-from expressions import compute, matches, parse, search
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+from fusion_formula_recovery import compute, matches, parse, recover_formula, search
 
 HERE = Path(__file__).resolve().parent
-COHORT = "8b4129103516a55526f46f8ff42a71643bb4fc2cdd94fddce87c185d6bd32c65"
+COHORTS = json.loads((HERE / "cohorts.json").read_bytes())
 ARMS = ("primary", "retry", "peer", "search")
 POLICIES = {
     "Qwen": "primary",
@@ -75,6 +77,26 @@ def assess(case, attempts):
         label: choose(visible_scores, arm, len(visible)) if "+" in label else arm
         for label, arm in POLICIES.items()
     }
+    for policy, kwargs in [
+        ("Qwen + search", {}),
+        ("Qwen + Llama", {"peer_formula": attempts["peer"]["formula"]}),
+        ("Qwen + retry", {"peer_formula": attempts["retry"]["formula"]}),
+    ]:
+        result = recover_formula(attempts["primary"]["formula"], visible, **kwargs)
+        arm = selected[policy]
+        if result["status"] == "unresolved":
+            assert arms[arm]["visible"] < len(visible)
+        else:
+            expected_status = {
+                "primary": "model",
+                "retry": "peer",
+                "peer": "peer",
+                "search": "search",
+            }[arm]
+            assert result["status"] == expected_status
+            assert arms[arm]["held"] == sum(
+                matches(parse(result["formula"]), r) for r in held
+            )
     return {
         "id": case["id"],
         "input_hash": case["source"],
@@ -88,12 +110,13 @@ def assess(case, attempts):
     }
 
 
-def collect(folder):
+def collect(folder, name="pilot"):
+    expected = COHORTS[name]
     raw = (folder / "cohort.json").read_bytes()
-    assert sha256(raw).hexdigest() == COHORT
+    assert sha256(raw).hexdigest() == expected["cohort"]
     cohort = json.loads(raw)
     native = json.loads(
-        subprocess.check_output(["node", HERE / "infer.mjs", "score", folder])
+        subprocess.check_output(["node", HERE / "infer.mjs", "score", folder, name])
     )
     attempts = {r["id"]: {} for r in cohort}
     for a in native["rows"]:
@@ -101,12 +124,38 @@ def collect(folder):
         attempts[a["id"]][a["stage"]] = a
     assert all(set(d) == {"primary", "retry", "peer"} for d in attempts.values())
     rows = [assess(r, attempts[r["id"]]) for r in cohort]
-    return {"cohort": COHORT, "receipts": native["seal"], "rows": rows}
+    return {"cohort": expected["cohort"], "receipts": native["seal"], "rows": rows}
+
+
+def delivered_results(rows, policy="Qwen + search"):
+    counts = {
+        "delivered": 0,
+        "correct_delivered": 0,
+        "wrong_delivered": 0,
+        "unresolved": 0,
+    }
+    for case in rows:
+        arm = case["arms"][case["selected"][policy]]
+        if arm["visible"] != 3:
+            counts["unresolved"] += 1
+            continue
+        counts["delivered"] += 1
+        if arm["held"] == case["n_held"]:
+            counts["correct_delivered"] += 1
+        else:
+            counts["wrong_delivered"] += 1
+    return counts
 
 
 def summary(receipt):
     rows = receipt["rows"]
-    assert len(rows) == len({r["input_hash"] for r in rows}) == 13
+    assert (
+        len(rows)
+        == len({r["input_hash"] for r in rows})
+        == next(
+            c["cases"] for c in COHORTS.values() if c["cohort"] == receipt["cohort"]
+        )
+    )
     results = {}
     for policy, alt in POLICIES.items():
         counts = Counter()
@@ -157,6 +206,10 @@ def summary(receipt):
             for a in ("primary", "retry", "peer")
         ),
         "policies": results,
+        "caller": {
+            p: delivered_results(rows, p)
+            for p in ("Qwen + search", "Qwen + Llama", "Qwen + retry")
+        },
     }
 
 
@@ -166,10 +219,11 @@ if __name__ == "__main__":
     run = sub.add_parser("score")
     run.add_argument("folder", type=Path)
     run.add_argument("destination", type=Path)
+    run.add_argument("--cohort", choices=COHORTS, default="pilot")
     sub.add_parser("report").add_argument("evidence", type=Path)
     a = parser.parse_args()
     if a.mode == "score":
-        receipt = collect(a.folder)
+        receipt = collect(a.folder, a.cohort)
         with a.destination.open("x") as f:
             json.dump(receipt, f, indent=2)
             f.write("\n")
