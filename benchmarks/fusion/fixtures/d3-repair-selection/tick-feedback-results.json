@@ -1,0 +1,145 @@
+{
+  "journal_sha256": "98aaaec088602ed9b2b63df65f61675a7483385a6f1238773da106a90a4b6dea",
+  "models": {
+    "llama3.3:70b-instruct-q4_K_M": "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
+    "qwen3-coder-next:q4_K_M": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"
+  },
+  "records": {
+    "ticks/llama/llama": {
+      "elapsed_ns": 191033837083,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 831,
+      "patch": [
+        [
+          14,
+          22,
+          "  if ((step = tickIncrement(start, stop, count)) === 0 || !isFinite(step)) {\n    if (count >= 0.5 && count <= 1) {\n      step = tickStep(start, stop, count);\n      if (step > 0) {\n        let r0 = Math.round(start / step), r1 = Math.round(stop / step);\n        if (r0 * step < start) ++r0;\n        if (r1 * step > stop) --r1;\n        ticks = new Array(n = r1 - r0 + 1);\n        while (++i < n) ticks[i] = (r0 + i) * step;\n      } else {\n        step = -step;\n        let r0 = Math.round(start * step), r1 = Math.round(stop * step);\n        if (r0 / step < start) ++r0;\n        if (r1 / step > stop) --r1;\n        ticks = new Array(n = r1 - r0 + 1);\n        while (++i < n) ticks[i] = (r0 + i) / step;\n      }\n    } else {\n      return [];\n    }\n"
+        ],
+        [
+          23,
+          29,
+          "    if (step > 0) {\n      let r0 = Math.round(start / step), r1 = Math.round(stop / step);\n      if (r0 * step < start) ++r0;\n      if (r1 * step > stop) --r1;\n      ticks = new Array(n = r1 - r0 + 1);\n      while (++i < n) ticks[i] = (r0 + i) * step;\n    } else {\n      step = -step;\n      let r0 = Math.round(start * step), r1 = Math.round(stop * step);\n      if (r0 / step < start) ++r0;\n      if (r1 / step > stop) --r1;\n      ticks = new Array(n = r1 - r0 + 1);\n      while (++i < n) ticks[i] = (r0 + i) / step;\n    }\n"
+        ]
+      ],
+      "prompt_tokens": 1181,
+      "request": "85031d8478162a17ad4ed71618045a56acf3dd42cd59e0764eb3ce483cb6280e",
+      "source_sha256": "6236e0b70670bc14fce10f54bbf4b44e7554146299e014e82a00cb4250eb087f",
+      "stop": "stop"
+    },
+    "ticks/llama/qwen": {
+      "elapsed_ns": 13465754792,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 1074,
+      "patch": [
+        [
+          14,
+          22,
+          "  \n  // Try to compute a tick increment\n  step = tickIncrement(start, stop, count);\n  \n  // If increment is zero or non-finite, or if count is between 0.5 and 1 and the increment doesn't yield any ticks\n  if (step === 0 || !isFinite(step) || (count >= 0.5 && count <= 1 && !getTicks(start, stop, step).length)) {\n    if (count >= 0.5 && count <= 1) {\n      // Try to find a nice tick step that yields at least one tick\n      step = tickStep(start, stop, count);\n      // If step is negative, make it positive for calculations and reverse later\n      var absStep = Math.abs(step);\n      var r0 = Math.round(start / absStep), r1 = Math.round(stop / absStep);\n      if (r0 * absStep < start) ++r0;\n      if (r1 * absStep > stop) --r1;\n      \n      if (r1 >= r0) {\n        ticks = new Array(n = r1 - r0 + 1);\n        while (++i < n) ticks[i] = (r0 + i) * absStep;\n      } else {\n        ticks = [];\n      }\n    } else {\n      return [];\n    }\n"
+        ],
+        [
+          23,
+          29,
+          "    // Use the computed step\n    if (step > 0) {\n      let r0 = Math.round(start / step), r1 = Math.round(stop / step);\n      if (r0 * step < start) ++r0;\n      if (r1 * step > stop) --r1;\n      ticks = new Array(n = r1 - r0 + 1);\n      while (++i < n) ticks[i] = (r0 + i) * step;\n    } else {\n      step = -step;\n      let r0 = Math.round(start * step), r1 = Math.round(stop * step);\n      if (r0 / step < start) ++r0;\n      if (r1 / step > stop) --r1;\n      ticks = new Array(n = r1 - r0 + 1);\n      while (++i < n) ticks[i] = (r0 + i) / step;\n    }\n"
+        ],
+        [
+          33,
+          33,
+          "  return ticks;\n}\n\n// Helper function to get ticks for a given step (used for checking if step yields ticks)\nfunction getTicks(start, stop, step) {\n  if (step === 0 || !isFinite(step)) return [];\n  var reverse = stop < start;\n  var s = reverse ? stop : start;\n  var e = reverse ? start : stop;\n  var absStep = Math.abs(step);\n  var r0 = Math.round(s / absStep), r1 = Math.round(e / absStep);\n  if (r0 * absStep < s) ++r0;\n  if (r1 * absStep > e) --r1;\n  if (r1 < r0) return [];\n  var ticks = [];\n  for (var i = r0; i <= r1; i++) {\n    ticks.push(i * absStep);\n  }\n  if (reverse) ticks.reverse();\n"
+        ]
+      ],
+      "prompt_tokens": 1223,
+      "request": "bb2cc2b1254acd861076eaa21cf7e39f6ee0adb274d597caa46fde4e3cc6584e",
+      "source_sha256": "2c859dde51fdbbeca53e3379e283fe30628138bbe1beac2dac72c7468f82c32f",
+      "stop": "stop"
+    },
+    "ticks/parent/llama": {
+      "elapsed_ns": 124321144333,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 854,
+      "patch": [
+        [
+          14,
+          22,
+          "  if ((step = tickIncrement(start, stop, count)) === 0 || !isFinite(step)) {\n    // Try to return at least one nice tick for requested counts from 0.5 to 1\n    if (count >= 0.5 && count <= 1) {\n      step = tickStep(start, stop, 1);\n      if (step > 0) {\n        let r0 = Math.round(start / step), r1 = Math.round(stop / step);\n        if (r0 * step < start) ++r0;\n        if (r1 * step > stop) --r1;\n        ticks = new Array(n = r1 - r0 + 1);\n        while (++i < n) ticks[i] = (r0 + i) * step;\n      } else {\n        step = -step;\n        let r0 = Math.round(start * step), r1 = Math.round(stop * step);\n        if (r0 / step < start) ++r0;\n        if (r1 / step > stop) --r1;\n        ticks = new Array(n = r1 - r0 + 1);\n        while (++i < n) ticks[i] = (r0 + i) / step;\n      }\n    } else {\n      return [];\n    }\n"
+        ],
+        [
+          23,
+          29,
+          "    if (step > 0) {\n      let r0 = Math.round(start / step), r1 = Math.round(stop / step);\n      if (r0 * step < start) ++r0;\n      if (r1 * step > stop) --r1;\n      ticks = new Array(n = r1 - r0 + 1);\n      while (++i < n) ticks[i] = (r0 + i) * step;\n    } else {\n      step = -step;\n      let r0 = Math.round(start * step), r1 = Math.round(stop * step);\n      if (r0 / step < start) ++r0;\n      if (r1 / step > stop) --r1;\n      ticks = new Array(n = r1 - r0 + 1);\n      while (++i < n) ticks[i] = (r0 + i) / step;\n    }\n"
+        ]
+      ],
+      "prompt_tokens": 951,
+      "request": "491125beb66faaf93a7d37714c481b8083f6f0a7f7ae928f42d5d34224571a71",
+      "source_sha256": "c624c161ab582e1b9e929a6f1b77804d7e09a529b6b9d679f16ad6bc01360301",
+      "stop": "stop"
+    },
+    "ticks/parent/qwen": {
+      "elapsed_ns": 20420425291,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 974,
+      "patch": [
+        [
+          14,
+          16,
+          "  \n  // Calculate the increment\n  step = tickIncrement(start, stop, count);\n  \n  // If step is zero or non-finite, try to find a nice tick\n  if (step === 0 || !isFinite(step)) {\n    // Try to find a nice tick when count is between 0.5 and 1\n    if (count >= 0.5 && count <= 1 && start !== stop) {\n      // Try to find a reasonable tick that fits at least one point\n      const range = Math.abs(stop - start);\n      // For count in [0.5, 1], we want at least one tick in the middle\n      // Try powers of 10 scaled appropriately\n      const magnitude = Math.floor(Math.log10(range));\n      const baseStep = Math.pow(10, magnitude);\n      \n      // Try different nice steps\n      const candidates = [baseStep, baseStep * 2, baseStep * 5, baseStep / 2, baseStep * 10];\n      \n      for (const candidate of candidates) {\n        const r0 = Math.round(start / candidate);\n        const r1 = Math.round(stop / candidate);\n        if (r0 * candidate < start) ++r0;\n        if (r1 * candidate > stop) --r1;\n        if (r1 >= r0) {\n          // Found a valid step\n          step = candidate;\n          break;\n        }\n      }\n      \n      // If still no step found, try with reversed logic\n      if (step === 0 || !isFinite(step)) {\n        step = Math.abs(stop - start);\n        // If still problematic, just return empty array\n        if (step === 0 || !isFinite(step)) return [];\n      }\n    } else {\n      return [];\n    }\n  }\n  \n"
+        ]
+      ],
+      "prompt_tokens": 993,
+      "request": "f969131d29265f4177280c0f8735244f2fe4d4241c5b439811de72a36f67cb1a",
+      "source_sha256": "1d12c9e99dffceb45e386fea692b3ce1e1714175e0e0ae0e420fa03491ef772f",
+      "stop": "stop"
+    },
+    "ticks/qwen/llama": {
+      "elapsed_ns": 249553189416,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 1159,
+      "patch": [
+        [
+          14,
+          15,
+          "  \n  // Get the base step\n  step = tickIncrement(start, stop, count);\n  \n  // If step is zero or non-finite, try to find a nice tick\n  if (step === 0 || !isFinite(step)) {\n    // Try to find a nice tick for counts from 0.5 to 1\n    if (count >= 0.5 && count <= 1) {\n      // Try to get at least one tick in the range\n      // Use tickStep to get a reasonable step\n      step = tickStep(start, stop, 1);\n      if (step === 0 || !isFinite(step)) return [];\n      \n      // Check if we can fit at least one tick\n      if (start <= stop) {\n        // For increasing range, include start if it's a multiple of step\n        // Otherwise, find the first multiple >= start\n        let r0 = Math.round(start / step);\n        if (r0 * step < start) ++r0;\n        if (r0 * step <= stop) {\n          ticks = [r0 * step];\n          if (reverse) ticks.reverse();\n          return ticks;\n        }\n      } else {\n        // For decreasing range (will be reversed later)\n        let r0 = Math.round(start / step);\n        if (r0 * step > start) --r0;\n        if (r0 * step >= stop) {\n          ticks = [r0 * step];\n          if (reverse) ticks.reverse();\n          return ticks;\n        }\n      }\n    }\n    return [];\n  }\n"
+        ],
+        [
+          20,
+          20,
+          "    \n    // Ensure at least one tick if count is between 0.5 and 1\n    if (count >= 0.5 && count <= 1 && r1 < r0) {\n      // Try to include at least one tick near the start\n      let r0_adjusted = Math.round(start / step);\n      if (r0_adjusted * step < start) ++r0_adjusted;\n      if (r0_adjusted * step <= stop) {\n        ticks = [r0_adjusted * step];\n        if (reverse) ticks.reverse();\n        return ticks;\n      }\n    }\n    \n"
+        ],
+        [
+          27,
+          27,
+          "    \n    // Ensure at least one tick if count is between 0.5 and 1\n    if (count >= 0.5 && count <= 1 && r1 < r0) {\n      // Try to include at least one tick near the start\n      let r0_adjusted = Math.round(start * step);\n      if (r0_adjusted / step < start) ++r0_adjusted;\n      if (r0_adjusted / step <= stop) {\n        ticks = [r0_adjusted / step];\n        if (reverse) ticks.reverse();\n        return ticks;\n      }\n    }\n    \n"
+        ]
+      ],
+      "prompt_tokens": 1509,
+      "request": "7214d41732bcd3bd081068133d512f431c94082cd4d011693af98904a297588e",
+      "source_sha256": "ad949fb48158c74b689b9028f6ed874d4a693a1f81216ed24ae2d5830e8a00cb",
+      "stop": "stop"
+    },
+    "ticks/qwen/qwen": {
+      "elapsed_ns": 14742515084,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 1090,
+      "patch": [
+        [
+          14,
+          15,
+          "  \n  // Get the base step\n  step = tickIncrement(start, stop, count);\n  \n  // If step is zero or non-finite, try to find a nice tick\n  if (step === 0 || !isFinite(step)) {\n    // Try to find a nice tick for counts from 0.5 to 1\n    if (count >= 0.5 && count <= 1) {\n      // Try to get at least one tick in the range\n      // Use tickStep to get a reasonable step\n      step = tickStep(start, stop, 1);\n      if (step === 0 || !isFinite(step)) return [];\n      \n      // Check if we can fit at least one tick\n      // For increasing range, include start if it's a multiple of step\n      // Otherwise, find the first multiple >= start\n      let r0 = Math.round(start / step);\n      if (r0 * step < start) ++r0;\n      if (r0 * step <= stop) {\n        ticks = [r0 * step];\n        if (reverse) ticks.reverse();\n        return ticks;\n      }\n    }\n    return [];\n  }\n"
+        ],
+        [
+          20,
+          20,
+          "    \n    // Ensure at least one tick if count is between 0.5 and 1\n    if (count >= 0.5 && count <= 1 && r1 < r0) {\n      // Try to include at least one tick near the start\n      let r0_adjusted = Math.round(start / step);\n      if (r0_adjusted * step < start) ++r0_adjusted;\n      if (r0_adjusted * step <= stop) {\n        ticks = [r0_adjusted * step];\n        if (reverse) ticks.reverse();\n        return ticks;\n      }\n    }\n    \n"
+        ],
+        [
+          27,
+          27,
+          "    \n    // Ensure at least one tick if count is between 0.5 and 1\n    if (count >= 0.5 && count <= 1 && r1 < r0) {\n      // Try to include at least one tick near the start\n      let r0_adjusted = Math.round(start * step);\n      if (r0_adjusted / step < start) ++r0_adjusted;\n      if (r0_adjusted / step <= stop) {\n        ticks = [r0_adjusted / step];\n        if (reverse) ticks.reverse();\n        return ticks;\n      }\n    }\n    \n"
+        ]
+      ],
+      "prompt_tokens": 1551,
+      "request": "4ee426f465cbd49cf5240c3610c7853089cde801168d5fb0448ac4edf2ba45fc",
+      "source_sha256": "db23b117ca410fd791673bf362b50fe62a5587ea8b2be222563d76f37aa673d6",
+      "stop": "stop"
+    }
+  }
+}
