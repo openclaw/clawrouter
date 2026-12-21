@@ -1,7 +1,7 @@
 import unittest
 
 from judge import code_for_case
-from replay import route, summary
+from replay import cohort, route, summary
 
 
 def outcome(public, held):
@@ -9,6 +9,26 @@ def outcome(public, held):
 
 
 class PairsTest(unittest.TestCase):
+    def test_transfer_excludes_unmatched_siblings_of_a_groupby_origin(self):
+        def item(prompt, origin, count=2):
+            return {
+                "prompt": prompt,
+                "metadata": {
+                    "library": "Pandas",
+                    "test_case_cnt": count,
+                    "perturbation_origin_id": origin,
+                },
+            }
+
+        source = [
+            item("GROUP-BY", 8),
+            item("unrelated prompt", 8),
+            item("join", 9),
+            item("join", 10, 1),
+        ]
+        self.assertEqual(cohort(source, "groupby"), [source[0]])
+        self.assertEqual(cohort(source, "origin-transfer"), [source[2]])
+
     def test_only_the_case_iterator_is_replaced(self):
         ctx = """def test_execution(solution):
     for i in range(2):

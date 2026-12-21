@@ -46,7 +46,30 @@ def pinned(cache, name, fetch):
     return data
 
 
-def payload(cache, fetch):
+def cohort(tasks, panel):
+    eligible = [
+        t
+        for t in tasks
+        if t["metadata"]["library"] == "Pandas" and t["metadata"]["test_case_cnt"] >= 2
+    ]
+    groupby = [
+        t
+        for t in eligible
+        if re.search(r"group(?:by| by|-by)", t["prompt"], re.IGNORECASE)
+    ]
+    if panel == "groupby":
+        return groupby
+    if panel != "origin-transfer":
+        raise ValueError("unknown panel")
+    original_ids = {t["metadata"]["perturbation_origin_id"] for t in groupby}
+    return [
+        t
+        for t in eligible
+        if t["metadata"]["perturbation_origin_id"] not in original_ids
+    ]
+
+
+def payload(cache, fetch, panel="groupby"):
     tasks = [
         json.loads(line)
         for line in gzip.decompress(
@@ -60,14 +83,8 @@ def payload(cache, fetch):
             raise ValueError("upstream output indexing differs")
         outputs[model] = records
     result = []
-    for item in tasks:
+    for item in cohort(tasks, panel):
         m = item["metadata"]
-        if (
-            m["library"] != "Pandas"
-            or m["test_case_cnt"] < 2
-            or not re.search(r"group(?:by| by|-by)", item["prompt"], re.IGNORECASE)
-        ):
-            continue
         i = m["problem_id"]
         codes = {"reference": item["reference_code"]}
         for model, records in outputs.items():
@@ -89,7 +106,7 @@ def payload(cache, fetch):
         len(result),
         len({r["origin"] for r in result}),
         sum(r["count"] - 1 for r in result),
-    ) != (40, 17, 44):
+    ) != {"groupby": (40, 17, 44), "origin-transfer": (159, 55, 159)}[panel]:
         raise ValueError("registered cohort changed")
     upstream = pinned(cache, "test_ds1000.py", fetch).decode()
     (func,) = [
@@ -221,21 +238,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
     parser.add_argument("--fetch", action="store_true")
-    args = parser.parse_args()
-    out = grade(args.cache, payload(args.cache, args.fetch))
-    primary = summary(out["rows"])
-    sensitivity = summary([r for r in out["rows"] if r["id"] != 135])
-    print(
-        json.dumps(
-            {
-                **out,
-                **primary,
-                "without_case_count_drift": {
-                    k: {n: v for n, v in p.items() if n != "selected"}
-                    for k, p in sensitivity["policies"].items()
-                },
-            },
-            indent=2,
-            sort_keys=True,
-        )
+    parser.add_argument(
+        "--panel", choices=("groupby", "origin-transfer"), default="groupby"
     )
+    args = parser.parse_args()
+    out = grade(args.cache, payload(args.cache, args.fetch, args.panel))
+    report = {**out, **summary(out["rows"])}
+    if args.panel == "groupby":
+        sensitivity = summary([r for r in out["rows"] if r["id"] != 135])
+        report["without_case_count_drift"] = {
+            k: {n: v for n, v in p.items() if n != "selected"}
+            for k, p in sensitivity["policies"].items()
+        }
+    print(json.dumps(report, indent=2, sort_keys=True))
