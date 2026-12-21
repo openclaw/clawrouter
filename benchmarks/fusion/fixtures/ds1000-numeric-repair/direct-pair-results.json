@@ -1,0 +1,443 @@
+{
+  "Numpy": {
+    "tasks": 54,
+    "coverage": {
+      "both": [
+        391,
+        465,
+        316,
+        334,
+        294,
+        331,
+        437,
+        291,
+        481,
+        435,
+        441,
+        329,
+        300,
+        508,
+        461
+      ],
+      "qwenOnly": [
+        398,
+        361,
+        344,
+        322,
+        309,
+        492,
+        440,
+        303,
+        381,
+        323,
+        472,
+        476,
+        403,
+        406,
+        474,
+        500,
+        351,
+        484,
+        422
+      ],
+      "llamaOnly": [
+        496,
+        494,
+        429
+      ],
+      "neither": [
+        354,
+        371,
+        345,
+        482,
+        432,
+        414,
+        421,
+        411,
+        427,
+        307,
+        389,
+        373,
+        462,
+        394,
+        446,
+        450,
+        348
+      ]
+    },
+    "routes": {
+      "qwen": {
+        "held": 35,
+        "full": 34,
+        "calls": 54,
+        "promptTokens": 16988,
+        "outputTokens": 5224,
+        "elapsedNs": 116019819669,
+        "hiddenFullRescues": [],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      },
+      "llama": {
+        "held": 19,
+        "full": 18,
+        "calls": 54,
+        "promptTokens": 16238,
+        "outputTokens": 6653,
+        "elapsedNs": 1776829910335,
+        "hiddenFullRescues": [],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      },
+      "qwenThenLlama": {
+        "held": 35,
+        "full": 35,
+        "calls": 64,
+        "promptTokens": 19946,
+        "outputTokens": 6242,
+        "elapsedNs": 384747163378,
+        "hiddenFullRescues": [
+          496,
+          429
+        ],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": [
+          494
+        ]
+      },
+      "llamaThenQwen": {
+        "held": 27,
+        "full": 27,
+        "calls": 74,
+        "promptTokens": 23021,
+        "outputTokens": 9179,
+        "elapsedNs": 1823428771255,
+        "hiddenFullRescues": [
+          344,
+          440,
+          303,
+          381,
+          323,
+          403,
+          406,
+          474,
+          500,
+          422
+        ],
+        "heldWins": [
+          398,
+          361,
+          322,
+          309,
+          472,
+          476,
+          351,
+          484
+        ],
+        "heldLosses": [],
+        "fullWins": [
+          398,
+          361,
+          322,
+          309,
+          492,
+          472,
+          476,
+          351,
+          484
+        ]
+      }
+    },
+    "archivedBaselines": {
+      "4o": {
+        "held": 39,
+        "full": 39,
+        "ungradedHeld": [
+          348
+        ],
+        "ungradedFull": [
+          348
+        ],
+        "repairOnlyFull": [
+          427,
+          331,
+          406,
+          461,
+          484
+        ],
+        "archiveOnlyFull": [
+          482,
+          432,
+          414,
+          496,
+          411,
+          307,
+          429,
+          450
+        ]
+      },
+      "turbo": {
+        "held": 36,
+        "full": 36,
+        "ungradedHeld": [],
+        "ungradedFull": [],
+        "repairOnlyFull": [
+          465,
+          492,
+          427,
+          440,
+          406,
+          474,
+          351,
+          461,
+          484,
+          422
+        ],
+        "archiveOnlyFull": [
+          371,
+          482,
+          432,
+          414,
+          496,
+          307,
+          429,
+          446,
+          450,
+          348
+        ]
+      }
+    },
+    "exploratoryGpt4oLead": {
+      "direct": {
+        "held": 39,
+        "full": 39,
+        "calls": 54,
+        "hiddenFullRescues": [],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      },
+      "thenQwen": {
+        "held": 41,
+        "full": 41,
+        "calls": 66,
+        "hiddenFullRescues": [
+          331,
+          461
+        ],
+        "heldWins": [
+          406,
+          484
+        ],
+        "heldLosses": [],
+        "fullWins": [
+          406,
+          484
+        ]
+      },
+      "thenLlama": {
+        "held": 39,
+        "full": 39,
+        "calls": 66,
+        "hiddenFullRescues": [
+          331,
+          461
+        ],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      },
+      "thenTurbo": {
+        "held": 42,
+        "full": 42,
+        "calls": 66,
+        "hiddenFullRescues": [
+          331
+        ],
+        "heldWins": [
+          371,
+          446,
+          348
+        ],
+        "heldLosses": [],
+        "fullWins": [
+          371,
+          446,
+          348
+        ]
+      }
+    }
+  },
+  "Scipy": {
+    "tasks": 26,
+    "coverage": {
+      "both": [
+        801,
+        714,
+        753,
+        748,
+        730,
+        756,
+        727
+      ],
+      "qwenOnly": [
+        797,
+        758,
+        767
+      ],
+      "llamaOnly": [],
+      "neither": [
+        786,
+        780,
+        813,
+        809,
+        773,
+        720,
+        785,
+        784,
+        762,
+        775,
+        723,
+        755,
+        781,
+        766,
+        815,
+        774
+      ]
+    },
+    "routes": {
+      "qwen": {
+        "held": 10,
+        "full": 10,
+        "calls": 26,
+        "promptTokens": 13271,
+        "outputTokens": 4235,
+        "elapsedNs": 75820467832,
+        "hiddenFullRescues": [],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      },
+      "llama": {
+        "held": 7,
+        "full": 7,
+        "calls": 26,
+        "promptTokens": 12064,
+        "outputTokens": 3171,
+        "elapsedNs": 888445480460,
+        "hiddenFullRescues": [],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      },
+      "qwenThenLlama": {
+        "held": 10,
+        "full": 10,
+        "calls": 35,
+        "promptTokens": 17792,
+        "outputTokens": 5897,
+        "elapsedNs": 523083947624,
+        "hiddenFullRescues": [],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      },
+      "llamaThenQwen": {
+        "held": 8,
+        "full": 8,
+        "calls": 41,
+        "promptTokens": 20224,
+        "outputTokens": 6517,
+        "elapsedNs": 945761465750,
+        "hiddenFullRescues": [
+          758,
+          767
+        ],
+        "heldWins": [
+          797
+        ],
+        "heldLosses": [],
+        "fullWins": [
+          797
+        ]
+      }
+    },
+    "archivedBaselines": {
+      "4o": {
+        "held": 18,
+        "full": 18,
+        "ungradedHeld": [],
+        "ungradedFull": [],
+        "repairOnlyFull": [
+          809,
+          781
+        ],
+        "archiveOnlyFull": [
+          786,
+          720,
+          785,
+          784,
+          723,
+          755,
+          815,
+          774
+        ]
+      },
+      "turbo": {
+        "held": 11,
+        "full": 11,
+        "ungradedHeld": [],
+        "ungradedFull": [],
+        "repairOnlyFull": [
+          809,
+          730,
+          781
+        ],
+        "archiveOnlyFull": [
+          720,
+          785
+        ]
+      }
+    },
+    "exploratoryGpt4oLead": {
+      "direct": {
+        "held": 18,
+        "full": 18,
+        "calls": 26,
+        "hiddenFullRescues": [],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      },
+      "thenQwen": {
+        "held": 18,
+        "full": 18,
+        "calls": 34,
+        "hiddenFullRescues": [],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      },
+      "thenLlama": {
+        "held": 18,
+        "full": 18,
+        "calls": 34,
+        "hiddenFullRescues": [],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      },
+      "thenTurbo": {
+        "held": 18,
+        "full": 18,
+        "calls": 34,
+        "hiddenFullRescues": [],
+        "heldWins": [],
+        "heldLosses": [],
+        "fullWins": []
+      }
+    }
+  }
+}

@@ -70,6 +70,14 @@ def supplement(cache, packages):
             }
         ],
     }
+    (base,) = grade(cache, {**data, "panel": "archived-submissions"})["rows"]
+    unresolved = {
+        key
+        for key, score in base["scores"].items()
+        if score.get("status") == "missing_module"
+    }
+    if unresolved != {"4o", "llama"}:
+        raise ValueError("unexpected set of missing dependencies for task 348")
     (row,) = grade(cache, data, extra_packages=packages)["rows"]
     return {
         "packages": TREES,
@@ -80,6 +88,7 @@ def supplement(cache, packages):
             model: hashlib.sha256(draw["answer"].encode()).hexdigest()
             for model, draw in (("qwen", original), ("llama", other))
         },
+        "baseRuntime": base,
         "row": row,
     }
 

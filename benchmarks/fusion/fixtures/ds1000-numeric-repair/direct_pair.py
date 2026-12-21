@@ -14,6 +14,7 @@ from numeric_study import (
     key,
     original_messages,
     qualified,
+    read,
     record,
     request,
 )
@@ -55,6 +56,27 @@ def complete(cache, mode):
     return tasks, anchor, llama, seals
 
 
+def supplementary_pair(extra, draws):
+    row = extra["row"]
+    if extra["baseRuntime"]["scores"]["llama"]["status"] != "missing_module":
+        raise ValueError("supplement has no corresponding base runtime dependency gap")
+    for name, request_field in (("qwen", "request"), ("llama", "llamaRequest")):
+        rid, draw = draws[name]
+        answer_hash = hashlib.sha256(draw["answer"].encode()).hexdigest()
+        if (rid, answer_hash) != (extra[request_field], extra["localAnswers"][name]):
+            raise ValueError("supplement grades different local answers")
+    return {
+        "id": row["id"],
+        "origin": row["origin"],
+        "runtime": "archive-sympy.json",
+        "scores": {
+            "reference": row["scores"]["reference"],
+            "qwen": row["scores"]["local"],
+            "llama": row["scores"]["llama"],
+        },
+    }
+
+
 def regrade(cache, material):
     tasks, anchor, llama, seals = material
     metadata = {}
@@ -76,11 +98,17 @@ def regrade(cache, material):
         )
     pp = postprocessor(cache)
     rows = []
+    extra = read("archive-sympy.json")
     for start in range(0, len(batch), 12):
         subset = batch[start : start + 12]
+        standard = [item for item in subset if item["id"] != extra["row"]["id"]]
         graded = grade(
-            cache, {"panel": "matched-draws", "postprocessor": pp, "tasks": subset}
+            cache, {"panel": "matched-draws", "postprocessor": pp, "tasks": standard}
         )["rows"]
+        if len(standard) != len(subset):
+            ident = extra["row"]["id"]
+            position = next(i for i, item in enumerate(subset) if item["id"] == ident)
+            graded.insert(position, supplementary_pair(extra, metadata[ident][1]))
         if [(r["id"], r["origin"]) for r in graded] != [
             (r["id"], r["origin"]) for r in subset
         ]:

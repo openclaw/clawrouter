@@ -92,3 +92,19 @@ test('the optional SymPy result belongs to the same archived answers and selecte
     for (const field of ['full', 'public', 'held']) assert.deepEqual(verified[field], original[field]);
   }
 });
+
+test('both archived-lead CLI configurations match the public-only policy on the full panels', () => {
+  const fixture = new URL('../benchmarks/fusion/fixtures/ds1000-numeric-repair/', import.meta.url);
+  const read = (name) => JSON.parse(readFileSync(new URL(name, fixture)));
+  const cli = read('direct-pair-cli.json'), reports = read('direct-pair-results.json');
+  assert.deepEqual(Object.keys(cli).sort(), ['Numpy', 'Scipy']);
+  for (const [library, rows] of Object.entries(cli)) {
+    assert.deepEqual(Object.keys(rows).sort(), ['thenLlama', 'thenQwen']);
+    for (const [route, row] of Object.entries(rows)) {
+      const src = reports[library].exploratoryGpt4oLead[route];
+      assert.equal(row.tasks, reports[library].tasks);
+      assert.equal(row.gatewayBodies, src.calls - row.tasks);
+      for (const key of ['full', 'held', 'calls']) assert.equal(row[key], src[key]);
+    }
+  }
+});
