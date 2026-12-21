@@ -124,3 +124,30 @@ class NameSearchTests(unittest.TestCase):
                 )["search"]["query"],
                 q,
             )
+
+    def test_external_disagreement_preserves_a_name_missing_from_the_corpus(self):
+        index = PassageIndex(["Van Galen traveled abroad."])
+        q = "What was Van Halen's first album?"
+        names = missing_names(q, index)
+        self.assertNotEqual(repair_query(q, names), q)
+        for external in (
+            "Van Halen discography",
+            None,
+            "first album",
+            "Van Halen or Van Galen",
+        ):
+            self.assertEqual(repair_query(q, names, external, confirm=True), q)
+        self.assertIn(
+            "Van galen", repair_query(q, names, "Van Galen music", confirm=True)
+        )
+
+    def test_confirmation_rejects_an_alternative_to_the_unique_lexical_candidate(self):
+        index = PassageIndex(
+            ["Robin Smith directs films.", "Robin Chapman writes poetry."]
+        )
+        q = "Who is Robin Smitth?"
+        names = missing_names(q, index)
+        self.assertEqual(repair_query(q, names, "Robin Chapman", confirm=True), q)
+        self.assertIn(
+            "Robin smith", repair_query(q, names, "Robin Smith", confirm=True)
+        )

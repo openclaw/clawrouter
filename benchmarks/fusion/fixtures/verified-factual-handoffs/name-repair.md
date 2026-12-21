@@ -45,3 +45,27 @@ python3 -B web_name_answers.py acquire dev_data.jsonl test_data.jsonl WebQSP.zip
 ```
 
 Replace `acquire` with `replay` for an offline run; use `--expect-sha256` to pin the journal being replayed.
+
+## Ask a second model to confirm the proposed spelling
+
+The false correction above occurred before the optional model fallback could inspect it. The search command now accepts `--confirm-repairs` to ask an independent query rewriter whether to accept a unique lexical edit. Keep a proposed spelling only if the model returns it beside the same corpus anchor, without also retaining the original spelling there. This section measures the marginal decision on lexical proposals. Earlier fallback calls for unresolved names are outside these counts.
+
+| Panel | Corpus proposal alone | Qwen-confirmed | Llama-confirmed |
+| --- | --- | --- | --- |
+| Known Adoor spelling error | 9/9 proofs retrieved | 9/9 | 9/9 |
+| Known Van Halen collision | Changed to Van Galen | Preserved Van Halen | Preserved Van Halen |
+| 13 controlled deletions | 13 clean queries restored, 56/75 proofs | 5 restored, 38/75 proofs | 12 restored, 53/75 proofs |
+| 310 fresh WebQuestionsSP queries | 0 proposed edits | 0 confirmation calls | 0 confirmation calls |
+
+The thirteen controlled questions started at 32/75 proofs with their spelling deletions. Both models rejected the real Van Halen substitution while retaining the earlier filmmaker correction. The band still had no name-bearing passage in the collection. Confirmation protected the user's intended identity without recovering their album answer. On the controlled perturbations the choice of verifier materially changed recall. Neither model improves upon the free lexical repair on that measure. Llama accepted twelve genuine repairs for 1,366 rewrite tokens; Qwen accepted five for 1,389.
+
+For the fresh panel, apply the same question and annotation filters to the official WebQuestionsSP training split. Exclude every normalized question and topic name in the prior 222-question external test panel. Across the 310 remaining original questions, 137 located their annotated topic in the first ten passages. No query had a lexical edit to confirm; there was no change to test on this panel. These are marginal confirmation counts. The experiment did not re-execute the separate fallback for all unresolved names.
+
+The study used 28 new local model calls and 2,957 tokens. It reused the two sealed filmmaker rewrites from the original retrieval study. Each evaluated model route is charged the observed usage even for a cached research receipt. The normal search CLI replayed both Van Halen decisions with the original question and source IDs. The explicit veto for a rewrite containing both spellings did not change any measured result. [All confirmation results](name-confirm-results.json)
+
+```sh
+python3 -B confirm_names.py acquire dev_data.jsonl test_data.jsonl WebQSP.zip original-query-rewrites.jsonl confirmation.jsonl
+python3 -B confirm_names.py replay dev_data.jsonl test_data.jsonl WebQSP.zip original-query-rewrites.jsonl confirmation.jsonl --expect-sha256 CONFIRMATION_DIGEST
+```
+
+Use the original retrieval study's rewrite journal, SHA-256 `56d67f11c9b5245afa950fb2911717f2b11ee1a99c6fa41b9da281930c73b2ca`. Keep confirmation opt-in when altering a person's or organization's name would be costly.

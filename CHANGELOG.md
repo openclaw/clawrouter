@@ -1,5 +1,7 @@
 # Changelog
 
+- Let an independent query rewrite confirm or veto a proposed local search-name correction.
+
 - Search local source lists with corpus-backed name repair, preserving the original question and source IDs for the reader.
 
 - Answer source-indexed list questions locally with two independent readers and fall back to a full reread when their replies fail validation.

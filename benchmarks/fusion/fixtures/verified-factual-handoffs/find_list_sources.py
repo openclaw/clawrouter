@@ -161,16 +161,26 @@ def missing_names(question, index, *, caseless=False):
     return missing
 
 
-def needs_rewrite(missing):
-    return any(m.lexical is None and any(m.candidates.values()) for m in missing)
+def needs_rewrite(missing, *, confirm=False):
+    return any(
+        (confirm or m.lexical is None) and any(m.candidates.values()) for m in missing
+    )
 
 
-def repair_query(question, missing, rewrite=None):
+def repair_query(question, missing, rewrite=None, *, confirm=False):
     rewritten = norm(rewrite or "").split()
     edits = []
     for m in missing:
-        value = m.lexical
+        value = None if confirm else m.lexical
         if not value and rewritten:
+            if (
+                confirm
+                and m.lexical
+                and any(
+                    m.token in neighbours(rewritten, a, off) for a, off in m.candidates
+                )
+            ):
+                continue
             accepted = set().union(
                 *(
                     neighbours(rewritten, a, off) & choices
@@ -178,7 +188,9 @@ def repair_query(question, missing, rewrite=None):
                 )
             )
             if len(accepted) == 1:
-                value = accepted.pop()
+                proposed = accepted.pop()
+                if not m.lexical or m.lexical == proposed:
+                    value = proposed
         if value:
             edits.append((m.start, m.end, value))
     for start, end, value in reversed(edits):
@@ -195,8 +207,17 @@ def resolve_rewrite(question, model, journal):
 
 
 def search(
-    question, sources, *, rewriter=None, journal=None, replay=False, caseless=False
+    question,
+    sources,
+    *,
+    rewriter=None,
+    journal=None,
+    replay=False,
+    caseless=False,
+    confirm=False,
 ):
+    if confirm and (not rewriter or journal is None):
+        raise ValueError("confirmation requires a rewriter and journal")
     first_id = {}
     for sid, text in sources.items():
         first_id.setdefault(text, sid)
@@ -205,7 +226,7 @@ def search(
     rewrite = None
     usage = cost([])
     digest = None
-    if rewriter and needs_rewrite(missing):
+    if rewriter and needs_rewrite(missing, confirm=confirm):
         model = FAMILIES[rewriter]
         result = checked_run(
             question,
@@ -225,7 +246,7 @@ def search(
         raise ValueError(
             "this question needs no rewrite; existing journal belongs to a different run"
         )
-    query = repair_query(question, missing, rewrite)
+    query = repair_query(question, missing, rewrite, confirm=confirm)
     texts = [index.texts[i] for i in index.retrieve(query, 10)]
     return {
         "question": question,
@@ -247,7 +268,14 @@ def main():
         action="store_true",
         help="also consider lowercase names next to rare corpus terms",
     )
+    parser.add_argument(
+        "--confirm-repairs",
+        action="store_true",
+        help="require model agreement before accepting a unique corpus spelling",
+    )
     args = parser.parse_args()
+    if args.confirm_repairs and not args.rewriter:
+        parser.error("--confirm-repairs requires --rewriter and --journal")
     if bool(args.rewriter) != bool(args.journal) or (args.replay and not args.journal):
         parser.error("use --rewriter and --journal together; --replay requires both")
     print(
@@ -258,6 +286,7 @@ def main():
                 journal=args.journal,
                 replay=args.replay,
                 caseless=args.caseless,
+                confirm=args.confirm_repairs,
             ),
             ensure_ascii=False,
             indent=2,
