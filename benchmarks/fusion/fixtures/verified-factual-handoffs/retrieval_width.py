@@ -9,7 +9,7 @@ from contextual_entity import choice_request, parse, rank
 from qampari import FAMILIES, cost, hashed
 from shadowlink import select, title
 from shortlist_confirmation import FAMILIES_IN_ORDER, agree
-from synthesize import checked_run, discordant_p, key
+from synthesize import checked_run, discordant_p, key, validate_receipt
 
 WIDTHS = (8, 12)
 
@@ -36,6 +36,16 @@ def transfer_cases(cache):
     return [c for pair in pairs for c in pair]
 
 
+def validate_cached_reading(receipt, model):
+    if (
+        receipt.get("model") != model
+        or "elapsed_ns" not in receipt
+        or "stop" not in receipt
+    ):
+        raise ValueError("cached reading has the wrong model or missing usage")
+    validate_receipt(receipt)
+
+
 def read_panel(cases, orders, journal):
     plan = {
         (i, f, w): menu_request(c, f, orders[i], w)
@@ -43,9 +53,11 @@ def read_panel(cases, orders, journal):
         for i, c in enumerate(cases)
         for w in WIDTHS
     }
-    expected = {key(req) for req, _ in plan.values()}
-    if len(expected) != len(plan) or not set(journal.done) <= expected:
+    expected = {key(req): req["model"] for req, _ in plan.values()}
+    if len(expected) != len(plan) or not journal.done.keys() <= expected.keys():
         raise ValueError("duplicate or unexpected width request")
+    for k, receipt in journal.done.items():
+        validate_cached_reading(receipt, expected[k])
     rows = [{} for _ in cases]
     for (i, f, w), (req, labels) in plan.items():
         receipt = journal.ask(req)
