@@ -74,7 +74,8 @@ def validate(records):
         else:
             raise ValueError("Unexpected task or conversation length")
         for i, turn in enumerate(turns):
-            item = dict(image=q["image"], task=q["type"]["task"], qa=qa, id=q["id"],
+            item = dict(image=q["image"], family=q["type"]["chart"], question=turn["query"],
+                        task=q["type"]["task"], qa=qa, id=q["id"],
                         label=turn["label"], answers={}, repeated=len(groups["gpt"][q["id"]]) > 1)
             prompt = template.format(turn["query"])
             for name in MODELS:
