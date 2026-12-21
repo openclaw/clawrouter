@@ -34,6 +34,8 @@ jobs:
       - run: node --test test/fusion-*.test.mjs
       - name: Check table evidence and frozen answer coverage
         run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/wikitable-witnesses
+      - name: Check chart evidence replay
+        run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/chartbench-extracted-tables
       - name: Check human-rated translation routing
         run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/wmt26-human-routing
       - name: Check dense-model Fusion comparisons
