@@ -1,5 +1,7 @@
 # Changelog
 
+- Let scalar Fusion readers skip a third estimate within a caller-specified maximum deviation from the full panel median.
+
 - Skip the third numeric reader when two estimates already determine whether the panel median reaches a caller-supplied threshold.
 
 - Combine numeric chart estimates from three vision readers, skipping the third request when the first two agree.

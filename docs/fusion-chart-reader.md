@@ -104,3 +104,17 @@ const { atOrAbove, observations } = await readChartThreshold({
 `atOrAbove` includes equality. A split or an abstention requests the third estimate. If only two numbers are usable, their midpoint determines the result; one number stands alone and three abstentions return `null`. Each observation includes the original response and its usage. Transport failures reject the operation. For an application that already makes its own scalar requests, call `readNumericThreshold({ models, threshold, read })` from the same module. Its `read(model)` callback returns a non-streaming Chat Completions response containing a number in the agreed units.
 
 Across two panels on the same 17 chart alerts, the helper preserved every full-panel decision using 71 of 102 possible calls. [Chart alert replay](../benchmarks/fusion/fixtures/mega-chart-transfer/threshold.md)
+
+## Keep a number within a specified distance of the full panel
+
+When the application can tolerate a numeric difference in known units, pass `maxPanelDeviation` to `readNumericChart`. With two usable answers, the possible full-panel medians lie between them. The reader returns their midpoint early only when both endpoints are within the specified distance of that midpoint, using JavaScript number arithmetic. A wider spread or an abstention triggers the third reader.
+
+```js
+const { value, observations } = await readNumericChart({
+  models, imageUrl, complete,
+  question: 'Estimate relative humidity as a fraction between zero and one.',
+  maxPanelDeviation: 0.005,
+});
+```
+
+Here the returned number can differ from the three-reader median by at most 0.005, or half a percentage point of humidity. Chart-reading errors can be larger. Omitting the option uses zero tolerance. For existing scalar transports, `readNumericEstimate({ models, read, maxPanelDeviation })` takes the same non-streaming `read(model)` callback as the decision helper. [Chart quality and call counts](../benchmarks/fusion/fixtures/mega-chart-transfer/bounded.md)
