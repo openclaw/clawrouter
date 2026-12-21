@@ -8,6 +8,8 @@ from pathlib import Path
 
 import run
 from corpus import BRIEFS, HERE, PUBLIC, score
+from local_receipts import validate_receipt
+from study import native_projection
 
 FAMILIES = {"llama": run.WRITER, "qwen": run.JUDGE}
 PLAN = "Give a concise implementation plan for another engineer in plain text. Identify the exact semantic change and how to preserve existing behavior. Do not return the complete module."
@@ -84,6 +86,82 @@ def materialize(parent, patch):
     return "".join([*parts, *lines[previous:]])
 
 
+TIMEOUT_JOURNAL = "eeb1955717ab0d990dd8ed4ccbc1ad1d8fcc63514d66564406c3ef6e9aa174ba"
+TIMEOUT_REQUEST = "3c0c892b5b43244f1636819f3a0cb7819ff7035de68157a40b625d495d5ef107"
+
+
+def stage(cache, mode, name, requests):
+    wanted = {run.key(r): r for r in requests.values()}
+
+    def acquire(items, journal):
+        if not journal.done.keys() <= items.keys():
+            raise ValueError("foreign whole-file request")
+        return {
+            "receipts": {
+                k: journal.ask(req, project=native_projection, timeout_seconds=600)
+                for model in run.MODELS
+                for k, req in sorted(items.items())
+                if req["model"] == model
+            }
+        }
+
+    data = run.checked_run(
+        wanted, cache / (name + ".jsonl"), mode, evaluate=acquire, models=run.MODELS
+    )
+    return {i: data["receipts"][run.key(r)] for i, r in requests.items()}, data[
+        "journal_sha256"
+    ]
+
+
+def initial_stage(cache, mode, requests):
+    path = cache / "whole-file-initial.jsonl"
+    if not path.exists() or run.sha(path.read_bytes()) != TIMEOUT_JOURNAL:
+        receipts, seal = stage(cache, mode, "whole-file-initial", requests)
+        return receipts, [seal]
+
+    # Preserve the timed-out request and its original journal. Only requests
+    # that never started are eligible for the continuation acquisition.
+    by_id = {run.key(req): key for key, req in requests.items()}
+    started, receipts = set(), {}
+    for entry in map(json.loads, path.read_bytes().splitlines()):
+        ident = entry["key"]
+        key = by_id[ident]
+        if entry["model"] != requests[key]["model"]:
+            raise ValueError("unexpected model in partial journal")
+        if entry["event"] == "start" and ident not in started:
+            started.add(ident)
+        elif entry["event"] == "finish" and ident in started and key not in receipts:
+            validate_receipt(entry)
+            receipts[key] = entry
+        else:
+            raise ValueError("unexpected partial journal event")
+    if started - {run.key(requests[k]) for k in receipts} != {TIMEOUT_REQUEST}:
+        raise ValueError("unidentified missing receipt")
+    key = by_id[TIMEOUT_REQUEST]
+    receipts[key] = {
+        "key": TIMEOUT_REQUEST,
+        "model": requests[key]["model"],
+        "stop": "transport_timeout",
+        "elapsed_ns": None,
+        "prompt_tokens": None,
+        "output_tokens": None,
+        "answer": "",
+        "message_role": None,
+        "projection": {"answer_only": False},
+    }
+    remaining = {k: req for k, req in requests.items() if run.key(req) not in started}
+    extra, seal = stage(cache, mode, "whole-file-resume", remaining)
+    return {**receipts, **extra}, [TIMEOUT_JOURNAL, seal]
+
+
+def measured_sum(receipts, field):
+    return (
+        None
+        if any(r[field] is None for r in receipts)
+        else sum(r[field] for r in receipts)
+    )
+
+
 def generate(cache, mode):
     ctxs = run.qualify(cache)
     initial = {
@@ -92,7 +170,7 @@ def generate(cache, mode):
         for family in FAMILIES
         for intent in ("plan", "direct")
     }
-    first, seal1 = run.stage(cache, mode, "whole-file-initial", initial)
+    first, initial_seals = initial_stage(cache, mode, initial)
     planned = {}
     for task, ctx in ctxs.items():
         for planner in FAMILIES:
@@ -101,7 +179,7 @@ def generate(cache, mode):
                 planned[task, planner, editor] = make_request(
                     task, ctx, editor, advice=advice
                 )
-    second, seal2 = run.stage(cache, mode, "whole-file-planned", planned)
+    second, seal2 = stage(cache, mode, "whole-file-planned", planned)
     usage = {
         r["key"]: {
             k: r[k]
@@ -141,7 +219,12 @@ def generate(cache, mode):
                     else None,
                 }
         cases[task] = paths
-    return {"models": run.PINS, "seals": [seal1, seal2], "usage": usage, "cases": cases}
+    return {
+        "models": run.PINS,
+        "seals": [*initial_seals, seal2],
+        "usage": usage,
+        "cases": cases,
+    }
 
 
 def regrade(cache, study):
@@ -153,9 +236,10 @@ def regrade(cache, study):
     }
     if study["models"] != run.PINS or set(contexts) != set(study["cases"]):
         raise ValueError("unregistered models or repositories")
-    if len(study["seals"]) != 2 or any(
-        not re.fullmatch("[a-f0-9]{64}", seal) for seal in study["seals"]
-    ):
+    if (
+        len(study["seals"]) != 2
+        and not (len(study["seals"]) == 3 and study["seals"][0] == TIMEOUT_JOURNAL)
+    ) or any(not re.fullmatch("[a-f0-9]{64}", seal) for seal in study["seals"]):
         raise ValueError("invalid journal seals")
     metrics = {}
     used = set()
@@ -205,9 +289,9 @@ def regrade(cache, study):
                 "score": scored,
                 "solved": run.complete(scored),
                 "changed": code is not None and code != ctx["parent"],
-                "serial_request_ns": sum(r["elapsed_ns"] for r in receipts),
-                "input_tokens": sum(r["prompt_tokens"] for r in receipts),
-                "output_tokens": sum(r["output_tokens"] for r in receipts),
+                "serial_request_ns": measured_sum(receipts, "elapsed_ns"),
+                "input_tokens": measured_sum(receipts, "prompt_tokens"),
+                "output_tokens": measured_sum(receipts, "output_tokens"),
             }
         metrics[task] = paths
     if used != study["usage"].keys():
