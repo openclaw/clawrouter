@@ -44,6 +44,8 @@ jobs:
         run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/mega-records
       - name: Check matched service-agent trials
         run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/tau2-service-trials
+      - name: Check recorded feedback and next-action matching
+        run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/mint-feedback
       - name: Check long-document reader corroboration
         run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/mmlongbench-corroboration
       - name: Check frontier forecast panels and chronological routing
