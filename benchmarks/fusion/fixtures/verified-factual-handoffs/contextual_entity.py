@@ -68,7 +68,7 @@ def fallback_to_archive(first, second, order):
 
 
 def margin_uses_archive(rule, gap):
-    return rule == "archive" or (rule != "lead" and gap >= rule)
+    return rule == "archive" or (rule != "lead" and gap > rule)
 
 
 def select_margin(development):
@@ -146,6 +146,7 @@ def evaluate(data, journal):
     metrics = defaultdict(lambda: defaultdict(Counter))
     paired = defaultdict(lambda: defaultdict(Counter))
     readers = defaultdict(Counter)
+    opportunity = defaultdict(lambda: defaultdict(Counter))
     pair_correct = defaultdict(Counter)
     ranker_correct = defaultdict(Counter)
     for i, c in enumerate(cases):
@@ -166,8 +167,20 @@ def evaluate(data, journal):
             m.update(cost([receipts[i][tag] for tag in used]))
             if correct[arm]:
                 pair_correct[split, arm][c.name] += 1
-        for arm in predictions:
-            for base in (lead, "archive", "same", "margin"):
+        for family in FAMILIES:
+            peer = reads[i][family, True]
+            initial = reads[i][lead, False]
+            o = opportunity[split][family]
+            o["lead_wrong_second_right"] += initial != c.gold and peer == c.gold
+            o["lead_right_second_wrong"] += initial == c.gold and peer != c.gold
+            o["both_wrong"] += initial != c.gold and peer != c.gold
+            o["both_correct"] += initial == c.gold and peer == c.gold
+        for arm, bases in {
+            "cross": (*FAMILIES, "archive", "same", "margin"),
+            "cross_agreement": (lead, "same_agreement", "archive"),
+            "margin": (lead, "archive"),
+        }.items():
+            for base in bases:
                 d = paired[split][f"{arm}_vs_{base}"]
                 d["wins"] += correct[arm] and not correct[base]
                 d["losses"] += correct[base] and not correct[arm]
@@ -188,6 +201,7 @@ def evaluate(data, journal):
         "metrics": metrics,
         "paired": paired,
         "invalid_reads": readers,
+        "second_reader_opportunity": opportunity,
         "ranker_correct": ranker_correct,
         "acquisition": cost(list(journal.done.values())),
     }

@@ -71,7 +71,7 @@ class ContextualEntityTest(unittest.TestCase):
 
     def test_margin_and_rank_ties_do_not_consult_gold(self):
         self.assertEqual(select_margin([(1, "a", "a", "a")]), "archive")
-        self.assertEqual(select_margin([(0, "a", "b", "a"), (1, "b", "a", "a")]), 1)
+        self.assertEqual(select_margin([(0, "a", "b", "a"), (1, "b", "a", "a")]), 0)
         c = make_case("Top", *example())
         self.assertEqual(
             rank(c, "semantic"),
