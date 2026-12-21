@@ -1,0 +1,104 @@
+{
+  "pilot": {
+    "tasks": 6,
+    "gpt4o": {
+      "direct": 0.55,
+      "falseAccept": 0,
+      "falseReject": 0,
+      "same": {
+        "solved": 0.588889,
+        "calls": 1.45,
+        "switched": 0.038889,
+        "ceiling": 0.588889
+      },
+      "mixed": {
+        "solved": 0.95,
+        "calls": 1.45,
+        "switched": 0.4,
+        "ceiling": 0.95
+      },
+      "wins": [
+        "1873_B",
+        "1873_D",
+        "1899_C"
+      ],
+      "losses": []
+    },
+    "claude": {
+      "direct": 0.95,
+      "falseAccept": 0,
+      "falseReject": 0,
+      "same": {
+        "solved": 0.988889,
+        "calls": 1.05,
+        "switched": 0.038889,
+        "ceiling": 0.988889
+      },
+      "mixed": {
+        "solved": 0.95,
+        "calls": 1.05,
+        "switched": 0,
+        "ceiling": 0.95
+      },
+      "wins": [],
+      "losses": [
+        "1899_C"
+      ]
+    }
+  },
+  "transfer": {
+    "tasks": 40,
+    "gpt4o": {
+      "direct": 0.7775,
+      "falseAccept": 0.115,
+      "falseReject": 0,
+      "same": {
+        "solved": 0.798889,
+        "calls": 1.1075,
+        "switched": 0.034167,
+        "ceiling": 0.811111
+      },
+      "mixed": {
+        "solved": 0.864,
+        "calls": 1.1075,
+        "switched": 0.10675,
+        "ceiling": 0.9345
+      },
+      "wins": [
+        "2786",
+        "2817",
+        "2832",
+        "2839",
+        "2847",
+        "3150"
+      ],
+      "losses": [
+        "2870",
+        "2884",
+        "2920"
+      ]
+    },
+    "claude": {
+      "direct": 0.895,
+      "falseAccept": 0.095,
+      "falseReject": 0,
+      "same": {
+        "solved": 0.900556,
+        "calls": 1.01,
+        "switched": 0.009444,
+        "ceiling": 0.912778
+      },
+      "mixed": {
+        "solved": 0.90075,
+        "calls": 1.01,
+        "switched": 0.00925,
+        "ceiling": 0.9345
+      },
+      "wins": [
+        "2870",
+        "2884"
+      ],
+      "losses": []
+    }
+  }
+}
