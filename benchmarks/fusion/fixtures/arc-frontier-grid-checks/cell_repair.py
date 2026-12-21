@@ -68,7 +68,7 @@ def prompt_boards(prompt):
     return grids
 
 
-def read_sources(root):
+def read_sources(root, *, observe_response=None):
     for name, pin in SOURCES.items():
         with (root / name).open("rb") as source:
             if hashlib.file_digest(source, "sha256").hexdigest() != pin:
@@ -143,6 +143,10 @@ def read_sources(root):
                 ):
                     raise ValueError("invalid recorded usage")
                 panels[key][model] = (answers, sum(usage), cost)
+                if observe_response is not None:
+                    observe_response(
+                        key, model, answers, raw, row["raw_output"], usage, cost
+                    )
     if set(tasks) != set(panels) or any(set(p) != set(MODELS) for p in panels.values()):
         raise ValueError("incomplete puzzle or model coverage")
     return tasks, panels
@@ -153,7 +157,9 @@ def evaluate(tasks, panels, lead, peer):
     score = defaultdict(Fraction)
     cost = defaultdict(Decimal)
     trigger_tasks = trigger_boards = 0
-    scope = Counter(reachable_by_some_allowed_edits=0, reachable_by_some_confirmed_edits=0)
+    scope = Counter(
+        reachable_by_some_allowed_edits=0, reachable_by_some_confirmed_edits=0
+    )
     for key, task in tasks.items():
         panel = panels[key]
         primary, secondary = panel[lead][0], panel[peer][0]
