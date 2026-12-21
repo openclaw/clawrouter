@@ -90,7 +90,9 @@ class Journal:
         self.file.flush()
         os.fsync(self.file.fileno())
 
-    def ask(self, req, *, project=None):
+    def ask(self, req, *, project=None, timeout_seconds=180):
+        if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 900:
+            raise ValueError("invalid inference read timeout")
         k = key(req)
         if k not in self.done:
             if not self.live:
@@ -102,7 +104,7 @@ class Journal:
                 headers={"Content-Type": "application/json"},
             )
             started = time.monotonic_ns()
-            with urllib.request.urlopen(request, timeout=180) as response:
+            with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
                 data = json.load(response)
             if data.get("done") is not True or data["model"] != req["model"]:
                 raise ValueError("unexpected local response")

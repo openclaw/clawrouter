@@ -66,3 +66,5 @@ node review-retention.mjs | diff - review-retention.json
 The [second-draft comparison](DRAFT-SELECTION.md) replays all nine paths to test a different use of the fourth call on the same tasks.
 
 The [candidate audit and edit-format comparison](ANCHORS.md) grades every intermediate submission and compares six new source-anchored drafts with their matched range-edit controls.
+
+The [whole-file architect/editor comparison](WHOLE-FILE.md) tests direct generation and both directions of planning on the same upstream, differential and supplemental checks.

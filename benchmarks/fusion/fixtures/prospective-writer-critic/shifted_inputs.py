@@ -74,6 +74,23 @@ def scored(task, source, check):
     return compact(run.grade(module(task, source), check))
 
 
+def supplemental_check(cache, item, ctx):
+    task = item["id"]
+    probes = inputs(task)
+    primary = {run.encode(x) for g in ctx["checks"].values() for x in g["inputs"]}
+    extra = set(map(run.encode, probes))
+    if extra & primary or len(probes) != len(extra):
+        raise ValueError("supplemental inputs overlap")
+    reference = run.execute(
+        module(task, read_pinned(cache, item, "fixed")), probes, "esm"
+    )
+    if reference is None or any(
+        set(x) != {"value"} or x["value"] is None for x in reference
+    ):
+        raise ValueError("reference failed")
+    return {"inputs": probes, "expected": reference, "format": "esm"}
+
+
 def audit(cache, study):
     ctxs = run.qualify(cache)
     entries = json.loads((HERE / "sources.json").read_bytes())
@@ -81,19 +98,7 @@ def audit(cache, study):
     for item in entries:
         task = item["id"]
         ctx = ctxs[task]
-        probes = inputs(task)
-        primary = {run.encode(x) for g in ctx["checks"].values() for x in g["inputs"]}
-        extra = set(map(run.encode, probes))
-        if extra & primary or len(probes) != len(extra):
-            raise ValueError("supplemental inputs overlap")
-        reference = run.execute(
-            module(task, read_pinned(cache, item, "fixed")), probes, "esm"
-        )
-        if reference is None or any(
-            set(x) != {"value"} or x["value"] is None for x in reference
-        ):
-            raise ValueError("reference failed")
-        check = {"inputs": probes, "expected": reference, "format": "esm"}
+        check = supplemental_check(cache, item, ctx)
 
         paths = {}
         for policy, row in study["cases"][task].items():

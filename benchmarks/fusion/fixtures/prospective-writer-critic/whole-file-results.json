@@ -1,0 +1,705 @@
+{
+  "cases": {
+    "indent-string": {
+      "direct-llama": {
+        "delta": [
+          [
+            34,
+            35,
+            "\tconst regex = includeEmptyLines ? /^/gm : /^(?!\\s*$)/gm;\n"
+          ],
+          [
+            39,
+            40,
+            "\treturn string.replace(regex, (match, offset) => {\n\t\tif (match === '\\r\\n') {\n\t\t\treturn ' '.repeat(count) + '\\r\\n';\n\t\t}\n\t\treturn indent.repeat(count);\n\t});\n"
+          ]
+        ],
+        "requests": [
+          "2ea86f7b32885c3f471c2f69a5084def7474789b66db70b0bd45d34297ca852f"
+        ],
+        "source_sha256": "536b766cd296ed2b3027ac3f2fa6f8b5d3dc011cd9abb839d869e295fd1d4270"
+      },
+      "direct-qwen": {
+        "delta": [
+          [
+            34,
+            34,
+            "\t// Preserve CRLF line endings intact when indenting empty lines\n"
+          ],
+          [
+            40,
+            41,
+            "}"
+          ]
+        ],
+        "requests": [
+          "71ec6e293f260c95b3be7872eced7428b3d90a9930a7fe6d15be5239e753e451"
+        ],
+        "source_sha256": "70591f6e5286a006dbb38e31bc10d64526c82dce7b87e222c8179726ff0375df"
+      },
+      "llama-to-llama": {
+        "delta": [
+          [
+            34,
+            35,
+            "\tconst lines = string.split(/\\r?\\n/);\n\tconst indentedLines = lines.map((line) => {\n\t\tif (includeEmptyLines || line.trim() !== '') {\n\t\t\treturn indent.repeat(count) + line;\n\t\t}\n\t\treturn line;\n\t});\n"
+          ],
+          [
+            36,
+            40,
+            "\treturn indentedLines.join('\\r\\n');\n"
+          ]
+        ],
+        "requests": [
+          "aeee882acf294a8013276ab2f9890e4106b7189a076cddf05524d2d48e790b2a",
+          "fe701823bb9e8ed381f8fee8742e34de7fea715bb550143cd51f76f9ec60b5e3"
+        ],
+        "source_sha256": "632330ae2731db1d62103a81562545494ba99c72ca4cbb5aca1f1fe3ecd6d3b0"
+      },
+      "llama-to-qwen": {
+        "delta": [
+          [
+            40,
+            41,
+            "}"
+          ]
+        ],
+        "requests": [
+          "aeee882acf294a8013276ab2f9890e4106b7189a076cddf05524d2d48e790b2a",
+          "7a27549c3e1cf566f5355c5b67136f89383c53a54d7df217511a0615a622ece8"
+        ],
+        "source_sha256": "51f2023e4423a7778f1f11896935318e803c3ea89be8369337f5d4e856a46eba"
+      },
+      "qwen-to-llama": {
+        "delta": [
+          [
+            34,
+            35,
+            "\tconst lines = string.split(/\\r?\\n/);\n\tconst indentedLines = lines.map((line) => {\n\t\tif (includeEmptyLines || line.trim() !== '') {\n\t\t\treturn indent.repeat(count) + line;\n\t\t}\n\t\treturn line;\n\t});\n"
+          ],
+          [
+            36,
+            40,
+            "\treturn indentedLines.join('\\r\\n');\n"
+          ]
+        ],
+        "requests": [
+          "0408169eef32331dbd854b01d1c828e85be22620be32f3e987cc7ba03d4c02ef",
+          "fe701823bb9e8ed381f8fee8742e34de7fea715bb550143cd51f76f9ec60b5e3"
+        ],
+        "source_sha256": "632330ae2731db1d62103a81562545494ba99c72ca4cbb5aca1f1fe3ecd6d3b0"
+      },
+      "qwen-to-qwen": {
+        "delta": [
+          [
+            40,
+            41,
+            "}"
+          ]
+        ],
+        "requests": [
+          "0408169eef32331dbd854b01d1c828e85be22620be32f3e987cc7ba03d4c02ef",
+          "7a27549c3e1cf566f5355c5b67136f89383c53a54d7df217511a0615a622ece8"
+        ],
+        "source_sha256": "51f2023e4423a7778f1f11896935318e803c3ea89be8369337f5d4e856a46eba"
+      }
+    },
+    "parse-ms": {
+      "direct-llama": {
+        "delta": [
+          [
+            18,
+            21,
+            "\t\thours: Math.trunc((milliseconds % 86_400_000) / 3_600_000),\n\t\tminutes: Math.trunc((milliseconds % 3_600_000) / 60_000),\n\t\tseconds: Math.trunc((milliseconds % 60_000) / 1000),\n"
+          ],
+          [
+            30,
+            33,
+            "\t\thours: (milliseconds % 86_400_000n) / 3_600_000n,\n\t\tminutes: (milliseconds % 3_600_000n) / 60_000n,\n\t\tseconds: (milliseconds % 60_000n) / 1000n,\n"
+          ]
+        ],
+        "requests": [
+          "73e2a21967ef501c749b2e8d4b3eea4997c54dd191ac3b9c39788e51cc3148a9"
+        ],
+        "source_sha256": "fd3dde5a6e345907ea722078d5f8458dff1633b8ed5224473f0806e70ba27ef2"
+      },
+      "direct-qwen": {
+        "delta": [
+          [
+            5,
+            16,
+            "\t// Extract integer and fractional parts precisely\n\tconst integerPart = Math.trunc(milliseconds);\n\tconst fractionalPart = milliseconds - integerPart;\n\t\n\t// Convert integer part to nanoseconds without precision loss\n\tconst integerNanoseconds = BigInt(integerPart) * 1000000n;\n\t\n\t// Convert fractional part to nanoseconds with high precision\n\t// Multiply fractional part by 1e9 to get nanoseconds, then round to nearest integer\n\tconst fractionalNanoseconds = Math.round(fractionalPart * 1e9);\n\t\n\t// Total nanoseconds from the entire value\n\tconst totalNanoseconds = Number(integerNanoseconds) + fractionalNanoseconds;\n\t\n\t// Extract sub-millisecond components from total nanoseconds\n\tconst nanoseconds = totalNanoseconds % 1000;\n\tconst microseconds = Math.trunc((totalNanoseconds % 1000000) / 1000);\n\t\n\t// For the day components, use the original milliseconds value to preserve fractional parts in calculations\n\t// But ensure we don't lose precision in large numbers by using the integer part for day calculations\n\tconst days = Math.trunc(milliseconds / 86_400_000);\n\tconst hours = Math.trunc(milliseconds / 3_600_000 % 24);\n\tconst minutes = Math.trunc(milliseconds / 60_000 % 60);\n\tconst seconds = Math.trunc(milliseconds / 1000 % 60);\n\tconst millisecondsPart = Math.trunc(milliseconds % 1000);\n\t\n"
+          ],
+          [
+            17,
+            24,
+            "\t\tdays: days,\n\t\thours: hours,\n\t\tminutes: minutes,\n\t\tseconds: seconds,\n\t\tmilliseconds: millisecondsPart,\n\t\tmicroseconds: microseconds,\n\t\tnanoseconds: nanoseconds,\n"
+          ],
+          [
+            28,
+            28,
+            "\tconst millisecondsBigInt = milliseconds;\n\t\n"
+          ],
+          [
+            29,
+            34,
+            "\t\tdays: millisecondsBigInt / 86_400_000n,\n\t\thours: millisecondsBigInt / 3_600_000n % 24n,\n\t\tminutes: millisecondsBigInt / 60_000n % 60n,\n\t\tseconds: millisecondsBigInt / 1000n % 60n,\n\t\tmilliseconds: millisecondsBigInt % 1000n,\n"
+          ]
+        ],
+        "requests": [
+          "2a93d62ff82e91fb2c29934b87cbc1f06defa3c28c91f19d1f0ef11401f21f1a"
+        ],
+        "source_sha256": "7dc5967d9b890f74e772bdb2139b5ad291fff5a1a479c7f95facb2a38409a31a"
+      },
+      "llama-to-llama": {
+        "delta": [
+          [
+            18,
+            21,
+            "\t\thours: Math.trunc((milliseconds % 86_400_000) / 3_600_000),\n\t\tminutes: Math.trunc((milliseconds % 3_600_000) / 60_000),\n\t\tseconds: Math.trunc((milliseconds % 60_000) / 1000),\n"
+          ],
+          [
+            30,
+            33,
+            "\t\thours: (milliseconds % 86_400_000n) / 3_600_000n,\n\t\tminutes: (milliseconds % 3_600_000n) / 60_000n,\n\t\tseconds: (milliseconds % 60_000n) / 1000n,\n"
+          ]
+        ],
+        "requests": [
+          "866fc04dd3ff2e99ae1c6a79d4f8cac62eb05e61f6097d83e767f067d5cb8c20",
+          "36561605d251f84f87f34af69ced743c6ff94c5068cdc3847b5eec1ebb3cf7c4"
+        ],
+        "source_sha256": "fd3dde5a6e345907ea722078d5f8458dff1633b8ed5224473f0806e70ba27ef2"
+      },
+      "llama-to-qwen": {
+        "delta": [
+          [
+            5,
+            16,
+            "\t// Extract integer and fractional parts precisely\n\tconst integerPart = Math.trunc(milliseconds);\n\tconst fractionalPart = milliseconds - integerPart;\n\t\n\t// Convert integer part to nanoseconds without precision loss\n\tconst integerNanoseconds = BigInt(integerPart) * 1000000n;\n\t\n\t// Convert fractional part to nanoseconds with high precision\n\t// Multiply fractional part by 1e9 to get nanoseconds, then round to nearest integer\n\tconst fractionalNanoseconds = Math.round(fractionalPart * 1e9);\n\t\n\t// Total nanoseconds from the entire value\n\tconst totalNanoseconds = Number(integerNanoseconds) + fractionalNanoseconds;\n\t\n\t// Extract sub-millisecond components from total nanoseconds\n\tconst nanoseconds = totalNanoseconds % 1000;\n\tconst microseconds = Math.trunc((totalNanoseconds % 1000000) / 1000);\n\t\n\t// For the day components, use the original milliseconds value to preserve fractional parts in calculations\n\t// But ensure we don't lose precision in large numbers by using the integer part for day calculations\n\tconst days = Math.trunc(milliseconds / 86_400_000);\n\tconst hours = Math.trunc(milliseconds / 3_600_000 % 24);\n\tconst minutes = Math.trunc(milliseconds / 60_000 % 60);\n\tconst seconds = Math.trunc(milliseconds / 1000 % 60);\n\tconst millisecondsPart = Math.trunc(milliseconds % 1000);\n\t\n"
+          ],
+          [
+            17,
+            24,
+            "\t\tdays: days,\n\t\thours: hours,\n\t\tminutes: minutes,\n\t\tseconds: seconds,\n\t\tmilliseconds: millisecondsPart,\n\t\tmicroseconds: microseconds,\n\t\tnanoseconds: nanoseconds,\n"
+          ],
+          [
+            28,
+            28,
+            "\tconst MS_PER_DAY = 86_400_000n;\n\tconst MS_PER_HOUR = 3_600_000n;\n\tconst MS_PER_MINUTE = 60_000n;\n\tconst MS_PER_SECOND = 1000n;\n\t\n\tconst days = milliseconds / MS_PER_DAY;\n\tconst remainderAfterDays = milliseconds % MS_PER_DAY;\n\tconst hours = remainderAfterDays / MS_PER_HOUR;\n\tconst remainderAfterHours = remainderAfterDays % MS_PER_HOUR;\n\tconst minutes = remainderAfterHours / MS_PER_MINUTE;\n\tconst remainderAfterMinutes = remainderAfterHours % MS_PER_MINUTE;\n\tconst seconds = remainderAfterMinutes / MS_PER_SECOND;\n\tconst remainderAfterSeconds = remainderAfterMinutes % MS_PER_SECOND;\n\t\n"
+          ],
+          [
+            29,
+            34,
+            "\t\tdays: days,\n\t\thours: hours,\n\t\tminutes: minutes,\n\t\tseconds: seconds,\n\t\tmilliseconds: remainderAfterSeconds,\n"
+          ]
+        ],
+        "requests": [
+          "866fc04dd3ff2e99ae1c6a79d4f8cac62eb05e61f6097d83e767f067d5cb8c20",
+          "1f59b948c927e64a39ba6b328ba5186ea709273af9d75870b89deaba9c0a400f"
+        ],
+        "source_sha256": "d94f17f9d118a507aaec3cffcb07a5e99417384495ee1f4d7b7ceaa475b622bb"
+      },
+      "qwen-to-llama": {
+        "delta": [
+          [
+            18,
+            21,
+            "\t\thours: Math.trunc((milliseconds % 86_400_000) / 3_600_000),\n\t\tminutes: Math.trunc((milliseconds % 3_600_000) / 60_000),\n\t\tseconds: Math.trunc((milliseconds % 60_000) / 1000),\n"
+          ],
+          [
+            30,
+            33,
+            "\t\thours: (milliseconds % 86_400_000n) / 3_600_000n,\n\t\tminutes: (milliseconds % 3_600_000n) / 60_000n,\n\t\tseconds: (milliseconds % 60_000n) / 1000n,\n"
+          ]
+        ],
+        "requests": [
+          "91f106c1d1cf70e93594c351a1b91331aecdbd79e301d0c2d9449a81b8d1751f",
+          "36561605d251f84f87f34af69ced743c6ff94c5068cdc3847b5eec1ebb3cf7c4"
+        ],
+        "source_sha256": "fd3dde5a6e345907ea722078d5f8458dff1633b8ed5224473f0806e70ba27ef2"
+      },
+      "qwen-to-qwen": {
+        "delta": [
+          [
+            5,
+            16,
+            "\t// Extract integer and fractional parts precisely\n\tconst integerPart = Math.trunc(milliseconds);\n\tconst fractionalPart = milliseconds - integerPart;\n\t\n\t// Convert integer part to nanoseconds without precision loss\n\tconst integerNanoseconds = BigInt(integerPart) * 1000000n;\n\t\n\t// Convert fractional part to nanoseconds with high precision\n\t// Multiply fractional part by 1e9 to get nanoseconds, then round to nearest integer\n\tconst fractionalNanoseconds = Math.round(fractionalPart * 1e9);\n\t\n\t// Total nanoseconds from the entire value\n\tconst totalNanoseconds = Number(integerNanoseconds) + fractionalNanoseconds;\n\t\n\t// Extract sub-millisecond components from total nanoseconds\n\tconst nanoseconds = totalNanoseconds % 1000;\n\tconst microseconds = Math.trunc((totalNanoseconds % 1000000) / 1000);\n\t\n\t// For the day components, use the original milliseconds value to preserve fractional parts in calculations\n\t// But ensure we don't lose precision in large numbers by using the integer part for day calculations\n\tconst days = Math.trunc(milliseconds / 86_400_000);\n\tconst hours = Math.trunc(milliseconds / 3_600_000 % 24);\n\tconst minutes = Math.trunc(milliseconds / 60_000 % 60);\n\tconst seconds = Math.trunc(milliseconds / 1000 % 60);\n\tconst millisecondsPart = Math.trunc(milliseconds % 1000);\n\t\n"
+          ],
+          [
+            17,
+            24,
+            "\t\tdays: days,\n\t\thours: hours,\n\t\tminutes: minutes,\n\t\tseconds: seconds,\n\t\tmilliseconds: millisecondsPart,\n\t\tmicroseconds: microseconds,\n\t\tnanoseconds: nanoseconds,\n"
+          ],
+          [
+            28,
+            28,
+            "\tconst MS_PER_DAY = 86_400_000n;\n\tconst MS_PER_HOUR = 3_600_000n;\n\tconst MS_PER_MINUTE = 60_000n;\n\tconst MS_PER_SECOND = 1000n;\n\t\n\tconst days = milliseconds / MS_PER_DAY;\n\tconst remainderAfterDays = milliseconds % MS_PER_DAY;\n\tconst hours = remainderAfterDays / MS_PER_HOUR;\n\tconst remainderAfterHours = remainderAfterDays % MS_PER_HOUR;\n\tconst minutes = remainderAfterHours / MS_PER_MINUTE;\n\tconst remainderAfterMinutes = remainderAfterHours % MS_PER_MINUTE;\n\tconst seconds = remainderAfterMinutes / MS_PER_SECOND;\n\tconst remainderAfterSeconds = remainderAfterMinutes % MS_PER_SECOND;\n\t\n"
+          ],
+          [
+            29,
+            34,
+            "\t\tdays: days,\n\t\thours: hours,\n\t\tminutes: minutes,\n\t\tseconds: seconds,\n\t\tmilliseconds: remainderAfterSeconds,\n"
+          ]
+        ],
+        "requests": [
+          "91f106c1d1cf70e93594c351a1b91331aecdbd79e301d0c2d9449a81b8d1751f",
+          "1f59b948c927e64a39ba6b328ba5186ea709273af9d75870b89deaba9c0a400f"
+        ],
+        "source_sha256": "d94f17f9d118a507aaec3cffcb07a5e99417384495ee1f4d7b7ceaa475b622bb"
+      }
+    },
+    "round-to": {
+      "direct-llama": {
+        "delta": null,
+        "requests": [
+          "3c0c892b5b43244f1636819f3a0cb7819ff7035de68157a40b625d495d5ef107"
+        ],
+        "source_sha256": null
+      },
+      "direct-qwen": {
+        "delta": null,
+        "requests": [
+          "76311e4638075905b2ed162e00b6e850b25454b14127099850426d90c76a0a58"
+        ],
+        "source_sha256": null
+      },
+      "llama-to-llama": {
+        "delta": [
+          [
+            5,
+            9,
+            "    const order = Math.log10(Math.abs(value));\n    const significantDigits = Math.min(Math.max(15, Math.ceil(order) + 3), 17);\n    // `toPrecision()` always returns a complete number, so `Number()` and `parseFloat()` agree.\n    return Number(value.toPrecision(significantDigits));\n"
+          ],
+          [
+            12,
+            15,
+            "    // Handle different rounding rules for the 'round' method\n    if (method === 'round' && roundingRule) {\n        const scaledPrecise = removeScalingNoise(number * power);\n"
+          ],
+          [
+            16,
+            20,
+            "        switch (roundingRule) {\n            case 'up': {\n                return Math.ceil(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            21,
+            24,
+            "            case 'down': {\n                return Math.floor(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            25,
+            28,
+            "            case 'towardZero': {\n                return Math.trunc(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            29,
+            32,
+            "            case 'awayFromZero': {\n                return (scaledPrecise >= 0 ? Math.ceil(scaledPrecise) : Math.floor(scaledPrecise)) / power;\n            }\n"
+          ],
+          [
+            33,
+            41,
+            "            case 'toNearestOrEven': {\n                // Banker's rounding - check if we're at a tie (halfway between integers)\n                // The noise is already gone, so the fraction has to be exactly one half.\n                if (Math.abs(scaledPrecise - Math.trunc(scaledPrecise)) === 0.5) {\n                    // Round to nearest even integer\n                    const floor = Math.floor(scaledPrecise);\n                    return (floor % 2 === 0 ? floor : floor + 1) / power;\n                }\n"
+          ],
+          [
+            42,
+            45,
+            "                // Not a tie, use normal rounding\n                return Math.round(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            46,
+            53,
+            "            default: {\n                // Traditional rounding - away from zero for 0.5\n                const sign = scaledPrecise < 0 ? -1 : 1;\n                return sign * Math.round(Math.abs(scaledPrecise)) / power;\n            }\n        }\n    }\n"
+          ],
+          [
+            54,
+            56,
+            "    // For ceil/floor methods, use consistent scaling approach\n    return Math[method](removeScalingNoise(number * power)) / power;\n"
+          ],
+          [
+            58,
+            62,
+            "function round(method, number, precision, { roundingRule = 'toNearestOrAwayFromZero' } = {}) {\n    if (typeof number !== 'number') {\n        throw new TypeError('Expected value to be a number');\n    }\n"
+          ],
+          [
+            63,
+            68,
+            "    // A non-finite value, or a precision of `Infinity`, means there is nothing to round.\n    // Neither condition has a side effect, so the order does not matter.\n    if (precision === Infinity || !Number.isFinite(number)) {\n        return number;\n    }\n"
+          ],
+          [
+            69,
+            74,
+            "    // A precision larger than `Number.MAX_SAFE_INTEGER` cannot produce a usable power of ten,\n    // so it is rejected instead of silently returning `NaN`.\n    if (!Number.isSafeInteger(precision)) {\n        throw new TypeError('Expected precision to be an integer');\n    }\n"
+          ],
+          [
+            75,
+            81,
+            "    // If the input is already -0, preserve it\n    // An integer has no decimals to round, and scaling a large one could lose precision or overflow.\n    // eslint-disable-next-line unicorn/prefer-number-is-safe-integer -- The large integers are the ones that need this.\n    if (Object.is(number, -0) || (precision >= 0 && Number.isInteger(number))) {\n        return number;\n    }\n"
+          ],
+          [
+            82,
+            83,
+            "    const power = 10 ** precision;\n"
+          ],
+          [
+            84,
+            85,
+            "    let result = applyRoundingRule(method, number, power, roundingRule);\n"
+          ],
+          [
+            86,
+            90,
+            "    // Ensure rounding operations never return -0, always return 0\n    if (Object.is(result, -0)) {\n        result = 0;\n    }\n"
+          ],
+          [
+            91,
+            92,
+            "    return result;\n"
+          ],
+          [
+            95,
+            96,
+            "    return round('round', number, precision, options);\n"
+          ],
+          [
+            99,
+            100,
+            "    return round('ceil', number, precision);\n"
+          ],
+          [
+            103,
+            104,
+            "    return round('floor', number, precision);\n"
+          ]
+        ],
+        "requests": [
+          "7165b87a49cf0431fa830ff969bb9dbcfe76097ad4dc876a253884520f76b8fc",
+          "6d7d687b39d82a569ec0875c0d9e6cceaa80ef94ffa59625df73f34b6ffcd5b9"
+        ],
+        "source_sha256": "0ca0c87105223397cba203a66289626de59ef7bcf49511de2a17fa61b76432b0"
+      },
+      "llama-to-qwen": {
+        "delta": [
+          [
+            36,
+            37,
+            "\t\t\t\tconst truncated = Math.trunc(scaledPrecise);\n\t\t\t\tconst fraction = Math.abs(scaledPrecise - truncated);\n\t\t\t\tif (fraction === 0.5) {\n"
+          ],
+          [
+            44,
+            44,
+            "\t\t\t}\n\n\t\t\tcase 'toNearestOrAwayFromZero': {\n\t\t\t\t// Traditional rounding - away from zero for 0.5\n\t\t\t\tconst sign = scaledPrecise < 0 ? -1 : 1;\n\t\t\t\treturn sign * Math.round(Math.abs(scaledPrecise)) / power;\n"
+          ],
+          [
+            84,
+            84,
+            "\t// For large magnitudes where scaling might cause precision loss, use alternative approach\n\t// when precision is negative and large in magnitude\n\tif (precision < 0 && Math.abs(precision) > 15) {\n\t\t// Use string-based approach for extreme precision cases\n\t\tconst sign = Math.sign(number);\n\t\tconst absNumber = Math.abs(number);\n\t\tconst str = absNumber.toString();\n\t\tconst dotIndex = str.indexOf('.');\n\t\t\n\t\tif (dotIndex === -1) {\n\t\t\t// No decimal point, just add zeros\n\t\t\treturn sign * absNumber;\n\t\t}\n\t\t\n\t\tconst integerPart = str.slice(0, dotIndex);\n\t\tconst decimalPart = str.slice(dotIndex + 1);\n\t\t\n\t\t// Pad decimal part with zeros if needed\n\t\tconst requiredDigits = Math.abs(precision);\n\t\tconst paddedDecimal = decimalPart.padEnd(requiredDigits, '0');\n\t\t\n\t\tif (precision === -requiredDigits) {\n\t\t\t// Exact precision match\n\t\t\tif (method === 'floor' || method === 'down') {\n\t\t\t\treturn sign * Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits));\n\t\t\t} else if (method === 'ceil' || method === 'up') {\n\t\t\t\tif (paddedDecimal.slice(requiredDigits).replace(/0/g, '') === '') {\n\t\t\t\t\treturn sign * Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits));\n\t\t\t\t} else {\n\t\t\t\t\treturn sign * (Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits)) + Math.pow(10, -requiredDigits));\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\t// round methods\n\t\t\t\tif (roundingRule === 'toNearestOrEven') {\n\t\t\t\t\tconst lastDigit = parseInt(paddedDecimal[requiredDigits - 1], 10);\n\t\t\t\t\tconst nextDigit = parseInt(paddedDecimal[requiredDigits] || '0', 10);\n\t\t\t\t\tif (nextDigit > 5 || (nextDigit === 5 && lastDigit % 2 === 1)) {\n\t\t\t\t\t\treturn sign * (Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits)) + Math.pow(10, -requiredDigits));\n\t\t\t\t\t} else {\n\t\t\t\t\t\treturn sign * Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits));\n\t\t\t\t\t}\n\t\t\t\t} else {\n\t\t\t\t\t// toNearestOrAwayFromZero or default\n\t\t\t\t\tconst nextDigit = parseInt(paddedDecimal[requiredDigits] || '0', 10);\n\t\t\t\t\tif (nextDigit >= 5) {\n\t\t\t\t\t\treturn sign * (Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits)) + Math.pow(10, -requiredDigits));\n\t\t\t\t\t} else {\n\t\t\t\t\t\treturn sign * Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits));\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n"
+          ]
+        ],
+        "requests": [
+          "7165b87a49cf0431fa830ff969bb9dbcfe76097ad4dc876a253884520f76b8fc",
+          "a507e04853f5a28ee99e31aec42a60c4b44465bb0ec16824f3f18274044e8595"
+        ],
+        "source_sha256": "557c87838940e4ab8c34f4f57af596a614ef56ae6bbc89958541adae5cd983c0"
+      },
+      "qwen-to-llama": {
+        "delta": [
+          [
+            5,
+            9,
+            "    const order = Math.log10(Math.abs(value));\n    const significantDigits = Math.min(Math.max(15, Math.ceil(order) + 3), 17);\n    // `toPrecision()` always returns a complete number, so `Number()` and `parseFloat()` agree.\n    return Number(value.toPrecision(significantDigits));\n"
+          ],
+          [
+            12,
+            15,
+            "    // Handle different rounding rules for the 'round' method\n    if (method === 'round' && roundingRule) {\n        const scaledPrecise = removeScalingNoise(number * power);\n"
+          ],
+          [
+            16,
+            20,
+            "        switch (roundingRule) {\n            case 'up': {\n                return Math.ceil(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            21,
+            24,
+            "            case 'down': {\n                return Math.floor(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            25,
+            28,
+            "            case 'towardZero': {\n                return Math.trunc(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            29,
+            32,
+            "            case 'awayFromZero': {\n                return (scaledPrecise >= 0 ? Math.ceil(scaledPrecise) : Math.floor(scaledPrecise)) / power;\n            }\n"
+          ],
+          [
+            33,
+            41,
+            "            case 'toNearestOrEven': {\n                // Banker's rounding - check if we're at a tie (halfway between integers)\n                // The noise is already gone, so the fraction has to be exactly one half.\n                if (Math.abs(scaledPrecise - Math.trunc(scaledPrecise)) === 0.5) {\n                    // Round to nearest even integer\n                    const floor = Math.floor(scaledPrecise);\n                    return (floor % 2 === 0 ? floor : floor + 1) / power;\n                }\n"
+          ],
+          [
+            42,
+            45,
+            "                // Not a tie, use normal rounding\n                return Math.round(scaledPrecise) / power;\n            }\n"
+          ],
+          [
+            46,
+            53,
+            "            default: {\n                // Traditional rounding - away from zero for 0.5\n                const sign = scaledPrecise < 0 ? -1 : 1;\n                return sign * Math.round(Math.abs(scaledPrecise)) / power;\n            }\n        }\n    }\n"
+          ],
+          [
+            54,
+            56,
+            "    // For ceil/floor methods, use consistent scaling approach\n    return Math[method](removeScalingNoise(number * power)) / power;\n"
+          ],
+          [
+            58,
+            62,
+            "function round(method, number, precision, { roundingRule = 'toNearestOrAwayFromZero' } = {}) {\n    if (typeof number !== 'number') {\n        throw new TypeError('Expected value to be a number');\n    }\n"
+          ],
+          [
+            63,
+            68,
+            "    // A non-finite value, or a precision of `Infinity`, means there is nothing to round.\n    // Neither condition has a side effect, so the order does not matter.\n    if (precision === Infinity || !Number.isFinite(number)) {\n        return number;\n    }\n"
+          ],
+          [
+            69,
+            74,
+            "    // A precision larger than `Number.MAX_SAFE_INTEGER` cannot produce a usable power of ten,\n    // so it is rejected instead of silently returning `NaN`.\n    if (!Number.isSafeInteger(precision)) {\n        throw new TypeError('Expected precision to be an integer');\n    }\n"
+          ],
+          [
+            75,
+            81,
+            "    // If the input is already -0, preserve it\n    // An integer has no decimals to round, and scaling a large one could lose precision or overflow.\n    // eslint-disable-next-line unicorn/prefer-number-is-safe-integer -- The large integers are the ones that need this.\n    if (Object.is(number, -0) || (precision >= 0 && Number.isInteger(number))) {\n        return number;\n    }\n"
+          ],
+          [
+            82,
+            83,
+            "    const power = 10 ** precision;\n"
+          ],
+          [
+            84,
+            85,
+            "    let result = applyRoundingRule(method, number, power, roundingRule);\n"
+          ],
+          [
+            86,
+            90,
+            "    // Ensure rounding operations never return -0, always return 0\n    if (Object.is(result, -0)) {\n        result = 0;\n    }\n"
+          ],
+          [
+            91,
+            92,
+            "    return result;\n"
+          ],
+          [
+            95,
+            96,
+            "    return round('round', number, precision, options);\n"
+          ],
+          [
+            99,
+            100,
+            "    return round('ceil', number, precision);\n"
+          ],
+          [
+            103,
+            104,
+            "    return round('floor', number, precision);\n"
+          ]
+        ],
+        "requests": [
+          "c48e5a5d4044516b4390e6504e45d8bb05c1db1cffb839358eeef7a9339748d8",
+          "6d7d687b39d82a569ec0875c0d9e6cceaa80ef94ffa59625df73f34b6ffcd5b9"
+        ],
+        "source_sha256": "0ca0c87105223397cba203a66289626de59ef7bcf49511de2a17fa61b76432b0"
+      },
+      "qwen-to-qwen": {
+        "delta": [
+          [
+            36,
+            37,
+            "\t\t\t\tconst truncated = Math.trunc(scaledPrecise);\n\t\t\t\tconst fraction = Math.abs(scaledPrecise - truncated);\n\t\t\t\tif (fraction === 0.5) {\n"
+          ],
+          [
+            44,
+            44,
+            "\t\t\t}\n\n\t\t\tcase 'toNearestOrAwayFromZero': {\n\t\t\t\t// Traditional rounding - away from zero for 0.5\n\t\t\t\tconst sign = scaledPrecise < 0 ? -1 : 1;\n\t\t\t\treturn sign * Math.round(Math.abs(scaledPrecise)) / power;\n"
+          ],
+          [
+            84,
+            84,
+            "\t// For large magnitudes where scaling might cause precision loss, use alternative approach\n\t// when precision is negative and large in magnitude\n\tif (precision < 0 && Math.abs(precision) > 15) {\n\t\t// Use string-based approach for extreme precision cases\n\t\tconst sign = Math.sign(number);\n\t\tconst absNumber = Math.abs(number);\n\t\tconst str = absNumber.toString();\n\t\tconst dotIndex = str.indexOf('.');\n\t\t\n\t\tif (dotIndex === -1) {\n\t\t\t// No decimal point, just add zeros\n\t\t\treturn sign * absNumber;\n\t\t}\n\t\t\n\t\tconst integerPart = str.slice(0, dotIndex);\n\t\tconst decimalPart = str.slice(dotIndex + 1);\n\t\t\n\t\t// Pad decimal part with zeros if needed\n\t\tconst requiredDigits = Math.abs(precision);\n\t\tconst paddedDecimal = decimalPart.padEnd(requiredDigits, '0');\n\t\t\n\t\tif (precision === -requiredDigits) {\n\t\t\t// Exact precision match\n\t\t\tif (method === 'floor' || method === 'down') {\n\t\t\t\treturn sign * Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits));\n\t\t\t} else if (method === 'ceil' || method === 'up') {\n\t\t\t\tif (paddedDecimal.slice(requiredDigits).replace(/0/g, '') === '') {\n\t\t\t\t\treturn sign * Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits));\n\t\t\t\t} else {\n\t\t\t\t\treturn sign * (Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits)) + Math.pow(10, -requiredDigits));\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\t// round methods\n\t\t\t\tif (roundingRule === 'toNearestOrEven') {\n\t\t\t\t\tconst lastDigit = parseInt(paddedDecimal[requiredDigits - 1], 10);\n\t\t\t\t\tconst nextDigit = parseInt(paddedDecimal[requiredDigits] || '0', 10);\n\t\t\t\t\tif (nextDigit > 5 || (nextDigit === 5 && lastDigit % 2 === 1)) {\n\t\t\t\t\t\treturn sign * (Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits)) + Math.pow(10, -requiredDigits));\n\t\t\t\t\t} else {\n\t\t\t\t\t\treturn sign * Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits));\n\t\t\t\t\t}\n\t\t\t\t} else {\n\t\t\t\t\t// toNearestOrAwayFromZero or default\n\t\t\t\t\tconst nextDigit = parseInt(paddedDecimal[requiredDigits] || '0', 10);\n\t\t\t\t\tif (nextDigit >= 5) {\n\t\t\t\t\t\treturn sign * (Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits)) + Math.pow(10, -requiredDigits));\n\t\t\t\t\t} else {\n\t\t\t\t\t\treturn sign * Number(integerPart + '.' + paddedDecimal.slice(0, requiredDigits));\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n"
+          ]
+        ],
+        "requests": [
+          "c48e5a5d4044516b4390e6504e45d8bb05c1db1cffb839358eeef7a9339748d8",
+          "a507e04853f5a28ee99e31aec42a60c4b44465bb0ec16824f3f18274044e8595"
+        ],
+        "source_sha256": "557c87838940e4ab8c34f4f57af596a614ef56ae6bbc89958541adae5cd983c0"
+      }
+    }
+  },
+  "models": {
+    "llama3.3:70b-instruct-q4_K_M": "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
+    "qwen3-coder-next:q4_K_M": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"
+  },
+  "seals": [
+    "eeb1955717ab0d990dd8ed4ccbc1ad1d8fcc63514d66564406c3ef6e9aa174ba",
+    "377c320f6c41fcb4e1fef052888bebbf8c15c2bae6aea323be1db861b852cee9",
+    "687e27cb02739e45c6f96814d145fc610f04372df9eb3ede725b6665e153f349"
+  ],
+  "usage": {
+    "0408169eef32331dbd854b01d1c828e85be22620be32f3e987cc7ba03d4c02ef": {
+      "advice": null,
+      "answer_sha256": "d17f562b23da013c4fae7394115a8174d06eb21a8cf74ce3d7273478c04c91c7",
+      "elapsed_ns": 20205424792,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 256,
+      "prompt_tokens": 414,
+      "stop": "length"
+    },
+    "1f59b948c927e64a39ba6b328ba5186ea709273af9d75870b89deaba9c0a400f": {
+      "elapsed_ns": 27891589708,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 768,
+      "prompt_tokens": 786,
+      "source_sha256": "d94f17f9d118a507aaec3cffcb07a5e99417384495ee1f4d7b7ceaa475b622bb",
+      "stop": "stop"
+    },
+    "2a93d62ff82e91fb2c29934b87cbc1f06defa3c28c91f19d1f0ef11401f21f1a": {
+      "elapsed_ns": 11308677084,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 683,
+      "prompt_tokens": 777,
+      "source_sha256": "7dc5967d9b890f74e772bdb2139b5ad291fff5a1a479c7f95facb2a38409a31a",
+      "stop": "stop"
+    },
+    "2ea86f7b32885c3f471c2f69a5084def7474789b66db70b0bd45d34297ca852f": {
+      "elapsed_ns": 79837153042,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 341,
+      "prompt_tokens": 408,
+      "source_sha256": "536b766cd296ed2b3027ac3f2fa6f8b5d3dc011cd9abb839d869e295fd1d4270",
+      "stop": "stop"
+    },
+    "36561605d251f84f87f34af69ced743c6ff94c5068cdc3847b5eec1ebb3cf7c4": {
+      "elapsed_ns": 144388975333,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 616,
+      "prompt_tokens": 722,
+      "source_sha256": "fd3dde5a6e345907ea722078d5f8458dff1633b8ed5224473f0806e70ba27ef2",
+      "stop": "stop"
+    },
+    "3c0c892b5b43244f1636819f3a0cb7819ff7035de68157a40b625d495d5ef107": {
+      "elapsed_ns": null,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": null,
+      "prompt_tokens": null,
+      "source_sha256": null,
+      "stop": "transport_timeout"
+    },
+    "6d7d687b39d82a569ec0875c0d9e6cceaa80ef94ffa59625df73f34b6ffcd5b9": {
+      "elapsed_ns": 179059059000,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 933,
+      "prompt_tokens": 1041,
+      "source_sha256": "0ca0c87105223397cba203a66289626de59ef7bcf49511de2a17fa61b76432b0",
+      "stop": "stop"
+    },
+    "7165b87a49cf0431fa830ff969bb9dbcfe76097ad4dc876a253884520f76b8fc": {
+      "advice": null,
+      "answer_sha256": "fdef451299345124fa3a1a1cbefb53c453153e75ab5238be5d07d2d2f5865d5e",
+      "elapsed_ns": 53973647959,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 256,
+      "prompt_tokens": 1040,
+      "stop": "length"
+    },
+    "71ec6e293f260c95b3be7872eced7428b3d90a9930a7fe6d15be5239e753e451": {
+      "elapsed_ns": 5367466584,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 317,
+      "prompt_tokens": 406,
+      "source_sha256": "70591f6e5286a006dbb38e31bc10d64526c82dce7b87e222c8179726ff0375df",
+      "stop": "stop"
+    },
+    "73e2a21967ef501c749b2e8d4b3eea4997c54dd191ac3b9c39788e51cc3148a9": {
+      "elapsed_ns": 135045248625,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 616,
+      "prompt_tokens": 713,
+      "source_sha256": "fd3dde5a6e345907ea722078d5f8458dff1633b8ed5224473f0806e70ba27ef2",
+      "stop": "stop"
+    },
+    "76311e4638075905b2ed162e00b6e850b25454b14127099850426d90c76a0a58": {
+      "elapsed_ns": 34237989541,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 2048,
+      "prompt_tokens": 1043,
+      "source_sha256": null,
+      "stop": "length"
+    },
+    "7a27549c3e1cf566f5355c5b67136f89383c53a54d7df217511a0615a622ece8": {
+      "elapsed_ns": 5802226792,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 303,
+      "prompt_tokens": 415,
+      "source_sha256": "51f2023e4423a7778f1f11896935318e803c3ea89be8369337f5d4e856a46eba",
+      "stop": "stop"
+    },
+    "866fc04dd3ff2e99ae1c6a79d4f8cac62eb05e61f6097d83e767f067d5cb8c20": {
+      "advice": null,
+      "answer_sha256": "ff6d63ff5d6f91642a6b9e99b8e5c2f851931f81f4e978ac415d263152a15e72",
+      "elapsed_ns": 58340341792,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 256,
+      "prompt_tokens": 721,
+      "stop": "length"
+    },
+    "91f106c1d1cf70e93594c351a1b91331aecdbd79e301d0c2d9449a81b8d1751f": {
+      "advice": null,
+      "answer_sha256": "2e0a0a85b949f04f225c4060d6ac6a8cde62259fb46b13d87214b33882d95581",
+      "elapsed_ns": 4974373333,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 256,
+      "prompt_tokens": 785,
+      "stop": "length"
+    },
+    "a507e04853f5a28ee99e31aec42a60c4b44465bb0ec16824f3f18274044e8595": {
+      "elapsed_ns": 29239899250,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 1613,
+      "prompt_tokens": 1052,
+      "source_sha256": "557c87838940e4ab8c34f4f57af596a614ef56ae6bbc89958541adae5cd983c0",
+      "stop": "stop"
+    },
+    "aeee882acf294a8013276ab2f9890e4106b7189a076cddf05524d2d48e790b2a": {
+      "advice": null,
+      "answer_sha256": "6fc8884af8c020ed351662c642351b0fa4ff744eb60901440ed22e885e21b4f0",
+      "elapsed_ns": 55795416083,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 256,
+      "prompt_tokens": 416,
+      "stop": "length"
+    },
+    "c48e5a5d4044516b4390e6504e45d8bb05c1db1cffb839358eeef7a9339748d8": {
+      "advice": null,
+      "answer_sha256": "f9c16ea1af5d17ed1b9cc71709f9d56d6d00ed8218f8123178d97955a310cb8c",
+      "elapsed_ns": 5360050625,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 256,
+      "prompt_tokens": 1051,
+      "stop": "length"
+    },
+    "fe701823bb9e8ed381f8fee8742e34de7fea715bb550143cd51f76f9ec60b5e3": {
+      "elapsed_ns": 53437363250,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 287,
+      "prompt_tokens": 417,
+      "source_sha256": "632330ae2731db1d62103a81562545494ba99c72ca4cbb5aca1f1fe3ecd6d3b0",
+      "stop": "stop"
+    }
+  }
+}
