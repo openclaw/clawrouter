@@ -49,3 +49,5 @@ The callback replay compares the actual dispatched models and selected label wit
 ```sh
 uv run --no-project --with pyarrow==26.0.0 python -B verify_label_helper.py "$CACHE" --early | diff - early-reads.json
 ```
+
+[Two live large readers at equal call count](local-labels.md) scored 77/96, tied with repeating Qwen on the opposite order.

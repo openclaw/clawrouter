@@ -10,6 +10,7 @@ import urllib.request
 from pathlib import Path
 
 MANIFEST = Path(__file__).with_name("sources.json")
+NATIVE_SUBJECTS = ("management", "econometrics", "public_relations")
 
 
 def check(blob, source):
@@ -36,7 +37,7 @@ def fetch_file(dest, source, url):
             check(dest.read_bytes(), source)
 
 
-def fetch(cache, arc=False, *, hellaswag=False, truthfulqa=False):
+def fetch(cache, arc=False, *, hellaswag=False, truthfulqa=False, native_gold=False):
     cache.mkdir(mode=0o700, parents=True, exist_ok=True)
     if arc or hellaswag or truthfulqa:
         manifest = next(
@@ -54,7 +55,11 @@ def fetch(cache, arc=False, *, hellaswag=False, truthfulqa=False):
             fetch_file(cache / name, source, source["url"])
         return
     for model, entry in json.loads(MANIFEST.read_text()).items():
+        if native_gold and model != "gold":
+            continue
         for subject, source in entry["files"].items():
+            if native_gold and subject not in NATIVE_SUBJECTS:
+                continue
             url = "https://huggingface.co/datasets/{}/resolve/{}/{}".format(
                 entry["repo"], entry["revision"], urllib.parse.quote(source["path"])
             )
@@ -68,5 +73,16 @@ if __name__ == "__main__":
     group.add_argument("--arc", action="store_true")
     group.add_argument("--hellaswag", action="store_true")
     group.add_argument("--truthfulqa", action="store_true")
+    group.add_argument(
+        "--native-gold",
+        action="store_true",
+        help="only the three answer keys for the native reader study",
+    )
     args = parser.parse_args()
-    fetch(args.cache, args.arc, hellaswag=args.hellaswag, truthfulqa=args.truthfulqa)
+    fetch(
+        args.cache,
+        args.arc,
+        hellaswag=args.hellaswag,
+        truthfulqa=args.truthfulqa,
+        native_gold=args.native_gold,
+    )
