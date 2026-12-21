@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from fusion_formula_recovery import recover_formula
+from fusion_formula_recovery import recover_formula, recover_with_model
 
 
 class FormulaCaller(unittest.TestCase):
@@ -23,6 +23,44 @@ class FormulaCaller(unittest.TestCase):
             {"formula": "A*B", "status": "search", "model_matches": 0},
         )
         self.assertEqual(recover_formula(None, samples)["formula"], "A*B")
+
+    def test_deferred_provider_runs_only_after_search_misses(self):
+        calls = []
+
+        def propose():
+            calls.append(True)
+            return "A*A+7"
+
+        local = [{"fields": {"A": x, "B": 3}, "value": x * 3} for x in (1, 2, 5)]
+        missing = [{"fields": {"A": x}, "value": x * x + 7} for x in (1, 2, 5)]
+        self.assertEqual(
+            recover_with_model(local, propose),
+            {"status": "search", "formula": "A*B", "model_called": False},
+        )
+        self.assertEqual(calls, [])
+        self.assertEqual(
+            recover_with_model(missing, propose),
+            {"status": "model", "formula": "A*A+7", "model_called": True},
+        )
+        self.assertEqual(calls, [True])
+        self.assertEqual(
+            recover_with_model(missing, lambda: None)["status"], "unresolved"
+        )
+        self.assertEqual(
+            recover_with_model(missing, lambda: "A-1")["status"], "unresolved"
+        )
+
+    def test_provider_error_propagates_without_retry(self):
+        calls = []
+
+        def failed():
+            calls.append(True)
+            raise TimeoutError("provider did not complete")
+
+        rows = [{"fields": {"A": x}, "value": x * x + 7} for x in (1, 2, 5)]
+        with self.assertRaises(TimeoutError):
+            recover_with_model(rows, failed)
+        self.assertEqual(calls, [True])
 
     def test_peer_is_checked_only_as_the_alternate(self):
         rows = [{"fields": {"A": a, "B": 3}, "value": a * 3} for a in (1, 2, 5)]

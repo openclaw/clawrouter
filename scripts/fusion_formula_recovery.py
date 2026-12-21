@@ -220,6 +220,21 @@ def recover_formula(formula, examples, *, peer_formula=_USE_SEARCH):
     }
 
 
+def recover_with_model(examples, propose):
+    """Try the local library first. Call the supplied zero-argument model callback at most once."""
+    rows = checked_examples(examples)
+    from_search = search(rows)
+    if from_search is not None:
+        return {"status": "search", "formula": from_search, "model_called": False}
+    formula = propose()
+    if formula is not None and not isinstance(formula, str):
+        raise ValueError("The model callback must return a formula string or null")
+    node = parse(formula)
+    if node is not None and all(matches(node, r) for r in rows):
+        return {"status": "model", "formula": formula.strip(), "model_called": True}
+    return {"status": "unresolved", "formula": None, "model_called": True}
+
+
 if __name__ == "__main__":
     import argparse
     import json

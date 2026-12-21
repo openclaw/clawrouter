@@ -219,7 +219,7 @@ if __name__ == "__main__":
     run = sub.add_parser("score")
     run.add_argument("folder", type=Path)
     run.add_argument("destination", type=Path)
-    run.add_argument("--cohort", choices=COHORTS, default="pilot")
+    run.add_argument("--cohort", choices=("pilot", "transfer"), default="pilot")
     sub.add_parser("report").add_argument("evidence", type=Path)
     a = parser.parse_args()
     if a.mode == "score":

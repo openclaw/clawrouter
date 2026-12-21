@@ -8,5 +8,13 @@
     "cases": 21,
     "cohort": "70b129e7f7ad79eb0c44a21b2913dab4425a79c09692d94ea6fd2ef9f88ff044",
     "visible": "d0bb489a034d8aff6c8211c36e24d3fefb758206b70238fc387f68367a042669"
+  },
+  "deferred": {
+    "cases": 3,
+    "requests": 0,
+    "primary_only": true,
+    "cohort": "045dd74da8e65db868b6c72014836d9154602cf5eeeac10ff837152df8906305",
+    "decisions": "1dba1d68704d266a6fac816304e474d269bd6d24b9ee875a8c6903e1aa9e19e3",
+    "visible": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   }
 }
