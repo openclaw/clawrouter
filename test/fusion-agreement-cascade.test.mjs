@@ -127,3 +127,68 @@ test('explicit zero counters permit agreement and preserve receipt identity', as
     invokeAndVerify: async () => saved, compare: async () => agreement(0) });
   assert.equal(result.passed, true); assert.equal(result.checks[0], saved);
 });
+
+test('corroborated selection follows the independent peer and preserves full accounting', async () => {
+  const {vote} = await import('../benchmarks/fusion/fixtures/livecodebench-frontier-retries/behavior-replay.mjs');
+  const states = [null, 'a', 'b', 'c'];
+  for (const a of states) for (const b of states) for (const c of states) {
+    const sig = {draft:a,peer:b,fallback:c};
+    const expected = vote(a,b,c);
+    const result = await runAgreementCascade({...options,selectionPolicy:'corroborated',
+      invokeAndVerify: ({phase}) => receipt(phase,sig[phase] !== null),
+      compare: ({first,second}) => agreement(sig[first] === sig[second] ? 0 : 1)});
+    assert.equal(result.artifact,expected.index === 0 ? 'draft' : 'fallback');
+    assert.equal(result.passed,sig[result.artifact] !== null);
+    assert.equal(result.steps.length,expected.calls);
+    assert.equal(result.costMicros,7*expected.calls);
+    const comparedFallback = expected.calls === 3 && c !== null;
+    assert.equal(result.corroboration?.agreed ?? null, comparedFallback ? b === c : null);
+  }
+});
+
+test('a missing draft can be recovered and a missing peer cannot corroborate a replacement', async () => {
+  const missing = {artifact:null,tests:null,costMicros:5};
+  for (const absent of ['draft','peer','fallback']) {
+    const result = await runAgreementCascade({...options,selectionPolicy:'corroborated',
+      invokeAndVerify: ({phase}) => phase === absent ? missing : receipt(phase),
+      compare: () => agreement(1)});
+    assert.equal(result.artifact,absent === 'draft' ? 'fallback' : 'draft');
+    assert.equal(result.passed,true);
+    assert.equal(result.corroboration,null);
+    assert.deepEqual(result.steps.map(s => s.phase),absent === 'draft' ? ['draft','fallback']
+      : absent === 'peer' ? ['draft','peer'] : ['draft','peer','fallback']);
+  }
+});
+
+test('reject an invalid policy before dispatch and validate the peer-fallback comparison', async () => {
+  let dispatched = 0;
+  const callbacks = {invokeAndVerify: ({phase}) => {dispatched++; return receipt(phase);},
+    compare: ({first}) => first === 'peer' ? {...agreement(0),compared:0} : agreement(1)};
+  await assert.rejects(runAgreementCascade({...options,...callbacks,selectionPolicy:'unknown'}),/invalid_agreement_policy/);
+  assert.equal(dispatched,0);
+  await assert.rejects(runAgreementCascade({...options,...callbacks,selectionPolicy:'corroborated'}),/agreement_comparison_count/);
+  assert.equal(dispatched,3);
+});
+
+test('replay both caller policies on the published strong-anchor panels', async () => {
+  const {execFileSync} = await import('node:child_process');
+  const {fileURLToPath} = await import('node:url');
+  const {readFileSync} = await import('node:fs');
+  const fixture = new URL('../benchmarks/fusion/fixtures/livecodebench-frontier-retries/',import.meta.url);
+  const actual = execFileSync(process.execPath,[fileURLToPath(new URL('qualify-corroboration.mjs',fixture))]);
+  assert.deepEqual(JSON.parse(actual),JSON.parse(readFileSync(new URL('corroboration-qualification.json',fixture))));
+});
+
+test('corroborated comparisons reject shared backing and preserve private typed bytes', async () => {
+  const shared = new SharedArrayBuffer(4);
+  const nested = new Map([['value',new Set([new DataView(shared)])]]);
+  const req = { ...options, selectionPolicy:'corroborated',
+    invokeAndVerify:({phase}) => receipt(phase === 'fallback' ? nested : new Uint8Array([1])),
+    compare:() => agreement(1) };
+  await assert.rejects(runAgreementCascade(req),/shared_agreement_artifact/);
+  let comparisons=0;
+  const result=await runAgreementCascade({...req,invokeAndVerify:() => receipt(new Uint8Array([1])),
+    compare:({second}) => {second.fill(0);return agreement(comparisons++ === 0 ? 1 : 0);}});
+  assert.deepEqual(result.artifact,new Uint8Array([1]));
+  assert.equal(result.corroboration.agreed,true);
+});

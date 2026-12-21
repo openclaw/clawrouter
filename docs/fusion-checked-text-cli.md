@@ -41,3 +41,5 @@ The verifier returns a nonempty map of stable check names to booleans. It receiv
 A fallback replaces the original only when it passes a previously failing check and keeps every previous pass. A truncated response or a regression leaves the original selected. Inspect `answer.txt` and `result.json` in the new output directory. The CLI prints a compact summary and exits successfully only when all checks pass. It can retain a partial improvement with exit code 1.
 
 The directory must be new for each run. `ledger.json` records reservations before dispatch and settlements as they arrive. An uncertain provider charge remains reserved. An interrupted run or a provider or verifier error may leave a ledger without a finished result. Reconcile the attempt before starting another run. The gateway's [pricing and accounting contract](fusion-gateway-pricing.md) applies.
+
+For programs with executable examples and additional unlabeled inputs, the [agreement cascade](fusion-agreement-cascade.md) also supports a peer and a separately verified tiebreaker.
