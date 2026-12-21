@@ -193,6 +193,18 @@ def evaluate(cases, folder):
             "answer": row["strong_member"]["answer"],
             "used": PANELS["strong_member"],
         }
+    return {
+        "cases": len(cases),
+        "workloads": dict(Counter(c.get("subject", c["task"]) for c in cases)),
+        "routes": route_totals(cases, decisions),
+        "upgraded_vs": {
+            name: paired(cases, decisions, name, "strong_member")
+            for name in ("original", PALMYRA + "_think", "same_family_referee")
+        },
+    }
+
+
+def route_totals(cases, decisions):
     routes = {}
     for name in decisions[0]:
         counts = Counter(correct=0, wrong=0, unresolved=0, calls=0, tokens=0)
@@ -208,15 +220,7 @@ def evaluate(cases, folder):
             counts["tokens"] += sum(c["arms"][arm]["tokens"] for arm in result["used"])
             by_workload[c.get("subject", c["task"])] += int(correct)
         routes[name] = {**counts, "correct_per_workload": dict(by_workload)}
-    return {
-        "cases": len(cases),
-        "workloads": dict(Counter(c.get("subject", c["task"]) for c in cases)),
-        "routes": routes,
-        "upgraded_vs": {
-            name: paired(cases, decisions, name, "strong_member")
-            for name in ("original", PALMYRA + "_think", "same_family_referee")
-        },
-    }
+    return routes
 
 
 def study(cache, scratch=None):

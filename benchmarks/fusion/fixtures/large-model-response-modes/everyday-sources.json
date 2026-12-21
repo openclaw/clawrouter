@@ -1,0 +1,18 @@
+{
+  "commonsense_qa": {
+    "dataset": "tau/commonsense_qa",
+    "revision": "94630fe30dad47192a8546eb75f094926d47e155",
+    "files": {
+      "train": [1247103, "b0449767ed986bfc2ca52b1244a46ef12f732756727f3cb0a4ab69ac8b3d282b"],
+      "validation": [160240, "bdbd9bf9cc4d2349b24901038b2ab2f58e10e4e507ad2fd425dca55cd3cb6660"]
+    }
+  },
+  "hellaswag": {
+    "dataset": "Rowan/hellaswag",
+    "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+    "files": {
+      "train": [24365524, "cacb12587faa63d7f723a72d61d12bfa94b140446f5a6a0a2e1c6906ab88bf02"],
+      "validation": [6315951, "899813071e1e95efafec90f856e1987d2150fa4d020fc005df6962c259f660cd"]
+    }
+  }
+}

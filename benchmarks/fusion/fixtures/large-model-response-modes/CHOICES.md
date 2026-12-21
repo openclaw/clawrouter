@@ -56,3 +56,5 @@ Use the same cache as the first study. Add the official MMLU `all` dev, test and
 ```sh
 uv run --no-project --with duckdb==2.0.1 python strong_member.py "$CACHE"
 ```
+
+The [deferred-response study](DEFERRED.md) measures what happens when Palmyra's reasoning prompt is purchased only on a disagreement.
