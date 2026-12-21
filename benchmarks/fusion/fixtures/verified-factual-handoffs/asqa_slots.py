@@ -105,7 +105,7 @@ def request(model, question, documents, candidates=None, *, review=False):
     return body
 
 
-def parsed(answer, docs):
+def parsed(answer, docs, reasons=None):
     def distinct(pairs):
         out = {}
         for k, v in pairs:
@@ -118,21 +118,43 @@ def parsed(answer, docs):
         obj = json.loads(answer, object_pairs_hook=distinct)
     except (TypeError, ValueError):
         obj = None
-    if not isinstance(obj, dict) or not obj.keys() <= docs.keys():
-        obj = {}
-    return {
-        s: obj[s].strip() if copyable(obj.get(s), d["passage"]) else None
-        for s, d in docs.items()
-    }
+    valid_object = isinstance(obj, dict) and obj.keys() <= docs.keys()
+    spans = {}
+    for s, d in docs.items():
+        value = obj.get(s) if valid_object else None
+        spans[s] = value.strip() if copyable(value, d["passage"]) else None
+        if reasons is not None:
+            if not valid_object:
+                status = "invalid_object"
+            elif s not in obj:
+                status = "absent_slot"
+            elif value is None:
+                status = "explicit_null"
+            elif not isinstance(value, str) or not value.strip():
+                status = "invalid_value"
+            elif spans[s] is None:
+                status = "unsupported_span"
+            else:
+                status = "grounded"
+            reasons[status] += 1
+    return spans
 
 
 def filled(lead, peer):
     return {s: value or peer[s] for s, value in lead.items()}
 
 
-def score(values, aliases):
+def article_insensitive(value):
+    original = words(value)
+    return tuple(t for t in original if t not in {"a", "an", "the"}) or original
+
+
+def score(values, aliases, normalize_answer=words):
     return {
-        s: bool(value and any(words(value) == words(a) for a in aliases[s]))
+        s: bool(
+            value
+            and any(normalize_answer(value) == normalize_answer(a) for a in aliases[s])
+        )
         for s, value in values.items()
     }
 
@@ -163,6 +185,7 @@ def study(packets, journal):
     from synthesize import key
 
     outputs = {}
+    reasons = {m: Counter() for m in (QWEN, LLAMA)}
     seen = set()
     # Keep the two model passes separate to avoid reloads. Receipt identities include the model.
     for m in (QWEN, LLAMA):
@@ -170,7 +193,7 @@ def study(packets, journal):
             req = request(m, q, docs)
             entry = journal.ask(req)
             seen.add(key(req))
-            outputs[sid, m] = (parsed(entry["answer"], docs), entry)
+            outputs[sid, m] = (parsed(entry["answer"], docs, reasons[m]), entry)
     retries = {}
     for m in (QWEN, LLAMA):
         for sid, q, docs, _ in packets:
@@ -250,6 +273,9 @@ def study(packets, journal):
                 "A" if outcomes[s] else "B" if values[s] else "C" for s in docs
             )
             metric["correct"] += sum(outcomes.values())
+            metric["article_insensitive_correct"] += sum(
+                score(values, aliases, article_insensitive).values()
+            )
             metric["missing"] += sum(v is None for v in values.values())
             metric["incorrect_grounded"] += sum(
                 v is not None and not outcomes[s] for s, v in values.items()
@@ -275,6 +301,21 @@ def study(packets, journal):
         "packets": len(packets),
         "slots": sum(len(d) for _, _, d, _ in packets),
         "conflicts": counts,
+        "initial_span_status": reasons,
+        "same_family_gap_rereads": {
+            m: {
+                "requests": sum(model == m for _, model in retries),
+                "identical_raw": sum(
+                    model == m and entry["answer"] == outputs[sid, m][1]["answer"]
+                    for (sid, model), (_, entry) in retries.items()
+                ),
+                "identical_grounding": sum(
+                    model == m and spans == outputs[sid, m][0]
+                    for (sid, model), (spans, _) in retries.items()
+                ),
+            }
+            for m in (QWEN, LLAMA)
+        },
         "routes": stats,
         "paired_slot_accuracy_interval_pp": {
             name: {
