@@ -1,0 +1,1459 @@
+{
+  "candidates": {
+    "difflib": {
+      "first/llama": {
+        "available": true,
+        "checks": {
+          "public-0": true,
+          "public-1": true
+        },
+        "contract": true,
+        "elapsed_ns": 46552085542,
+        "failed_transfer": [],
+        "failed_upstream": [],
+        "output_tokens": 322,
+        "prompt_tokens": 1168,
+        "request": "2c848f5d75c37bcf023dbb03c26bdca7b71eaee8dcf3837e6b7714b462ccb118",
+        "solved": true,
+        "transfer_passed": 40,
+        "upstream_passed": 8
+      },
+      "first/qwen": {
+        "available": true,
+        "checks": {
+          "public-0": false,
+          "public-1": true
+        },
+        "contract": false,
+        "elapsed_ns": 4359542750,
+        "failed_transfer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "failed_upstream": [
+          "TestSFbugs.test_matching_blocks_cache"
+        ],
+        "output_tokens": 331,
+        "prompt_tokens": 1166,
+        "request": "81a8d81dfd6a6da3e631dcf9bf6a95f941d7bf9e2aa0d714af73c827a4f0a28f",
+        "solved": false,
+        "transfer_passed": 10,
+        "upstream_passed": 7
+      },
+      "parent": {
+        "available": true,
+        "checks": {
+          "public-0": false,
+          "public-1": true
+        },
+        "contract": false,
+        "failed_transfer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "failed_upstream": [
+          "TestSFbugs.test_matching_blocks_cache"
+        ],
+        "solved": false,
+        "transfer_passed": 10,
+        "upstream_passed": 7
+      },
+      "repeat/llama": {
+        "available": true,
+        "checks": {
+          "public-0": false,
+          "public-1": false
+        },
+        "contract": false,
+        "elapsed_ns": 54177430666,
+        "failed_transfer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "failed_upstream": [
+          "TestWithAscii.test_one_insert",
+          "TestWithAscii.test_one_delete",
+          "TestAutojunk.test_one_insert_homogenous_sequence",
+          "TestSFbugs.test_ratio_for_null_seqn",
+          "TestSFbugs.test_comparing_empty_lists",
+          "TestSFbugs.test_matching_blocks_cache",
+          "TestSFbugs.test_added_tab_hint"
+        ],
+        "output_tokens": 323,
+        "prompt_tokens": 1168,
+        "request": "1769fc4653e5beec36e0d30ab5ae694be224234435d11d3799a0ace24fc0737a",
+        "solved": false,
+        "transfer_passed": 0,
+        "upstream_passed": 1
+      },
+      "repeat/qwen": {
+        "available": true,
+        "checks": {
+          "public-0": false,
+          "public-1": true
+        },
+        "contract": false,
+        "elapsed_ns": 4343240666,
+        "failed_transfer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "failed_upstream": [
+          "TestSFbugs.test_matching_blocks_cache"
+        ],
+        "output_tokens": 330,
+        "prompt_tokens": 1166,
+        "request": "eb489771dee75d42e644f468b99ef94d9107bcfeb195db3c829f965fd420792c",
+        "solved": false,
+        "transfer_passed": 10,
+        "upstream_passed": 7
+      },
+      "trace/llama": {
+        "available": true,
+        "checks": {
+          "public-0": true,
+          "public-1": true
+        },
+        "contract": true,
+        "elapsed_ns": 70583316834,
+        "failed_transfer": [],
+        "failed_upstream": [],
+        "output_tokens": 339,
+        "prompt_tokens": 1541,
+        "request": "d2a4f06206f1dd7b9df05045fb60c14e02768f984853cb41c8a05c1d750f8b9c",
+        "solved": true,
+        "transfer_passed": 40,
+        "upstream_passed": 8
+      },
+      "trace/qwen": {
+        "available": true,
+        "checks": {
+          "public-0": true,
+          "public-1": true
+        },
+        "contract": true,
+        "elapsed_ns": 4709017459,
+        "failed_transfer": [],
+        "failed_upstream": [],
+        "output_tokens": 335,
+        "prompt_tokens": 1558,
+        "request": "e5bf10302cb85f587fb239697c788a0a2a6fcea4e14870d27c247458b36e90b2",
+        "solved": true,
+        "transfer_passed": 40,
+        "upstream_passed": 8
+      },
+      "upstream-fixed": {
+        "available": true,
+        "checks": {
+          "public-0": true,
+          "public-1": true
+        },
+        "contract": true,
+        "failed_transfer": [],
+        "failed_upstream": [],
+        "solved": true,
+        "transfer_passed": 40,
+        "upstream_passed": 8
+      }
+    },
+    "textwrap": {
+      "first/llama": {
+        "available": true,
+        "checks": {
+          "public-0": false,
+          "public-1": true
+        },
+        "contract": false,
+        "elapsed_ns": 36429708375,
+        "failed_transfer": [
+          1,
+          10,
+          16,
+          19,
+          28,
+          34,
+          46,
+          55,
+          64,
+          70,
+          71,
+          73,
+          82,
+          88,
+          89,
+          91,
+          100,
+          103,
+          106,
+          109,
+          118,
+          124,
+          127,
+          136,
+          142,
+          154,
+          163,
+          172,
+          178,
+          181,
+          190,
+          196,
+          208
+        ],
+        "failed_upstream": [
+          "LongWordTestCase.test_break_long",
+          "LongWordTestCase.test_max_lines_long"
+        ],
+        "output_tokens": 196,
+        "prompt_tokens": 561,
+        "request": "d9523196231535b20e9624c18493add71f52922fc4d020fb84ed42b3e3331632",
+        "solved": false,
+        "transfer_passed": 183,
+        "upstream_passed": 30
+      },
+      "first/qwen": {
+        "available": true,
+        "checks": {
+          "public-0": false,
+          "public-1": true
+        },
+        "contract": false,
+        "elapsed_ns": 4476345625,
+        "failed_transfer": [
+          1,
+          10,
+          16,
+          19,
+          28,
+          34,
+          46,
+          55,
+          64,
+          70,
+          71,
+          73,
+          82,
+          88,
+          89,
+          91,
+          100,
+          103,
+          106,
+          109,
+          118,
+          124,
+          127,
+          136,
+          142,
+          154,
+          163,
+          172,
+          178,
+          181,
+          190,
+          196,
+          208
+        ],
+        "failed_upstream": [
+          "LongWordTestCase.test_break_long",
+          "LongWordTestCase.test_max_lines_long"
+        ],
+        "output_tokens": 386,
+        "prompt_tokens": 560,
+        "request": "5050775b136f14d2df37e066e93b17f433251717459849cb840beb7c2a2632ef",
+        "solved": false,
+        "transfer_passed": 183,
+        "upstream_passed": 30
+      },
+      "parent": {
+        "available": true,
+        "checks": {
+          "public-0": false,
+          "public-1": true
+        },
+        "contract": false,
+        "failed_transfer": [
+          1,
+          10,
+          16,
+          19,
+          28,
+          34,
+          46,
+          55,
+          64,
+          70,
+          71,
+          73,
+          82,
+          88,
+          89,
+          91,
+          100,
+          103,
+          106,
+          109,
+          118,
+          124,
+          127,
+          136,
+          142,
+          154,
+          163,
+          172,
+          178,
+          181,
+          190,
+          196,
+          208
+        ],
+        "failed_upstream": [
+          "LongWordTestCase.test_break_long",
+          "LongWordTestCase.test_max_lines_long"
+        ],
+        "solved": false,
+        "transfer_passed": 183,
+        "upstream_passed": 30
+      },
+      "repeat/llama": {
+        "available": true,
+        "checks": {
+          "public-0": true,
+          "public-1": true
+        },
+        "contract": true,
+        "elapsed_ns": 30682639625,
+        "failed_transfer": [],
+        "failed_upstream": [],
+        "output_tokens": 181,
+        "prompt_tokens": 561,
+        "request": "981e8631b501e62480a65ec5e916a671c6c8ba69e8d9b8ba90b6d0928d3ebf7b",
+        "solved": true,
+        "transfer_passed": 216,
+        "upstream_passed": 32
+      },
+      "repeat/qwen": {
+        "available": true,
+        "checks": {
+          "public-0": false,
+          "public-1": true
+        },
+        "contract": false,
+        "elapsed_ns": 5456693625,
+        "failed_transfer": [
+          1,
+          7,
+          8,
+          10,
+          16,
+          19,
+          25,
+          26,
+          28,
+          34,
+          46,
+          55,
+          64,
+          70,
+          71,
+          73,
+          82,
+          88,
+          89,
+          91,
+          100,
+          103,
+          106,
+          109,
+          118,
+          124,
+          127,
+          136,
+          142,
+          154,
+          163,
+          172,
+          178,
+          181,
+          190,
+          196,
+          208
+        ],
+        "failed_upstream": [
+          "LongWordTestCase.test_break_long",
+          "LongWordTestCase.test_nobreak_long",
+          "LongWordTestCase.test_max_lines_long"
+        ],
+        "output_tokens": 471,
+        "prompt_tokens": 560,
+        "request": "f70f17dd429ae4e0e5b70311699d2390963174d90414a4a3a2d5f3d6196e7708",
+        "solved": false,
+        "transfer_passed": 179,
+        "upstream_passed": 29
+      },
+      "trace/llama": {
+        "available": true,
+        "checks": {
+          "public-0": false,
+          "public-1": true
+        },
+        "contract": false,
+        "elapsed_ns": 29302045292,
+        "failed_transfer": [
+          1,
+          10,
+          16,
+          19,
+          28,
+          34,
+          46,
+          55,
+          64,
+          70,
+          71,
+          73,
+          82,
+          88,
+          89,
+          91,
+          100,
+          103,
+          106,
+          109,
+          118,
+          124,
+          127,
+          136,
+          142,
+          154,
+          163,
+          172,
+          178,
+          181,
+          190,
+          196,
+          208
+        ],
+        "failed_upstream": [
+          "LongWordTestCase.test_break_long",
+          "LongWordTestCase.test_max_lines_long"
+        ],
+        "output_tokens": 165,
+        "prompt_tokens": 967,
+        "request": "3d9cd4284548e21dcce74aa0cf738db9d6165d5380938f8061f5b36ce8b88d13",
+        "solved": false,
+        "transfer_passed": 183,
+        "upstream_passed": 30
+      },
+      "trace/qwen": {
+        "available": true,
+        "checks": {
+          "public-0": false,
+          "public-1": true
+        },
+        "contract": false,
+        "elapsed_ns": 13457770625,
+        "failed_transfer": [
+          1,
+          10,
+          16,
+          19,
+          28,
+          34,
+          46,
+          55,
+          64,
+          70,
+          71,
+          73,
+          82,
+          88,
+          89,
+          91,
+          100,
+          103,
+          106,
+          109,
+          118,
+          124,
+          127,
+          136,
+          142,
+          154,
+          163,
+          172,
+          178,
+          181,
+          190,
+          196,
+          208
+        ],
+        "failed_upstream": [
+          "LongWordTestCase.test_break_long",
+          "LongWordTestCase.test_max_lines_long"
+        ],
+        "output_tokens": 352,
+        "prompt_tokens": 988,
+        "request": "2eda166290aa92feb81bc216365e685bef36906dbe34dfde24bd66f83a5e2f27",
+        "solved": false,
+        "transfer_passed": 183,
+        "upstream_passed": 30
+      },
+      "upstream-fixed": {
+        "available": true,
+        "checks": {
+          "public-0": true,
+          "public-1": true
+        },
+        "contract": true,
+        "failed_transfer": [],
+        "failed_upstream": [],
+        "solved": true,
+        "transfer_passed": 216,
+        "upstream_passed": 32
+      }
+    }
+  },
+  "replays": {
+    "difflib": {
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "labels": [
+          "first/llama"
+        ],
+        "selected": "first/llama",
+        "steps": [
+          {
+            "accepted": true,
+            "checkChanges": {
+              "gained": [
+                "public-0"
+              ],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "llama/repeat/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "labels": [
+          "first/llama",
+          "repeat/llama"
+        ],
+        "selected": "first/llama",
+        "steps": [
+          {
+            "accepted": true,
+            "checkChanges": {
+              "gained": [
+                "public-0"
+              ],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "llama/repeat/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "labels": [
+          "first/llama",
+          "repeat/qwen"
+        ],
+        "selected": "first/llama",
+        "steps": [
+          {
+            "accepted": true,
+            "checkChanges": {
+              "gained": [
+                "public-0"
+              ],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "llama/trace/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "labels": [
+          "first/llama",
+          "trace/llama"
+        ],
+        "selected": "first/llama",
+        "steps": [
+          {
+            "accepted": true,
+            "checkChanges": {
+              "gained": [
+                "public-0"
+              ],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "llama/trace/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "labels": [
+          "first/llama",
+          "trace/qwen"
+        ],
+        "selected": "first/llama",
+        "steps": [
+          {
+            "accepted": true,
+            "checkChanges": {
+              "gained": [
+                "public-0"
+              ],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "labels": [
+          "first/qwen"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          }
+        ]
+      },
+      "qwen/repeat/llama": {
+        "calls": [
+          "first/qwen",
+          "repeat/llama"
+        ],
+        "labels": [
+          "first/qwen",
+          "repeat/llama"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          },
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": [
+                "public-1"
+              ]
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "qwen/repeat/qwen": {
+        "calls": [
+          "first/qwen",
+          "repeat/qwen"
+        ],
+        "labels": [
+          "first/qwen",
+          "repeat/qwen"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          },
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          }
+        ]
+      },
+      "qwen/trace/llama": {
+        "calls": [
+          "first/qwen",
+          "trace/llama"
+        ],
+        "labels": [
+          "first/qwen",
+          "trace/llama"
+        ],
+        "selected": "trace/llama",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          },
+          {
+            "accepted": true,
+            "checkChanges": {
+              "gained": [
+                "public-0"
+              ],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "qwen/trace/qwen": {
+        "calls": [
+          "first/qwen",
+          "trace/qwen"
+        ],
+        "labels": [
+          "first/qwen",
+          "trace/qwen"
+        ],
+        "selected": "trace/qwen",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          },
+          {
+            "accepted": true,
+            "checkChanges": {
+              "gained": [
+                "public-0"
+              ],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          }
+        ]
+      }
+    },
+    "textwrap": {
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "labels": [
+          "first/llama"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "llama/repeat/llama": {
+        "calls": [
+          "first/llama",
+          "repeat/llama"
+        ],
+        "labels": [
+          "first/llama",
+          "repeat/llama"
+        ],
+        "selected": "repeat/llama",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          },
+          {
+            "accepted": true,
+            "checkChanges": {
+              "gained": [
+                "public-0"
+              ],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "llama/repeat/qwen": {
+        "calls": [
+          "first/llama",
+          "repeat/qwen"
+        ],
+        "labels": [
+          "first/llama",
+          "repeat/qwen"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          },
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          }
+        ]
+      },
+      "llama/trace/llama": {
+        "calls": [
+          "first/llama",
+          "trace/llama"
+        ],
+        "labels": [
+          "first/llama",
+          "trace/llama"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          },
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "llama/trace/qwen": {
+        "calls": [
+          "first/llama",
+          "trace/qwen"
+        ],
+        "labels": [
+          "first/llama",
+          "trace/qwen"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          },
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          }
+        ]
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "labels": [
+          "first/qwen"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          }
+        ]
+      },
+      "qwen/repeat/llama": {
+        "calls": [
+          "first/qwen",
+          "repeat/llama"
+        ],
+        "labels": [
+          "first/qwen",
+          "repeat/llama"
+        ],
+        "selected": "repeat/llama",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          },
+          {
+            "accepted": true,
+            "checkChanges": {
+              "gained": [
+                "public-0"
+              ],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "qwen/repeat/qwen": {
+        "calls": [
+          "first/qwen",
+          "repeat/qwen"
+        ],
+        "labels": [
+          "first/qwen",
+          "repeat/qwen"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          },
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          }
+        ]
+      },
+      "qwen/trace/llama": {
+        "calls": [
+          "first/qwen",
+          "trace/llama"
+        ],
+        "labels": [
+          "first/qwen",
+          "trace/llama"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          },
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "llama"
+          }
+        ]
+      },
+      "qwen/trace/qwen": {
+        "calls": [
+          "first/qwen",
+          "trace/qwen"
+        ],
+        "labels": [
+          "first/qwen",
+          "trace/qwen"
+        ],
+        "selected": "parent",
+        "steps": [
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          },
+          {
+            "accepted": false,
+            "checkChanges": {
+              "gained": [],
+              "lost": []
+            },
+            "costMicros": 0,
+            "model": "qwen"
+          }
+        ]
+      }
+    }
+  },
+  "totals": {
+    "llama": {
+      "calls": 2,
+      "elapsed_ns": 82981793917,
+      "output_tokens": 518,
+      "pair_contains_solve": [
+        "difflib"
+      ],
+      "prompt_tokens": 1729,
+      "public_pass_hidden_fail": [],
+      "solved": [
+        "difflib"
+      ]
+    },
+    "llama/repeat/llama": {
+      "calls": 3,
+      "elapsed_ns": 113664433542,
+      "output_tokens": 699,
+      "pair_contains_solve": [
+        "difflib",
+        "textwrap"
+      ],
+      "prompt_tokens": 2290,
+      "public_pass_hidden_fail": [],
+      "solved": [
+        "difflib",
+        "textwrap"
+      ]
+    },
+    "llama/repeat/qwen": {
+      "calls": 3,
+      "elapsed_ns": 88438487542,
+      "output_tokens": 989,
+      "pair_contains_solve": [
+        "difflib"
+      ],
+      "prompt_tokens": 2289,
+      "public_pass_hidden_fail": [],
+      "solved": [
+        "difflib"
+      ]
+    },
+    "llama/trace/llama": {
+      "calls": 3,
+      "elapsed_ns": 112283839209,
+      "output_tokens": 683,
+      "pair_contains_solve": [
+        "difflib"
+      ],
+      "prompt_tokens": 2696,
+      "public_pass_hidden_fail": [],
+      "solved": [
+        "difflib"
+      ]
+    },
+    "llama/trace/qwen": {
+      "calls": 3,
+      "elapsed_ns": 96439564542,
+      "output_tokens": 870,
+      "pair_contains_solve": [
+        "difflib"
+      ],
+      "prompt_tokens": 2717,
+      "public_pass_hidden_fail": [],
+      "solved": [
+        "difflib"
+      ]
+    },
+    "qwen": {
+      "calls": 2,
+      "elapsed_ns": 8835888375,
+      "output_tokens": 717,
+      "pair_contains_solve": [],
+      "prompt_tokens": 1726,
+      "public_pass_hidden_fail": [],
+      "solved": []
+    },
+    "qwen/repeat/llama": {
+      "calls": 4,
+      "elapsed_ns": 93695958666,
+      "output_tokens": 1221,
+      "pair_contains_solve": [
+        "textwrap"
+      ],
+      "prompt_tokens": 3455,
+      "public_pass_hidden_fail": [],
+      "solved": [
+        "textwrap"
+      ]
+    },
+    "qwen/repeat/qwen": {
+      "calls": 4,
+      "elapsed_ns": 18635822666,
+      "output_tokens": 1518,
+      "pair_contains_solve": [],
+      "prompt_tokens": 3452,
+      "public_pass_hidden_fail": [],
+      "solved": []
+    },
+    "qwen/trace/llama": {
+      "calls": 4,
+      "elapsed_ns": 108721250501,
+      "output_tokens": 1221,
+      "pair_contains_solve": [
+        "difflib"
+      ],
+      "prompt_tokens": 4234,
+      "public_pass_hidden_fail": [],
+      "solved": [
+        "difflib"
+      ]
+    },
+    "qwen/trace/qwen": {
+      "calls": 4,
+      "elapsed_ns": 27002676459,
+      "output_tokens": 1404,
+      "pair_contains_solve": [
+        "difflib"
+      ],
+      "prompt_tokens": 4272,
+      "public_pass_hidden_fail": [],
+      "solved": [
+        "difflib"
+      ]
+    }
+  },
+  "with_contract": {
+    "changed_replays": {
+      "difflib": {},
+      "textwrap": {}
+    },
+    "totals": {
+      "llama": {
+        "calls": 2,
+        "elapsed_ns": 82981793917,
+        "output_tokens": 518,
+        "pair_contains_solve": [
+          "difflib"
+        ],
+        "prompt_tokens": 1729,
+        "public_pass_hidden_fail": [],
+        "solved": [
+          "difflib"
+        ]
+      },
+      "llama/repeat/llama": {
+        "calls": 3,
+        "elapsed_ns": 113664433542,
+        "output_tokens": 699,
+        "pair_contains_solve": [
+          "difflib",
+          "textwrap"
+        ],
+        "prompt_tokens": 2290,
+        "public_pass_hidden_fail": [],
+        "solved": [
+          "difflib",
+          "textwrap"
+        ]
+      },
+      "llama/repeat/qwen": {
+        "calls": 3,
+        "elapsed_ns": 88438487542,
+        "output_tokens": 989,
+        "pair_contains_solve": [
+          "difflib"
+        ],
+        "prompt_tokens": 2289,
+        "public_pass_hidden_fail": [],
+        "solved": [
+          "difflib"
+        ]
+      },
+      "llama/trace/llama": {
+        "calls": 3,
+        "elapsed_ns": 112283839209,
+        "output_tokens": 683,
+        "pair_contains_solve": [
+          "difflib"
+        ],
+        "prompt_tokens": 2696,
+        "public_pass_hidden_fail": [],
+        "solved": [
+          "difflib"
+        ]
+      },
+      "llama/trace/qwen": {
+        "calls": 3,
+        "elapsed_ns": 96439564542,
+        "output_tokens": 870,
+        "pair_contains_solve": [
+          "difflib"
+        ],
+        "prompt_tokens": 2717,
+        "public_pass_hidden_fail": [],
+        "solved": [
+          "difflib"
+        ]
+      },
+      "qwen": {
+        "calls": 2,
+        "elapsed_ns": 8835888375,
+        "output_tokens": 717,
+        "pair_contains_solve": [],
+        "prompt_tokens": 1726,
+        "public_pass_hidden_fail": [],
+        "solved": []
+      },
+      "qwen/repeat/llama": {
+        "calls": 4,
+        "elapsed_ns": 93695958666,
+        "output_tokens": 1221,
+        "pair_contains_solve": [
+          "textwrap"
+        ],
+        "prompt_tokens": 3455,
+        "public_pass_hidden_fail": [],
+        "solved": [
+          "textwrap"
+        ]
+      },
+      "qwen/repeat/qwen": {
+        "calls": 4,
+        "elapsed_ns": 18635822666,
+        "output_tokens": 1518,
+        "pair_contains_solve": [],
+        "prompt_tokens": 3452,
+        "public_pass_hidden_fail": [],
+        "solved": []
+      },
+      "qwen/trace/llama": {
+        "calls": 4,
+        "elapsed_ns": 108721250501,
+        "output_tokens": 1221,
+        "pair_contains_solve": [
+          "difflib"
+        ],
+        "prompt_tokens": 4234,
+        "public_pass_hidden_fail": [],
+        "solved": [
+          "difflib"
+        ]
+      },
+      "qwen/trace/qwen": {
+        "calls": 4,
+        "elapsed_ns": 27002676459,
+        "output_tokens": 1404,
+        "pair_contains_solve": [
+          "difflib"
+        ],
+        "prompt_tokens": 4272,
+        "public_pass_hidden_fail": [],
+        "solved": [
+          "difflib"
+        ]
+      }
+    }
+  }
+}
