@@ -334,3 +334,27 @@ test("draft reviewers receive the whole text including space for single-system j
     assert.ok(draftReviewHistory(invalid, 0).error);
   }
 });
+
+test("draft review shares completed observations and rejects partial evidence", () => {
+  const ask = { role: "user", content: "Which stop?" };
+  const draft = { role: "assistant", content: "North." };
+  const revise = { role: "user", content: "Check the stop." };
+  const call = id => ({ id, type: "function", function: { name: "lookup", arguments: '{"stop":"east"}' } });
+  const calls = { role: "assistant", content: "Checking.", tool_calls: [call("a"), call("b")] };
+  const result = (id, content) => ({ role: "tool", tool_call_id: id, content });
+  const results = [result("b", "east"), result("a", "")];
+  const history = [ask, calls, ...results, draft, revise];
+  const expected = [ask, { role: "assistant", content: "Checking." },
+    { role: "user", content: "[Tool result]\neast" }, { role: "user", content: "[Tool result]\n" }, draft, revise];
+  const size = expected.reduce((sum, turn) => sum + turn.content.length, 0);
+  assert.deepEqual(draftReviewHistory(history, size), { messages: expected });
+  assert.deepEqual(draftReviewHistory(history, size - 1), { skip: "input_limit" });
+  for (const middle of [[...results], [calls, results[0]], [calls, results[0], results[0]],
+    [calls, result("unknown", "x")], [calls, revise, ...results],
+    [{ ...calls, tool_calls: [call("a"), call("a")] }, ...results],
+    [{ ...calls, tool_calls: [null] }], [calls, { ...results[0], content: [] }, results[1]],
+    [calls, { ...results[0], metadata: {} }, results[1]]]) {
+    assert.ok(draftReviewHistory([ask, ...middle, draft, revise], 0).error);
+  }
+  assert.ok(draftReviewHistory([ask, calls, revise], size).error);
+});
