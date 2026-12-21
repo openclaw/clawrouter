@@ -127,6 +127,51 @@ def load(cache):
     return [{**b, "rules": infer(b["train"])} for b in aligned], digest
 
 
+def cell_ceiling(rows):
+    pairs = (("gpt1", "claude1"), ("gpt1", "gpt2"), ("claude1", "claude2"))
+    result = {}
+    for first, second in pairs:
+        categories = dict.fromkeys(
+            (
+                "whole_exact",
+                "additional_cell_cover",
+                "unavailable_shape",
+                "missing_color_at_coordinate",
+            ),
+            0,
+        )
+        additions = []
+        for row in rows:
+            gold = row["gold"]
+            a, b = (row["options"][k] for k in (first, second))
+            if exact(gold, a) or exact(gold, b):
+                categories["whole_exact"] += 1
+            elif shape(a) != shape(gold) or shape(b) != shape(gold):
+                categories["unavailable_shape"] += 1
+            elif all(
+                v in (a[r][c], b[r][c])
+                for r, line in enumerate(gold)
+                for c, v in enumerate(line)
+            ):
+                categories["additional_cell_cover"] += 1
+                additions.append(
+                    {
+                        "task": row["task"],
+                        "board": row["index"],
+                        "triggered": {
+                            k: bool(conflicts(row["options"][k], row["rules"]))
+                            for k in (first, second)
+                            if k.endswith("1")
+                        },
+                    }
+                )
+            else:
+                categories["missing_color_at_coordinate"] += 1
+        assert sum(categories.values()) == len(rows)
+        result[first + "/" + second] = {**categories, "additions": additions}
+    return result
+
+
 def score(rows):
     totals = defaultdict(Counter)
     per_task = defaultdict(lambda: defaultdict(list))
@@ -198,6 +243,7 @@ def score(rows):
         "policies": metrics,
         "mixed_vs_same_puzzles": pairs,
         "transitions": examples,
+        "outcome_oracle": cell_ceiling(rows),
     }
 
 

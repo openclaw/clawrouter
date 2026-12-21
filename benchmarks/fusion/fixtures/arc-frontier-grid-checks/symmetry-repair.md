@@ -13,3 +13,19 @@ Controls use each anchor alone, its own second draw with identical orbit repair,
 ### Secondary upper bound after observing the symmetry result
 
 Hold all candidate identities fixed. Before calculating any cell-wise ceiling, register an explanatory bound over **every** complete board. A pair can return an existing correct answer if either whole grid is exact. When neither whole grid is correct, count a potential constructive rescue only if both shapes equal the target and every target cell is present at its exact coordinate in at least one submission. Report that number for first GPT + first Claude, GPT twice, and Claude twice, plus boards missing at least one target cell or lacking two correctly shaped candidates. For each extra potentially recoverable board report whether the original symmetry policy would even have triggered for each included first-draw anchor. This diagnostic uses official outcomes only after selection. No live policy can use it.
+
+## Outcomes
+
+On the fully returned 102 puzzles (138 boards), first GPT solved 121 boards and first Claude solved 100. Nine boards had a qualifying demonstration symmetry. Five official test outputs broke one of the inferred symmetries. GPT triggered five additional board reads and Claude triggered four. Each alternate left every delivered grid identical to the anchor. Neither the peer nor the same-model retry supplied a unanimous replacement for a conflicting orbit. Strict anchor majority changed zero outputs. Including the five incomplete puzzles gave the same result on the 146 available boards.
+
+| Pair on complete boards | At least one whole answer exact | Both wrong, every target cell offered | Both wrong, a target value missing at its coordinate | Both wrong, incompatible shape |
+| --- | ---: | ---: | ---: | ---: |
+| GPT + Claude | 126 | 1 | 10 | 1 |
+| GPT twice | 128 | 2 | 7 | 1 |
+| Claude twice | 107 | 2 | 19 | 10 |
+
+Even an outcome oracle choosing each coordinate separately could recover only one extra exact board from GPT and Claude. It could reach 127/138, compared with 130/138 for two GPT draws under the same oracle. The mixed pair's sole such board was also recoverable from two GPT draws. Neither anchor triggered there. These ceilings concern copying values at the same coordinate. A newly inferred transformation could produce values neither submission supplied at that position.
+
+The mixed pool therefore has more room to improve through identifying an existing correct whole answer (five Claude rescues over first GPT) than by splicing wrong grids (one additional board). Deployable evidence to identify those five remains a separate requirement. The earlier [color-count check](color-conservation.md) missed all five.
+
+From this directory, run `python3 -B symmetry_repair.py "$cache" | diff - symmetry-results.json` with the same archive layout as the [frontier replay](README.md). Run `python3 -B -m unittest test_symmetry_repair test_color_conservation` for the focused checks.

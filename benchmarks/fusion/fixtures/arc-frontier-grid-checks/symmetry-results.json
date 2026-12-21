@@ -1,0 +1,413 @@
+{
+  "all": {
+    "boards": 146,
+    "boards_with_demonstrated_symmetry": 9,
+    "gold_violations": 5,
+    "mixed_vs_same_puzzles": {
+      "claude1": {
+        "mixed_losses": 0,
+        "mixed_wins": 0
+      },
+      "gpt1": {
+        "mixed_losses": 0,
+        "mixed_wins": 0
+      }
+    },
+    "outcome_oracle": {
+      "claude1/claude2": {
+        "additional_cell_cover": 2,
+        "additions": [
+          {
+            "board": 0,
+            "task": "271d71e2",
+            "triggered": {
+              "claude1": false
+            }
+          },
+          {
+            "board": 0,
+            "task": "581f7754",
+            "triggered": {
+              "claude1": false
+            }
+          }
+        ],
+        "missing_color_at_coordinate": 19,
+        "unavailable_shape": 13,
+        "whole_exact": 112
+      },
+      "gpt1/claude1": {
+        "additional_cell_cover": 2,
+        "additions": [
+          {
+            "board": 0,
+            "task": "8b7bacbf",
+            "triggered": {
+              "claude1": false,
+              "gpt1": false
+            }
+          },
+          {
+            "board": 1,
+            "task": "e12f9a14",
+            "triggered": {
+              "claude1": false,
+              "gpt1": false
+            }
+          }
+        ],
+        "missing_color_at_coordinate": 10,
+        "unavailable_shape": 1,
+        "whole_exact": 133
+      },
+      "gpt1/gpt2": {
+        "additional_cell_cover": 2,
+        "additions": [
+          {
+            "board": 0,
+            "task": "8b7bacbf",
+            "triggered": {
+              "gpt1": false
+            }
+          },
+          {
+            "board": 0,
+            "task": "9bbf930d",
+            "triggered": {
+              "gpt1": false
+            }
+          }
+        ],
+        "missing_color_at_coordinate": 8,
+        "unavailable_shape": 1,
+        "whole_exact": 135
+      }
+    },
+    "policies": {
+      "claude1/direct": {
+        "boards_exact": 103,
+        "changes": 0,
+        "extra_reads": 0,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 71.8069
+      },
+      "claude1/majority": {
+        "boards_exact": 103,
+        "changes": 0,
+        "extra_reads": 0,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 71.8069
+      },
+      "claude1/peer/compose": {
+        "boards_exact": 103,
+        "changes": 0,
+        "extra_reads": 4,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 71.8069
+      },
+      "claude1/peer/whole": {
+        "boards_exact": 103,
+        "changes": 0,
+        "extra_reads": 4,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 71.8069
+      },
+      "claude1/same/compose": {
+        "boards_exact": 103,
+        "changes": 0,
+        "extra_reads": 4,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 71.8069
+      },
+      "claude1/same/whole": {
+        "boards_exact": 103,
+        "changes": 0,
+        "extra_reads": 4,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 71.8069
+      },
+      "gpt1/direct": {
+        "boards_exact": 128,
+        "changes": 0,
+        "extra_reads": 0,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.162
+      },
+      "gpt1/majority": {
+        "boards_exact": 128,
+        "changes": 0,
+        "extra_reads": 0,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.162
+      },
+      "gpt1/peer/compose": {
+        "boards_exact": 128,
+        "changes": 0,
+        "extra_reads": 5,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.162
+      },
+      "gpt1/peer/whole": {
+        "boards_exact": 128,
+        "changes": 0,
+        "extra_reads": 5,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.162
+      },
+      "gpt1/same/compose": {
+        "boards_exact": 128,
+        "changes": 0,
+        "extra_reads": 5,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.162
+      },
+      "gpt1/same/whole": {
+        "boards_exact": 128,
+        "changes": 0,
+        "extra_reads": 5,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.162
+      }
+    },
+    "tasks": 107,
+    "transitions": []
+  },
+  "complete": {
+    "boards": 138,
+    "boards_with_demonstrated_symmetry": 9,
+    "gold_violations": 5,
+    "mixed_vs_same_puzzles": {
+      "claude1": {
+        "mixed_losses": 0,
+        "mixed_wins": 0
+      },
+      "gpt1": {
+        "mixed_losses": 0,
+        "mixed_wins": 0
+      }
+    },
+    "outcome_oracle": {
+      "claude1/claude2": {
+        "additional_cell_cover": 2,
+        "additions": [
+          {
+            "board": 0,
+            "task": "271d71e2",
+            "triggered": {
+              "claude1": false
+            }
+          },
+          {
+            "board": 0,
+            "task": "581f7754",
+            "triggered": {
+              "claude1": false
+            }
+          }
+        ],
+        "missing_color_at_coordinate": 19,
+        "unavailable_shape": 10,
+        "whole_exact": 107
+      },
+      "gpt1/claude1": {
+        "additional_cell_cover": 1,
+        "additions": [
+          {
+            "board": 0,
+            "task": "8b7bacbf",
+            "triggered": {
+              "claude1": false,
+              "gpt1": false
+            }
+          }
+        ],
+        "missing_color_at_coordinate": 10,
+        "unavailable_shape": 1,
+        "whole_exact": 126
+      },
+      "gpt1/gpt2": {
+        "additional_cell_cover": 2,
+        "additions": [
+          {
+            "board": 0,
+            "task": "8b7bacbf",
+            "triggered": {
+              "gpt1": false
+            }
+          },
+          {
+            "board": 0,
+            "task": "9bbf930d",
+            "triggered": {
+              "gpt1": false
+            }
+          }
+        ],
+        "missing_color_at_coordinate": 7,
+        "unavailable_shape": 1,
+        "whole_exact": 128
+      }
+    },
+    "policies": {
+      "claude1/direct": {
+        "boards_exact": 100,
+        "changes": 0,
+        "extra_reads": 0,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 73.8562
+      },
+      "claude1/majority": {
+        "boards_exact": 100,
+        "changes": 0,
+        "extra_reads": 0,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 73.8562
+      },
+      "claude1/peer/compose": {
+        "boards_exact": 100,
+        "changes": 0,
+        "extra_reads": 4,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 73.8562
+      },
+      "claude1/peer/whole": {
+        "boards_exact": 100,
+        "changes": 0,
+        "extra_reads": 4,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 73.8562
+      },
+      "claude1/same/compose": {
+        "boards_exact": 100,
+        "changes": 0,
+        "extra_reads": 4,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 73.8562
+      },
+      "claude1/same/whole": {
+        "boards_exact": 100,
+        "changes": 0,
+        "extra_reads": 4,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 73.8562
+      },
+      "gpt1/direct": {
+        "boards_exact": 121,
+        "changes": 0,
+        "extra_reads": 0,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.0719
+      },
+      "gpt1/majority": {
+        "boards_exact": 121,
+        "changes": 0,
+        "extra_reads": 0,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.0719
+      },
+      "gpt1/peer/compose": {
+        "boards_exact": 121,
+        "changes": 0,
+        "extra_reads": 5,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.0719
+      },
+      "gpt1/peer/whole": {
+        "boards_exact": 121,
+        "changes": 0,
+        "extra_reads": 5,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.0719
+      },
+      "gpt1/same/compose": {
+        "boards_exact": 121,
+        "changes": 0,
+        "extra_reads": 5,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.0719
+      },
+      "gpt1/same/whole": {
+        "boards_exact": 121,
+        "changes": 0,
+        "extra_reads": 5,
+        "harms": 0,
+        "novel_exact": 0,
+        "novel_outputs": 0,
+        "rescues": 0,
+        "task_balanced_pct": 88.0719
+      }
+    },
+    "tasks": 102,
+    "transitions": []
+  },
+  "source_digest": "52b5d0999b0ac72d79a6684da36a5f051a3161abf89aaf7732542dac3ddcbe97"
+}

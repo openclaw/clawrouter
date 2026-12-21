@@ -1,6 +1,6 @@
 import unittest
 
-from symmetry_repair import compose, conflicts, decisions, infer, score
+from symmetry_repair import cell_ceiling, compose, conflicts, decisions, infer, score
 
 
 class SymmetryRepairTest(unittest.TestCase):
@@ -37,6 +37,19 @@ class SymmetryRepairTest(unittest.TestCase):
         )["policies"]
         self.assertEqual(totals["gpt1/peer/compose"]["novel_exact"], 1)
         self.assertEqual(totals["gpt1/same/compose"]["boards_exact"], 0)
+        bounds = cell_ceiling(
+            [
+                {
+                    "options": options,
+                    "gold": gold,
+                    "task": "x",
+                    "index": 0,
+                    "rules": ["columns"],
+                }
+            ]
+        )
+        self.assertEqual(bounds["gpt1/claude1"]["additional_cell_cover"], 1)
+        self.assertEqual(bounds["gpt1/gpt2"]["missing_color_at_coordinate"], 1)
 
     def test_group_closure_and_majority(self):
         grid = [[2, 2], [7, 2]]
