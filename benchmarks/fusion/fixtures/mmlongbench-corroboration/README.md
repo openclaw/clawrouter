@@ -23,3 +23,5 @@ Place the four source JSON files under CACHE and run:
 python3 -B benchmarks/fusion/fixtures/mmlongbench-corroboration/study.py CACHE
 python3 -B -m unittest discover -s benchmarks/fusion/fixtures/mmlongbench-corroboration
 ```
+
+The [university handbook transfer](handbook.md) tests the same panel and a question-conditioned source check against original PDFs.
