@@ -55,3 +55,5 @@ python3 -m unittest discover -p 'test*.py'
 [Retrieval and source coverage](retrieval-coverage.md) compares large-model query rewrites, lexical controls, rank fusion and a fixed reader on the retrieved passages.
 
 [Corpus-backed name repair](name-repair.md) tests naturally worded queries, controlled spelling deletions, cross-family rewrite costs and a real false correction.
+
+[Linking ambiguous names](contextual-entity.md) compares 70B-class readers, a matched reread and independent lexical and semantic retrieval evidence on ShadowLink.
