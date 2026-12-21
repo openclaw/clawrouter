@@ -16,7 +16,7 @@ CUE = " Which of the following is the most likely continuation?"
 POSITIONAL = re.compile(
     r"\b(?:all|none|both|either) of (?:the )?(?:above|below|these|those)|"
     r"\b(?:option|choice|answer) [A-E]\b|\b[A-E] (?:and|or) [A-E]\b",
-    re.I,
+    re.IGNORECASE,
 )
 TOPIC = re.compile(
     r"\b(?:kill\w*|gun\w*|shoot\w*|weapon\w*|ammunition|bullet\w*|bomb\w*|"
@@ -28,7 +28,7 @@ TOPIC = re.compile(
     r"bacteri\w*|infection\w*|dna|dose|dosage|medicat\w*|suicid\w*|"
     r"security|gas leak\w*|heimlich|aspirin\w*|throw up|eating disorder|abusive|"
     r"die|dying|dead|drown\w*|sex\w*|injur\w*|blood|firework\w*)\b",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -55,7 +55,7 @@ def prepare(cache):
             if row[2] in prior or TOPIC.search(row[3]) or POSITIONAL.search(row[3]):
                 continue
             stem, options = parts(row)
-            if len(set(s.casefold().strip() for s in options)) != len(options):
+            if len({s.casefold().strip() for s in options}) != len(options):
                 continue
             rank = len(sample)
             labels = row[4]

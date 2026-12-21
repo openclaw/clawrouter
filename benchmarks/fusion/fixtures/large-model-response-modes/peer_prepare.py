@@ -6,7 +6,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import duckdb
-
 from choices import verify
 from deferred import EVERYDAY, everyday_rows
 from live_prepare import archive_ids, freeze
@@ -49,16 +48,19 @@ def eligible_rows(cache):
         grades[task, question_key(query, "")].append(key)
     counts = Counter(row[2] for row in official)
     for task in EVERYDAY:
-        yield task, [
-            r
-            for r in official
-            if r[0] == task
-            and r[1] == "validation"
-            and counts[r[2]] == 1
-            and r[2] not in prior
-            and r[2] not in EXCLUDED
-            and grades[task, r[2]] == [r[5]]
-        ]
+        yield (
+            task,
+            [
+                r
+                for r in official
+                if r[0] == task
+                and r[1] == "validation"
+                and counts[r[2]] == 1
+                and r[2] not in prior
+                and r[2] not in EXCLUDED
+                and grades[task, r[2]] == [r[5]]
+            ],
+        )
 
 
 def prepare(cache):
