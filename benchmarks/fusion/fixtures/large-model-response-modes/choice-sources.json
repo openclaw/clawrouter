@@ -1,0 +1,22 @@
+{
+  "arc_challenge": {
+    "dataset": "allenai/ai2_arc",
+    "revision": "210d026faf9955653af8916fad021475a3f00453",
+    "folder": "ARC-Challenge",
+    "files": {
+      "test": [203808, "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9"],
+      "train": [189909, "e488c1587ffdcfc8443f916c53488a95cd471c5790e0746c6bfe4cecf20962cb"],
+      "validation": [55743, "395a5c88d1580d69855fbaee9450270578df1ad5af6259771cd0a42c20e99f05"]
+    }
+  },
+  "openbook_qa": {
+    "dataset": "allenai/openbookqa",
+    "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+    "folder": "main",
+    "files": {
+      "test": [55535, "cd5483e366daa230c1c87bbdc512d8b7229f14f6dd04d19fc8b1a3855aaaa8a3"],
+      "train": [495845, "98148f8a54e62eb862346a75192d5fb824d6cbb68f2f59aecd793d39ecb5cd8b"],
+      "validation": [58233, "35370b9cfee8c1ff325ccc74adc434d12c47ca0ac3244aa87f3fa77069285206"]
+    }
+  }
+}
