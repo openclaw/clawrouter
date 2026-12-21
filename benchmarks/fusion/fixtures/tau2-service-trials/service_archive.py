@@ -49,6 +49,7 @@ class Trial:
     input_tokens: int
     output_tokens: int
     agent_turns: int
+    transcript_digest: str | None = None
 
 
 def observe(row, domain):
@@ -64,8 +65,10 @@ def observe(row, domain):
         raise ValueError("unaccounted assistant usage")
     if any(type(u[k]) is not int or u[k] < 0 for u in usage for k in ("prompt_tokens", "completion_tokens")):
         raise ValueError("invalid agent token count")
+    transcript = json.dumps(row["messages"], sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    digest = hashlib.sha256(transcript.encode()).hexdigest()
     return Trial(proposal(messages, domain), reward, *costs, sum(u["prompt_tokens"] for u in usage),
-                 sum(u["completion_tokens"] for u in usage), len(usage))
+                 sum(u["completion_tokens"] for u in usage), len(usage), digest)
 
 
 def index_release(release, domain):

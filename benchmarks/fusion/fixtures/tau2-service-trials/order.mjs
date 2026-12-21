@@ -10,7 +10,7 @@ function counters() {
 async function measure(rows, policy) {
   const totals = counters();
   const perSource = Array.from({ length: 3 }, counters);
-  for (const { keys, usage } of rows) {
+  for (const { keys, digests, expectedDigest, usage } of rows) {
     const [a, b, c] = keys;
     const reference = b !== null && b === c && a !== b ? 1 : 0;
     let queried;
@@ -20,11 +20,13 @@ async function measure(rows, policy) {
       queried = a !== null && a === b ? [0, 1] : [0, 1, 2];
     } else {
       queried = [];
-      const values = keys.map((key, source) => ({ key, source }));
+      const values = keys.map((key, source) => ({ key, source, digest: digests[source] }));
       const readers = values.map((v, i) => () => { queried.push(i); return v; });
       const result = await readCorroborated({ readers, keyOf: v => v.key, firstPeer: policy });
       assert.equal(result.source, reference);
       assert.equal(result.value, values[reference]);
+      assert.match(expectedDigest, /^[a-f0-9]{64}$/);
+      assert.equal(result.value.digest, expectedDigest);
       assert.deepEqual(queried, result.observations.map(o => o.source));
     }
     for (const i of queried) {

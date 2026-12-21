@@ -1,6 +1,6 @@
 # Skip a reader when its proposal cannot change the decision
 
-In the Qwen 397B, GPT-5.2 and Opus 4.5 panel, checking the right peer first used **78,937,045** recorded agent tokens instead of **89,109,374** across 500 held decisions, a reduction of **11.42%**. The replay checked the exact source and original response in every decision. The same method saved 5.36% of agent tokens on the earlier three-model panel.
+In the Qwen 397B, GPT-5.2 and Opus 4.5 panel, checking the right peer first used **78,937,045** recorded agent tokens instead of **89,109,374** across 500 held decisions, a reduction of **11.42%**. The replay checked the winning source and the SHA-256 digest of its archived message history in every decision. The same method saved 5.36% of agent tokens on the earlier three-model panel.
 
 | Release and domain | First peer consulted | Earlier → new trajectories | Earlier → new agent turns | Earlier → new agent tokens |
 | --- | --- | ---: | ---: | ---: |
@@ -31,7 +31,7 @@ The initial reader wins if a consulted peer abstains or agrees with it. Otherwis
 
 ## Reproduce the call counts
 
-Use the two [pinned paper](paper-files.json) and [frontier](frontier-files.json) file sets. No paid inference is required. The Python projection verifies and joins inputs and derives the reader preference on calibration. Node calls the same reader that applications import, checks both consultation orders against the unconditional winner, and reports usage by source.
+Use the two [pinned paper](paper-files.json) and [frontier](frontier-files.json) file sets. No paid inference is required. The Python projection verifies and joins inputs and derives the reader preference on calibration. Node calls the same reader that applications import, checks the winning source, returned object and selected transcript digest in both consultation orders, and reports usage by source.
 
 ```sh
 python3 -B benchmarks/fusion/fixtures/tau2-service-trials/order_inputs.py CACHE |

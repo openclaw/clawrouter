@@ -19,7 +19,10 @@ def project(domain, panel):
         dest = parts["calibration" if is_calibration(domain, task) else "held"]
         for indices in CYCLIC:
             draws = [panel[m][task, i] for m, i in zip(order, indices, strict=True)]
-            dest.append({"keys": [r.proposal for r in draws], "usage": [
+            first, peer, other = draws
+            winner = peer if peer.proposal is not None and peer.proposal == other.proposal != first.proposal else first
+            dest.append({"keys": [r.proposal for r in draws], "digests": [r.transcript_digest for r in draws],
+                         "expectedDigest": winner.transcript_digest, "usage": [
                 dict(input=t.input_tokens, output=t.output_tokens, turns=t.agent_turns,
                      agentCost=t.agent_cost, userCost=t.user_cost) for t in draws]})
     return {"models": order, **parts}
