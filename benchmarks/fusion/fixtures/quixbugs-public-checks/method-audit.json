@@ -1,0 +1,56 @@
+{
+  "bucketsort": {
+    "9ab45461d6e5991fe828b7ae209d1a0ffc8c485dc005e7f55a2dd939e3a3e303": {
+      "meets": true,
+      "reason": "Counts each value and emits it in ascending order with its recorded multiplicity."
+    },
+    "b743545c1f8f76734901cb1aa41a695fdb03c9dbdab1f515294bd963cdf19c53": {
+      "meets": true,
+      "reason": "Increments one counter per occurrence and expands the counters in value order."
+    },
+    "bc65ab415057db0951ee81977e68d3c99a5f8e87b9d577b5b0ec86f37645a6c9": {
+      "meets": true,
+      "reason": "Uses k counters and emits each value once per recorded occurrence."
+    }
+  },
+  "find_first_in_sorted": {
+    "10366e7654bf0597a8f03f5929872f3b6cbe3d171f1ef1af06dfe3246cb5412f": {
+      "meets": true,
+      "reason": "Checks the predecessor and searches left when an equal midpoint has an equal predecessor."
+    },
+    "14b7c06b8b5cee8cbc44d1150b1b8d12dc1520e40dc82fabea7059b833eff564": {
+      "meets": true,
+      "reason": "Records each matching midpoint and continues binary search to its left."
+    },
+    "1611adce0d794ed185570f5164a3ffeb384028da52df2fabe1fc7bc8ca7f8b7d": {
+      "meets": false,
+      "reason": "Binary search goes right on a nonfirst match. Searching [1,1,1] for 1 returns -1."
+    },
+    "bcde53d2911cf5f99bc25dbdd5188b3fafe18f77e7d1f5e58c3c7686f830788f": {
+      "meets": false,
+      "reason": "An equal predecessor sends the binary search right and discards the first occurrence."
+    },
+    "e6f9321bd62ca3f0db18f7f386c6dd5b9c7d546c25761cb997359081113a6b93": {
+      "meets": false,
+      "reason": "The strict less-than branch sends a duplicate match right. Searching [1,1,1] for 1 returns -1."
+    }
+  },
+  "kth": {
+    "05f7278abee8d97a411f474eea2e42e0391d432e1d0d8b56d4e8a273359dd83d": {
+      "meets": true,
+      "reason": "Partitions around the middle element, counts all pivot copies and adjusts the rank for the upper partition."
+    },
+    "11fecbb0761c0b7629b651bb653c39abc6ebad8ec3fd20fde18da313d40158d5": {
+      "meets": true,
+      "reason": "Partitions the tail and adds the first-element pivot back into the equal-count interval."
+    },
+    "61f26d77cf1ae67afb5408a038975d4dee79a56b44cdbb2be9a02029c21180d4": {
+      "meets": false,
+      "reason": "The rank calculation omits the pivot itself. kth([7], 0) recurses into an empty partition."
+    },
+    "80cebc299fba300aded9840ee61bb1ca278f58e217ab1b70f5371d88435a734f": {
+      "meets": true,
+      "reason": "Includes the pivot in the three-way partition and subtracts lower and equal counts on upper recursion."
+    }
+  }
+}

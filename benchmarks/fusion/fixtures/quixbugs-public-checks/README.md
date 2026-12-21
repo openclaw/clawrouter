@@ -23,3 +23,31 @@ python3 -B corpus.py "$cache" --fetch | diff - qualification.json
 ```
 
 Public selection and final grading are separate invocations. The advisor sees two public examples only. Reported complete output agreement is finite-test evidence. Before looking at model grades, freeze an additional implementation check for the three briefs that prescribe a method. Inspect each distinct generated bucketsort for counting occurrences by value, find_first_in_sorted for binary search, and kth for partition-based selection. Publish decisions by source digest. A shortcut that matches every tested value does not count as a method-qualified repair. Claims about complexity remain limited to this code inspection.
+
+## Results
+
+All 32 blind drafts and both conditional feedback edits returned uncapped code. The native receipts record 5,540 input and 6,489 output tokens. The acquisitions used the two already-installed local models and zero paid API inference. Logical policy usage below counts only dispatched draws; all policies share the same observed drafts.
+
+| Returned policy | Complete repairs / 8 | Held upstream / 43 | Transfer / 512 | Calls | Input / output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Raw Llama | 7 | 43 | 508 | 8 | 1,104 / 2,028 |
+| Guarded Llama | 7 | 41 | 460 | 8 | 1,104 / 2,028 |
+| Llama → Llama, blind | 7 | 41 | 460 | 9 | 1,257 / 2,343 |
+| Llama → Qwen, blind | 8 | 43 | 512 | 9 | 1,255 / 2,142 |
+| Llama → Llama, public feedback | 7 | 41 | 460 | 9 | 1,683 / 2,335 |
+| Llama → Qwen, public feedback | 8 | 43 | 512 | 9 | 1,681 / 2,133 |
+| Qwen alone, raw or guarded | 8 | 43 | 512 | 8 | 1,088 / 1,017 |
+
+Qwen-led pairs also solved 8/8. Every Qwen first draft passed both public cases, so none dispatched a second call. The only eligible feedback block was Llama's `find_first_in_sorted`. The buggy original passed three of five held upstream cases and 12/64 transfer inputs. Llama's three submitted versions each passed five of five and 60/64, but lost a previously passing public case while fixing the other. The guard therefore retained the original on both Llama-only paths. Qwen's first draft, second blind draft and feedback edit each passed all 7 upstream and 64 transfer cases. Switching families rescued this one task over repeating Llama. Feedback added no observed solve over an independent Qwen draft. The preregistered criterion of two additional solves and superiority to both same-family routes was not met.
+
+A reviewer inspected all 12 distinct implementations of the three method-prescribed functions by source digest, blind to identity and grades. Eight met the method check. Three failed to find the first duplicate with binary search and one miscounted its pivot during partition selection. None of the complete-output repairs was downgraded. [Decisions](method-audit.json) · [Every candidate and selection](scores.json) · [Output, method-qualified and oracle totals](policy-summary.json)
+
+Regrade from the checked-in submissions using the pinned sources and container image. Use the same image digest and Python 3.11+. The private native receipts are only needed for the optional last two checks.
+
+```sh
+python3 -B report.py "$cache" | diff - scores.json
+python3 -B summary.py | diff - policy-summary.json
+python3 -B -m unittest -q test_trial
+python3 -B trial.py replay "$cache" | diff - blind-results.json
+python3 -B feedback.py replay "$cache" | diff - feedback-results.json
+```

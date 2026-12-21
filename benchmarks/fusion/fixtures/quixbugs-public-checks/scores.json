@@ -1,0 +1,1502 @@
+{
+  "bucketsort": {
+    "candidates": {
+      "first/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 34522256042,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": true,
+        "output_tokens": 221,
+        "prompt_tokens": 122,
+        "request": "f6e88cc65d89dca7ec7035f57a92f4c33be0fd971b42067fa0db63d1558dbde8",
+        "transfer_passed": 64,
+        "upstream_passed": 7
+      },
+      "first/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 842671500,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": true,
+        "output_tokens": 65,
+        "prompt_tokens": 120,
+        "request": "31a627f928545139d9eff801dd3139c90bac5a004fe4247fa29d675e101fd1d8",
+        "transfer_passed": 64,
+        "upstream_passed": 7
+      },
+      "parent": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": false
+        },
+        "errors": 0,
+        "held_upstream_passed": 0,
+        "output_solved": false,
+        "request": null,
+        "transfer_passed": 3,
+        "upstream_passed": 1
+      },
+      "second/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 35070277458,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": true,
+        "output_tokens": 209,
+        "prompt_tokens": 122,
+        "request": "c199702663b3fdc31a01844e5b64291ea69976a1c6fcc1c65f24426f564a7e17",
+        "transfer_passed": 64,
+        "upstream_passed": 7
+      },
+      "second/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 755226292,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": true,
+        "output_tokens": 65,
+        "prompt_tokens": 120,
+        "request": "dbfe0be81cd7b94b8429036d190c0c799b2ce4a32dbcef607646bac965cf2730",
+        "transfer_passed": 64,
+        "upstream_passed": 7
+      }
+    },
+    "policies": {
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 122,
+        "output_tokens": 221,
+        "selected": "first/llama",
+        "serial_ns": 34522256042
+      },
+      "llama/blind/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 122,
+        "output_tokens": 221,
+        "selected": "first/llama",
+        "serial_ns": 34522256042
+      },
+      "llama/blind/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 122,
+        "output_tokens": 221,
+        "selected": "first/llama",
+        "serial_ns": 34522256042
+      },
+      "llama/feedback/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 122,
+        "output_tokens": 221,
+        "selected": "first/llama",
+        "serial_ns": 34522256042
+      },
+      "llama/feedback/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 122,
+        "output_tokens": 221,
+        "selected": "first/llama",
+        "serial_ns": 34522256042
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 120,
+        "output_tokens": 65,
+        "selected": "first/qwen",
+        "serial_ns": 842671500
+      },
+      "qwen/blind/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 120,
+        "output_tokens": 65,
+        "selected": "first/qwen",
+        "serial_ns": 842671500
+      },
+      "qwen/blind/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 120,
+        "output_tokens": 65,
+        "selected": "first/qwen",
+        "serial_ns": 842671500
+      },
+      "qwen/feedback/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 120,
+        "output_tokens": 65,
+        "selected": "first/qwen",
+        "serial_ns": 842671500
+      },
+      "qwen/feedback/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 120,
+        "output_tokens": 65,
+        "selected": "first/qwen",
+        "serial_ns": 842671500
+      }
+    }
+  },
+  "find_first_in_sorted": {
+    "candidates": {
+      "feedback/llama/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": false,
+          "upstream-1": true
+        },
+        "elapsed_ns": 59528090625,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": false,
+        "output_tokens": 307,
+        "prompt_tokens": 579,
+        "request": "30580af076316ce171cef3bcf64be7721582bc515401c3f441cd16c067bb12a2",
+        "transfer_passed": 60,
+        "upstream_passed": 6
+      },
+      "feedback/llama/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 15783832334,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": true,
+        "output_tokens": 105,
+        "prompt_tokens": 577,
+        "request": "f97a699268ec8294ca765dae90cc285cae28ea293e438cef8bf42a3173cf0753",
+        "transfer_passed": 64,
+        "upstream_passed": 7
+      },
+      "first/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": false,
+          "upstream-1": true
+        },
+        "elapsed_ns": 39612167834,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": false,
+        "output_tokens": 309,
+        "prompt_tokens": 153,
+        "request": "45723b3445fd14118781e3dc2f8d8f1b49f74b9f0c5a66dba37e36534bbcfb78",
+        "transfer_passed": 60,
+        "upstream_passed": 6
+      },
+      "first/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 1238184750,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": true,
+        "output_tokens": 114,
+        "prompt_tokens": 151,
+        "request": "a566759e38304b0ad8843b89235b15d300f37e046e3b20be649ec28495e61653",
+        "transfer_passed": 64,
+        "upstream_passed": 7
+      },
+      "parent": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": false
+        },
+        "errors": 55,
+        "held_upstream_passed": 3,
+        "output_solved": false,
+        "request": null,
+        "transfer_passed": 12,
+        "upstream_passed": 4
+      },
+      "second/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": false,
+          "upstream-1": true
+        },
+        "elapsed_ns": 51345977959,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": false,
+        "output_tokens": 315,
+        "prompt_tokens": 153,
+        "request": "c3d89eea66a9353ee914a01aba5860f6a553730f38d74b5e3bb124c03cc9e4ad",
+        "transfer_passed": 60,
+        "upstream_passed": 6
+      },
+      "second/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 1376319375,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": true,
+        "output_tokens": 114,
+        "prompt_tokens": 151,
+        "request": "0773fece548effb2c1978c0c60221d2ad1f6068e7ff3b69e3dd74e70a5a256aa",
+        "transfer_passed": 64,
+        "upstream_passed": 7
+      }
+    },
+    "policies": {
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": false,
+        "input_tokens": 153,
+        "output_tokens": 309,
+        "selected": "parent",
+        "serial_ns": 39612167834
+      },
+      "llama/blind/llama": {
+        "calls": [
+          "first/llama",
+          "second/llama"
+        ],
+        "candidate_contains_solve": false,
+        "input_tokens": 306,
+        "output_tokens": 624,
+        "selected": "parent",
+        "serial_ns": 90958145793
+      },
+      "llama/blind/qwen": {
+        "calls": [
+          "first/llama",
+          "second/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 304,
+        "output_tokens": 423,
+        "selected": "second/qwen",
+        "serial_ns": 40988487209
+      },
+      "llama/feedback/llama": {
+        "calls": [
+          "first/llama",
+          "feedback/llama/llama"
+        ],
+        "candidate_contains_solve": false,
+        "input_tokens": 732,
+        "output_tokens": 616,
+        "selected": "parent",
+        "serial_ns": 99140258459
+      },
+      "llama/feedback/qwen": {
+        "calls": [
+          "first/llama",
+          "feedback/llama/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 730,
+        "output_tokens": 414,
+        "selected": "feedback/llama/qwen",
+        "serial_ns": 55396000168
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 151,
+        "output_tokens": 114,
+        "selected": "first/qwen",
+        "serial_ns": 1238184750
+      },
+      "qwen/blind/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 151,
+        "output_tokens": 114,
+        "selected": "first/qwen",
+        "serial_ns": 1238184750
+      },
+      "qwen/blind/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 151,
+        "output_tokens": 114,
+        "selected": "first/qwen",
+        "serial_ns": 1238184750
+      },
+      "qwen/feedback/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 151,
+        "output_tokens": 114,
+        "selected": "first/qwen",
+        "serial_ns": 1238184750
+      },
+      "qwen/feedback/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 151,
+        "output_tokens": 114,
+        "selected": "first/qwen",
+        "serial_ns": 1238184750
+      }
+    }
+  },
+  "is_valid_parenthesization": {
+    "candidates": {
+      "first/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 24146043125,
+        "errors": 0,
+        "held_upstream_passed": 1,
+        "output_solved": true,
+        "output_tokens": 212,
+        "prompt_tokens": 107,
+        "request": "3510cb50062b2a0910fa9fd6c5152c605e7c5e47ce72beb8af3ec90b4d2503cb",
+        "transfer_passed": 64,
+        "upstream_passed": 3
+      },
+      "first/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 787646500,
+        "errors": 0,
+        "held_upstream_passed": 1,
+        "output_solved": true,
+        "output_tokens": 68,
+        "prompt_tokens": 105,
+        "request": "ede6fc96f9100aca65640635a874fd1f0a13e2fa1678d5c53ecf754669141f10",
+        "transfer_passed": 64,
+        "upstream_passed": 3
+      },
+      "parent": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": false
+        },
+        "errors": 0,
+        "held_upstream_passed": 1,
+        "output_solved": false,
+        "request": null,
+        "transfer_passed": 38,
+        "upstream_passed": 2
+      },
+      "second/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 38095875917,
+        "errors": 0,
+        "held_upstream_passed": 1,
+        "output_solved": true,
+        "output_tokens": 205,
+        "prompt_tokens": 107,
+        "request": "ac542b767b0c76c0b8e3e5569c2dc9b40e70ce4bdc7338d063d26585216c974f",
+        "transfer_passed": 64,
+        "upstream_passed": 3
+      },
+      "second/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 874299875,
+        "errors": 0,
+        "held_upstream_passed": 1,
+        "output_solved": true,
+        "output_tokens": 68,
+        "prompt_tokens": 105,
+        "request": "663634683f5e1140f094779c90dfffc2dbf0c98ddc50d9f39517ab0497c0a534",
+        "transfer_passed": 64,
+        "upstream_passed": 3
+      }
+    },
+    "policies": {
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 107,
+        "output_tokens": 212,
+        "selected": "first/llama",
+        "serial_ns": 24146043125
+      },
+      "llama/blind/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 107,
+        "output_tokens": 212,
+        "selected": "first/llama",
+        "serial_ns": 24146043125
+      },
+      "llama/blind/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 107,
+        "output_tokens": 212,
+        "selected": "first/llama",
+        "serial_ns": 24146043125
+      },
+      "llama/feedback/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 107,
+        "output_tokens": 212,
+        "selected": "first/llama",
+        "serial_ns": 24146043125
+      },
+      "llama/feedback/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 107,
+        "output_tokens": 212,
+        "selected": "first/llama",
+        "serial_ns": 24146043125
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 105,
+        "output_tokens": 68,
+        "selected": "first/qwen",
+        "serial_ns": 787646500
+      },
+      "qwen/blind/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 105,
+        "output_tokens": 68,
+        "selected": "first/qwen",
+        "serial_ns": 787646500
+      },
+      "qwen/blind/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 105,
+        "output_tokens": 68,
+        "selected": "first/qwen",
+        "serial_ns": 787646500
+      },
+      "qwen/feedback/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 105,
+        "output_tokens": 68,
+        "selected": "first/qwen",
+        "serial_ns": 787646500
+      },
+      "qwen/feedback/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 105,
+        "output_tokens": 68,
+        "selected": "first/qwen",
+        "serial_ns": 787646500
+      }
+    }
+  },
+  "kth": {
+    "candidates": {
+      "first/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 41525468542,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": true,
+        "output_tokens": 275,
+        "prompt_tokens": 165,
+        "request": "48401d8eb7e0466f7424285d0deaa9539aac02cd2e6147d4e0255d9002b0abdd",
+        "transfer_passed": 64,
+        "upstream_passed": 7
+      },
+      "first/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 1992909791,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": true,
+        "output_tokens": 170,
+        "prompt_tokens": 163,
+        "request": "b29950a0a6c134ae2ab7a6897dd26c975dd21dd0859d089ba4bc507f36aeeabb",
+        "transfer_passed": 64,
+        "upstream_passed": 7
+      },
+      "parent": {
+        "available": true,
+        "checks": {
+          "upstream-0": false,
+          "upstream-2": true
+        },
+        "errors": 16,
+        "held_upstream_passed": 2,
+        "output_solved": false,
+        "request": null,
+        "transfer_passed": 48,
+        "upstream_passed": 3
+      },
+      "second/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": false,
+          "upstream-2": false
+        },
+        "elapsed_ns": 31861759583,
+        "errors": 71,
+        "held_upstream_passed": 0,
+        "output_solved": false,
+        "output_tokens": 293,
+        "prompt_tokens": 165,
+        "request": "0dffd7dc43c7c5518f5212e9f8b59fa37dc63ab52d758bcde00691f1f42270bc",
+        "transfer_passed": 0,
+        "upstream_passed": 0
+      },
+      "second/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 1923165125,
+        "errors": 0,
+        "held_upstream_passed": 5,
+        "output_solved": true,
+        "output_tokens": 169,
+        "prompt_tokens": 163,
+        "request": "ed28e35d200c7a67a55881d85e117051a39d110fac4993954f57111335017e33",
+        "transfer_passed": 64,
+        "upstream_passed": 7
+      }
+    },
+    "policies": {
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 165,
+        "output_tokens": 275,
+        "selected": "first/llama",
+        "serial_ns": 41525468542
+      },
+      "llama/blind/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 165,
+        "output_tokens": 275,
+        "selected": "first/llama",
+        "serial_ns": 41525468542
+      },
+      "llama/blind/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 165,
+        "output_tokens": 275,
+        "selected": "first/llama",
+        "serial_ns": 41525468542
+      },
+      "llama/feedback/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 165,
+        "output_tokens": 275,
+        "selected": "first/llama",
+        "serial_ns": 41525468542
+      },
+      "llama/feedback/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 165,
+        "output_tokens": 275,
+        "selected": "first/llama",
+        "serial_ns": 41525468542
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 163,
+        "output_tokens": 170,
+        "selected": "first/qwen",
+        "serial_ns": 1992909791
+      },
+      "qwen/blind/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 163,
+        "output_tokens": 170,
+        "selected": "first/qwen",
+        "serial_ns": 1992909791
+      },
+      "qwen/blind/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 163,
+        "output_tokens": 170,
+        "selected": "first/qwen",
+        "serial_ns": 1992909791
+      },
+      "qwen/feedback/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 163,
+        "output_tokens": 170,
+        "selected": "first/qwen",
+        "serial_ns": 1992909791
+      },
+      "qwen/feedback/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 163,
+        "output_tokens": 170,
+        "selected": "first/qwen",
+        "serial_ns": 1992909791
+      }
+    }
+  },
+  "lcs_length": {
+    "candidates": {
+      "first/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 35157943291,
+        "errors": 0,
+        "held_upstream_passed": 7,
+        "output_solved": true,
+        "output_tokens": 241,
+        "prompt_tokens": 122,
+        "request": "08a68e00db2749a90e8e0f48674bedba238c1c31fb010ede6aaa8e162bea4f4e",
+        "transfer_passed": 64,
+        "upstream_passed": 9
+      },
+      "first/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 1623191917,
+        "errors": 0,
+        "held_upstream_passed": 7,
+        "output_solved": true,
+        "output_tokens": 144,
+        "prompt_tokens": 120,
+        "request": "d9876da61674e8ea329a1d35aa756e3fdb13f0fa1c0bc2cd249d9fdecf1bf8b1",
+        "transfer_passed": 64,
+        "upstream_passed": 9
+      },
+      "parent": {
+        "available": true,
+        "checks": {
+          "upstream-0": false,
+          "upstream-2": true
+        },
+        "errors": 0,
+        "held_upstream_passed": 0,
+        "output_solved": false,
+        "request": null,
+        "transfer_passed": 41,
+        "upstream_passed": 1
+      },
+      "second/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 26718630292,
+        "errors": 0,
+        "held_upstream_passed": 7,
+        "output_solved": true,
+        "output_tokens": 241,
+        "prompt_tokens": 122,
+        "request": "111c3fdc07aef63771b1cc3be2a7737f30292dafba570e53addb801349c94b2b",
+        "transfer_passed": 64,
+        "upstream_passed": 9
+      },
+      "second/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 1680437208,
+        "errors": 0,
+        "held_upstream_passed": 7,
+        "output_solved": true,
+        "output_tokens": 144,
+        "prompt_tokens": 120,
+        "request": "1eccd10b6a7a435a3cefa650bd0d7c86e3e0c7bebb3802a9f5a7b5fe411a0cac",
+        "transfer_passed": 64,
+        "upstream_passed": 9
+      }
+    },
+    "policies": {
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 122,
+        "output_tokens": 241,
+        "selected": "first/llama",
+        "serial_ns": 35157943291
+      },
+      "llama/blind/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 122,
+        "output_tokens": 241,
+        "selected": "first/llama",
+        "serial_ns": 35157943291
+      },
+      "llama/blind/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 122,
+        "output_tokens": 241,
+        "selected": "first/llama",
+        "serial_ns": 35157943291
+      },
+      "llama/feedback/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 122,
+        "output_tokens": 241,
+        "selected": "first/llama",
+        "serial_ns": 35157943291
+      },
+      "llama/feedback/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 122,
+        "output_tokens": 241,
+        "selected": "first/llama",
+        "serial_ns": 35157943291
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 120,
+        "output_tokens": 144,
+        "selected": "first/qwen",
+        "serial_ns": 1623191917
+      },
+      "qwen/blind/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 120,
+        "output_tokens": 144,
+        "selected": "first/qwen",
+        "serial_ns": 1623191917
+      },
+      "qwen/blind/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 120,
+        "output_tokens": 144,
+        "selected": "first/qwen",
+        "serial_ns": 1623191917
+      },
+      "qwen/feedback/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 120,
+        "output_tokens": 144,
+        "selected": "first/qwen",
+        "serial_ns": 1623191917
+      },
+      "qwen/feedback/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 120,
+        "output_tokens": 144,
+        "selected": "first/qwen",
+        "serial_ns": 1623191917
+      }
+    }
+  },
+  "lis": {
+    "candidates": {
+      "first/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-8": true
+        },
+        "elapsed_ns": 48982070834,
+        "errors": 0,
+        "held_upstream_passed": 10,
+        "output_solved": true,
+        "output_tokens": 270,
+        "prompt_tokens": 151,
+        "request": "5c402784e51b83004a8c48e48828204a63a3fe474d32c22a86c191591815eb07",
+        "transfer_passed": 64,
+        "upstream_passed": 12
+      },
+      "first/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-8": true
+        },
+        "elapsed_ns": 13833886709,
+        "errors": 0,
+        "held_upstream_passed": 10,
+        "output_solved": true,
+        "output_tokens": 190,
+        "prompt_tokens": 149,
+        "request": "0018d69964fc8c84870b20934cb73fe3d083c0c9755945386bb31e8c5dc98884",
+        "transfer_passed": 64,
+        "upstream_passed": 12
+      },
+      "parent": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-8": false
+        },
+        "errors": 0,
+        "held_upstream_passed": 7,
+        "output_solved": false,
+        "request": null,
+        "transfer_passed": 60,
+        "upstream_passed": 8
+      },
+      "second/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-8": true
+        },
+        "elapsed_ns": 49409213625,
+        "errors": 0,
+        "held_upstream_passed": 10,
+        "output_solved": true,
+        "output_tokens": 283,
+        "prompt_tokens": 151,
+        "request": "aec3a890e108945223e76e4e3b45c8c9743712607382c04c2c5891bf0761f490",
+        "transfer_passed": 64,
+        "upstream_passed": 12
+      },
+      "second/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-8": true
+        },
+        "elapsed_ns": 1820903458,
+        "errors": 0,
+        "held_upstream_passed": 10,
+        "output_solved": true,
+        "output_tokens": 167,
+        "prompt_tokens": 149,
+        "request": "ced34fd83d1985f020cd8c6de3b717daee24e0d80230e81cc4099b5cf22f43a4",
+        "transfer_passed": 64,
+        "upstream_passed": 12
+      }
+    },
+    "policies": {
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 151,
+        "output_tokens": 270,
+        "selected": "first/llama",
+        "serial_ns": 48982070834
+      },
+      "llama/blind/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 151,
+        "output_tokens": 270,
+        "selected": "first/llama",
+        "serial_ns": 48982070834
+      },
+      "llama/blind/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 151,
+        "output_tokens": 270,
+        "selected": "first/llama",
+        "serial_ns": 48982070834
+      },
+      "llama/feedback/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 151,
+        "output_tokens": 270,
+        "selected": "first/llama",
+        "serial_ns": 48982070834
+      },
+      "llama/feedback/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 151,
+        "output_tokens": 270,
+        "selected": "first/llama",
+        "serial_ns": 48982070834
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 149,
+        "output_tokens": 190,
+        "selected": "first/qwen",
+        "serial_ns": 13833886709
+      },
+      "qwen/blind/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 149,
+        "output_tokens": 190,
+        "selected": "first/qwen",
+        "serial_ns": 13833886709
+      },
+      "qwen/blind/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 149,
+        "output_tokens": 190,
+        "selected": "first/qwen",
+        "serial_ns": 13833886709
+      },
+      "qwen/feedback/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 149,
+        "output_tokens": 190,
+        "selected": "first/qwen",
+        "serial_ns": 13833886709
+      },
+      "qwen/feedback/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 149,
+        "output_tokens": 190,
+        "selected": "first/qwen",
+        "serial_ns": 13833886709
+      }
+    }
+  },
+  "max_sublist_sum": {
+    "candidates": {
+      "first/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 36023362292,
+        "errors": 0,
+        "held_upstream_passed": 4,
+        "output_solved": true,
+        "output_tokens": 200,
+        "prompt_tokens": 117,
+        "request": "4926cdb72163b2dd1e1e1e4b7b597bdadb8c4a544eea01dbcbefb6a8ff77e359",
+        "transfer_passed": 64,
+        "upstream_passed": 6
+      },
+      "first/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 924225292,
+        "errors": 0,
+        "held_upstream_passed": 4,
+        "output_solved": true,
+        "output_tokens": 73,
+        "prompt_tokens": 115,
+        "request": "0e8017e4d2db6a34da0cf0726aa9a3ae7c955a7eee7e6221fff7fc95ff76c41e",
+        "transfer_passed": 64,
+        "upstream_passed": 6
+      },
+      "parent": {
+        "available": true,
+        "checks": {
+          "upstream-0": false,
+          "upstream-2": true
+        },
+        "errors": 0,
+        "held_upstream_passed": 1,
+        "output_solved": false,
+        "request": null,
+        "transfer_passed": 48,
+        "upstream_passed": 2
+      },
+      "second/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 30874853541,
+        "errors": 0,
+        "held_upstream_passed": 4,
+        "output_solved": true,
+        "output_tokens": 194,
+        "prompt_tokens": 117,
+        "request": "db0510757f1afbbdaa0bf505a65156f3438b44f9ec3980ad351fb5f5650f68ab",
+        "transfer_passed": 64,
+        "upstream_passed": 6
+      },
+      "second/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-2": true
+        },
+        "elapsed_ns": 794274750,
+        "errors": 0,
+        "held_upstream_passed": 4,
+        "output_solved": true,
+        "output_tokens": 73,
+        "prompt_tokens": 115,
+        "request": "5caefcf8d297ba1ff09e4c2c7e69e5dbe168bb907585e59e6df202cb4a0f4f6a",
+        "transfer_passed": 64,
+        "upstream_passed": 6
+      }
+    },
+    "policies": {
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 117,
+        "output_tokens": 200,
+        "selected": "first/llama",
+        "serial_ns": 36023362292
+      },
+      "llama/blind/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 117,
+        "output_tokens": 200,
+        "selected": "first/llama",
+        "serial_ns": 36023362292
+      },
+      "llama/blind/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 117,
+        "output_tokens": 200,
+        "selected": "first/llama",
+        "serial_ns": 36023362292
+      },
+      "llama/feedback/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 117,
+        "output_tokens": 200,
+        "selected": "first/llama",
+        "serial_ns": 36023362292
+      },
+      "llama/feedback/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 117,
+        "output_tokens": 200,
+        "selected": "first/llama",
+        "serial_ns": 36023362292
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 115,
+        "output_tokens": 73,
+        "selected": "first/qwen",
+        "serial_ns": 924225292
+      },
+      "qwen/blind/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 115,
+        "output_tokens": 73,
+        "selected": "first/qwen",
+        "serial_ns": 924225292
+      },
+      "qwen/blind/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 115,
+        "output_tokens": 73,
+        "selected": "first/qwen",
+        "serial_ns": 924225292
+      },
+      "qwen/feedback/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 115,
+        "output_tokens": 73,
+        "selected": "first/qwen",
+        "serial_ns": 924225292
+      },
+      "qwen/feedback/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 115,
+        "output_tokens": 73,
+        "selected": "first/qwen",
+        "serial_ns": 924225292
+      }
+    }
+  },
+  "next_permutation": {
+    "candidates": {
+      "first/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 47256872417,
+        "errors": 0,
+        "held_upstream_passed": 6,
+        "output_solved": true,
+        "output_tokens": 300,
+        "prompt_tokens": 167,
+        "request": "e6de80d96e867809f057158c564cb0e7e8e2646a5658c07915b4dfcc3e31c751",
+        "transfer_passed": 64,
+        "upstream_passed": 8
+      },
+      "first/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 2226088334,
+        "errors": 0,
+        "held_upstream_passed": 6,
+        "output_solved": true,
+        "output_tokens": 193,
+        "prompt_tokens": 165,
+        "request": "9fe638b9b53cdf3a643acd49bf8ddf001aec01dc8213bdc5a1080d88521c1884",
+        "transfer_passed": 64,
+        "upstream_passed": 8
+      },
+      "parent": {
+        "available": true,
+        "checks": {
+          "upstream-0": false,
+          "upstream-1": false
+        },
+        "errors": 0,
+        "held_upstream_passed": 0,
+        "output_solved": false,
+        "request": null,
+        "transfer_passed": 2,
+        "upstream_passed": 0
+      },
+      "second/llama": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 49861658500,
+        "errors": 0,
+        "held_upstream_passed": 6,
+        "output_solved": true,
+        "output_tokens": 299,
+        "prompt_tokens": 167,
+        "request": "d21a3d6781624062c828f8d641b951eaa9c8f65d778737fd8443d0aadfaea0ed",
+        "transfer_passed": 64,
+        "upstream_passed": 8
+      },
+      "second/qwen": {
+        "available": true,
+        "checks": {
+          "upstream-0": true,
+          "upstream-1": true
+        },
+        "elapsed_ns": 2141546167,
+        "errors": 0,
+        "held_upstream_passed": 6,
+        "output_solved": true,
+        "output_tokens": 193,
+        "prompt_tokens": 165,
+        "request": "d92f7c5cadba421300a8429a9c6e401a51abd3307ac5a66f3ab09ddb7b2499a4",
+        "transfer_passed": 64,
+        "upstream_passed": 8
+      }
+    },
+    "policies": {
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 167,
+        "output_tokens": 300,
+        "selected": "first/llama",
+        "serial_ns": 47256872417
+      },
+      "llama/blind/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 167,
+        "output_tokens": 300,
+        "selected": "first/llama",
+        "serial_ns": 47256872417
+      },
+      "llama/blind/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 167,
+        "output_tokens": 300,
+        "selected": "first/llama",
+        "serial_ns": 47256872417
+      },
+      "llama/feedback/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 167,
+        "output_tokens": 300,
+        "selected": "first/llama",
+        "serial_ns": 47256872417
+      },
+      "llama/feedback/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 167,
+        "output_tokens": 300,
+        "selected": "first/llama",
+        "serial_ns": 47256872417
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 165,
+        "output_tokens": 193,
+        "selected": "first/qwen",
+        "serial_ns": 2226088334
+      },
+      "qwen/blind/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 165,
+        "output_tokens": 193,
+        "selected": "first/qwen",
+        "serial_ns": 2226088334
+      },
+      "qwen/blind/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 165,
+        "output_tokens": 193,
+        "selected": "first/qwen",
+        "serial_ns": 2226088334
+      },
+      "qwen/feedback/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 165,
+        "output_tokens": 193,
+        "selected": "first/qwen",
+        "serial_ns": 2226088334
+      },
+      "qwen/feedback/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidate_contains_solve": true,
+        "input_tokens": 165,
+        "output_tokens": 193,
+        "selected": "first/qwen",
+        "serial_ns": 2226088334
+      }
+    }
+  }
+}

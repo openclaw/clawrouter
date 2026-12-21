@@ -1,0 +1,31 @@
+{
+  "models": {
+    "llama3.3:70b-instruct-q4_K_M": "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
+    "qwen3-coder-next:q4_K_M": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"
+  },
+  "records": {
+    "30580af076316ce171cef3bcf64be7721582bc515401c3f441cd16c067bb12a2": {
+      "elapsed_ns": 59528090625,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 307,
+      "prompt_tokens": 579,
+      "source": "def find_first_in_sorted(arr, x):\n    \"\"\"\n    Find the first index of x in the nondecreasing input list, or -1 when it is absent.\n\n    Args:\n        arr (list): A nondecreasing list of elements.\n        x: The element to be searched.\n\n    Returns:\n        int: The first index of x if found, -1 otherwise.\n    \"\"\"\n    lo = 0\n    hi = len(arr) - 1  # Changed to len(arr) - 1 to avoid index out of range error\n\n    while lo <= hi:\n        mid = (lo + hi) // 2\n\n        if x == arr[mid] and (mid == 0 or x != arr[mid - 1]):\n            return mid\n\n        elif x < arr[mid]:  # Changed to x < arr[mid] for correct binary search\n            hi = mid - 1  # Changed to mid - 1 to continue the search in the left half\n\n        else:\n            lo = mid + 1\n\n    return -1\n\n\n# Example usage:\nif __name__ == \"__main__\":\n    arr = [1, 2, 2, 3, 4, 5, 5, 6]\n    x = 2\n    print(find_first_in_sorted(arr, x))  # Output: 1\n\n    x = 7\n    print(find_first_in_sorted(arr, x))  # Output: -1\n",
+      "source_sha256": "bcde53d2911cf5f99bc25dbdd5188b3fafe18f77e7d1f5e58c3c7686f830788f",
+      "stop": "stop"
+    },
+    "f97a699268ec8294ca765dae90cc285cae28ea293e438cef8bf42a3173cf0753": {
+      "elapsed_ns": 15783832334,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 105,
+      "prompt_tokens": 577,
+      "source": "def find_first_in_sorted(arr, x):\n    lo = 0\n    hi = len(arr) - 1\n\n    while lo <= hi:\n        mid = (lo + hi) // 2\n\n        if x == arr[mid] and (mid == 0 or x != arr[mid - 1]):\n            return mid\n\n        elif x <= arr[mid]:\n            hi = mid - 1\n\n        else:\n            lo = mid + 1\n\n    return -1\n",
+      "source_sha256": "10366e7654bf0597a8f03f5929872f3b6cbe3d171f1ef1af06dfe3246cb5412f",
+      "stop": "stop"
+    }
+  },
+  "rows": {
+    "find_first_in_sorted/llama/llama": "30580af076316ce171cef3bcf64be7721582bc515401c3f441cd16c067bb12a2",
+    "find_first_in_sorted/llama/qwen": "f97a699268ec8294ca765dae90cc285cae28ea293e438cef8bf42a3173cf0753"
+  },
+  "seal": "7987ced8adb841d1061ec27bc99dbbf8a82e5b8fecc1a5cce051fb1be084c581"
+}
