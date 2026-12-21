@@ -402,3 +402,15 @@ result = recover_with_model(examples, lambda: request_formula(examples))
 ```
 
 This order prioritizes the first matching library expression. Three rows can support several different expressions, so a model-first policy and a local-first policy may choose different answers. [Call savings and external-workbook test](../benchmarks/fusion/fixtures/formula-recovery/README.md#try-the-local-library-before-a-model-call)
+
+
+### Fit a scale or offset before calling a model
+
+For value-only rows with a fixed conversion or offset, use `fit_constants=True`. The caller tries the fixed library first, then fits one rational multiplier or one additive offset to an expression in that library. The numerator magnitude and denominator must each be at most one million. A fitted expression must reproduce all three supplied values. A local fit returns `status="calibrated"` and `model_called=False`. Omit the provider callback for local-only recovery. Supply it to try one checked model response on a remaining miss.
+
+```python
+local = recover_with_model(examples, fit_constants=True)
+with_fallback = recover_with_model(examples, lambda: request_formula(examples), fit_constants=True)
+```
+
+For the local CLI, supply a JSON object with an `examples` array and run `python3 scripts/fusion_formula_recovery.py --fit-constants examples.json`. Check the formula on additional rows when using it outside the sample. [Benchmark and prospective evaluation](../benchmarks/fusion/fixtures/formula-recovery/README.md#fit-one-numeric-constant)

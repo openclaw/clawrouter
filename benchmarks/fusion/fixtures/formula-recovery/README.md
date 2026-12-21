@@ -123,3 +123,25 @@ python3 extra_row.py prepare "$CONF" "$TRANSFER" "$EXTRA"
 node infer.mjs acquire "$EXTRA" extra-row
 python3 extra_row.py score "$CONF" "$TRANSFER" "$EXTRA"
 ```
+
+## Fit one numeric constant
+
+The 13-workbook pilot exposed missed formulas with constant offsets and scaled ratios. We froze a correction that fits one rational offset or multiplier from a visible example and checks it against all three. For scaling we use the first row with a nonzero basis. Both the basis and target must take at least two distinct values. The shortest matching expression wins, with lexical ties. We compared fitting the fixed local library, fitting a supplied Qwen expression after a miss, and the publicly callable local-first ordering. Original formulas and held-out rows were unavailable at selection time. The transfer workbooks had already been graded for earlier experiments.
+
+| Cohort | Existing deferred Qwen caller | Calibrated local only | Calibrated local plus Qwen | Qwen calls, existing → calibrated |
+| --- | ---: | ---: | ---: | ---: |
+| Pilot, 13 workbooks | 8 correct | 9 correct | 9 correct | 6 → 4 |
+| Transfer, 21 workbooks | 16 correct | 19 correct | 19 correct | 6 → 2 |
+| Prospective equity, 6 workbooks | 5 correct | 5 correct | 5 correct | 1 → 1 |
+
+The calibrated local-only path delivered all 19 of its transfer answers correctly on the original withheld rows and left two unresolved. The optional Qwen fallback returned one additional, incorrect answer. Fitting Qwen's own expression alone rescued zero cases in all three cohorts. Across the original two cohorts the calibrated caller added four correct deliveries and would reduce model calls from 12 to six and tokens from 3,062 to 1,649. Two of the 19 passing transfer formulas and one of five passing prospective formulas failed a synthetic single-field perturbation. Passing the observed rows does not establish algebraic equivalence.
+
+Before viewing additional workbook contents we selected the 128 remaining eligible blobs in the same pinned public equity collection, excluding the first 32. The unchanged screen found an eligible, disjoint relation in six workbooks; the other 122 supplied none. The six cases had 48 withheld values. All three policies recovered the same five formulas, and the sixth remained unresolved. We acquired one new local Qwen response (590 tokens); the fixed library already covered the other five cases. This prospective sample showed no added accuracy from fitting. The author and layouts are shared.
+
+Run the frozen generator and acquire the miss-only requests once. The prior equity cohort is required for numeric-overlap checks. The final command replays the shipped Python caller and compares its staged calls with the sealed prior outcomes. [Recorded results](calibration-observations.json)
+
+```sh
+python3 deferred_cohort.py "$CACHE" "$CONF/cohort.json" "$TRANSFER/cohort.json" "$CALIBRATION" --source equity-remainder --prior-equity "$EQUITY/cohort.json"
+node infer.mjs acquire "$CALIBRATION" calibration
+python3 calibration.py "$CONF" "$TRANSFER" --prospective "$CALIBRATION"
+```

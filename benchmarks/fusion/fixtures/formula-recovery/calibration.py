@@ -42,9 +42,17 @@ def choices(case, receipt):
         default=None,
     )
     called = baseline["model_called"]
+    shipped = recover_with_model(examples, propose, fit_constants=True)
+    local_only = recover_with_model(examples, fit_constants=True)
+    assert (
+        local_only["formula"] == (raw or local_fit) and not local_only["model_called"]
+    )
+    assert shipped["formula"] == (raw or local_fit or base)
+    assert shipped["model_called"] == (called and local_fit is None)
     return {
         "local": (raw, False),
-        "local_fit": (raw or local_fit, False),
+        "local_fit": (local_only["formula"], False),
+        "calibrated_caller": (shipped["formula"], shipped["model_called"]),
         "deferred": (base, called),
         "deferred_then_local_fit": (base or local_fit, called),
         "deferred_then_model_fit": (base or model_fit, called),
@@ -56,7 +64,7 @@ def choices(case, receipt):
     }
 
 
-def study(data, receipts):
+def study(data, receipts, baseline_records=None):
     rows = []
     for case in data:
         receipt = receipts.get(case["id"])
@@ -113,7 +121,7 @@ def retrospective(folder, name):
     prior = json.loads((HERE / "deferred-observations.json").read_bytes())[name]
     assert prior["receipts"] == seal
     records = {key: value["primary"] for key, value in native.items()}
-    return study(cases, records)
+    return study(cases, records, {r["id"]: r for r in prior["rows"]})
 
 
 def prospective(folder):

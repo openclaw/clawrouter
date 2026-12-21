@@ -254,12 +254,22 @@ def recover_formula(formula, examples, *, peer_formula=_USE_SEARCH):
     }
 
 
-def recover_with_model(examples, propose):
-    """Try the local library first. Call the supplied zero-argument model callback at most once."""
+def recover_with_model(examples, propose=None, *, fit_constants=False):
+    """Try fixed formulas, optionally fit one constant, and call a supplied provider on a miss."""
     rows = checked_examples(examples)
     from_search = search(rows)
     if from_search is not None:
         return {"status": "search", "formula": from_search, "model_called": False}
+    if fit_constants:
+        calibrated = fit_adjustment(rows, library(rows[0]["fields"]))
+        if calibrated is not None:
+            return {
+                "status": "calibrated",
+                "formula": calibrated,
+                "model_called": False,
+            }
+    if propose is None:
+        return {"status": "unresolved", "formula": None, "model_called": False}
     formula = propose()
     if formula is not None and not isinstance(formula, str):
         raise ValueError("The model callback must return a formula string or null")
@@ -278,14 +288,25 @@ if __name__ == "__main__":
         description="Check a proposed scalar formula against three example rows and try simple alternatives if needed."
     )
     p.add_argument("input", type=Path, help="JSON file with formula and examples")
+    p.add_argument(
+        "--fit-constants",
+        action="store_true",
+        help="Recover a local formula from an examples-only file, allowing one fitted scale or offset",
+    )
     args = p.parse_args()
     try:
         data = json.loads(args.input.read_bytes(), parse_float=Decimal)
-        if not isinstance(data, dict) or set(data) not in (
-            {"formula", "examples"},
-            {"formula", "examples", "peer_formula"},
-        ):
-            raise ValueError("Input requires formula and examples")
-        print(json.dumps(recover_formula(**data), indent=2))
+        if args.fit_constants:
+            if not isinstance(data, dict) or set(data) != {"examples"}:
+                raise ValueError("--fit-constants requires an examples-only input")
+            result = recover_with_model(data["examples"], fit_constants=True)
+        else:
+            if not isinstance(data, dict) or set(data) not in (
+                {"formula", "examples"},
+                {"formula", "examples", "peer_formula"},
+            ):
+                raise ValueError("Input requires formula and examples")
+            result = recover_formula(**data)
+        print(json.dumps(result, indent=2))
     except (TypeError, ValueError, OSError) as exc:
         p.exit(2, f"formula recovery: {exc}\n")
