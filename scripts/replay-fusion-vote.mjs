@@ -17,7 +17,7 @@ export async function replayFusionVote(input, { selectNext } = {}) {
     }
     return { answers: Array.from(row.answers), costs: Array.from(row.costs) };
   });
-  const panel = { version: input.version,
+  const panel = { version: input.version, referenceChoice: input.referenceChoice,
     choices: Array.isArray(input.choices) ? Array.from(input.choices) : input.choices,
     workers: Array.from(input.workers, worker => ({ id: worker?.id, weight: worker?.weight, priority: worker?.priority })) };
   let calls = 0, cost = 0, fullCost = 0, earlyStopped = 0;

@@ -288,3 +288,24 @@ test('an invalid later worker instruction fails before the first request', async
     assert.equal(calls, 0);
   }
 });
+
+test('the reference is a free local vote and only invoked readers incur usage', async () => {
+  const p = input();
+  p.workers.pop();
+  p.referenceChoice = 'A';
+  for (const [answers, expected] of [[['A'], 'A'], [['B', 'A'], 'A'], [['B', 'B'], 'B'], [[null, 'B'], null]]) {
+    const seen = [];
+    const r = await runFusionVote(p, { ...options, fetcher: async (_url, request) => {
+      const body = JSON.parse(request.body);
+      assert.equal(body.messages[1].content, p.prompt);
+      assert.equal(Object.hasOwn(body, 'referenceChoice'), false);
+      seen.push(body.model);
+      return Response.json(envelope(answers[seen.length - 1]));
+    } });
+    assert.equal(r.status, 'ok');
+    assert.equal(r.answer, expected);
+    assert.equal(r.calls.length, answers.length);
+    assert.deepEqual(r.called, p.workers.slice(0, answers.length).map(w => w.id));
+    assert.equal(r.usageComplete, true);
+  }
+});

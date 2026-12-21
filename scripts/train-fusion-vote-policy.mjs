@@ -13,7 +13,7 @@ export async function trainVotePolicy(input, { maxStates = 50000, maxRowVisits =
     || !Array.isArray(input?.workers) || !input.workers.length || input.workers.length > 8
     || !Array.isArray(input.choices) || input.choices.length < 2 || input.choices.length > 32
     || !Array.isArray(input.cases) || !input.cases.length || input.cases.length > 10000) throw new Error('invalid_vote_training');
-  const panel = { version: input.version, choices: [...input.choices], workers: input.workers.map(w => ({
+  const panel = { version: input.version, referenceChoice: input.referenceChoice, choices: [...input.choices], workers: input.workers.map(w => ({
     id: w?.id, weight: w?.weight, priority: w?.priority, model: w?.model, instruction: w?.instruction,
   })) };
   const cases = Array.from(input.cases, row => {

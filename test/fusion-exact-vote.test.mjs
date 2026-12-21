@@ -184,3 +184,27 @@ test('fractional weights retain the conservative lead check', async () => {
   assert.equal(result.answer, 'A');
   assert.deepEqual(result.called, ['first', 'second']);
 });
+
+test('a reference choice requires two matching votes in either order', async () => {
+  const input = { ...panel([1, 1]), choices: ['A', 'B', 'C'], referenceChoice: 'A' };
+  for (const left of [...input.choices, null]) for (const right of [...input.choices, null]) {
+    const answers = [left, right], votes = [input.referenceChoice, ...answers];
+    const expected = input.choices.find(choice => votes.filter(v => v === choice).length >= 2) ?? null;
+    for (const first of [0, 1]) {
+      const selectNext = ({ remaining }) => remaining.includes(String(first)) ? String(first) : remaining[0];
+      for (const earlyStop of [true, false]) {
+        const r = await runExactVote(input, id => answers[Number(id)], { earlyStop, selectNext });
+        assert.equal(r.answer, expected);
+        const calls = earlyStop && answers[first] === 'A' ? 1 : 2;
+        assert.equal(r.called.length, calls);
+        assert.equal(r.complete, calls === 2);
+      }
+    }
+  }
+});
+
+test('invalid reference panels fail before invoking a worker', async () => {
+  for (const [weights, referenceChoice] of [[[1, 1], null], [[1, 1], 'outside'], [[1, 2], 'A'], [[1, 1, 1], 'A']]) {
+    await assert.rejects(runExactVote({ ...panel(weights), referenceChoice }, () => assert.fail()), /invalid_vote_reference/);
+  }
+});

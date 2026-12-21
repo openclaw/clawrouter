@@ -23,6 +23,9 @@ export async function runExactVote(input, invoke, { earlyStop = true, selectNext
     || new Set(workers.map(worker => worker.priority)).size !== workers.length) {
     throw new Error('invalid_vote_panel');
   }
+  const referenceChoice = input.referenceChoice;
+  if (referenceChoice !== undefined && (!choices.includes(referenceChoice) || workers.length !== 2
+    || workers.some(worker => worker.weight !== 1))) throw new Error('invalid_vote_reference');
   const total = workers.reduce((sum, worker) => sum + worker.weight, 0);
   if (!Number.isFinite(total) || total <= 0) throw new Error('invalid_vote_weight');
   // Bound rounding error conservatively for at most 64 finite positive terms.
@@ -46,6 +49,15 @@ export async function runExactVote(input, invoke, { earlyStop = true, selectNext
     if (answer !== null && !choices.includes(answer)) throw new Error('invalid_vote_answer');
     called.push(worker.id);
     observed.set(worker.id, answer);
+    if (referenceChoice !== undefined) {
+      if (index === 0) {
+        if (earlyStop && answer === referenceChoice) return { answer, called, complete: false };
+        continue;
+      }
+      const first = observed.get(called[0]);
+      if (first === referenceChoice || answer === referenceChoice) return { answer: referenceChoice, called, complete: true };
+      return { answer: first === answer ? answer : null, called, complete: true };
+    }
     scores.fill(0);
     priorities.fill(Infinity);
     // Floating-point sums must follow panel order, independent of call order.
