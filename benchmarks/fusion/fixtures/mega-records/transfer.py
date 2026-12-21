@@ -83,7 +83,7 @@ def evaluate(train, held):
     order = sorted(MIXED, key=means.get, reverse=True)
     per_case, complete = [], []
     corrections, regressions, repaired, calls = Counter(), Counter(), Counter(), Counter()
-    geographic_novel = 0
+    geographic = Counter(complete=0, partial=0, abstained=0, novel_complete=0)
     for i, row in enumerate(held):
         fields, gold = TARGET[row["task"]], row["gold"]
         answers, voted, filled = record_outcomes(row, order)
@@ -98,8 +98,14 @@ def evaluate(train, held):
             corrections[method] += len(correct - primary_correct - missing)
             regressions[method] += len(primary_correct - correct)
         if row["task"] == "landmark_recognition_and_qa":
-            geographic_novel += all(any(normalize(answers[m].get(k)) != normalize(answers["field"].get(k))
-                                        for k in fields) for m in order)
+            present = sum(k in answers["field"] for k in fields)
+            if present == len(fields):
+                geographic["complete"] += 1
+                geographic["novel_complete"] += all(
+                    any(normalize(answers[m].get(k)) != normalize(answers["field"][k]) for k in fields)
+                    for m in order)
+            else:
+                geographic["partial" if present else "abstained"] += 1
         per_case.append({m: score(r, gold) for m, r in answers.items()})
     scores = {m: mean(r[m] for r in per_case) for m in per_case[0]}
     models = list(held[0]["records"])
@@ -132,7 +138,7 @@ def evaluate(train, held):
                 paired_cluster_interval=cluster_interval(groups, deltas), by_task=task_results,
                 leave_task_out_delta=[min(omitted), max(omitted)], complete=len(complete),
                 complete_scores=complete_scores, corrected_populated=corrections, incorrect_replacements=regressions,
-                recovered_absences=repaired, novel_geographic_tuples=geographic_novel, changes_from_best=best_field_changes)
+                recovered_absences=repaired, geographic_tuples=geographic, changes_from_best=best_field_changes)
 
 
 if __name__ == "__main__":
