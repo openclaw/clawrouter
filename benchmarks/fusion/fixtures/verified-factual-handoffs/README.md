@@ -59,3 +59,5 @@ python3 -m unittest discover -p 'test*.py'
 [Linking ambiguous names](contextual-entity.md) compares 70B-class readers, a matched reread and independent lexical and semantic retrieval evidence on ShadowLink.
 
 [Resolve an ambiguous mention](resolve-entity.md) with a caller-supplied candidate list and a ranked large-model second opinion.
+
+[Selective entity linking](selective-entity.md) measures wrong links at matched answer rates and replicates ranked proposal selection on 192 fresh passages.

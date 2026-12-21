@@ -1,0 +1,444 @@
+{
+  "accept_on_agreement": {
+    "cross": {
+      "answered": 131,
+      "correct": 120,
+      "correct_withheld": 24,
+      "deferred": 61,
+      "invalid_selected": 0,
+      "invalid_withheld": 0,
+      "selected_slots": 131,
+      "wrong": 11,
+      "wrong_withheld": 37
+    },
+    "same": {
+      "answered": 155,
+      "correct": 134,
+      "correct_withheld": 10,
+      "deferred": 37,
+      "invalid_selected": 0,
+      "invalid_withheld": 0,
+      "selected_slots": 155,
+      "wrong": 21,
+      "wrong_withheld": 27
+    }
+  },
+  "acquisition": {
+    "calls": 576,
+    "elapsed_ns": 1270263768122,
+    "length_stops": 0,
+    "output_tokens": 4038,
+    "tokens": 131400
+  },
+  "archive_ranker": "semantic_pop",
+  "calibration_journal_sha256": "5a56adc5a64ef3d22992d946901df3873bb6142c7a3a9ed1ef2ad51ca2efa620",
+  "fixed_quota": {
+    "50": {
+      "arms": {
+        "archive_support": {
+          "answered": 96,
+          "correct": 81,
+          "correct_withheld": 63,
+          "deferred": 96,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 96,
+          "wrong": 15,
+          "wrong_withheld": 33
+        },
+        "cross": {
+          "answered": 96,
+          "correct": 92,
+          "correct_withheld": 52,
+          "deferred": 96,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 96,
+          "wrong": 4,
+          "wrong_withheld": 44
+        },
+        "same": {
+          "answered": 96,
+          "correct": 86,
+          "correct_withheld": 58,
+          "deferred": 96,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 96,
+          "wrong": 10,
+          "wrong_withheld": 38
+        }
+      },
+      "matched_sets": {
+        "only_cross": 12,
+        "only_cross_correct": 10,
+        "only_same": 12,
+        "only_same_correct": 4,
+        "shared": 84
+      },
+      "names": {
+        "cross_gains": 9,
+        "cross_losses": 3,
+        "ties": 84
+      }
+    },
+    "75": {
+      "arms": {
+        "archive_support": {
+          "answered": 144,
+          "correct": 117,
+          "correct_withheld": 27,
+          "deferred": 48,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 144,
+          "wrong": 27,
+          "wrong_withheld": 21
+        },
+        "cross": {
+          "answered": 144,
+          "correct": 124,
+          "correct_withheld": 20,
+          "deferred": 48,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 144,
+          "wrong": 20,
+          "wrong_withheld": 28
+        },
+        "same": {
+          "answered": 144,
+          "correct": 124,
+          "correct_withheld": 20,
+          "deferred": 48,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 144,
+          "wrong": 20,
+          "wrong_withheld": 28
+        }
+      },
+      "matched_sets": {
+        "only_cross": 15,
+        "only_cross_correct": 9,
+        "only_same": 15,
+        "only_same_correct": 9,
+        "shared": 129
+      },
+      "names": {
+        "cross_gains": 9,
+        "cross_losses": 9,
+        "ties": 78
+      }
+    },
+    "90": {
+      "arms": {
+        "archive_support": {
+          "answered": 172,
+          "correct": 135,
+          "correct_withheld": 9,
+          "deferred": 20,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 172,
+          "wrong": 37,
+          "wrong_withheld": 11
+        },
+        "cross": {
+          "answered": 172,
+          "correct": 139,
+          "correct_withheld": 5,
+          "deferred": 20,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 172,
+          "wrong": 33,
+          "wrong_withheld": 15
+        },
+        "same": {
+          "answered": 172,
+          "correct": 141,
+          "correct_withheld": 3,
+          "deferred": 20,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 172,
+          "wrong": 31,
+          "wrong_withheld": 17
+        }
+      },
+      "matched_sets": {
+        "only_cross": 6,
+        "only_cross_correct": 2,
+        "only_same": 6,
+        "only_same_correct": 4,
+        "shared": 166
+      },
+      "names": {
+        "cross_gains": 2,
+        "cross_losses": 4,
+        "ties": 90
+      }
+    },
+    "100": {
+      "arms": {
+        "archive_support": {
+          "answered": 192,
+          "correct": 144,
+          "correct_withheld": 0,
+          "deferred": 0,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 192,
+          "wrong": 48,
+          "wrong_withheld": 0
+        },
+        "cross": {
+          "answered": 192,
+          "correct": 144,
+          "correct_withheld": 0,
+          "deferred": 0,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 192,
+          "wrong": 48,
+          "wrong_withheld": 0
+        },
+        "same": {
+          "answered": 192,
+          "correct": 144,
+          "correct_withheld": 0,
+          "deferred": 0,
+          "invalid_selected": 0,
+          "invalid_withheld": 0,
+          "selected_slots": 192,
+          "wrong": 48,
+          "wrong_withheld": 0
+        }
+      },
+      "matched_sets": {
+        "only_cross": 0,
+        "only_cross_correct": 0,
+        "only_same": 0,
+        "only_same_correct": 0,
+        "shared": 192
+      },
+      "names": {
+        "cross_gains": 0,
+        "cross_losses": 0,
+        "ties": 96
+      }
+    }
+  },
+  "groups": [
+    "3fb23c4ba5cebcedaffb379ce365bde848761a956110709aab5dcb45dd420c7a",
+    "942ccc05e2f90362f77028757f9b931e53406b47f917f7dc4a274e72184b41bf",
+    "0eb913af67986cf4d6845021337bdadd35b265201fcc79f6de25b106d3cf9e08",
+    "a7a9aedcb6503dd43a7b9a4ecec3498850d2bfeb1ea846577135abcc88c13582",
+    "6b29c27c96a7b217076d914c1ba737b895b958d84b11eea8439cb23388a41491",
+    "c76359cfe39450a98aa9b3a7ec9ab3c4addc1e44261cf7556bb05286df9b1abf",
+    "37595f7d36abe967f801efc8e99fab78b6a294756049a7ea8eef69d90e008e74",
+    "f9213ec138211b2900616e7fbd305f4fcb2eb21306e0a1bfe97892c779c26be8",
+    "8f5d8a795326b29a493bf2e9e1b002902667808d2939e24977150bf50e279b1a",
+    "81d701bc36327231049b1ef40f53bbdfc0e986440be0eb58c2387084d434fd2e",
+    "5a17d88c2fd6cecc8331c812be9bd87c775aa104da4d2930b7a36b56578007b8",
+    "20d349e99eb7eb980568f2edbe4e191340d9e3b6fc306c19c38bf0e6f3123e1f",
+    "42b18bc2057622ef551478c2681f8c0d1d192aa576130b2e73f9f26a55756d77",
+    "877f2794af64f379681cddcd73f021adf6422d2dd389dc8e77a418246fa3299b",
+    "b73476089d3bace1cc939d072a102ac26eaa2063cb0222df69b8ba7d805f9392",
+    "4db6baf657bbd6aa3f218173fbfa232468067a35762dbfd367a4bb24eba28899",
+    "3f7ac0c68d9841fd7c259053669214a6c690c672769dd7225778122d2c0c4605",
+    "02c9dc04c3ef15a0c72b5177a83c48fcf30ec42c3e883cdc2a084a7693a36185",
+    "9d46971e8a4ac99b8e903d9f77e2d38ac67e7d50b33b299e309659e9a3245ed0",
+    "84bcc0815210a9cbeaa043ee8b3aa41d83eb49bbf293f39023c9077ac52c55a5",
+    "4b1cb39033091e296621942df99da6ebcc4eaf80cde7b51f294349290486cd43",
+    "09117c9dedc0bf25a76f01fb01dcca6d3479686a93cb3ac7ce2b8732e0f38237",
+    "13aacd3f595fd85f9fff0d0c6e93e39a448bb092ab38a3072a242909ae96d35d",
+    "2699eaf38bb6200588f001e03d741f15061e5d0e79335d41cbb077f846ec14dc",
+    "77014455ebe0801cd481dc28d3f8344dc5d2c53c998250f4331710556a4361f0",
+    "655e69a2de3a84dae6f8c49d6f3c93d676c5f0f260223896f5d7d8f4e407b99f",
+    "6cdb638164e8123bb4a6eaf5a8f931daeb67ea3281bee1b55d2901076d716422",
+    "c569ee9fc5d021f0f2da28eff0d050cb72a2e5d6a058d43249856bf0d485a0ee",
+    "2f0eaee74d4450ed7bf6455d4fae752947f9465a34611587feced1b19ab90889",
+    "811dcfbaa0773500b761dc9cb204fbcf63ca01f4f90bfe2aa922499ea583e35e",
+    "4bd3a76ad851d1dd50b011e92c2cfb47312237b5d2f5829d33c9bd2edd4c42e5",
+    "7c038c6ab7f31ea320c907d622e18cb3c338b5ce5a23e70185a048b4a07017db",
+    "2b0be7cb8f4103620c00e5c8d53c427eadcd748e89733c607c00c66dcb37a604",
+    "3bc4049a98fd4da3e9d402fa915958d2c780022af4b1958167bdf3cc119d0610",
+    "bdb34b9bd94936680d37435a38b7ecda7a2498881abd986f14d7837d56fb26bf",
+    "3ffc1fea747f81d724049d77c3bdd471176b6c89535b8d3b28d00b0077ea55c0",
+    "090481081d7a406ab95f4ffe509d7849fe0ec2d5fdf1978cb3ad53581a169953",
+    "bcfc3e7e73862eb0cae943b2d0f05e29acd46f40bfe92e31eeaac8c2677cfae8",
+    "5389345d7544f5f11c0317c1b0b4c127558a4b6c03f3f2706756a6ce93dd4726",
+    "250f8067d6e061ed3d084a96428789845c943f4c72bf673f22435fa7c24b54ed",
+    "d80a6c6f851f2c0bbb5085b827d6e4a37a487b4ff90457cffce6633e358f9e46",
+    "aafd59e9c00adebada1cd9c5c6ce8f5917a3f3f3b4408a13eb5fcda82a017032",
+    "68b6932ea8d968470af95258d5a7f08426c32374ff60dc385f44fe1e1ca9fd70",
+    "26fcad069590de90600da506bbc1ae3bd267a77643b32dbba73527ec077f5d4a",
+    "669cc3b24608aa0b456e4743e0fdf647e06ec3d73e8032facb79522d90f7129c",
+    "0b76546778323ac95f9b755abbacfdfbcd5e1fc219cdfe0198873b065ac2836a",
+    "4822502fc5081ddf428fee4aa6d6c722f44d85a427ea72aff276e715c18bf762",
+    "b76984e37d97686ed1074934fb1eeec8ddd3af7f41795ba735b5226b5f96a35f",
+    "dc4d0018afb3c3c034375e0aa867326c983cb774c6b18dd1659af1f5dba5dc2e",
+    "8d06e3158f700298a2b948e07a4e2b4d007856c31a7e9cd0fd538d12cb7a8d23",
+    "01a89adf2ed41e196a61eca179f98d04d05b4ed6cecb51a06089da6d10822bcc",
+    "defc2b78124a4084f992cfb244b052d49c005930f835fa7d02747f2443bf02c8",
+    "7246c12645673e377f5368961f41303079eaef3eb16ee0e2c045c15461758046",
+    "d67e40bd15e29bd9777ab98da60a8c853d722f21f09a1bd094e46f621ad83b68",
+    "59eb97b635e527b6ef7f556f26f1b8f42a9afe107c3b5798a54b23bb47ebf529",
+    "b1f918ccef8073a70e7c7fa9280da9fdeb90cdbe37a3074d18407514c2e5edd7",
+    "33b48414e59e0f365dd0c4e63467bd70c95bfeee72047c3cc6c7b5add5c3dd0e",
+    "6ac88893a1830603160383cf457457a5b9c57ee53cc008640d3b71f336095bf5",
+    "7021a9ae922eb25b9fff8665c49b024843dc399522752dffbabc576adc081021",
+    "406434837a6c0d08fc7d8387fe0fbf21c851989824047027af3b56a1af01febe",
+    "554cfdd8fe1d579fb5fbd1fe07c9ee6e8ccf41047c26a451bc27b4b8450cad8e",
+    "a93d86307b2b3f94d633da7d0a5903332747546212335839e1c5035df05f6b3e",
+    "2fd5a0b0b8899b76019a7e4871a22f4d9cece8346dededad83340a5c2a7cfcb2",
+    "544b87b02a82c82d51596ab9c0fd94dc4303e0836974a1d2ff862258abd74416",
+    "4dee5fc313702b4e4f315edfca4953f143ba544b8ea2495d9c6eac02ca306215",
+    "2decbad641299407eeba1418a536f41d9bd3155acd377ea1e7acd77ae6e9934b",
+    "e997f969e29c121f436fea881c0a66e65a4439f946e84f4f4d1deb01696c6fd2",
+    "db1f67d473cd33292ea6e74ca3fba22b5ab1dc903e3cf6dc085bff2377add215",
+    "2d8dd998e3c82eeb2f49e2499c4ce3ca96f4023a3d4717d384ea8cffea476e4a",
+    "f8c54728def32a068f110af79f04b24fbcc690418036438daeb90391d9ef64a0",
+    "46cf4745762d16a1257c827334b918f1ca66f1559aceb55b7172931e5c397400",
+    "4cd79236fe56d3e9a355fdeac806ae6dbc93b9710feb77db8320a97f02e78bd1",
+    "509f1f1ae70cda79a3bd3550e8d4cb6f0f41d1aece7f4c6626d43211c2577663",
+    "b3a5301ed13eb353516aef7c696045f21fb5fd5b65d416228b1b97449ed0a120",
+    "08c18c66337acab8c416cdf1177f2a7057aadbd647442dbd5415831aea2c070c",
+    "07510018bf43b5e3de484fb6925b953e7f99cd09fba5cb1ab0f98c805e39f2f4",
+    "5f78c7dda58ca4e6623dd8659f6a8aa73b58c4106c200c7b2c169a4a92b2bf3b",
+    "9350db4a59dd6edf377bdeed36de7e8cbf413feb5b6431f169ab1f4acd741105",
+    "9bce7ce0f84592b1244bcdd478f8a1319d8f15d05001c4ecd5be772c8ffaa7e4",
+    "db5c25eda608baab7ea71d84620f0adca087f6b16c77dd03059d6cd05ffe85ba",
+    "eb627ccf2a6837f11875be1bd941e8076383d4e0265774874112ed6f04e896e3",
+    "344b246aa053c7990121be07d431416b37bced9963275ac4cf49bdb301456177",
+    "15e265fa96f3599eb56049f4fc41ab8951a58d0a99d4070404e7d3f0c3720103",
+    "e1f520ae3dcc73ef434c1060a406e9acef70c180bbacccca95e62e60ebc05337",
+    "213f0e66bd83bdec70174b1592e98a7f7245d55ffa3fb883ee07461b03695804",
+    "8ac4030fbd1ba6f0a50af5faf2556c7b9476eb4a4c3044f4fab3b3b4770dd740",
+    "b213edab4b3d30923f8de4aa18008fbf2aac25a38799c75eb6285f104078635b",
+    "d0781a38d00955cd7a6af51b649c3762c025d35bebddb4b42e90c8384bee55c0",
+    "f90147a63ad65824763b278ee5817c3e1cb6dd1ae5313d5c28b0b56877b812f7",
+    "97362f083e8af5fd613b0cbe3e7d162cee0d90eb40558bbb4e134b2d37a29686",
+    "6d7e1919748c2267cd5bfd668d90006f1b909a6e1f0f34d437db0a6c51538213",
+    "112d8d9d019ecc8c47e8a0319fc02430b6a5752d3977d880c26915085a654c54",
+    "7808a72bd5ce90b04a835c5f57ccba299f372a816f129711e701f2a2a6534f07",
+    "f64960e9059af3e058f4d86db71ec51b602dc5435e2a36aa0e5db6363cb9f328",
+    "15fdf083389af15182ea89ca6224bed5018deaa1670cc91ce0c142c59bedefff",
+    "18b92a0e8aa84524e4b541445c29d8bba2df82b59e18c30ad952d8a7106b4eaf"
+  ],
+  "journal_sha256": "febacba727924ffd6e8e0bfd9999fb16caf8672d0093013221b4bd41d3684f8c",
+  "lead": "llama",
+  "primary_precision_delta_pp_cluster_interval": [
+    -5.556,
+    4.167
+  ],
+  "ranked_proposal_transfer": {
+    "cases": 192,
+    "cross_vs": {
+      "archive": {
+        "losses": 4,
+        "names_gained": 28,
+        "names_lost": 4,
+        "names_tied": 64,
+        "wins": 32
+      },
+      "lead": {
+        "losses": 11,
+        "names_gained": 6,
+        "names_lost": 9,
+        "names_tied": 81,
+        "wins": 8
+      },
+      "same": {
+        "losses": 6,
+        "names_gained": 0,
+        "names_lost": 6,
+        "names_tied": 90,
+        "wins": 0
+      }
+    },
+    "failure_counts": {
+      "cross": {
+        "lead_and_archive_agreed_wrong": 18,
+        "neither_reader_proposed_gold": 17,
+        "ranked_the_correct_proposal_lower": 16
+      },
+      "same": {
+        "lead_and_archive_agreed_wrong": 18,
+        "neither_reader_proposed_gold": 18,
+        "ranked_the_correct_proposal_lower": 9
+      }
+    },
+    "metrics": {
+      "archive": {
+        "correct": 113
+      },
+      "cross": {
+        "calls": 261,
+        "correct": 141,
+        "elapsed_ns": 595488556499,
+        "length_stops": 0,
+        "output_tokens": 1829,
+        "tokens": 58724
+      },
+      "lead": {
+        "calls": 192,
+        "correct": 144,
+        "elapsed_ns": 557659976331,
+        "length_stops": 0,
+        "output_tokens": 1344,
+        "tokens": 43441
+      },
+      "same": {
+        "calls": 261,
+        "correct": 147,
+        "elapsed_ns": 764080053748,
+        "length_stops": 0,
+        "output_tokens": 1827,
+        "tokens": 58631
+      }
+    },
+    "name_delta_counts": {
+      "archive": {
+        "-1": 4,
+        "0": 64,
+        "1": 24,
+        "2": 4
+      },
+      "lead": {
+        "-1": 9,
+        "0": 81,
+        "1": 6
+      },
+      "same": {
+        "-1": 6,
+        "0": 90
+      }
+    }
+  },
+  "usage": {
+    "archive_support": {
+      "calls": 192,
+      "elapsed_ns": 557659976331,
+      "length_stops": 0,
+      "output_tokens": 1344,
+      "tokens": 43441
+    },
+    "cross": {
+      "calls": 384,
+      "elapsed_ns": 678212689577,
+      "length_stops": 0,
+      "output_tokens": 2694,
+      "tokens": 87965
+    },
+    "same": {
+      "calls": 384,
+      "elapsed_ns": 1149711054876,
+      "length_stops": 0,
+      "output_tokens": 2688,
+      "tokens": 86876
+    }
+  }
+}
