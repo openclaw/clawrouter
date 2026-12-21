@@ -36,10 +36,18 @@ def fetch_file(dest, source, url):
             check(dest.read_bytes(), source)
 
 
-def fetch(cache, arc=False, *, hellaswag=False):
+def fetch(cache, arc=False, *, hellaswag=False, truthfulqa=False):
     cache.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if arc or hellaswag:
-        manifest = "arc-sources.json" if arc else "hellaswag-sources.json"
+    if arc or hellaswag or truthfulqa:
+        manifest = next(
+            name
+            for use, name in (
+                (arc, "arc-sources.json"),
+                (hellaswag, "hellaswag-sources.json"),
+                (truthfulqa, "truthfulqa-sources.json"),
+            )
+            if use
+        )
         for name, source in json.loads(
             MANIFEST.with_name(manifest).read_bytes()
         ).items():
@@ -59,5 +67,6 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--arc", action="store_true")
     group.add_argument("--hellaswag", action="store_true")
+    group.add_argument("--truthfulqa", action="store_true")
     args = parser.parse_args()
-    fetch(args.cache, args.arc, hellaswag=args.hellaswag)
+    fetch(args.cache, args.arc, hellaswag=args.hellaswag, truthfulqa=args.truthfulqa)

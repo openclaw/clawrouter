@@ -12,7 +12,7 @@ from pathlib import Path
 
 from arc_transfer import reader_decoders
 from fetch import check
-from replay import MODELS, decisions, decoded, probabilities, winner
+from replay import MODELS, decoded, probabilities, winner
 
 HERE = Path(__file__).parent
 SOURCES = HERE / "hellaswag-sources.json"
@@ -198,35 +198,45 @@ def margin(scores):
     return first - second
 
 
-def mix(vectors, weights):
+def mix_scores(vectors, weights):
     probs = [probabilities(v) for v in vectors]
-    return winner(
-        [
-            math.fsum(w * p for w, p in zip(weights, col, strict=True))
-            for col in zip(*probs, strict=True)
-        ]
+    return [
+        math.fsum(w * p for w, p in zip(weights, col, strict=True))
+        for col in zip(*probs, strict=True)
+    ]
+
+
+def mix(vectors, weights):
+    return winner(mix_scores(vectors, weights))
+
+
+def route_decisions(item):
+    readers = item["readers"]
+    raw = [readers[m]["raw"] for m in MODELS]
+    norm = [readers[m]["normalized"] for m in MODELS]
+    support = dict(zip(MODELS, norm, strict=True))
+    support.update({m + "_raw": v for m, v in zip(MODELS, raw, strict=True)})
+    support["weighted_raw"] = mix_scores(raw, WEIGHTS)
+    support["equal"] = mix_scores(norm, (1, 1, 1, 1))
+    support["top_two"] = mix_scores(norm, (1, 1, 0, 0))
+    support["weighted"] = mix_scores(norm, WEIGHTS)
+    escalate = margin(support["mixtral"]) <= GAP
+    support["cascade"] = support["weighted"] if escalate else support["mixtral"]
+    support["gated_qwen_pair"] = support["top_two"] if escalate else support["mixtral"]
+    support["gated_dbrx_pair"] = (
+        mix_scores(norm, (0, 1, 1, 0)) if escalate else support["mixtral"]
     )
+    answers = {name: winner(v) for name, v in support.items()}
+    ties = {name: v.count(max(v)) > 1 for name, v in support.items()}
+    votes = [answers[m] for m in MODELS]
+    counts = Counter(votes)
+    answers["plurality"] = max(votes, key=counts.__getitem__)
+    ties["plurality"] = list(counts.values()).count(max(counts.values())) > 1
+    return answers, ties, escalate
 
 
 def routes(item):
-    readers = item["readers"]
-    raw = [readers[m]["raw"] for m in MODELS]
-    normalized = [readers[m]["normalized"] for m in MODELS]
-    answers = {m + "_raw": winner(v) for m, v in zip(MODELS, raw, strict=True)}
-    answers.update({m: winner(v) for m, v in zip(MODELS, normalized, strict=True)})
-    answers["weighted_raw"] = mix(raw, WEIGHTS)
-    votes = decisions(normalized)
-    answers["equal"] = votes["soft_pool"]
-    answers["plurality"] = votes["plurality"]
-    answers["top_two"] = mix(normalized, (1, 1, 0, 0))
-    answers["weighted"] = mix(normalized, WEIGHTS)
-    escalate = margin(readers["mixtral"]["normalized"]) <= GAP
-    answers["cascade"] = answers["weighted"] if escalate else answers["mixtral"]
-    for name, weights in (
-        ("gated_qwen_pair", (1, 1, 0, 0)),
-        ("gated_dbrx_pair", (0, 1, 1, 0)),
-    ):
-        answers[name] = mix(normalized, weights) if escalate else answers["mixtral"]
+    answers, _, escalate = route_decisions(item)
     return answers, escalate
 
 

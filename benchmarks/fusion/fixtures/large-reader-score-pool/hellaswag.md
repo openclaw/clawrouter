@@ -34,3 +34,5 @@ python3 -B fetch.py --hellaswag "$HELLASWAG_CACHE"
 uv run --no-project --with pyarrow==26.0.0 --with tokenizers==0.23.3 python -B hellaswag.py "$HELLASWAG_CACHE" "$ARC_CACHE" --inventory-only
 uv run --no-project --with pyarrow==26.0.0 --with tokenizers==0.23.3 python -B hellaswag.py "$HELLASWAG_CACHE" "$ARC_CACHE" | diff - hellaswag-results.json
 ```
+
+[The unchanged cascade on TruthfulQA](truthfulqa-transfer.md) scored 462/817, against 466 for direct normalized Mixtral. Both two-reader controls used the same gate.
