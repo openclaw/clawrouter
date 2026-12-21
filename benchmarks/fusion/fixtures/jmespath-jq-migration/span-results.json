@@ -1,0 +1,82 @@
+{
+  "tasks": 42,
+  "baseline": {
+    "qwen": {
+      "spans": 20,
+      "selected": 14,
+      "rawFull": 1,
+      "full": 2,
+      "held": 3,
+      "heldGains": [
+        "functions-3",
+        "pipe-6"
+      ],
+      "heldLosses": [],
+      "fullGains": [
+        "functions-3"
+      ],
+      "fullLosses": []
+    },
+    "llama": {
+      "spans": 8,
+      "selected": 4,
+      "rawFull": 3,
+      "full": 3,
+      "held": 3,
+      "heldGains": [],
+      "heldLosses": [],
+      "fullGains": [],
+      "fullLosses": []
+    },
+    "gemma": {
+      "spans": 5,
+      "selected": 1,
+      "rawFull": 2,
+      "full": 2,
+      "held": 2,
+      "heldGains": [],
+      "heldLosses": [],
+      "fullGains": [],
+      "fullLosses": []
+    }
+  },
+  "routes": {
+    "qwenBlind": {
+      "calls": 75,
+      "publicPass": 9,
+      "full": 2,
+      "held": 3,
+      "promptTokens": 10179,
+      "outputTokens": 1207,
+      "elapsedNs": 78781617002,
+      "wins": [],
+      "losses": []
+    },
+    "llama": {
+      "calls": 75,
+      "publicPass": 11,
+      "full": 3,
+      "held": 4,
+      "promptTokens": 10227,
+      "outputTokens": 1181,
+      "elapsedNs": 144408485211,
+      "wins": [
+        "functions-4"
+      ],
+      "losses": []
+    },
+    "gemma": {
+      "calls": 75,
+      "publicPass": 11,
+      "full": 3,
+      "held": 4,
+      "promptTokens": 10399,
+      "outputTokens": 1393,
+      "elapsedNs": 58118203714,
+      "wins": [
+        "functions-4"
+      ],
+      "losses": []
+    }
+  }
+}

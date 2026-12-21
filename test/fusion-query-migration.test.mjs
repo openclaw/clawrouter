@@ -46,3 +46,24 @@ test('the public fixture reproduces the matched migration policies and counts ev
   }
   assert.deepEqual(await summarize(grades), read('results.json'));
 });
+
+test('a code-span interpretation needs a public gain and preserves every prior pass', async () => {
+  const { applySpan, compare } = await import(
+    '../benchmarks/fusion/fixtures/jmespath-jq-migration/format-sensitivity.mjs'
+  );
+  const raw = { ...item([true, false, false, false]), request: 'key' };
+  const worse = { ...raw, public: [false, true, true, true] };
+  assert.equal(applySpan(raw, worse), raw);
+  const unhelpful = { ...raw, held: Array(4).fill(false) };
+  assert.equal(applySpan(raw, unhelpful), raw);
+  const better = { ...raw, public: [true, true, false, false] };
+  assert.deepEqual(applySpan(raw, better).public, better.public);
+  const read = (file) =>
+    JSON.parse(
+      readFileSync(new URL('../benchmarks/fusion/fixtures/jmespath-jq-migration/' + file, import.meta.url)),
+    );
+  assert.deepEqual(
+    await compare(read('grades.json'), read('span-observations.json')),
+    read('span-results.json'),
+  );
+});

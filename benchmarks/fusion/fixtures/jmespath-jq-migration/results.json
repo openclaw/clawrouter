@@ -1,0 +1,1097 @@
+{
+  "A": {
+    "tasks": 21,
+    "baselines": {
+      "qwen": {
+        "held": 1,
+        "full": 1,
+        "calls": 21,
+        "promptTokens": 2829,
+        "outputTokens": 326,
+        "elapsedNs": 33657352045
+      },
+      "llama": {
+        "held": 2,
+        "full": 2,
+        "calls": 21,
+        "promptTokens": 2855,
+        "outputTokens": 310,
+        "elapsedNs": 47679790457
+      },
+      "gemma": {
+        "held": 1,
+        "full": 1,
+        "calls": 21,
+        "promptTokens": 2983,
+        "outputTokens": 271,
+        "elapsedNs": 2143227499
+      }
+    },
+    "gates": {
+      "example": {
+        "triggers": [
+          "filters-1",
+          "functions-3",
+          "functions-5",
+          "indices-1",
+          "indices-3",
+          "multiselect-1",
+          "multiselect-3",
+          "multiselect-5",
+          "pipe-1",
+          "pipe-3",
+          "slice-5",
+          "wildcard-3"
+        ],
+        "hiddenHeldFailure": [
+          "filters-3",
+          "filters-5",
+          "indices-5",
+          "pipe-5",
+          "slice-1",
+          "slice-3",
+          "wildcard-1",
+          "wildcard-5"
+        ],
+        "policies": {
+          "qwenBlind": {
+            "held": 1,
+            "full": 1,
+            "calls": 33,
+            "promptTokens": 4487,
+            "outputTokens": 523,
+            "elapsedNs": 43266053712,
+            "accepted": 0,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          },
+          "llama": {
+            "held": 2,
+            "full": 2,
+            "calls": 33,
+            "promptTokens": 4503,
+            "outputTokens": 517,
+            "elapsedNs": 63386903628,
+            "accepted": 2,
+            "fullWins": [
+              "functions-3"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3"
+            ],
+            "heldLosses": []
+          },
+          "gemma": {
+            "held": 2,
+            "full": 2,
+            "calls": 33,
+            "promptTokens": 4580,
+            "outputTokens": 480,
+            "elapsedNs": 34788390045,
+            "accepted": 5,
+            "fullWins": [
+              "functions-3"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3"
+            ],
+            "heldLosses": []
+          },
+          "qwenRepair": {
+            "held": 1,
+            "full": 1,
+            "calls": 33,
+            "promptTokens": 5826,
+            "outputTokens": 552,
+            "elapsedNs": 45273230252,
+            "accepted": 6,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          },
+          "llamaRepair": {
+            "held": 2,
+            "full": 2,
+            "calls": 33,
+            "promptTokens": 5834,
+            "outputTokens": 553,
+            "elapsedNs": 108184153296,
+            "accepted": 2,
+            "fullWins": [
+              "functions-3"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3"
+            ],
+            "heldLosses": []
+          },
+          "gemmaRepair": {
+            "held": 1,
+            "full": 1,
+            "calls": 33,
+            "promptTokens": 6055,
+            "outputTokens": 485,
+            "elapsedNs": 36122850544,
+            "accepted": 1,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          }
+        }
+      },
+      "panel": {
+        "triggers": [
+          "filters-1",
+          "filters-3",
+          "filters-5",
+          "functions-3",
+          "functions-5",
+          "indices-1",
+          "indices-3",
+          "multiselect-1",
+          "multiselect-3",
+          "multiselect-5",
+          "pipe-1",
+          "pipe-3",
+          "pipe-5",
+          "slice-1",
+          "slice-5",
+          "wildcard-1",
+          "wildcard-3",
+          "wildcard-5"
+        ],
+        "hiddenHeldFailure": [
+          "indices-5",
+          "slice-3"
+        ],
+        "policies": {
+          "qwenBlind": {
+            "held": 1,
+            "full": 1,
+            "calls": 39,
+            "promptTokens": 5273,
+            "outputTokens": 611,
+            "elapsedNs": 48582370002,
+            "accepted": 0,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          },
+          "llama": {
+            "held": 2,
+            "full": 2,
+            "calls": 39,
+            "promptTokens": 5297,
+            "outputTokens": 599,
+            "elapsedNs": 75493183753,
+            "accepted": 2,
+            "fullWins": [
+              "functions-3"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3"
+            ],
+            "heldLosses": []
+          },
+          "gemma": {
+            "held": 2,
+            "full": 2,
+            "calls": 39,
+            "promptTokens": 5402,
+            "outputTokens": 577,
+            "elapsedNs": 35600756086,
+            "accepted": 5,
+            "fullWins": [
+              "functions-3"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3"
+            ],
+            "heldLosses": []
+          },
+          "qwenRepair": {
+            "held": 1,
+            "full": 1,
+            "calls": 39,
+            "promptTokens": 6959,
+            "outputTokens": 669,
+            "elapsedNs": 50851343669,
+            "accepted": 9,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          },
+          "llamaRepair": {
+            "held": 2,
+            "full": 2,
+            "calls": 39,
+            "promptTokens": 6974,
+            "outputTokens": 703,
+            "elapsedNs": 148537781296,
+            "accepted": 4,
+            "fullWins": [
+              "functions-3"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3"
+            ],
+            "heldLosses": []
+          },
+          "gemmaRepair": {
+            "held": 1,
+            "full": 1,
+            "calls": 39,
+            "promptTokens": 7280,
+            "outputTokens": 570,
+            "elapsedNs": 40916618876,
+            "accepted": 1,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          }
+        }
+      }
+    },
+    "paired": {
+      "example": {
+        "qwenBlind": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        },
+        "llama": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-3"
+          ]
+        },
+        "gemma": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-3"
+          ]
+        },
+        "qwenRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        },
+        "llamaRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-3"
+          ]
+        },
+        "gemmaRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        }
+      },
+      "panel": {
+        "qwenBlind": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        },
+        "llama": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-3"
+          ]
+        },
+        "gemma": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-3"
+          ]
+        },
+        "qwenRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        },
+        "llamaRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-3"
+          ]
+        },
+        "gemmaRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        }
+      }
+    }
+  },
+  "B": {
+    "tasks": 21,
+    "baselines": {
+      "qwen": {
+        "held": 0,
+        "full": 0,
+        "calls": 21,
+        "promptTokens": 2848,
+        "outputTokens": 337,
+        "elapsedNs": 17735541331
+      },
+      "llama": {
+        "held": 1,
+        "full": 1,
+        "calls": 21,
+        "promptTokens": 2881,
+        "outputTokens": 309,
+        "elapsedNs": 61019633168
+      },
+      "gemma": {
+        "held": 1,
+        "full": 1,
+        "calls": 21,
+        "promptTokens": 2988,
+        "outputTokens": 521,
+        "elapsedNs": 5160957839
+      }
+    },
+    "gates": {
+      "example": {
+        "triggers": [
+          "filters-4",
+          "filters-6",
+          "functions-2",
+          "functions-4",
+          "functions-6",
+          "indices-2",
+          "indices-4",
+          "multiselect-4",
+          "multiselect-6",
+          "pipe-6",
+          "slice-2",
+          "slice-4",
+          "slice-6",
+          "wildcard-2",
+          "wildcard-4"
+        ],
+        "hiddenHeldFailure": [
+          "filters-2",
+          "indices-6",
+          "multiselect-2",
+          "pipe-2",
+          "pipe-4",
+          "wildcard-6"
+        ],
+        "policies": {
+          "qwenBlind": {
+            "held": 0,
+            "full": 0,
+            "calls": 36,
+            "promptTokens": 4920,
+            "outputTokens": 581,
+            "elapsedNs": 29757303459,
+            "accepted": 0,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          },
+          "llama": {
+            "held": 1,
+            "full": 1,
+            "calls": 36,
+            "promptTokens": 4941,
+            "outputTokens": 560,
+            "elapsedNs": 65132102373,
+            "accepted": 1,
+            "fullWins": [
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "gemma": {
+            "held": 1,
+            "full": 1,
+            "calls": 36,
+            "promptTokens": 5027,
+            "outputTokens": 778,
+            "elapsedNs": 22316247251,
+            "accepted": 2,
+            "fullWins": [
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "qwenRepair": {
+            "held": 1,
+            "full": 0,
+            "calls": 36,
+            "promptTokens": 6598,
+            "outputTokens": 603,
+            "elapsedNs": 55047503125,
+            "accepted": 6,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [
+              "pipe-6"
+            ],
+            "heldLosses": []
+          },
+          "llamaRepair": {
+            "held": 1,
+            "full": 1,
+            "calls": 36,
+            "promptTokens": 6610,
+            "outputTokens": 628,
+            "elapsedNs": 112806694622,
+            "accepted": 2,
+            "fullWins": [
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "gemmaRepair": {
+            "held": 0,
+            "full": 0,
+            "calls": 36,
+            "promptTokens": 6855,
+            "outputTokens": 601,
+            "elapsedNs": 20651174205,
+            "accepted": 1,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          }
+        }
+      },
+      "panel": {
+        "triggers": [
+          "filters-2",
+          "filters-4",
+          "filters-6",
+          "functions-2",
+          "functions-4",
+          "functions-6",
+          "indices-2",
+          "indices-4",
+          "indices-6",
+          "multiselect-2",
+          "multiselect-4",
+          "multiselect-6",
+          "pipe-4",
+          "pipe-6",
+          "slice-2",
+          "slice-4",
+          "slice-6",
+          "wildcard-2",
+          "wildcard-4",
+          "wildcard-6"
+        ],
+        "hiddenHeldFailure": [
+          "pipe-2"
+        ],
+        "policies": {
+          "qwenBlind": {
+            "held": 0,
+            "full": 0,
+            "calls": 41,
+            "promptTokens": 5564,
+            "outputTokens": 658,
+            "elapsedNs": 33737626625,
+            "accepted": 0,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          },
+          "llama": {
+            "held": 1,
+            "full": 1,
+            "calls": 41,
+            "promptTokens": 5595,
+            "outputTokens": 639,
+            "elapsedNs": 77467952457,
+            "accepted": 1,
+            "fullWins": [
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "gemma": {
+            "held": 1,
+            "full": 1,
+            "calls": 41,
+            "promptTokens": 5697,
+            "outputTokens": 851,
+            "elapsedNs": 22837373711,
+            "accepted": 2,
+            "fullWins": [
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "qwenRepair": {
+            "held": 2,
+            "full": 1,
+            "calls": 41,
+            "promptTokens": 7533,
+            "outputTokens": 722,
+            "elapsedNs": 60515365915,
+            "accepted": 10,
+            "fullWins": [
+              "multiselect-2"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "multiselect-2",
+              "pipe-6"
+            ],
+            "heldLosses": []
+          },
+          "llamaRepair": {
+            "held": 1,
+            "full": 1,
+            "calls": 41,
+            "promptTokens": 7555,
+            "outputTokens": 763,
+            "elapsedNs": 163177415788,
+            "accepted": 3,
+            "fullWins": [
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "gemmaRepair": {
+            "held": 0,
+            "full": 0,
+            "calls": 41,
+            "promptTokens": 7858,
+            "outputTokens": 682,
+            "elapsedNs": 21966776247,
+            "accepted": 1,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          }
+        }
+      }
+    },
+    "paired": {
+      "example": {
+        "qwenBlind": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        },
+        "llama": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-4"
+          ]
+        },
+        "gemma": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-4"
+          ]
+        },
+        "qwenRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        },
+        "llamaRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-4"
+          ]
+        },
+        "gemmaRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        }
+      },
+      "panel": {
+        "qwenBlind": {
+          "qwenRepairOnly": [
+            "multiselect-2"
+          ],
+          "peerOnly": []
+        },
+        "llama": {
+          "qwenRepairOnly": [
+            "multiselect-2"
+          ],
+          "peerOnly": [
+            "functions-4"
+          ]
+        },
+        "gemma": {
+          "qwenRepairOnly": [
+            "multiselect-2"
+          ],
+          "peerOnly": [
+            "functions-4"
+          ]
+        },
+        "qwenRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        },
+        "llamaRepair": {
+          "qwenRepairOnly": [
+            "multiselect-2"
+          ],
+          "peerOnly": [
+            "functions-4"
+          ]
+        },
+        "gemmaRepair": {
+          "qwenRepairOnly": [
+            "multiselect-2"
+          ],
+          "peerOnly": []
+        }
+      }
+    }
+  },
+  "both": {
+    "tasks": 42,
+    "baselines": {
+      "qwen": {
+        "held": 1,
+        "full": 1,
+        "calls": 42,
+        "promptTokens": 5677,
+        "outputTokens": 663,
+        "elapsedNs": 51392893376
+      },
+      "llama": {
+        "held": 3,
+        "full": 3,
+        "calls": 42,
+        "promptTokens": 5736,
+        "outputTokens": 619,
+        "elapsedNs": 108699423625
+      },
+      "gemma": {
+        "held": 2,
+        "full": 2,
+        "calls": 42,
+        "promptTokens": 5971,
+        "outputTokens": 792,
+        "elapsedNs": 7304185338
+      }
+    },
+    "gates": {
+      "example": {
+        "triggers": [
+          "filters-1",
+          "filters-4",
+          "filters-6",
+          "functions-2",
+          "functions-3",
+          "functions-4",
+          "functions-5",
+          "functions-6",
+          "indices-1",
+          "indices-2",
+          "indices-3",
+          "indices-4",
+          "multiselect-1",
+          "multiselect-3",
+          "multiselect-4",
+          "multiselect-5",
+          "multiselect-6",
+          "pipe-1",
+          "pipe-3",
+          "pipe-6",
+          "slice-2",
+          "slice-4",
+          "slice-5",
+          "slice-6",
+          "wildcard-2",
+          "wildcard-3",
+          "wildcard-4"
+        ],
+        "hiddenHeldFailure": [
+          "filters-2",
+          "filters-3",
+          "filters-5",
+          "indices-5",
+          "indices-6",
+          "multiselect-2",
+          "pipe-2",
+          "pipe-4",
+          "pipe-5",
+          "slice-1",
+          "slice-3",
+          "wildcard-1",
+          "wildcard-5",
+          "wildcard-6"
+        ],
+        "policies": {
+          "qwenBlind": {
+            "held": 1,
+            "full": 1,
+            "calls": 69,
+            "promptTokens": 9407,
+            "outputTokens": 1104,
+            "elapsedNs": 73023357171,
+            "accepted": 0,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          },
+          "llama": {
+            "held": 3,
+            "full": 3,
+            "calls": 69,
+            "promptTokens": 9444,
+            "outputTokens": 1077,
+            "elapsedNs": 128519006001,
+            "accepted": 3,
+            "fullWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "gemma": {
+            "held": 3,
+            "full": 3,
+            "calls": 69,
+            "promptTokens": 9607,
+            "outputTokens": 1258,
+            "elapsedNs": 57104637296,
+            "accepted": 7,
+            "fullWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "qwenRepair": {
+            "held": 2,
+            "full": 1,
+            "calls": 69,
+            "promptTokens": 12424,
+            "outputTokens": 1155,
+            "elapsedNs": 100320733377,
+            "accepted": 12,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [
+              "pipe-6"
+            ],
+            "heldLosses": []
+          },
+          "llamaRepair": {
+            "held": 3,
+            "full": 3,
+            "calls": 69,
+            "promptTokens": 12444,
+            "outputTokens": 1181,
+            "elapsedNs": 220990847918,
+            "accepted": 4,
+            "fullWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "gemmaRepair": {
+            "held": 1,
+            "full": 1,
+            "calls": 69,
+            "promptTokens": 12910,
+            "outputTokens": 1086,
+            "elapsedNs": 56774024749,
+            "accepted": 2,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          }
+        }
+      },
+      "panel": {
+        "triggers": [
+          "filters-1",
+          "filters-2",
+          "filters-3",
+          "filters-4",
+          "filters-5",
+          "filters-6",
+          "functions-2",
+          "functions-3",
+          "functions-4",
+          "functions-5",
+          "functions-6",
+          "indices-1",
+          "indices-2",
+          "indices-3",
+          "indices-4",
+          "indices-6",
+          "multiselect-1",
+          "multiselect-2",
+          "multiselect-3",
+          "multiselect-4",
+          "multiselect-5",
+          "multiselect-6",
+          "pipe-1",
+          "pipe-3",
+          "pipe-4",
+          "pipe-5",
+          "pipe-6",
+          "slice-1",
+          "slice-2",
+          "slice-4",
+          "slice-5",
+          "slice-6",
+          "wildcard-1",
+          "wildcard-2",
+          "wildcard-3",
+          "wildcard-4",
+          "wildcard-5",
+          "wildcard-6"
+        ],
+        "hiddenHeldFailure": [
+          "indices-5",
+          "pipe-2",
+          "slice-3"
+        ],
+        "policies": {
+          "qwenBlind": {
+            "held": 1,
+            "full": 1,
+            "calls": 80,
+            "promptTokens": 10837,
+            "outputTokens": 1269,
+            "elapsedNs": 82319996627,
+            "accepted": 0,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          },
+          "llama": {
+            "held": 3,
+            "full": 3,
+            "calls": 80,
+            "promptTokens": 10892,
+            "outputTokens": 1238,
+            "elapsedNs": 152961136210,
+            "accepted": 3,
+            "fullWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "gemma": {
+            "held": 3,
+            "full": 3,
+            "calls": 80,
+            "promptTokens": 11099,
+            "outputTokens": 1428,
+            "elapsedNs": 58438129797,
+            "accepted": 7,
+            "fullWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "qwenRepair": {
+            "held": 3,
+            "full": 2,
+            "calls": 80,
+            "promptTokens": 14492,
+            "outputTokens": 1391,
+            "elapsedNs": 111366709584,
+            "accepted": 19,
+            "fullWins": [
+              "multiselect-2"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "multiselect-2",
+              "pipe-6"
+            ],
+            "heldLosses": []
+          },
+          "llamaRepair": {
+            "held": 3,
+            "full": 3,
+            "calls": 80,
+            "promptTokens": 14529,
+            "outputTokens": 1466,
+            "elapsedNs": 311715197084,
+            "accepted": 7,
+            "fullWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "fullLosses": [],
+            "heldWins": [
+              "functions-3",
+              "functions-4"
+            ],
+            "heldLosses": []
+          },
+          "gemmaRepair": {
+            "held": 1,
+            "full": 1,
+            "calls": 80,
+            "promptTokens": 15138,
+            "outputTokens": 1252,
+            "elapsedNs": 62883395123,
+            "accepted": 2,
+            "fullWins": [],
+            "fullLosses": [],
+            "heldWins": [],
+            "heldLosses": []
+          }
+        }
+      }
+    },
+    "paired": {
+      "example": {
+        "qwenBlind": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        },
+        "llama": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-3",
+            "functions-4"
+          ]
+        },
+        "gemma": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-3",
+            "functions-4"
+          ]
+        },
+        "qwenRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        },
+        "llamaRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": [
+            "functions-3",
+            "functions-4"
+          ]
+        },
+        "gemmaRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        }
+      },
+      "panel": {
+        "qwenBlind": {
+          "qwenRepairOnly": [
+            "multiselect-2"
+          ],
+          "peerOnly": []
+        },
+        "llama": {
+          "qwenRepairOnly": [
+            "multiselect-2"
+          ],
+          "peerOnly": [
+            "functions-3",
+            "functions-4"
+          ]
+        },
+        "gemma": {
+          "qwenRepairOnly": [
+            "multiselect-2"
+          ],
+          "peerOnly": [
+            "functions-3",
+            "functions-4"
+          ]
+        },
+        "qwenRepair": {
+          "qwenRepairOnly": [],
+          "peerOnly": []
+        },
+        "llamaRepair": {
+          "qwenRepairOnly": [
+            "multiselect-2"
+          ],
+          "peerOnly": [
+            "functions-3",
+            "functions-4"
+          ]
+        },
+        "gemmaRepair": {
+          "qwenRepairOnly": [
+            "multiselect-2"
+          ],
+          "peerOnly": []
+        }
+      }
+    }
+  }
+}
