@@ -20,11 +20,11 @@ def comparisons(direction, policy):
     }
 
 
-def paired_screens(official, filtered, policy, displayed):
+def paired_screens(official, filtered, policy, displayed, *, comparisons_for=comparisons):
     pairs = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     for raw_direction, lines in filtered.items():
         direction = official["normalise_direction"](raw_direction)
-        contrasts = comparisons(direction, policy)
+        contrasts = comparisons_for(direction, policy)
         for line in lines:
             editor = line.get("user_id")
             if not isinstance(editor, str) or not editor:

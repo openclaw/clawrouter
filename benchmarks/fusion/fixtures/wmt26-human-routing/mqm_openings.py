@@ -35,7 +35,7 @@ def parse_annotations(rows):
     return groups
 
 
-def read_release(directory):
+def read_release(directory, parse=parse_annotations):
     groups = {}
     for direction, expected in SOURCES.items():
         path = directory / f"mqm_generalMT2024_{direction}.tsv"
@@ -46,7 +46,7 @@ def read_release(directory):
         if digest.hexdigest() != expected:
             raise ValueError("unexpected WMT24 source file: " + path.name)
         with path.open(encoding="utf-8", newline="") as stream:
-            documents = parse_annotations(csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE))
+            documents = parse(csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE))
         groups.update({(direction, doc): segments for doc, segments in documents.items()})
     return groups
 
