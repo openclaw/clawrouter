@@ -27,6 +27,7 @@ python3 -B resolve_entity.py replay packet.json result.jsonl --strategy cross_ra
 - `cards` gives Llama the titles and descriptions in reverse order for one reading.
 - `same_cards` and `cross_cards` start with the title-only Llama reading. If it agrees with the upstream choice, return it. Otherwise the same Llama or a Qwen peer receives the candidates in reverse order with descriptions. A valid second answer decides. A malformed second answer preserves the valid lead answer or falls back to the upstream choice.
 - `same_ranked` and `cross_ranked` ask the second reader for a title-only choice on disagreement. The caller supplies an additional `ranking` array containing every candidate ID in retrieval order, preferred first. Among the two proposed answers the resolver returns the higher-ranked valid ID.
+- `same_defer` and `cross_defer` return a link only if the two readings identify the same candidate. A disagreement or invalid reading returns `{"decision": "defer", "candidate_id": null}` alongside usage. The retriever preference is optional for these strategies. A valid first reading always receives confirmation, and an invalid first reading defers after one call.
 - `same_titles` and `cross_titles` run the same gates and second readers with titles alone.
 
 Each reading needs 2–12 distinguishable choices. A one-reader strategy returns a null ID if the model fails to supply a valid label. The caller owns retrieval and any subsequent clarification. The CLI runs against the existing loopback Ollama endpoint.
@@ -34,3 +35,5 @@ Each reading needs 2–12 distinguishable choices. A one-reader strategy returns
 ## Held-out CLI replay
 
 The packet-driven `cross_ranked` entry point reproduced all 64 held-out decisions from the first ShadowLink study using sealed local receipts. It returned 53 correct links, compared with 49 for direct Llama and 52 for the matched Llama reread. Seventeen passages required a second call. The measured cross-family route used 81 calls and 17,337 tokens. The description-based options are available for comparison. [Paired evidence and limitations](contextual-entity.md)
+
+On an independent 192-passage panel, per-request `cross_defer` returned 120 correct and 11 wrong links, deferring 61 times. `same_defer` returned 134 correct and 21 wrong links, deferring 37 times. For forced answers on those same passages, direct Llama scored 144/192, the ranked Llama reread 147/192 and the ranked Qwen second reader 141/192. The higher peer precision under agreement came with lower coverage. When both policies instead had to reserve the same 144 answer slots, each returned 124 correct links. [Matched answer rates and transfer](selective-entity.md)
