@@ -257,6 +257,22 @@ execute client tools or repository regression checks. Executable repair policies
 in the benchmark require a caller-side agent and are not deployed by selecting
 `clawrouter/fusion`.
 
+## Choose between three independent results in a caller
+
+For a read-only task or three isolated simulations, `readCorroborated` accepts three callbacks in source-preference order. They can call different models or independently sample the same model. Return a nonempty string from `keyOf` for a complete proposal and `null` for an abstention. With `scoreUnmatched`, a matching pair wins. When no pair agrees, the highest score selects the original response. Equal scores prefer the earlier source. Scores must be finite numbers produced synchronously from evidence available to the caller.
+
+```js
+import { readCorroborated } from './scripts/fusion-corroborated-reader.mjs';
+
+const result = await readCorroborated({
+  readers: [firstRead, secondRead, thirdRead],
+  keyOf: run => run.completeProposalKey,
+  scoreUnmatched: run => run.passedIndependentChecks,
+});
+```
+
+Here each reader supplies its own proposal identity and check count. Two matching complete proposals from the first two calls finish immediately. Opting into scoring can require a third call after an abstention. Omit the scorer to preserve the incumbent whenever its two peers fail to corroborate an alternative. The returned `value` is the original selected result and `observations` records only calls actually made. A rejected reader aborts the operation. This caller helper does not configure the gateway. [Large-model retail replay and limitations](../benchmarks/fusion/fixtures/tau2-service-trials/gemini.md)
+
 ## Evaluation is separate
 
 [Read a chart with an extracted table](fusion-chart-reader.md) shows how a caller can share image evidence across several questions.

@@ -2,14 +2,19 @@
  * Readers are ordered by source preference. A complete matching proposal from
  * both peers can replace the incumbent. keyOf returns an opaque string or null
  * for an incomplete proposal. The original response and source index survive
- * even when peer 2 is consulted before peer 1.
+ * even when peer 2 is consulted before peer 1. If supplied, scoreUnmatched
+ * ranks original values only when no complete pair agrees.
  */
-export async function readCorroborated({ readers, keyOf, firstPeer = 1 }) {
+export async function readCorroborated({ readers, keyOf, firstPeer = 1, scoreUnmatched }) {
   if (!Array.isArray(readers) || readers.length !== 3 || Array.from(readers).some(r => typeof r !== 'function')) {
     throw new TypeError('Provide three reader callbacks in source preference order.');
   }
   if (typeof keyOf !== 'function' || (firstPeer !== 1 && firstPeer !== 2)) {
     throw new TypeError('Provide a proposal key function and a first peer of 1 or 2.');
+  }
+
+  if (scoreUnmatched !== undefined && typeof scoreUnmatched !== 'function') {
+    throw new TypeError('Provide a function to score unmatched proposals.');
   }
 
   const observations = [];
@@ -26,10 +31,24 @@ export async function readCorroborated({ readers, keyOf, firstPeer = 1 }) {
 
   const incumbent = await observe(0);
   const probe = await observe(firstPeer);
+  const result = ({ source, value }) => ({ source, value, observations });
+  if (probe.key !== null && probe.key === incumbent.key) return result(incumbent);
+  if (probe.key === null && !scoreUnmatched) return result(incumbent);
+
+  const other = await observe(3 - firstPeer);
+  const peers = firstPeer === 1 ? [probe, other] : [other, probe];
+  if (probe.key !== null && probe.key === other.key) return result(peers[0]);
+  if (!scoreUnmatched || (incumbent.key !== null && incumbent.key === other.key)) return result(incumbent);
+
   let chosen = incumbent;
-  if (probe.key !== null && probe.key !== incumbent.key) {
-    const other = await observe(3 - firstPeer);
-    if (other.key === probe.key) chosen = firstPeer === 1 ? probe : other;
+  let highest = -Infinity;
+  for (const candidate of [incumbent, ...peers]) {
+    const score = scoreUnmatched(candidate.value);
+    if (!Number.isFinite(score)) throw new TypeError('An unmatched proposal needs a finite numeric score.');
+    if (score > highest) {
+      chosen = candidate;
+      highest = score;
+    }
   }
-  return { source: chosen.source, value: chosen.value, observations };
+  return result(chosen);
 }
