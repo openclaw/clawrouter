@@ -198,10 +198,22 @@ def public_cases(cache, source, a):
     return observed, {r["id"]: r for r in values}
 
 
+def public_report(a, observed, values):
+    return {
+        "anchorSeal": a["seal"],
+        "rows": observed,
+        "feedbackSha256": hashlib.sha256(
+            json.dumps(values, sort_keys=True).encode()
+        ).hexdigest(),
+    }
+
+
 def attempts(cache, mode):
     source = qualified(cache)
     a = anchors(cache, "replay")
     observed, values = public_cases(cache, source, a)
+    if public_report(a, observed, values) != read("public-observations.json"):
+        raise ValueError("public cases or repair messages differ from the frozen panel")
     jobs = {}
     for t in source:
         ident = t["metadata"]["problem_id"]
@@ -227,13 +239,7 @@ if __name__ == "__main__":
     elif args.action == "public":
         a = anchors(args.cache, "replay")
         observed, values = public_cases(args.cache, qualified(args.cache), a)
-        out = {
-            "anchorSeal": a["seal"],
-            "rows": observed,
-            "feedbackSha256": hashlib.sha256(
-                json.dumps(values, sort_keys=True).encode()
-            ).hexdigest(),
-        }
+        out = public_report(a, observed, values)
     else:
         a = (
             anchors(args.cache, mode)

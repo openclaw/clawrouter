@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {copyFile,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createInterface} from 'node:readline';
 import {runCheckedText} from '../../../../scripts/fusion-checked-text-cli.mjs';
+
+import {routes} from './score.mjs';
 
 const names=['qwen','llama'];
 const pricing={inputMicrosPerMillion:1000000,outputMicrosPerMillion:2000000,cachedInputMicrosPerMillion:null,
@@ -17,10 +19,9 @@ const provider={id:'offline',allowed:true,executable:true,
     outputTokenLimit:{field:'max_tokens',minimum:1,maximum:512}}],
   offers:names.map(name=>({modelId:'offline/'+name,endpoint:'chat',route:'/v1/chat/completions',routeKind:'unified',transport:'http',eligible:true}))};
 const catalog={version:'clawrouter.client-catalog.v1',observedAt:'2026-12-17T00:00:00Z',scope:{authType:'proxy_key'},providers:[provider]};
-const controls={
-  qwenBlind:['qwenBlind'],llamaBlind:['llamaBlind'],qwenRepair:['qwenRepair'],llamaRepair:['llamaRepair'],
-  repairThenQwenBlind:['qwenRepair','qwenBlind'],repairThenLlamaBlind:['qwenRepair','llamaBlind'],
-};
+// The CLI's final writer receives the original messages. Repairing with a
+// second editor is a separate research arm in the public-only selector.
+const controls = Object.entries(routes).filter(([name]) => name !== 'direct' && name !== 'repairThenLlamaRepair');
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const model=arm=>arm.startsWith('qwen')?'qwen':'llama';
 
@@ -43,8 +44,8 @@ async function qualifyRow(row,root,catalogPath,order) {
   const configPath=join(root,'job.json');
   await writeFile(configPath,JSON.stringify(job));
   await writeFile(join(root,'answer.txt'),anchor);
-  const verifier="import {createHash} from 'node:crypto'; const grades="+JSON.stringify(grades)+"; export function verify(t) {const k=createHash('sha256').update(t).digest('hex');if(!Object.hasOwn(grades,k))throw Error('unknown candidate');return {'case-1':grades[k]};} export function repairFeedback(){return "+JSON.stringify(row.feedback)+";}";
-  await writeFile(join(root,'verify.mjs'),verifier);
+  await copyFile(new URL('./replay-verifier.mjs', import.meta.url), join(root,'verify.mjs'));
+  await writeFile(join(root,'public.json'), JSON.stringify({checks: grades, feedback: row.feedback}));
   const seen=[];
   const result=await runCheckedText({configPath,outputDirectory,catalogPath,baseUrl:'https://offline.example',apiKey:'replay-only',fetcher:async (_url,init)=>{
     const arm=order[seen.length],d=row.draws[arm],body=JSON.parse(init.body);
@@ -82,7 +83,7 @@ try {
     const row=JSON.parse(line);
     assert.ok(!ids.has(row.id));ids.add(row.id);
     const library=results[row.library]??={};
-    for(const [name,order] of Object.entries(controls)) {
+    for(const [name,order] of controls) {
       const trial=await mkdtemp(join(root,'job-'));
       const r=await qualifyRow(row,trial,catalogPath,order);
       await rm(trial,{recursive:true});
@@ -92,7 +93,7 @@ try {
   }
   const baseline=JSON.parse(await readFile(new URL('results.json',import.meta.url),'utf8'));
   assert.deepEqual(Object.keys(results).sort(),Object.keys(baseline).sort());
-  for(const [library,study] of Object.entries(baseline))for(const name of Object.keys(controls)) {
+  for(const [library,study] of Object.entries(baseline))for(const [name] of controls) {
     const r=results[library][name],expected=study.results[name];
     assert.equal(r.tasks,study.tasks);
     for(const field of ['calls','held','full'])assert.equal(r[field],expected[field]);
