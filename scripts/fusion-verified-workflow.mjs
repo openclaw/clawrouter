@@ -400,3 +400,62 @@ export async function runVerifiedWorkflow({ models, invoke, verify, recoverArtif
   const restart = await attempt('strong-restart', models.repair);
   return finish(isPassed(restart) ? restart : await attempt('strong-repair', models.repair, restart));
 }
+
+function snapshotPublicChecks(result, requiredKeys) {
+  if (result === null) return null;
+  if (!result || typeof result !== 'object' ||
+    ![Object.prototype, null].includes(Object.getPrototypeOf(result))) {
+    throw new Error('invalid_public_checks');
+  }
+  const entries = Reflect.ownKeys(result).map(id => [id, Object.getOwnPropertyDescriptor(result, id)?.value]);
+  if (!entries.length || entries.some(([id, passed]) => typeof id !== 'string' || !id.trim() || typeof passed !== 'boolean')) {
+    throw new Error('invalid_public_checks');
+  }
+  const checks = Object.fromEntries(entries);
+  if (requiredKeys && (entries.length !== requiredKeys.length || requiredKeys.some(id => !Object.hasOwn(checks, id)))) {
+    throw new Error('public_check_ids_changed');
+  }
+  return checks;
+}
+
+/** Try independent text artifacts until every public check passes or the writers are exhausted. */
+export async function runPublicCheckCascade({ artifact, models, invoke, verify,
+  deadlineMs = 900000, signal: callerSignal }) {
+  const writers = Array.isArray(models) ? [...models] : [];
+  if (typeof artifact !== 'string' || writers.length < 1 || writers.length > 2 || !writers.every(validModel) ||
+    typeof invoke !== 'function' || typeof verify !== 'function' ||
+    !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000) {
+    throw new Error('invalid_public_check_cascade');
+  }
+  const timeout = AbortSignal.timeout(deadlineMs);
+  const signal = callerSignal ? AbortSignal.any([callerSignal, timeout]) : timeout;
+  const check = (source, ids) => bounded(signal, async () =>
+    snapshotPublicChecks(await verify({ artifact: source, signal }), ids));
+  let checks = await check(artifact);
+  if (!checks) throw new Error('original_public_checks_unavailable');
+  const ids = Object.keys(checks);
+  const steps = [];
+  let selected = artifact, selectedAttempt = 0, knownCost = 0, missingCost = false;
+  for (const model of writers) {
+    if (ids.every(id => checks[id])) break;
+    const attempt = steps.length + 1;
+    const receipt = await bounded(signal, () => invoke({ model, attempt, artifact, signal }));
+    const candidate = receipt?.artifact, cost = receipt?.costMicros;
+    if ((candidate !== null && typeof candidate !== 'string') ||
+      (cost !== null && (!Number.isSafeInteger(cost) || cost < 0 || !Number.isSafeInteger(knownCost + cost)))) {
+      throw new Error('invalid_public_check_generation');
+    }
+    if (cost === null) missingCost = true;
+    else knownCost += cost;
+    const proposed = candidate === null ? null : await check(candidate, ids);
+    const accepted = proposed !== null && ids.every(id => !checks[id] || proposed[id]) &&
+      ids.some(id => !checks[id] && proposed[id]);
+    if (accepted) {
+      selected = candidate;
+      selectedAttempt = attempt;
+      checks = proposed;
+    }
+    steps.push({ model, accepted, costMicros: cost });
+  }
+  return { artifact: selected, checks, selectedAttempt, steps, costMicros: missingCost ? null : knownCost };
+}

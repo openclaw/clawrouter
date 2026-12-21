@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion callers keep verified improvements across one or two independent text drafts and skip remaining writers once every named public check passes.
+
 - Let Fusion direct-review callers retain the last patch that passed their compiler and runtime checks when a later edit regresses.
 
 - Skip the last four-label Fusion reader when its score cannot change the selected answer.

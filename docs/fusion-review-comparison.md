@@ -57,3 +57,20 @@ const result = await runDirectReviewWorkflow({
 Retention requires artifacts and verification receipts with isolated backing memory. In this mode shared buffers and views over them raise an error before their contents can be retained. Retention happens at return. Repairs and follow-ups receive the actual latest attempt and its feedback. All attempted calls remain in `steps` with their own verdicts and costs. A null final artifact remains null, and provider, verification and cancellation errors propagate. Only the two required compiler/runtime booleans select a passing patch. Callers supply the public checks behind those booleans. The opt-in applies to this helper; existing comparison presets retain their original selection behavior.
 
 A replay of the four pretty-bytes final edits selected using only the three public examples. The Llama counts-only edit fell from 3/3 public to 2/3. Returning its passing input preserved 18/19 upstream cases and 80/96 locale inputs, versus 1/19 and 16/96 for that final edit. Qwen's counts-only edit kept all three public checks and reached 19/19 and 96/96; the workflow returned it. This known-case replay checks selection behavior. [Original model outputs](../benchmarks/fusion/fixtures/large-writer-critic/UPSTREAM-LOCALE.md)
+
+## Keep improvements on named public checks
+
+`runPublicCheckCascade` in `scripts/fusion-verified-workflow.mjs` accepts an original text artifact, one or two model IDs and caller-provided generation and verification adapters. Each writer sees the original text. Use the same ID twice for a same-family retry. The verifier returns a mapping from stable check IDs to booleans, or `null` for an unexecutable candidate. The original must yield a measurable panel.
+
+```js
+const result = await runPublicCheckCascade({
+  artifact: originalSource,
+  models: [firstWriter, secondWriter],
+  invoke: generateModule, // ({ model, attempt, artifact, signal }) => { artifact, costMicros }
+  verify: runPublicChecks, // ({ artifact, signal }) => ({ lineEndings: true, emptyLines: false })
+});
+```
+
+A replacement must pass at least one more check while preserving every prior pass. Ties retain the earlier artifact. A fully passing original uses zero model calls. A fully passing first draft skips the second writer. A null generation or unverifiable draft leaves the retained artifact available for the next decision. Callback errors propagate. Callers own admission, isolation and provider accounting. Report an unknown charge as `costMicros: null`; one unknown makes the total unknown. The result records each attempted writer and charge, the selected attempt (zero denotes the original) and its check results.
+
+On the [three-repository replay](../benchmarks/fusion/fixtures/prospective-writer-critic/VERIFIED-RETRY.md), this rule preserved 32/36 upstream cases with one Llama draft per repository. Returning the same drafts unconditionally preserved 18/36. Thirteen of the fourteen additional passes came from retaining the original after a missing draft. Both policies solved parse-ms.
