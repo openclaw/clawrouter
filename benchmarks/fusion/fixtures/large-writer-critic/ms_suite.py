@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from parser_feedback import STRATEGIES
 from study import MODELS, apply, encode, sha
 from tasks import HERE, read_pinned
 from verify import summarize_suite, tap_suite
@@ -68,6 +69,8 @@ def verify(cache, fetch=False):
         if block["task"] != "ms":
             continue
         root = block["root"]
+        if root in rows or set(block["arms"]) != set(STRATEGIES):
+            raise ValueError("duplicate writer or incomplete strategy set")
         rows[root] = {}
         for name, row in block["arms"].items():
             ident = roots[root] if row["retained_draft"] else row["edit"]
