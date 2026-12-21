@@ -93,6 +93,44 @@ class ResolveEntityTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ranking"):
             planned({**p, "ranking": ["a", "a", "c"]}, "cross_ranked")
 
+    def test_defer_requires_independent_agreement_even_on_preferred(self):
+        for strategy in ("same_defer", "cross_defer"):
+            stages = planned(self.p, strategy)
+            label = next(k for k, v in stages[0][1].items() if v == self.p["preferred"])
+            for second, expected in (
+                (label, None),
+                ("C2" if label == "C1" else "C1", self.p["preferred"]),
+            ):
+                answers = iter(
+                    [
+                        {"answer": json.dumps({"choice": x}), "stop": "stop"}
+                        for x in (label, second)
+                    ]
+                )
+                value, used = resolve(self.p, strategy, stages, lambda _: next(answers))
+                self.assertEqual((value, len(used)), (expected, 2))
+
+    def test_invalid_first_defers_without_a_second_call_or_preference(self):
+        p = {k: v for k, v in self.p.items() if k != "preferred"}
+        stages = planned(p, "cross_defer")
+        req, _ = stages[0]
+        receipt = {
+            "key": key(req),
+            "answer": "invalid",
+            "stop": "stop",
+            "prompt_tokens": 2,
+            "output_tokens": 1,
+            "elapsed_ns": 3,
+        }
+        j = SimpleNamespace(
+            done={key(req): receipt}, ask=lambda r: {key(req): receipt}[key(r)]
+        )
+        result = run((p, "cross_defer"), j)
+        self.assertEqual(
+            (result["decision"], result["candidate_id"], result["usage"]["calls"]),
+            ("defer", None, 1),
+        )
+
     def test_shared_titles_require_distinguishing_descriptions(self):
         options = [
             {"id": "a", "title": "Union", "description": "Music group"},

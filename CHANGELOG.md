@@ -1,5 +1,7 @@
 # Changelog
 
+- Let the local entity resolver defer a link when two readings disagree about its intended meaning.
+
 - Resolve ambiguous mentions locally from supplied candidate titles and descriptions, with optional second-model review.
 
 - Let an independent query rewrite confirm or veto a proposed local search-name correction.
