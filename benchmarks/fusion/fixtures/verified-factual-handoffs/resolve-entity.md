@@ -40,3 +40,5 @@ The archive combines 80% semantic similarity and 20% popularity to supply the pr
 python3 -B entity_cards_trial.py acquire DATA_DIR card-study.jsonl
 python3 -B entity_cards_trial.py replay DATA_DIR card-study.jsonl --expect-sha256 JOURNAL_DIGEST
 ```
+
+The packet-driven `cross_ranked` entry point reproduced all 64 held-out decisions from the first ShadowLink study using sealed local receipts. The run gave 53 correct links, 81 charged calls and 17,337 tokens with zero new inference. Those passages establish CLI parity with the benchmark. The 82-passage trial tests transfer to new names.
