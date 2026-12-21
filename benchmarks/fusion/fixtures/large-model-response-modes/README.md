@@ -41,3 +41,5 @@ uv run --no-project --with duckdb==2.0.1 python replay.py "$PARTIAL_TEST"
 uv run --no-project --with duckdb==2.0.1 python replay.py "$PARTIAL_TEST" --transfer "$TRAIN"
 uv run --no-project --with duckdb==2.0.1 python -m unittest discover -p test_replay.py
 ```
+
+The [disagreement handoff study](CHOICES.md) tests actual staged voting on two additional workloads using independently sourced answer keys.

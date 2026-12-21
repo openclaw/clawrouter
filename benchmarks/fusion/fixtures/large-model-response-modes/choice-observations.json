@@ -1,0 +1,629 @@
+{
+  "pilot": {
+    "archive_questions": 100,
+    "archive_model_records": 600,
+    "excluded": {},
+    "official_splits": {
+      "arc_challenge/test": 50,
+      "openbook_qa/test": 50
+    },
+    "source_credit_mismatches": {
+      "mixtral-8x22b-instruct-v0.1": 2,
+      "mixtral-8x22b-instruct-v0.1_think": 2,
+      "palmyra-creative-122b": 2,
+      "palmyra-creative-122b_think": 2,
+      "deepseek-r1_think": 1
+    },
+    "cases": 100,
+    "fixed_reference": "palmyra-creative-122b_think",
+    "observed_best_fixed": "palmyra-creative-122b_think",
+    "routes": {
+      "deepseek-r1": {
+        "correct": 91,
+        "wrong": 6,
+        "unresolved": 3,
+        "calls": 100,
+        "tokens": 66220,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 45,
+            "wrong": 3,
+            "unresolved": 2
+          },
+          "openbook_qa": {
+            "correct": 46,
+            "wrong": 3,
+            "unresolved": 1
+          }
+        }
+      },
+      "deepseek-r1_think": {
+        "correct": 93,
+        "wrong": 5,
+        "unresolved": 2,
+        "calls": 100,
+        "tokens": 67947,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 48,
+            "wrong": 2,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 45,
+            "wrong": 3,
+            "unresolved": 2
+          }
+        }
+      },
+      "mixtral-8x22b-instruct-v0.1": {
+        "correct": 89,
+        "wrong": 11,
+        "unresolved": 0,
+        "calls": 100,
+        "tokens": 16755,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 45,
+            "wrong": 5,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 44,
+            "wrong": 6,
+            "unresolved": 0
+          }
+        }
+      },
+      "mixtral-8x22b-instruct-v0.1_think": {
+        "correct": 88,
+        "wrong": 12,
+        "unresolved": 0,
+        "calls": 100,
+        "tokens": 19536,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 43,
+            "wrong": 7,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 45,
+            "wrong": 5,
+            "unresolved": 0
+          }
+        }
+      },
+      "palmyra-creative-122b": {
+        "correct": 94,
+        "wrong": 5,
+        "unresolved": 1,
+        "calls": 100,
+        "tokens": 12919,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 47,
+            "wrong": 3,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 47,
+            "wrong": 2,
+            "unresolved": 1
+          }
+        }
+      },
+      "palmyra-creative-122b_think": {
+        "correct": 95,
+        "wrong": 5,
+        "unresolved": 0,
+        "calls": 100,
+        "tokens": 51087,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 47,
+            "wrong": 3,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 48,
+            "wrong": 2,
+            "unresolved": 0
+          }
+        }
+      },
+      "peer_referee": {
+        "correct": 98,
+        "wrong": 2,
+        "unresolved": 0,
+        "calls": 213,
+        "tokens": 39673,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 49,
+            "wrong": 1,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 49,
+            "wrong": 1,
+            "unresolved": 0
+          }
+        }
+      },
+      "same_family_referee": {
+        "correct": 91,
+        "wrong": 9,
+        "unresolved": 0,
+        "calls": 213,
+        "tokens": 32840,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 45,
+            "wrong": 5,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 46,
+            "wrong": 4,
+            "unresolved": 0
+          }
+        }
+      },
+      "first_priority": {
+        "correct": 96,
+        "wrong": 4,
+        "unresolved": 0,
+        "calls": 212,
+        "tokens": 38949,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 48,
+            "wrong": 2,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 48,
+            "wrong": 2,
+            "unresolved": 0
+          }
+        }
+      },
+      "same_family_first_pair": {
+        "correct": 93,
+        "wrong": 7,
+        "unresolved": 0,
+        "calls": 211,
+        "tokens": 44762,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 46,
+            "wrong": 4,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 47,
+            "wrong": 3,
+            "unresolved": 0
+          }
+        }
+      },
+      "full_vote": {
+        "correct": 98,
+        "wrong": 2,
+        "unresolved": 0,
+        "calls": 300,
+        "tokens": 97621,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 49,
+            "wrong": 1,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 49,
+            "wrong": 1,
+            "unresolved": 0
+          }
+        }
+      },
+      "ambiguity_peer": {
+        "correct": 91,
+        "wrong": 9,
+        "unresolved": 0,
+        "calls": 105,
+        "tokens": 21130,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 45,
+            "wrong": 5,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 46,
+            "wrong": 4,
+            "unresolved": 0
+          }
+        }
+      },
+      "ambiguity_second_view": {
+        "correct": 90,
+        "wrong": 10,
+        "unresolved": 0,
+        "calls": 105,
+        "tokens": 18023,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 45,
+            "wrong": 5,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 45,
+            "wrong": 5,
+            "unresolved": 0
+          }
+        }
+      }
+    },
+    "paired": {
+      "different_vs_same_family_referee": {
+        "rescues": 8,
+        "losses": 1,
+        "ties": 91,
+        "paired_p": 0.0390625
+      },
+      "referee_vs_first_priority": {
+        "rescues": 2,
+        "losses": 0,
+        "ties": 98,
+        "paired_p": 0.5
+      },
+      "different_vs_same_family_first_pair": {
+        "rescues": 5,
+        "losses": 0,
+        "ties": 95,
+        "paired_p": 0.0625
+      },
+      "panel_vs_pilot_best_fixed": {
+        "rescues": 4,
+        "losses": 1,
+        "ties": 95,
+        "paired_p": 0.375
+      },
+      "panel_vs_r1_think": {
+        "rescues": 5,
+        "losses": 0,
+        "ties": 95,
+        "paired_p": 0.0625
+      },
+      "ambiguity_peer_vs_second_view": {
+        "rescues": 2,
+        "losses": 1,
+        "ties": 97,
+        "paired_p": 1.0
+      },
+      "ambiguity_peer_vs_mixtral": {
+        "rescues": 2,
+        "losses": 0,
+        "ties": 98,
+        "paired_p": 0.5
+      }
+    }
+  },
+  "transfer": {
+    "archive_questions": 1000,
+    "archive_model_records": 6000,
+    "excluded": {
+      "ambiguous_official": 2
+    },
+    "official_splits": {
+      "arc_challenge/train": 499,
+      "openbook_qa/train": 499
+    },
+    "source_credit_mismatches": {
+      "deepseek-r1": 6,
+      "deepseek-r1_think": 6,
+      "mixtral-8x22b-instruct-v0.1": 7,
+      "mixtral-8x22b-instruct-v0.1_think": 7,
+      "palmyra-creative-122b": 7,
+      "palmyra-creative-122b_think": 7
+    },
+    "cases": 998,
+    "fixed_reference": "palmyra-creative-122b_think",
+    "observed_best_fixed": "palmyra-creative-122b_think",
+    "routes": {
+      "deepseek-r1": {
+        "correct": 881,
+        "wrong": 86,
+        "unresolved": 31,
+        "calls": 998,
+        "tokens": 660052,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 441,
+            "wrong": 37,
+            "unresolved": 21
+          },
+          "openbook_qa": {
+            "correct": 440,
+            "wrong": 49,
+            "unresolved": 10
+          }
+        }
+      },
+      "deepseek-r1_think": {
+        "correct": 876,
+        "wrong": 82,
+        "unresolved": 40,
+        "calls": 998,
+        "tokens": 695283,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 447,
+            "wrong": 33,
+            "unresolved": 19
+          },
+          "openbook_qa": {
+            "correct": 429,
+            "wrong": 49,
+            "unresolved": 21
+          }
+        }
+      },
+      "mixtral-8x22b-instruct-v0.1": {
+        "correct": 821,
+        "wrong": 169,
+        "unresolved": 8,
+        "calls": 998,
+        "tokens": 171658,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 417,
+            "wrong": 79,
+            "unresolved": 3
+          },
+          "openbook_qa": {
+            "correct": 404,
+            "wrong": 90,
+            "unresolved": 5
+          }
+        }
+      },
+      "mixtral-8x22b-instruct-v0.1_think": {
+        "correct": 847,
+        "wrong": 144,
+        "unresolved": 7,
+        "calls": 998,
+        "tokens": 194015,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 421,
+            "wrong": 78,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 426,
+            "wrong": 66,
+            "unresolved": 7
+          }
+        }
+      },
+      "palmyra-creative-122b": {
+        "correct": 855,
+        "wrong": 126,
+        "unresolved": 17,
+        "calls": 998,
+        "tokens": 142027,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 429,
+            "wrong": 61,
+            "unresolved": 9
+          },
+          "openbook_qa": {
+            "correct": 426,
+            "wrong": 65,
+            "unresolved": 8
+          }
+        }
+      },
+      "palmyra-creative-122b_think": {
+        "correct": 922,
+        "wrong": 74,
+        "unresolved": 2,
+        "calls": 998,
+        "tokens": 508217,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 469,
+            "wrong": 29,
+            "unresolved": 1
+          },
+          "openbook_qa": {
+            "correct": 453,
+            "wrong": 45,
+            "unresolved": 1
+          }
+        }
+      },
+      "peer_referee": {
+        "correct": 920,
+        "wrong": 78,
+        "unresolved": 0,
+        "calls": 2212,
+        "tokens": 482224,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 466,
+            "wrong": 33,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 454,
+            "wrong": 45,
+            "unresolved": 0
+          }
+        }
+      },
+      "same_family_referee": {
+        "correct": 884,
+        "wrong": 114,
+        "unresolved": 0,
+        "calls": 2212,
+        "tokens": 358191,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 439,
+            "wrong": 60,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 445,
+            "wrong": 54,
+            "unresolved": 0
+          }
+        }
+      },
+      "first_priority": {
+        "correct": 906,
+        "wrong": 92,
+        "unresolved": 0,
+        "calls": 2187,
+        "tokens": 464751,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 455,
+            "wrong": 44,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 451,
+            "wrong": 48,
+            "unresolved": 0
+          }
+        }
+      },
+      "same_family_first_pair": {
+        "correct": 891,
+        "wrong": 107,
+        "unresolved": 0,
+        "calls": 2133,
+        "tokens": 471303,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 442,
+            "wrong": 57,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 449,
+            "wrong": 50,
+            "unresolved": 0
+          }
+        }
+      },
+      "full_vote": {
+        "correct": 920,
+        "wrong": 78,
+        "unresolved": 0,
+        "calls": 2994,
+        "tokens": 1008968,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 466,
+            "wrong": 33,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 454,
+            "wrong": 45,
+            "unresolved": 0
+          }
+        }
+      },
+      "ambiguity_peer": {
+        "correct": 877,
+        "wrong": 121,
+        "unresolved": 0,
+        "calls": 1103,
+        "tokens": 251605,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 448,
+            "wrong": 51,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 429,
+            "wrong": 70,
+            "unresolved": 0
+          }
+        }
+      },
+      "ambiguity_second_view": {
+        "correct": 857,
+        "wrong": 140,
+        "unresolved": 1,
+        "calls": 1103,
+        "tokens": 195625,
+        "workloads": {
+          "arc_challenge": {
+            "correct": 433,
+            "wrong": 66,
+            "unresolved": 0
+          },
+          "openbook_qa": {
+            "correct": 424,
+            "wrong": 74,
+            "unresolved": 1
+          }
+        }
+      }
+    },
+    "paired": {
+      "different_vs_same_family_referee": {
+        "rescues": 57,
+        "losses": 21,
+        "ties": 920,
+        "paired_p": 5.57112e-05
+      },
+      "referee_vs_first_priority": {
+        "rescues": 21,
+        "losses": 7,
+        "ties": 970,
+        "paired_p": 0.012541
+      },
+      "different_vs_same_family_first_pair": {
+        "rescues": 46,
+        "losses": 17,
+        "ties": 935,
+        "paired_p": 0.000336709
+      },
+      "panel_vs_pilot_best_fixed": {
+        "rescues": 32,
+        "losses": 34,
+        "ties": 932,
+        "paired_p": 0.902159
+      },
+      "panel_vs_r1_think": {
+        "rescues": 65,
+        "losses": 21,
+        "ties": 912,
+        "paired_p": 2.15318e-06
+      },
+      "ambiguity_peer_vs_second_view": {
+        "rescues": 26,
+        "losses": 6,
+        "ties": 966,
+        "paired_p": 0.000535053
+      },
+      "ambiguity_peer_vs_mixtral": {
+        "rescues": 58,
+        "losses": 2,
+        "ties": 938,
+        "paired_p": 3.17628e-15
+      }
+    }
+  }
+}
