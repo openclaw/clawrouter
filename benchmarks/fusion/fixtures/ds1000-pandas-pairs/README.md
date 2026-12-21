@@ -8,6 +8,8 @@ Before executing any candidate, freeze all 40 Pandas problems whose prompt conta
 
 Start from GPT-4o. Request Turbo only when 4o fails the first indexed case. Deliver Turbo only when it passes that case. Compare both direct systems, the same rule with Turbo as anchor and 4o as its alternate, and the outcome-oracle ceiling of the actual pair. Score delivered answers on all held cases for their task, including any original form constraints. Separately report full published grades, paired wins/losses per task and per original problem (average within original), extra reads, switches and publicly passing answers that fail held checks. No repeated draws are present for these historical variants. No per-request prices or tokens are inferred.
 
+The simulated caller has access to one labeled upstream acceptance case. The original submissions were already recorded. A production caller would need an equivalent executable check with an independently known expected result.
+
 The isolated evaluator uses a previously cached digest-pinned Linux/arm64 image with Python 3.10, pandas 1.5.3 and NumPy 1.26.4 to match the named upstream environment for these tasks. The cache uses a separate Linux interpreter and wheels so that the host installation is untouched. Run candidates without network or writable host mounts. Store only IDs and verdicts in the report.
 
 ## Results
