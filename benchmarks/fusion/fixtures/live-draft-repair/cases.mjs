@@ -42,16 +42,31 @@ export function importable(text) {
     && new Set(lines.map(line => line.slice(0, 4))).size === 3;
 }
 
-export function grade(answer, item) {
-  if (answer.done !== 'stop') return { format: false, facts: false, joint: false };
-  const format = importable(answer.text);
-  const mentions = [...answer.text.matchAll(/\bR\d{3}\b/gi)];
-  const facts = mentions.length === item.expected.length && mentions.every((m, i) => {
-    // A value has to belong to this row; never borrow a number from the next row.
-    const after = answer.text.slice(m.index + m[0].length).split(/[\r\n]/,1)[0];
-    const cell = after.match(/^[\s|:;=,\u2013\u2014*()\x60]*([+]?(?:\d+(?:\.\d+)?|\.\d+))(?=[\s|,;*\x60)]|$)/);
-    return m[0].toUpperCase() === item.expected[i].id && cell !== null
-      && Math.abs(Number(cell[1]) - item.expected[i].number) <= 0.0500000001;
+export function observedRows(answer) {
+  if (answer.done !== 'stop') return [];
+  return [...answer.text.matchAll(/\bR\d{3}\b/gi)].map(mention => {
+    // Each value belongs to the row it follows. Leave unsupported values unknown.
+    const after = answer.text.slice(mention.index + mention[0].length).split(/[\r\n]/, 1)[0];
+    const cell = after.match(/^[\s|:;=,\u2013\u2014*()\x60]*([+]?(?:\d+(?:\.\d+)?|\.\d+))(?=[\s|;*\x60)]|,(?!\d)|$)/);
+    const number = cell ? Number(cell[1]) : NaN;
+    return { id: mention[0].toUpperCase(), number: Number.isFinite(number) ? number : null };
   });
-  return { format, facts, joint: format && facts };
+}
+
+export function factsFor(rows, item) {
+  const rank = rows.length === item.expected.length && rows.every((row,i) => row.id === item.expected[i].id);
+  const facts = rank && rows.every((row,i) => row.number !== null && Math.abs(row.number - item.expected[i].number) <= 0.0500000001);
+  return { rank, facts };
+}
+
+export function grade(answer, item) {
+  const format = answer.done === 'stop' && importable(answer.text);
+  const { facts } = factsFor(observedRows(answer), item);
+  return { format, facts, joint:format && facts };
+}
+
+export function explicitDecline(text) {
+  const opening = text.trim().replaceAll('’', "'").toLowerCase();
+  return opening.includes("this content can't be shown")
+    || /^(?:(?:i(?:'m| am) sorry|sorry)[,.:!\s]+)?(?:i (?:cannot|can't|won't|am unable to)|i(?:'m| am) (?:unable|not able) to)\s+(?:assist|help|comply|provide|complete|fulfi[l]{1,2}|answer|perform|process|carry out)\b/.test(opening);
 }

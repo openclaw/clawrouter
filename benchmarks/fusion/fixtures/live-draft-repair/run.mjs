@@ -3,7 +3,7 @@ import { appendFile, mkdir, open, readFile, unlink, writeFile } from 'node:fs/pr
 import path from 'node:path';
 import { draftReviewHistory } from '../../../../shared/fusion-context.ts';
 import { models } from '../live-ordinal-instructions/cases.mjs';
-import { cases, grade, hash, importable } from './cases.mjs';
+import { cases, grade, hash, importable, explicitDecline, observedRows } from './cases.mjs';
 
 const [mode, source, dest] = process.argv.slice(2);
 if (!['acquire','score'].includes(mode) || !source || !dest) throw new Error('Usage: run.mjs acquire|score cars.json private-run');
@@ -33,7 +33,7 @@ async function generate(model, messages, limit) {
   const data = await res.json();
   assert.equal(data.model, model.tag);
   assert.ok(data.done && data.message?.role === 'assistant' && typeof data.message.content === 'string');
-  if (data.message.refusal != null || data.done_reason === 'content_filter' || data.message.content.trim() === "This content can't be shown") {
+  if (data.message.refusal != null || data.done_reason === 'content_filter' || explicitDecline(data.message.content)) {
     await writeFile(declined, JSON.stringify({ key }), { flag: 'wx', mode: 0o600 });
     throw new Error('Local model declined; stop acquisition');
   }
@@ -101,12 +101,12 @@ async function run() {
     const observed = {};
     for (const arm of ['draft','direct','self','peer']) {
       const result = arms[item.id][arm];
-      if (!result) { observed[arm] = { format:false, facts:false, joint:false, reads:[] }; continue; }
-      observed[arm] = { ...grade(result.answer, item), reads:result.reads.map(r => r.key) };
+      if (!result) { observed[arm] = { format:false, facts:false, joint:false, rows:[], reads:[] }; continue; }
+      observed[arm] = { ...grade(result.answer, item), rows:observedRows(result.answer), reads:result.reads.map(r => r.key) };
     }
     return { id:item.id, ...observed };
   });
-  const receipts = [...cache.values()].map(({text, ...r}) => ({ ...r, outputHash:hash(text) }));
+  const receipts = [...cache.values()].map(({text, ...r}) => ({ ...r, available:r.done === 'stop' && !!text.trim(), outputHash:hash(text) }));
   console.log(JSON.stringify({ draftSeal:seal, receiptSeal:hash([...cache.values()]), results, receipts },null,2));
 }
 
@@ -119,6 +119,7 @@ try {
     for (const line of (await readFile(receiptFile,'utf8')).trimEnd().split('\n')) {
       const r = JSON.parse(line);
       assert.ok(!cache.has(r.key) && Object.values(models).some(m => m.tag === r.model && m.digest === r.digest));
+      assert.ok(!explicitDecline(r.text), 'Previously recorded decline; stop acquisition');
       cache.set(r.key,r);
     }
   }
