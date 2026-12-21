@@ -105,7 +105,7 @@ def blind_requests(cache):
         parent = implementation(pinned(cache, "python_programs/" + task + ".py"))
         for draw in DRAWS:
             for family, model in FAMILIES.items():
-                requests["/".join((task, draw, family))] = request(
+                requests[f"{task}/{draw}/{family}"] = request(
                     task, parent, model, repeat=draw == "second"
                 )
     return requests

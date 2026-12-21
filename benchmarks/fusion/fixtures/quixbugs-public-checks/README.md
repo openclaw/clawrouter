@@ -21,3 +21,5 @@ Use Python 3.11+, Node, Docker and the Python image pinned in corpus.py. Source 
 ```sh
 python3 -B corpus.py "$cache" --fetch | diff - qualification.json
 ```
+
+Public selection and final grading are separate invocations. The advisor sees two public examples only. Reported complete output agreement is finite-test evidence. Before looking at model grades, freeze an additional implementation check for the three briefs that prescribe a method. Inspect each distinct generated bucketsort for counting occurrences by value, find_first_in_sorted for binary search, and kth for partition-based selection. Publish decisions by source digest. A shortcut that matches every tested value does not count as a method-qualified repair. Claims about complexity remain limited to this code inspection.
