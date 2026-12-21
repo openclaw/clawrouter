@@ -62,3 +62,5 @@ The optional multilingual mode verifies both additional file digests, checks tha
 [Claude Opus 5.5 and GPT-6.1 Sol](frontier-repeated-runs.md) have repeated outcomes on 89 development and 25 held-out issues. The extra attempt's cost and recovery rate differ depending on which model takes it.
 
 [Adding GPT-5.2 Codex](third-frontier.md) measures how often a third frontier attempt supplies a new passing patch and how an out-of-fold repository decision performs.
+
+The [four-family partner comparison](ranked-partners.md) adds Kimi and DeepSeek, measures the accuracy required of a selector, and controls for a second attempt from each family.
