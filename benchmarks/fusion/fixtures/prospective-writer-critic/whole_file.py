@@ -45,7 +45,9 @@ def module_text(receipt):
     if text is None:
         return None
     wrapped = re.fullmatch(
-        r"\s*```(?:javascript|js|mjs)?[ \t]*\r?\n(.*?)\r?\n```\s*", text, re.I | re.S
+        r"\s*```(?:javascript|js|mjs)?[ \t]*\r?\n(.*?)\r?\n```\s*",
+        text,
+        re.IGNORECASE | re.DOTALL,
     )
     return wrapped[1] + "\n" if wrapped else text
 
@@ -104,6 +106,9 @@ def generate(cache, mode):
         r["key"]: {k: r[k] for k in ("model", "prompt_tokens", "output_tokens", "stop")}
         for r in [*first.values(), *second.values()]
     }
+    for (task, family, intent), receipt in first.items():
+        if intent == "plan":
+            usage[receipt["key"]]["advice"] = answer(receipt)
     cases = {}
     for task, ctx in ctxs.items():
         paths = {}
@@ -122,6 +127,9 @@ def generate(cache, mode):
                 patch = changes(ctx["parent"], code)
                 if materialize(ctx["parent"], patch) != code:
                     raise ValueError("source delta did not round trip")
+                usage[r["key"]]["source_sha256"] = (
+                    run.sha(code.encode()) if code is not None else None
+                )
                 paths[arm] = {
                     "requests": ids,
                     "delta": patch,
@@ -135,15 +143,59 @@ def generate(cache, mode):
 
 def regrade(cache, study):
     contexts = run.qualify(cache)
+    arms = {
+        ("direct-" + e if p is None else p + "-to-" + e): (p, e)
+        for p in (None, *FAMILIES)
+        for e in FAMILIES
+    }
+    if study["models"] != run.PINS or set(contexts) != set(study["cases"]):
+        raise ValueError("unregistered models or repositories")
+    if len(study["seals"]) != 2 or any(
+        not re.fullmatch("[a-f0-9]{64}", seal) for seal in study["seals"]
+    ):
+        raise ValueError("invalid journal seals")
     metrics = {}
+    used = set()
     for task, ctx in contexts.items():
         paths = {}
-        for arm, row in study["cases"][task].items():
+        if set(study["cases"][task]) != set(arms):
+            raise ValueError("missing or unexpected arm")
+        for arm, (planner, editor) in arms.items():
+            row = study["cases"][task][arm]
+            ids = []
+            advice = None
+            if planner is not None:
+                plan_id = run.key(make_request(task, ctx, planner, plan=True))
+                advice_row = study["usage"][plan_id]
+                advice = advice_row["advice"]
+                if advice_row["model"] != FAMILIES[planner] or (
+                    advice is not None
+                    and (
+                        not isinstance(advice, str)
+                        or not advice.strip()
+                        or advice_row["stop"] != "stop"
+                    )
+                ):
+                    raise ValueError("invalid planner receipt")
+                ids.append(plan_id)
+                advice = advice or "(no complete plan)"
+            edit_id = run.key(make_request(task, ctx, editor, advice=advice))
+            ids.append(edit_id)
+            if (
+                ids != row["requests"]
+                or study["usage"][edit_id]["model"] != FAMILIES[editor]
+            ):
+                raise ValueError("wrong request sequence")
+            used.update(ids)
             code = materialize(ctx["parent"], row["delta"])
-            if row["source_sha256"] != (
-                None if code is None else run.sha(code.encode())
+            digest = None if code is None else run.sha(code.encode())
+            if (
+                row["source_sha256"] != digest
+                or study["usage"][edit_id]["source_sha256"] != digest
             ):
                 raise ValueError("artifact hash differs")
+            if code is not None and study["usage"][edit_id]["stop"] != "stop":
+                raise ValueError("incomplete module used")
             scored = score(task, code, ctx)
             receipts = [study["usage"][i] for i in row["requests"]]
             paths[arm] = {
@@ -154,6 +206,8 @@ def regrade(cache, study):
                 "output_tokens": sum(r["output_tokens"] for r in receipts),
             }
         metrics[task] = paths
+    if used != study["usage"].keys():
+        raise ValueError("unused receipt")
     return metrics
 
 
