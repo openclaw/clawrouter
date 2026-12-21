@@ -110,7 +110,7 @@ def assess(case, attempts):
     }
 
 
-def collect(folder, name="pilot"):
+def load_trials(folder, name):
     expected = COHORTS[name]
     raw = (folder / "cohort.json").read_bytes()
     assert sha256(raw).hexdigest() == expected["cohort"]
@@ -123,8 +123,13 @@ def collect(folder, name="pilot"):
         assert a["stage"] not in attempts[a["id"]]
         attempts[a["id"]][a["stage"]] = a
     assert all(set(d) == {"primary", "retry", "peer"} for d in attempts.values())
+    return cohort, attempts, native["seal"]
+
+
+def collect(folder, name="pilot"):
+    cohort, attempts, seal = load_trials(folder, name)
     rows = [assess(r, attempts[r["id"]]) for r in cohort]
-    return {"cohort": expected["cohort"], "receipts": native["seal"], "rows": rows}
+    return {"cohort": COHORTS[name]["cohort"], "receipts": seal, "rows": rows}
 
 
 def delivered_results(rows, policy="Qwen + search"):
