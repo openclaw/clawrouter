@@ -1,0 +1,707 @@
+{
+  "initial": {
+    "blindLlama": {
+      "calls": 30,
+      "elapsed_ns": 226481759957,
+      "full": 16,
+      "held": 16,
+      "legCounts": {
+        "anchor": 24,
+        "blindLlama": 6
+      },
+      "losses": [],
+      "output_tokens": 3204,
+      "pairCeiling": 16,
+      "prompt_tokens": 15211,
+      "retryPublicPass": 2,
+      "solved": [
+        181,
+        17,
+        221,
+        154,
+        237,
+        125,
+        188,
+        4,
+        233,
+        135,
+        122,
+        145,
+        158,
+        177,
+        116,
+        55
+      ],
+      "switches": [
+        233,
+        27
+      ],
+      "wins": [
+        233
+      ]
+    },
+    "blindQwen": {
+      "calls": 30,
+      "elapsed_ns": 56223642581,
+      "full": 15,
+      "held": 15,
+      "legCounts": {
+        "anchor": 24,
+        "blindQwen": 6
+      },
+      "losses": [],
+      "output_tokens": 3228,
+      "pairCeiling": 15,
+      "prompt_tokens": 15610,
+      "retryPublicPass": 0,
+      "solved": [
+        181,
+        17,
+        221,
+        154,
+        237,
+        125,
+        188,
+        4,
+        135,
+        122,
+        145,
+        158,
+        177,
+        116,
+        55
+      ],
+      "switches": [],
+      "wins": []
+    },
+    "direct": {
+      "calls": 24,
+      "elapsed_ns": 47297948207,
+      "full": 15,
+      "held": 15,
+      "legCounts": {
+        "anchor": 24
+      },
+      "losses": [],
+      "output_tokens": 2569,
+      "pairCeiling": 15,
+      "prompt_tokens": 12819,
+      "retryPublicPass": 0,
+      "solved": [
+        181,
+        17,
+        221,
+        154,
+        237,
+        125,
+        188,
+        4,
+        135,
+        122,
+        145,
+        158,
+        177,
+        116,
+        55
+      ],
+      "switches": [],
+      "wins": []
+    },
+    "draft": {
+      "calls": 30,
+      "elapsed_ns": 56409619374,
+      "full": 16,
+      "held": 16,
+      "legCounts": {
+        "anchor": 24,
+        "draft": 6
+      },
+      "losses": [],
+      "output_tokens": 3207,
+      "pairCeiling": 16,
+      "prompt_tokens": 16402,
+      "retryPublicPass": 1,
+      "solved": [
+        181,
+        17,
+        221,
+        154,
+        237,
+        125,
+        188,
+        4,
+        233,
+        135,
+        122,
+        145,
+        158,
+        177,
+        116,
+        55
+      ],
+      "switches": [
+        233
+      ],
+      "wins": [
+        233
+      ]
+    },
+    "example": {
+      "calls": 30,
+      "elapsed_ns": 69469710667,
+      "full": 16,
+      "held": 16,
+      "legCounts": {
+        "anchor": 24,
+        "example": 6
+      },
+      "losses": [],
+      "output_tokens": 3443,
+      "pairCeiling": 16,
+      "prompt_tokens": 16819,
+      "retryPublicPass": 3,
+      "solved": [
+        181,
+        17,
+        221,
+        154,
+        252,
+        237,
+        125,
+        188,
+        4,
+        135,
+        122,
+        145,
+        158,
+        177,
+        116,
+        55
+      ],
+      "switches": [
+        66,
+        252,
+        27
+      ],
+      "wins": [
+        252
+      ]
+    },
+    "repair": {
+      "calls": 30,
+      "elapsed_ns": 64448155165,
+      "full": 17,
+      "held": 17,
+      "legCounts": {
+        "anchor": 24,
+        "repair": 6
+      },
+      "losses": [],
+      "output_tokens": 3832,
+      "pairCeiling": 17,
+      "prompt_tokens": 17974,
+      "retryPublicPass": 3,
+      "solved": [
+        181,
+        17,
+        221,
+        154,
+        66,
+        237,
+        125,
+        188,
+        4,
+        233,
+        135,
+        122,
+        145,
+        158,
+        177,
+        116,
+        55
+      ],
+      "switches": [
+        66,
+        252,
+        233
+      ],
+      "wins": [
+        66,
+        233
+      ]
+    },
+    "repairThenLlama": {
+      "calls": 33,
+      "elapsed_ns": 172372651540,
+      "full": 17,
+      "held": 17,
+      "legCounts": {
+        "anchor": 24,
+        "blindLlama": 3,
+        "repair": 6
+      },
+      "losses": [],
+      "output_tokens": 4158,
+      "pairCeiling": 17,
+      "prompt_tokens": 19477,
+      "retryPublicPass": 4,
+      "solved": [
+        181,
+        17,
+        221,
+        154,
+        66,
+        237,
+        125,
+        188,
+        4,
+        233,
+        135,
+        122,
+        145,
+        158,
+        177,
+        116,
+        55
+      ],
+      "switches": [
+        66,
+        252,
+        233,
+        27
+      ],
+      "wins": [
+        66,
+        233
+      ]
+    },
+    "repairThenQwen": {
+      "calls": 33,
+      "elapsed_ns": 69070735040,
+      "full": 17,
+      "held": 17,
+      "legCounts": {
+        "anchor": 24,
+        "blindQwen": 3,
+        "repair": 6
+      },
+      "losses": [],
+      "output_tokens": 4155,
+      "pairCeiling": 17,
+      "prompt_tokens": 19748,
+      "retryPublicPass": 3,
+      "solved": [
+        181,
+        17,
+        221,
+        154,
+        66,
+        237,
+        125,
+        188,
+        4,
+        233,
+        135,
+        122,
+        145,
+        158,
+        177,
+        116,
+        55
+      ],
+      "switches": [
+        66,
+        252,
+        233
+      ],
+      "wins": [
+        66,
+        233
+      ]
+    }
+  },
+  "transfer": {
+    "blindLlama": {
+      "calls": 60,
+      "elapsed_ns": 569746230461,
+      "full": 20,
+      "held": 20,
+      "legCounts": {
+        "anchor": 40,
+        "blindLlama": 20
+      },
+      "losses": [],
+      "output_tokens": 6951,
+      "pairCeiling": 20,
+      "prompt_tokens": 37221,
+      "retryPublicPass": 2,
+      "solved": [
+        223,
+        22,
+        174,
+        111,
+        206,
+        210,
+        150,
+        169,
+        140,
+        99,
+        288,
+        215,
+        85,
+        290,
+        247,
+        212,
+        198,
+        219,
+        163,
+        35
+      ],
+      "switches": [
+        85,
+        198
+      ],
+      "wins": [
+        85,
+        198
+      ]
+    },
+    "blindQwen": {
+      "calls": 60,
+      "elapsed_ns": 185537779083,
+      "full": 18,
+      "held": 18,
+      "legCounts": {
+        "anchor": 40,
+        "blindQwen": 20
+      },
+      "losses": [],
+      "output_tokens": 8137,
+      "pairCeiling": 18,
+      "prompt_tokens": 39435,
+      "retryPublicPass": 0,
+      "solved": [
+        223,
+        22,
+        174,
+        111,
+        206,
+        210,
+        150,
+        169,
+        140,
+        99,
+        288,
+        215,
+        290,
+        247,
+        212,
+        219,
+        163,
+        35
+      ],
+      "switches": [],
+      "wins": []
+    },
+    "direct": {
+      "calls": 40,
+      "elapsed_ns": 113759830418,
+      "full": 18,
+      "held": 18,
+      "legCounts": {
+        "anchor": 40
+      },
+      "losses": [],
+      "output_tokens": 5264,
+      "pairCeiling": 18,
+      "prompt_tokens": 25227,
+      "retryPublicPass": 0,
+      "solved": [
+        223,
+        22,
+        174,
+        111,
+        206,
+        210,
+        150,
+        169,
+        140,
+        99,
+        288,
+        215,
+        290,
+        247,
+        212,
+        219,
+        163,
+        35
+      ],
+      "switches": [],
+      "wins": []
+    },
+    "draft": {
+      "calls": 60,
+      "elapsed_ns": 175377899165,
+      "full": 19,
+      "held": 19,
+      "legCounts": {
+        "anchor": 40,
+        "draft": 20
+      },
+      "losses": [],
+      "output_tokens": 7804,
+      "pairCeiling": 19,
+      "prompt_tokens": 41988,
+      "retryPublicPass": 1,
+      "solved": [
+        223,
+        22,
+        174,
+        111,
+        206,
+        210,
+        150,
+        169,
+        140,
+        99,
+        288,
+        215,
+        229,
+        290,
+        247,
+        212,
+        219,
+        163,
+        35
+      ],
+      "switches": [
+        229
+      ],
+      "wins": [
+        229
+      ]
+    },
+    "example": {
+      "calls": 60,
+      "elapsed_ns": 187129113378,
+      "full": 21,
+      "held": 21,
+      "legCounts": {
+        "anchor": 40,
+        "example": 20
+      },
+      "losses": [],
+      "output_tokens": 8438,
+      "pairCeiling": 21,
+      "prompt_tokens": 43683,
+      "retryPublicPass": 4,
+      "solved": [
+        223,
+        22,
+        174,
+        111,
+        206,
+        210,
+        150,
+        49,
+        169,
+        140,
+        99,
+        69,
+        156,
+        288,
+        215,
+        290,
+        247,
+        212,
+        219,
+        163,
+        35
+      ],
+      "switches": [
+        201,
+        49,
+        69,
+        156
+      ],
+      "wins": [
+        49,
+        69,
+        156
+      ]
+    },
+    "repair": {
+      "calls": 60,
+      "elapsed_ns": 206929596501,
+      "full": 23,
+      "held": 23,
+      "legCounts": {
+        "anchor": 40,
+        "repair": 20
+      },
+      "losses": [],
+      "output_tokens": 8825,
+      "pairCeiling": 23,
+      "prompt_tokens": 47201,
+      "retryPublicPass": 7,
+      "solved": [
+        32,
+        223,
+        22,
+        174,
+        111,
+        206,
+        210,
+        150,
+        169,
+        140,
+        99,
+        257,
+        69,
+        156,
+        288,
+        215,
+        290,
+        247,
+        212,
+        160,
+        219,
+        163,
+        35
+      ],
+      "switches": [
+        32,
+        201,
+        257,
+        69,
+        156,
+        160,
+        198
+      ],
+      "wins": [
+        32,
+        257,
+        69,
+        156,
+        160
+      ]
+    },
+    "repairThenLlama": {
+      "calls": 73,
+      "elapsed_ns": 596588698002,
+      "full": 24,
+      "held": 24,
+      "legCounts": {
+        "anchor": 40,
+        "blindLlama": 13,
+        "repair": 20
+      },
+      "losses": [],
+      "output_tokens": 10247,
+      "pairCeiling": 24,
+      "prompt_tokens": 54104,
+      "retryPublicPass": 8,
+      "solved": [
+        32,
+        223,
+        22,
+        174,
+        111,
+        206,
+        210,
+        150,
+        169,
+        140,
+        99,
+        257,
+        69,
+        156,
+        288,
+        215,
+        85,
+        290,
+        247,
+        212,
+        160,
+        219,
+        163,
+        35
+      ],
+      "switches": [
+        32,
+        201,
+        257,
+        69,
+        156,
+        85,
+        160,
+        198
+      ],
+      "wins": [
+        32,
+        257,
+        69,
+        156,
+        85,
+        160
+      ]
+    },
+    "repairThenQwen": {
+      "calls": 73,
+      "elapsed_ns": 269225006417,
+      "full": 23,
+      "held": 23,
+      "legCounts": {
+        "anchor": 40,
+        "blindQwen": 13,
+        "repair": 20
+      },
+      "losses": [],
+      "output_tokens": 11243,
+      "pairCeiling": 23,
+      "prompt_tokens": 54761,
+      "retryPublicPass": 7,
+      "solved": [
+        32,
+        223,
+        22,
+        174,
+        111,
+        206,
+        210,
+        150,
+        169,
+        140,
+        99,
+        257,
+        69,
+        156,
+        288,
+        215,
+        290,
+        247,
+        212,
+        160,
+        219,
+        163,
+        35
+      ],
+      "switches": [
+        32,
+        201,
+        257,
+        69,
+        156,
+        160,
+        198
+      ],
+      "wins": [
+        32,
+        257,
+        69,
+        156,
+        160
+      ]
+    }
+  }
+}
