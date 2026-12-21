@@ -13,10 +13,11 @@ from shortlist_confirmation import quorum
 from source_maps import unique_object
 from synthesize import checked_run, key
 
+QWEN_FIRST = ("qwen_neutral", "qwen_quorum", "qwen_handoff")
+
 STRATEGIES = (
     "lead",
-    "qwen_neutral",
-    "qwen_quorum",
+    *QWEN_FIRST,
     "lexical_width",
     "cards",
     "same_titles",
@@ -98,7 +99,7 @@ def constrained(stage):
 def planned(packet, strategy, *, qwen_label_schema=False):
     if strategy not in STRATEGIES:
         raise ValueError("unknown strategy")
-    if qwen_label_schema and strategy not in ("qwen_quorum", "qwen_neutral"):
+    if qwen_label_schema and strategy not in QWEN_FIRST:
         raise ValueError("Qwen label schema requires a Qwen-first strategy")
     adaptive = strategy == "lexical_width"
     validate(
@@ -134,7 +135,7 @@ def planned(packet, strategy, *, qwen_label_schema=False):
             ids = menu_ids(candidates, order, lexical_width(order, winners))
             selected = {**packet, "candidates": [candidates[i] for i in ids]}
             return [make_request(selected, "llama")]
-    if strategy in ("qwen_neutral", "qwen_quorum"):
+    if strategy in QWEN_FIRST:
         qwen = make_request(packet, "qwen", reverse=True, neutral=True)
         if qwen_label_schema:
             qwen = constrained(qwen)
@@ -183,6 +184,8 @@ def resolve(packet, strategy, stages, ask, *, accept_exact_title=False):
         return first, receipts
     receipts.append(ask(stages[1][0]))
     second = decode(receipts[1], stages[1], accept_exact_title)
+    if strategy == "qwen_handoff":
+        return second, receipts
     if strategy == "qwen_quorum":
         return quorum(packet["preferred"], first, second), receipts
     if strategy.endswith("_defer"):

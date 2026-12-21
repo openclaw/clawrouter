@@ -61,3 +61,13 @@ Use `--qwen-label-schema` with either Qwen-first strategy to request a native JS
 ```sh
 python3 -B resolve_entity.py acquire packet.json schema-quorum.jsonl --strategy qwen_quorum --qwen-label-schema
 ```
+
+## Hand a disagreement to Llama
+
+`--strategy qwen_handoff` starts with neutral Qwen. On agreement with `preferred`, return the Qwen link immediately. Otherwise return the actual Llama reading, including an invalid result if Llama cannot choose. This route suits callers who want an independent answer on disagreement. The quorum instead requires two agreeing votes. The two strategies use identical model requests, and both support the title and schema flags.
+
+```sh
+python3 -B resolve_entity.py acquire packet.json handoff.jsonl --strategy qwen_handoff
+```
+
+On [two forward panels](quorum-replication.md), the default handoff and direct Llama each gave 111 correct links in 144 passages. The handoff used 80 Llama reads and 144 Qwen reads. The schema variant used 73 Llama reads and gave 110 correct links.

@@ -34,3 +34,5 @@ The title decoder accepted eight additional choices, five correct and three wron
 The native-schema quorum is a secondary replay using the same answers. Its extra coverage brought two more correct links and two more wrong links relative to strict generic JSON. For the mandatory-answer handoff, both alternatives scored 73 versus 74 with strict generic JSON. A lower escalation count can trade off against precision or correctness depending on the caller's policy.
 
 The new acquisition comprised 192 local requests and 42,456 tokens. The sealed confirmation digest is `6d38a2f4074670f0b2008f9068511ecbc98e4b1c0c5e176aa83882f678c95c3d`. Running both Qwen-first strategies through the packet CLI reproduced every choice, stop path and charged token count under the three modes (576 independent CLI replays). The [aggregate report](title-choice-transfer-results.json) includes both discovery and confirmation, native model usage, paired changes and every deferral.
+
+[Replication on 48 further passages](quorum-replication.md) reuses the established Llama anchors and tests all three Qwen-first modes on another set of names.
