@@ -8,3 +8,26 @@ The archive combines 80% semantic similarity and 20% popularity to supply the pr
 python3 -B entity_cards_trial.py acquire DATA_DIR card-study.jsonl
 python3 -B entity_cards_trial.py replay DATA_DIR card-study.jsonl --expect-sha256 JOURNAL_DIGEST
 ```
+
+## Fresh 82-passage comparison
+
+| Route | Correct / 82 | Common / 41 | Overshadowed / 41 | Calls | Tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Archive | 56 | 36 | 20 | 0 | 0 |
+| Llama titles | 63 | 34 | 29 | 82 | 17,558 |
+| Llama descriptions, one read | 62 | 36 | 26 | 82 | 25,520 |
+| Gated Llama titles, second answer decides | 62 | 36 | 26 | 105 | 22,618 |
+| Gated Qwen titles, second answer decides | 64 | 38 | 26 | 105 | 22,701 |
+| Gated Llama descriptions | 63 | 36 | 27 | 105 | 24,975 |
+| Gated Qwen descriptions | 63 | 37 | 26 | 105 | 25,189 |
+| Gated Llama titles, archive ranks proposals | 62 | 36 | 26 | 105 | 22,618 |
+| Gated Qwen titles, archive ranks proposals | 65 | 38 | 27 | 105 | 22,701 |
+
+The lead agreed with the archive on 59 passages, correctly on 48. It disagreed on 23 passages and was correct on 15 of them. The two description-assisted routes each ended with 15 correct in this latter group. The strongest route here used the two title-only proposals and the independent ranking. It corrected seven and lost five against direct Llama. Against the matched reread it corrected five and lost two. Both first and second readings returned valid labels throughout. Acquiring the primary comparisons used 233 local calls and 60,912 tokens. [Full metrics and paired counts](entity-card-results.json)
+
+The one-reader description route reverses the options relative to the title-only lead. The gated comparison holds the second reader and reversal fixed, but represents candidates as objects when supplying descriptions. The separate empty-description control keeps the reader, reversal, candidate labels, object fields and escalation decisions fixed. It changes only the values of the description fields and reuses the sealed lead and full-description receipts.
+
+```sh
+python3 -B blank_entity_cards.py acquire DATA_DIR card-study.jsonl empty-cards.jsonl --primary-sha256 CARD_DIGEST
+python3 -B blank_entity_cards.py replay DATA_DIR card-study.jsonl empty-cards.jsonl --primary-sha256 CARD_DIGEST --expect-sha256 EMPTY_DIGEST
+```
