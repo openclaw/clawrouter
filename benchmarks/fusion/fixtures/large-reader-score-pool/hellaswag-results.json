@@ -1,0 +1,923 @@
+{
+  "arc_mixtral_gap": 0.06182890724314305,
+  "archive_vectors": 40168,
+  "domains": {
+    "activitynet": {
+      "cascade_escalations": 702,
+      "cascade_reads": {
+        "dbrx": 702,
+        "mixtral": 3243,
+        "qwen": 702
+      },
+      "correct": {
+        "cascade": 2570,
+        "dbrx": 2504,
+        "dbrx_raw": 1987,
+        "equal": 2549,
+        "falcon": 2497,
+        "falcon_raw": 1961,
+        "gated_dbrx_pair": 2550,
+        "gated_qwen_pair": 2552,
+        "mixtral": 2540,
+        "mixtral_raw": 2022,
+        "plurality": 2546,
+        "qwen": 2431,
+        "qwen_raw": 1869,
+        "top_two": 2508,
+        "weighted": 2560,
+        "weighted_raw": 2002
+      },
+      "gated_pair_reads": 3945,
+      "items": 3243,
+      "paired": {
+        "cascade_vs_dbrx": {
+          "group_sign_p": 0.0005767261880944503,
+          "groups_lost": 109,
+          "groups_tied": 1332,
+          "groups_won": 167,
+          "item_exact_p": 0.0002670460544953951,
+          "rescued": 193,
+          "spoiled": 127
+        },
+        "cascade_vs_dbrx_raw": {
+          "group_sign_p": 2.4092480839144216e-76,
+          "groups_lost": 111,
+          "groups_tied": 922,
+          "groups_won": 575,
+          "item_exact_p": 1.347738954547374e-85,
+          "rescued": 765,
+          "spoiled": 182
+        },
+        "cascade_vs_equal": {
+          "group_sign_p": 0.03985362856053516,
+          "groups_lost": 33,
+          "groups_tied": 1522,
+          "groups_won": 53,
+          "item_exact_p": 0.0334167216020976,
+          "rescued": 55,
+          "spoiled": 34
+        },
+        "cascade_vs_falcon": {
+          "group_sign_p": 1.128605152581145e-05,
+          "groups_lost": 90,
+          "groups_tied": 1358,
+          "groups_won": 160,
+          "item_exact_p": 1.2662814794947509e-05,
+          "rescued": 174,
+          "spoiled": 101
+        },
+        "cascade_vs_falcon_raw": {
+          "group_sign_p": 3.6132838077504495e-78,
+          "groups_lost": 116,
+          "groups_tied": 898,
+          "groups_won": 594,
+          "item_exact_p": 7.685845063641754e-91,
+          "rescued": 792,
+          "spoiled": 183
+        },
+        "cascade_vs_gated_dbrx_pair": {
+          "group_sign_p": 0.18975855790673743,
+          "groups_lost": 66,
+          "groups_tied": 1459,
+          "groups_won": 83,
+          "item_exact_p": 0.130385703847906,
+          "rescued": 89,
+          "spoiled": 69
+        },
+        "cascade_vs_gated_qwen_pair": {
+          "group_sign_p": 0.03558272445223169,
+          "groups_lost": 24,
+          "groups_tied": 1542,
+          "groups_won": 42,
+          "item_exact_p": 0.03558272445223169,
+          "rescued": 42,
+          "spoiled": 24
+        },
+        "cascade_vs_mixtral": {
+          "group_sign_p": 0.01778742288933372,
+          "groups_lost": 65,
+          "groups_tied": 1447,
+          "groups_won": 96,
+          "item_exact_p": 0.02944597506751645,
+          "rescued": 104,
+          "spoiled": 74
+        },
+        "cascade_vs_mixtral_raw": {
+          "group_sign_p": 4.477152121803674e-69,
+          "groups_lost": 117,
+          "groups_tied": 936,
+          "groups_won": 555,
+          "item_exact_p": 1.4677648284986562e-78,
+          "rescued": 729,
+          "spoiled": 181
+        },
+        "cascade_vs_plurality": {
+          "group_sign_p": 0.05232353322391845,
+          "groups_lost": 53,
+          "groups_tied": 1479,
+          "groups_won": 76,
+          "item_exact_p": 0.04652819595152456,
+          "rescued": 79,
+          "spoiled": 55
+        },
+        "cascade_vs_qwen": {
+          "group_sign_p": 8.175880531900572e-14,
+          "groups_lost": 80,
+          "groups_tied": 1323,
+          "groups_won": 205,
+          "item_exact_p": 7.484259011155476e-15,
+          "rescued": 232,
+          "spoiled": 93
+        },
+        "cascade_vs_qwen_raw": {
+          "group_sign_p": 5.31646373913573e-96,
+          "groups_lost": 112,
+          "groups_tied": 833,
+          "groups_won": 663,
+          "item_exact_p": 1.1001262161353602e-109,
+          "rescued": 888,
+          "spoiled": 187
+        },
+        "cascade_vs_top_two": {
+          "group_sign_p": 2.1932825010029352e-07,
+          "groups_lost": 37,
+          "groups_tied": 1474,
+          "groups_won": 97,
+          "item_exact_p": 2.448062602203212e-07,
+          "rescued": 103,
+          "spoiled": 41
+        },
+        "cascade_vs_weighted": {
+          "group_sign_p": 0.11018416518345475,
+          "groups_lost": 11,
+          "groups_tied": 1576,
+          "groups_won": 21,
+          "item_exact_p": 0.12144948495551944,
+          "rescued": 22,
+          "spoiled": 12
+        },
+        "cascade_vs_weighted_raw": {
+          "group_sign_p": 2.461346682191326e-73,
+          "groups_lost": 114,
+          "groups_tied": 926,
+          "groups_won": 568,
+          "item_exact_p": 1.7613045914331884e-82,
+          "rescued": 750,
+          "spoiled": 182
+        },
+        "weighted_vs_cascade": {
+          "group_sign_p": 0.11018416518345475,
+          "groups_lost": 21,
+          "groups_tied": 1576,
+          "groups_won": 11,
+          "item_exact_p": 0.12144948495551944,
+          "rescued": 12,
+          "spoiled": 22
+        },
+        "weighted_vs_dbrx": {
+          "group_sign_p": 0.002599200796487006,
+          "groups_lost": 113,
+          "groups_tied": 1331,
+          "groups_won": 164,
+          "item_exact_p": 0.002197348861529639,
+          "rescued": 190,
+          "spoiled": 134
+        },
+        "weighted_vs_dbrx_raw": {
+          "group_sign_p": 1.8037297677586786e-76,
+          "groups_lost": 108,
+          "groups_tied": 931,
+          "groups_won": 569,
+          "item_exact_p": 6.334675715644194e-84,
+          "rescued": 753,
+          "spoiled": 180
+        },
+        "weighted_vs_equal": {
+          "group_sign_p": 0.2450608330229457,
+          "groups_lost": 25,
+          "groups_tied": 1548,
+          "groups_won": 35,
+          "item_exact_p": 0.20003136851310316,
+          "rescued": 36,
+          "spoiled": 25
+        },
+        "weighted_vs_falcon": {
+          "group_sign_p": 0.0001728815996840573,
+          "groups_lost": 102,
+          "groups_tied": 1342,
+          "groups_won": 164,
+          "item_exact_p": 0.00030637009307282504,
+          "rescued": 180,
+          "spoiled": 117
+        },
+        "weighted_vs_falcon_raw": {
+          "group_sign_p": 4.7356413256956276e-77,
+          "groups_lost": 116,
+          "groups_tied": 903,
+          "groups_won": 589,
+          "item_exact_p": 6.680587356165598e-88,
+          "rescued": 786,
+          "spoiled": 187
+        },
+        "weighted_vs_gated_dbrx_pair": {
+          "group_sign_p": 0.5999362771492711,
+          "groups_lost": 85,
+          "groups_tied": 1430,
+          "groups_won": 93,
+          "item_exact_p": 0.5161096341329195,
+          "rescued": 101,
+          "spoiled": 91
+        },
+        "weighted_vs_gated_qwen_pair": {
+          "group_sign_p": 0.5426101580458746,
+          "groups_lost": 45,
+          "groups_tied": 1511,
+          "groups_won": 52,
+          "item_exact_p": 0.4841184136072915,
+          "rescued": 54,
+          "spoiled": 46
+        },
+        "weighted_vs_mixtral": {
+          "group_sign_p": 0.1294189315157586,
+          "groups_lost": 85,
+          "groups_tied": 1416,
+          "groups_won": 107,
+          "item_exact_p": 0.1917961748699361,
+          "rescued": 116,
+          "spoiled": 96
+        },
+        "weighted_vs_mixtral_raw": {
+          "group_sign_p": 7.233318165914767e-67,
+          "groups_lost": 119,
+          "groups_tied": 940,
+          "groups_won": 549,
+          "item_exact_p": 9.297870623864606e-76,
+          "rescued": 723,
+          "spoiled": 185
+        },
+        "weighted_vs_plurality": {
+          "group_sign_p": 0.2906878547807366,
+          "groups_lost": 58,
+          "groups_tied": 1479,
+          "groups_won": 71,
+          "item_exact_p": 0.26838997200887416,
+          "rescued": 76,
+          "spoiled": 62
+        },
+        "weighted_vs_qwen": {
+          "group_sign_p": 2.2072499304868306e-13,
+          "groups_lost": 71,
+          "groups_tied": 1349,
+          "groups_won": 188,
+          "item_exact_p": 2.3196374143722645e-14,
+          "rescued": 210,
+          "spoiled": 81
+        },
+        "weighted_vs_qwen_raw": {
+          "group_sign_p": 1.1173188922311821e-95,
+          "groups_lost": 110,
+          "groups_tied": 841,
+          "groups_won": 657,
+          "item_exact_p": 9.590863660160039e-108,
+          "rescued": 877,
+          "spoiled": 186
+        },
+        "weighted_vs_top_two": {
+          "group_sign_p": 1.373867782378966e-06,
+          "groups_lost": 30,
+          "groups_tied": 1497,
+          "groups_won": 81,
+          "item_exact_p": 1.4811437282231548e-06,
+          "rescued": 84,
+          "spoiled": 32
+        },
+        "weighted_vs_weighted_raw": {
+          "group_sign_p": 2.9419993439952557e-72,
+          "groups_lost": 113,
+          "groups_tied": 934,
+          "groups_won": 561,
+          "item_exact_p": 3.20963416496183e-80,
+          "rescued": 741,
+          "spoiled": 183
+        }
+      },
+      "random_same_quota_expected_correct": 2544.3293246993526,
+      "source_groups": 1608,
+      "weighted_correct_outside_all_four_normalized_winners": 1,
+      "weighted_correct_outside_three_contributing_normalized_winners": 2,
+      "weighted_reads": 9729
+    },
+    "wikihow": {
+      "cascade_escalations": 827,
+      "cascade_reads": {
+        "dbrx": 827,
+        "mixtral": 6799,
+        "qwen": 827
+      },
+      "correct": {
+        "cascade": 6387,
+        "dbrx": 6418,
+        "dbrx_raw": 5228,
+        "equal": 6379,
+        "falcon": 6347,
+        "falcon_raw": 5015,
+        "gated_dbrx_pair": 6438,
+        "gated_qwen_pair": 6342,
+        "mixtral": 6405,
+        "mixtral_raw": 5126,
+        "plurality": 6404,
+        "qwen": 6072,
+        "qwen_raw": 4833,
+        "top_two": 6268,
+        "weighted": 6370,
+        "weighted_raw": 5137
+      },
+      "gated_pair_reads": 7626,
+      "items": 6799,
+      "paired": {
+        "cascade_vs_dbrx": {
+          "group_sign_p": 0.037718957484690126,
+          "groups_lost": 120,
+          "groups_tied": 6590,
+          "groups_won": 89,
+          "item_exact_p": 0.037718957484690126,
+          "rescued": 89,
+          "spoiled": 120
+        },
+        "cascade_vs_dbrx_raw": {
+          "group_sign_p": 2.618375563919907e-223,
+          "groups_lost": 169,
+          "groups_tied": 5302,
+          "groups_won": 1328,
+          "item_exact_p": 2.618375563919907e-223,
+          "rescued": 1328,
+          "spoiled": 169
+        },
+        "cascade_vs_equal": {
+          "group_sign_p": 0.39612484029702977,
+          "groups_lost": 30,
+          "groups_tied": 6731,
+          "groups_won": 38,
+          "item_exact_p": 0.39612484029702977,
+          "rescued": 38,
+          "spoiled": 30
+        },
+        "cascade_vs_falcon": {
+          "group_sign_p": 0.011315217519235666,
+          "groups_lost": 99,
+          "groups_tied": 6561,
+          "groups_won": 139,
+          "item_exact_p": 0.011315217519235666,
+          "rescued": 139,
+          "spoiled": 99
+        },
+        "cascade_vs_falcon_raw": {
+          "group_sign_p": 9.279131500874764e-281,
+          "groups_lost": 161,
+          "groups_tied": 5105,
+          "groups_won": 1533,
+          "item_exact_p": 9.279131500874764e-281,
+          "rescued": 1533,
+          "spoiled": 161
+        },
+        "cascade_vs_gated_dbrx_pair": {
+          "group_sign_p": 7.945707619736947e-05,
+          "groups_lost": 107,
+          "groups_tied": 6636,
+          "groups_won": 56,
+          "item_exact_p": 7.945707619736947e-05,
+          "rescued": 56,
+          "spoiled": 107
+        },
+        "cascade_vs_gated_qwen_pair": {
+          "group_sign_p": 1.5877990745379465e-07,
+          "groups_lost": 15,
+          "groups_tied": 6724,
+          "groups_won": 60,
+          "item_exact_p": 1.5877990745379465e-07,
+          "rescued": 60,
+          "spoiled": 15
+        },
+        "cascade_vs_mixtral": {
+          "group_sign_p": 0.1705165486081881,
+          "groups_lost": 86,
+          "groups_tied": 6645,
+          "groups_won": 68,
+          "item_exact_p": 0.1705165486081881,
+          "rescued": 68,
+          "spoiled": 86
+        },
+        "cascade_vs_mixtral_raw": {
+          "group_sign_p": 6.832969735982516e-252,
+          "groups_lost": 162,
+          "groups_tied": 5214,
+          "groups_won": 1423,
+          "item_exact_p": 6.832969735982516e-252,
+          "rescued": 1423,
+          "spoiled": 162
+        },
+        "cascade_vs_plurality": {
+          "group_sign_p": 0.1215124218762441,
+          "groups_lost": 62,
+          "groups_tied": 6692,
+          "groups_won": 45,
+          "item_exact_p": 0.1215124218762441,
+          "rescued": 45,
+          "spoiled": 62
+        },
+        "cascade_vs_qwen": {
+          "group_sign_p": 1.5592265126108423e-62,
+          "groups_lost": 44,
+          "groups_tied": 6396,
+          "groups_won": 359,
+          "item_exact_p": 1.5592265126108423e-62,
+          "rescued": 359,
+          "spoiled": 44
+        },
+        "cascade_vs_qwen_raw": {
+          "group_sign_p": 0.0,
+          "groups_lost": 129,
+          "groups_tied": 4987,
+          "groups_won": 1683,
+          "item_exact_p": 0.0,
+          "rescued": 1683,
+          "spoiled": 129
+        },
+        "cascade_vs_top_two": {
+          "group_sign_p": 1.7649935140144338e-23,
+          "groups_lost": 19,
+          "groups_tied": 6642,
+          "groups_won": 138,
+          "item_exact_p": 1.7649935140144338e-23,
+          "rescued": 138,
+          "spoiled": 19
+        },
+        "cascade_vs_weighted": {
+          "group_sign_p": 7.62939453125e-05,
+          "groups_lost": 1,
+          "groups_tied": 6780,
+          "groups_won": 18,
+          "item_exact_p": 7.62939453125e-05,
+          "rescued": 18,
+          "spoiled": 1
+        },
+        "cascade_vs_weighted_raw": {
+          "group_sign_p": 5.786646658254549e-250,
+          "groups_lost": 160,
+          "groups_tied": 5229,
+          "groups_won": 1410,
+          "item_exact_p": 5.786646658254549e-250,
+          "rescued": 1410,
+          "spoiled": 160
+        },
+        "weighted_vs_cascade": {
+          "group_sign_p": 7.62939453125e-05,
+          "groups_lost": 18,
+          "groups_tied": 6780,
+          "groups_won": 1,
+          "item_exact_p": 7.62939453125e-05,
+          "rescued": 1,
+          "spoiled": 18
+        },
+        "weighted_vs_dbrx": {
+          "group_sign_p": 0.0017920737015369882,
+          "groups_lost": 138,
+          "groups_tied": 6571,
+          "groups_won": 90,
+          "item_exact_p": 0.0017920737015369882,
+          "rescued": 90,
+          "spoiled": 138
+        },
+        "weighted_vs_dbrx_raw": {
+          "group_sign_p": 5.129181702179477e-213,
+          "groups_lost": 185,
+          "groups_tied": 5287,
+          "groups_won": 1327,
+          "item_exact_p": 5.129181702179477e-213,
+          "rescued": 1327,
+          "spoiled": 185
+        },
+        "weighted_vs_equal": {
+          "group_sign_p": 0.33555761823401514,
+          "groups_lost": 39,
+          "groups_tied": 6730,
+          "groups_won": 30,
+          "item_exact_p": 0.33555761823401514,
+          "rescued": 30,
+          "spoiled": 39
+        },
+        "weighted_vs_falcon": {
+          "group_sign_p": 0.1681734243060249,
+          "groups_lost": 116,
+          "groups_tied": 6544,
+          "groups_won": 139,
+          "item_exact_p": 0.1681734243060249,
+          "rescued": 139,
+          "spoiled": 116
+        },
+        "weighted_vs_falcon_raw": {
+          "group_sign_p": 1.0297436688447753e-269,
+          "groups_lost": 176,
+          "groups_tied": 5092,
+          "groups_won": 1531,
+          "item_exact_p": 1.0297436688447753e-269,
+          "rescued": 1531,
+          "spoiled": 176
+        },
+        "weighted_vs_gated_dbrx_pair": {
+          "group_sign_p": 5.086603249122868e-07,
+          "groups_lost": 125,
+          "groups_tied": 6617,
+          "groups_won": 57,
+          "item_exact_p": 5.086603249122868e-07,
+          "rescued": 57,
+          "spoiled": 125
+        },
+        "weighted_vs_gated_qwen_pair": {
+          "group_sign_p": 0.005078435812829811,
+          "groups_lost": 33,
+          "groups_tied": 6705,
+          "groups_won": 61,
+          "item_exact_p": 0.005078435812829811,
+          "rescued": 61,
+          "spoiled": 33
+        },
+        "weighted_vs_mixtral": {
+          "group_sign_p": 0.009538020834280082,
+          "groups_lost": 104,
+          "groups_tied": 6626,
+          "groups_won": 69,
+          "item_exact_p": 0.009538020834280082,
+          "rescued": 69,
+          "spoiled": 104
+        },
+        "weighted_vs_mixtral_raw": {
+          "group_sign_p": 2.5305364431547734e-241,
+          "groups_lost": 177,
+          "groups_tied": 5201,
+          "groups_won": 1421,
+          "item_exact_p": 2.5305364431547734e-241,
+          "rescued": 1421,
+          "spoiled": 177
+        },
+        "weighted_vs_plurality": {
+          "group_sign_p": 0.002888242668470822,
+          "groups_lost": 79,
+          "groups_tied": 6675,
+          "groups_won": 45,
+          "item_exact_p": 0.002888242668470822,
+          "rescued": 45,
+          "spoiled": 79
+        },
+        "weighted_vs_qwen": {
+          "group_sign_p": 1.1157025143039439e-58,
+          "groups_lost": 43,
+          "groups_tied": 6415,
+          "groups_won": 341,
+          "item_exact_p": 1.1157025143039439e-58,
+          "rescued": 341,
+          "spoiled": 43
+        },
+        "weighted_vs_qwen_raw": {
+          "group_sign_p": 0.0,
+          "groups_lost": 132,
+          "groups_tied": 4998,
+          "groups_won": 1669,
+          "item_exact_p": 0.0,
+          "rescued": 1669,
+          "spoiled": 132
+        },
+        "weighted_vs_top_two": {
+          "group_sign_p": 1.087064198398728e-19,
+          "groups_lost": 18,
+          "groups_tied": 6661,
+          "groups_won": 120,
+          "item_exact_p": 1.087064198398728e-19,
+          "rescued": 120,
+          "spoiled": 18
+        },
+        "weighted_vs_weighted_raw": {
+          "group_sign_p": 8.739857067597656e-240,
+          "groups_lost": 174,
+          "groups_tied": 5218,
+          "groups_won": 1407,
+          "item_exact_p": 8.739857067597656e-240,
+          "rescued": 1407,
+          "spoiled": 174
+        }
+      },
+      "random_same_quota_expected_correct": 6400.742756287689,
+      "source_groups": 6799,
+      "weighted_correct_outside_all_four_normalized_winners": 0,
+      "weighted_correct_outside_three_contributing_normalized_winners": 1,
+      "weighted_reads": 20397
+    }
+  },
+  "inventory_sha256": "efa37ba9123c90596946656dfb7d652c556fbdb0a738ac12e661fa15118052f9",
+  "items": 10042,
+  "overall": {
+    "cascade_escalations": 1529,
+    "cascade_reads": {
+      "dbrx": 1529,
+      "mixtral": 10042,
+      "qwen": 1529
+    },
+    "correct": {
+      "cascade": 8957,
+      "dbrx": 8922,
+      "dbrx_raw": 7215,
+      "equal": 8928,
+      "falcon": 8844,
+      "falcon_raw": 6976,
+      "gated_dbrx_pair": 8988,
+      "gated_qwen_pair": 8894,
+      "mixtral": 8945,
+      "mixtral_raw": 7148,
+      "plurality": 8950,
+      "qwen": 8503,
+      "qwen_raw": 6702,
+      "top_two": 8776,
+      "weighted": 8930,
+      "weighted_raw": 7139
+    },
+    "gated_pair_reads": 11571,
+    "items": 10042,
+    "paired": {
+      "cascade_vs_dbrx": {
+        "group_sign_p": 0.23773041481020143,
+        "groups_lost": 229,
+        "groups_tied": 7922,
+        "groups_won": 256,
+        "item_exact_p": 0.139264159885069,
+        "rescued": 282,
+        "spoiled": 247
+      },
+      "cascade_vs_dbrx_raw": {
+        "group_sign_p": 6.406585367483712e-296,
+        "groups_lost": 280,
+        "groups_tied": 6224,
+        "groups_won": 1903,
+        "item_exact_p": 5.911561083086686e-301,
+        "rescued": 2093,
+        "spoiled": 351
+      },
+      "cascade_vs_equal": {
+        "group_sign_p": 0.02924556857196784,
+        "groups_lost": 63,
+        "groups_tied": 8253,
+        "groups_won": 91,
+        "item_exact_p": 0.025128032190317194,
+        "rescued": 93,
+        "spoiled": 64
+      },
+      "cascade_vs_falcon": {
+        "group_sign_p": 7.261604193579135e-07,
+        "groups_lost": 189,
+        "groups_tied": 7919,
+        "groups_won": 299,
+        "item_exact_p": 6.902332313435929e-07,
+        "rescued": 313,
+        "spoiled": 200
+      },
+      "cascade_vs_falcon_raw": {
+        "group_sign_p": 0.0,
+        "groups_lost": 277,
+        "groups_tied": 6003,
+        "groups_won": 2127,
+        "item_exact_p": 0.0,
+        "rescued": 2325,
+        "spoiled": 344
+      },
+      "cascade_vs_gated_dbrx_pair": {
+        "group_sign_p": 0.06155283643107879,
+        "groups_lost": 173,
+        "groups_tied": 8095,
+        "groups_won": 139,
+        "item_exact_p": 0.09389072482222746,
+        "rescued": 145,
+        "spoiled": 176
+      },
+      "cascade_vs_gated_qwen_pair": {
+        "group_sign_p": 1.1042203333800999e-07,
+        "groups_lost": 39,
+        "groups_tied": 8266,
+        "groups_won": 102,
+        "item_exact_p": 1.1042203333800999e-07,
+        "rescued": 102,
+        "spoiled": 39
+      },
+      "cascade_vs_mixtral": {
+        "group_sign_p": 0.4990244701123752,
+        "groups_lost": 151,
+        "groups_tied": 8092,
+        "groups_won": 164,
+        "item_exact_p": 0.5461053184658521,
+        "rescued": 172,
+        "spoiled": 160
+      },
+      "cascade_vs_mixtral_raw": {
+        "group_sign_p": 1.0243950466e-314,
+        "groups_lost": 279,
+        "groups_tied": 6150,
+        "groups_won": 1978,
+        "item_exact_p": 3.0224e-319,
+        "rescued": 2152,
+        "spoiled": 343
+      },
+      "cascade_vs_plurality": {
+        "group_sign_p": 0.7449019490852555,
+        "groups_lost": 115,
+        "groups_tied": 8171,
+        "groups_won": 121,
+        "item_exact_p": 0.6992156357596085,
+        "rescued": 124,
+        "spoiled": 117
+      },
+      "cascade_vs_qwen": {
+        "group_sign_p": 7.109857945649876e-68,
+        "groups_lost": 124,
+        "groups_tied": 7719,
+        "groups_won": 564,
+        "item_exact_p": 5.4378142673531695e-68,
+        "rescued": 591,
+        "spoiled": 137
+      },
+      "cascade_vs_qwen_raw": {
+        "group_sign_p": 0.0,
+        "groups_lost": 241,
+        "groups_tied": 5820,
+        "groups_won": 2346,
+        "item_exact_p": 0.0,
+        "rescued": 2571,
+        "spoiled": 316
+      },
+      "cascade_vs_top_two": {
+        "group_sign_p": 3.0476881175728012e-27,
+        "groups_lost": 56,
+        "groups_tied": 8116,
+        "groups_won": 235,
+        "item_exact_p": 7.355246061852239e-27,
+        "rescued": 241,
+        "spoiled": 60
+      },
+      "cascade_vs_weighted": {
+        "group_sign_p": 0.0001980394513374506,
+        "groups_lost": 12,
+        "groups_tied": 8356,
+        "groups_won": 39,
+        "item_exact_p": 0.0002685401188191605,
+        "rescued": 40,
+        "spoiled": 13
+      },
+      "cascade_vs_weighted_raw": {
+        "group_sign_p": 9.140743e-318,
+        "groups_lost": 274,
+        "groups_tied": 6155,
+        "groups_won": 1978,
+        "item_exact_p": 1.05e-321,
+        "rescued": 2160,
+        "spoiled": 342
+      },
+      "weighted_vs_cascade": {
+        "group_sign_p": 0.0001980394513374506,
+        "groups_lost": 39,
+        "groups_tied": 8356,
+        "groups_won": 12,
+        "item_exact_p": 0.0002685401188191605,
+        "rescued": 13,
+        "spoiled": 40
+      },
+      "weighted_vs_dbrx": {
+        "group_sign_p": 0.929094450589367,
+        "groups_lost": 251,
+        "groups_tied": 7902,
+        "groups_won": 254,
+        "item_exact_p": 0.7657804938224584,
+        "rescued": 280,
+        "spoiled": 272
+      },
+      "weighted_vs_dbrx_raw": {
+        "group_sign_p": 1.1015629739334948e-286,
+        "groups_lost": 293,
+        "groups_tied": 6218,
+        "groups_won": 1896,
+        "item_exact_p": 1.7961426614014473e-290,
+        "rescued": 2080,
+        "spoiled": 365
+      },
+      "weighted_vs_equal": {
+        "group_sign_p": 1.0,
+        "groups_lost": 64,
+        "groups_tied": 8278,
+        "groups_won": 65,
+        "item_exact_p": 0.9301553393082157,
+        "rescued": 66,
+        "spoiled": 64
+      },
+      "weighted_vs_falcon": {
+        "group_sign_p": 0.00022641463632248752,
+        "groups_lost": 218,
+        "groups_tied": 7886,
+        "groups_won": 303,
+        "item_exact_p": 0.00028952125987269904,
+        "rescued": 319,
+        "spoiled": 233
+      },
+      "weighted_vs_falcon_raw": {
+        "group_sign_p": 0.0,
+        "groups_lost": 292,
+        "groups_tied": 5995,
+        "groups_won": 2120,
+        "item_exact_p": 0.0,
+        "rescued": 2317,
+        "spoiled": 363
+      },
+      "weighted_vs_gated_dbrx_pair": {
+        "group_sign_p": 0.0018340074170964875,
+        "groups_lost": 210,
+        "groups_tied": 8047,
+        "groups_won": 150,
+        "item_exact_p": 0.0031522216322300003,
+        "rescued": 158,
+        "spoiled": 216
+      },
+      "weighted_vs_gated_qwen_pair": {
+        "group_sign_p": 0.013677049688766797,
+        "groups_lost": 78,
+        "groups_tied": 8216,
+        "groups_won": 113,
+        "item_exact_p": 0.011780425578763857,
+        "rescued": 115,
+        "spoiled": 79
+      },
+      "weighted_vs_mixtral": {
+        "group_sign_p": 0.5299899834096841,
+        "groups_lost": 189,
+        "groups_tied": 8042,
+        "groups_won": 176,
+        "item_exact_p": 0.47557991843346686,
+        "rescued": 185,
+        "spoiled": 200
+      },
+      "weighted_vs_mixtral_raw": {
+        "group_sign_p": 1.1255099894207673e-302,
+        "groups_lost": 296,
+        "groups_tied": 6141,
+        "groups_won": 1970,
+        "item_exact_p": 6.361077136401257e-307,
+        "rescued": 2144,
+        "spoiled": 362
+      },
+      "weighted_vs_plurality": {
+        "group_sign_p": 0.20852618262679137,
+        "groups_lost": 137,
+        "groups_tied": 8154,
+        "groups_won": 116,
+        "item_exact_p": 0.2404096577323517,
+        "rescued": 121,
+        "spoiled": 141
+      },
+      "weighted_vs_qwen": {
+        "group_sign_p": 8.760705900687553e-65,
+        "groups_lost": 114,
+        "groups_tied": 7764,
+        "groups_won": 529,
+        "item_exact_p": 4.316384227672569e-65,
+        "rescued": 551,
+        "spoiled": 124
+      },
+      "weighted_vs_qwen_raw": {
+        "group_sign_p": 0.0,
+        "groups_lost": 242,
+        "groups_tied": 5839,
+        "groups_won": 2326,
+        "item_exact_p": 0.0,
+        "rescued": 2546,
+        "spoiled": 318
+      },
+      "weighted_vs_top_two": {
+        "group_sign_p": 1.9010269471938336e-23,
+        "groups_lost": 48,
+        "groups_tied": 8158,
+        "groups_won": 201,
+        "item_exact_p": 2.9697470672515305e-23,
+        "rescued": 204,
+        "spoiled": 50
+      },
+      "weighted_vs_weighted_raw": {
+        "group_sign_p": 1.7383319337031033e-307,
+        "groups_lost": 287,
+        "groups_tied": 6152,
+        "groups_won": 1968,
+        "item_exact_p": 1.441371573964e-310,
+        "rescued": 2148,
+        "spoiled": 357
+      }
+    },
+    "random_same_quota_expected_correct": 8942.71609241187,
+    "source_groups": 8407,
+    "weighted_correct_outside_all_four_normalized_winners": 1,
+    "weighted_correct_outside_three_contributing_normalized_winners": 3,
+    "weighted_reads": 30126
+  }
+}

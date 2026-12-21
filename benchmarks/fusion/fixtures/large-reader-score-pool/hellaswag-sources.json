@@ -1,0 +1,27 @@
+{
+  "qwen.parquet": {
+    "url": "https://huggingface.co/datasets/open-llm-leaderboard-old/details_Qwen__Qwen1.5-110B-Chat/resolve/594945b02ec48f7567f711faf5f62f3b2dfcd707/2024-04-29T23-24-47.571769/details_harness%7Chellaswag%7C10_2024-04-29T23-24-47.571769.parquet",
+    "size": 60073374,
+    "sha256": "62a56f8eca8acf5d3c86a2e8fe820390401fe0e25f1cb45403f8963c464790d9"
+  },
+  "mixtral.parquet": {
+    "url": "https://huggingface.co/datasets/open-llm-leaderboard-old/details_mistralai__Mixtral-8x22B-Instruct-v0.1/resolve/ab671cfd62b3433b35f102769e60942a06604cfa/2024-04-18T04-27-50.095241/details_harness%7Chellaswag%7C10_2024-04-18T04-27-50.095241.parquet",
+    "size": 55379031,
+    "sha256": "e067edf7682082d65fbb527243462ab7a4faa8d0f1bbb4b075d24b7a28ed82fa"
+  },
+  "dbrx.parquet": {
+    "url": "https://huggingface.co/datasets/open-llm-leaderboard-old/details_databricks__dbrx-instruct/resolve/e2a6f71fc8d4220ac1573aaebd5ec7c9be7f08eb/2024-05-24T05-09-36.211994/details_harness%7Chellaswag%7C10_2024-05-24T05-09-36.211994.parquet",
+    "size": 58451858,
+    "sha256": "d42e02bf0a98033ec6ce900eb6c7b4257fb5c52b0e775e5ac4952e8278ea2307"
+  },
+  "falcon.parquet": {
+    "url": "https://huggingface.co/datasets/open-llm-leaderboard-old/details_tiiuae__falcon-180B-chat/resolve/c4e5f1bf9a75dc116945981efa2eb3a35d88434a/2023-09-06T21-53-56.150750/details_harness%7Chellaswag%7C10_2023-09-06T21-53-56.150750.parquet",
+    "size": 77615378,
+    "sha256": "eac240501ce4f1ff65e886f168ae6908ba48dbb856058ed84d63c911d9a7994e"
+  },
+  "gold.parquet": {
+    "url": "https://huggingface.co/datasets/Rowan/hellaswag/resolve/218ec52e09a7e7462a5400043bb9a69a41d06b76/data/validation-00000-of-00001.parquet",
+    "size": 6315951,
+    "sha256": "899813071e1e95efafec90f856e1987d2150fa4d020fc005df6962c259f660cd"
+  }
+}

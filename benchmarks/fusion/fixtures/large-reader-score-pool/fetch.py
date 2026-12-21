@@ -36,11 +36,12 @@ def fetch_file(dest, source, url):
             check(dest.read_bytes(), source)
 
 
-def fetch(cache, arc=False):
+def fetch(cache, arc=False, *, hellaswag=False):
     cache.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if arc:
+    if arc or hellaswag:
+        manifest = "arc-sources.json" if arc else "hellaswag-sources.json"
         for name, source in json.loads(
-            MANIFEST.with_name("arc-sources.json").read_bytes()
+            MANIFEST.with_name(manifest).read_bytes()
         ).items():
             fetch_file(cache / name, source, source["url"])
         return
@@ -55,6 +56,8 @@ def fetch(cache, arc=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
-    parser.add_argument("--arc", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--arc", action="store_true")
+    group.add_argument("--hellaswag", action="store_true")
     args = parser.parse_args()
-    fetch(args.cache, args.arc)
+    fetch(args.cache, args.arc, hellaswag=args.hellaswag)
