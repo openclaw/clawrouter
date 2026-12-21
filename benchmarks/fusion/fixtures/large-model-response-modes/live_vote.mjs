@@ -6,36 +6,16 @@ import { join } from 'node:path';
 import { runFusionVote } from '../../../../scripts/run-fusion-vote.mjs';
 import { models } from '../live-ordinal-instructions/cases.mjs';
 
+import { bind, encode, exclusive, hash, inventory, optionalFile, pinnedJson, server } from './live_store.mjs';
+export { pinnedJson } from './live_store.mjs';
+
 export const inputsDigest = 'd352b475a58861b2294780edb21e14a26f4091494a35c952e753e6f19f4bfd74';
 export const keysDigest = '30a553de8b9eaa34f700033a531c6882b29df0f433c8fb24cd47ea539928e426';
 const instruction = 'Compare the allowed options against the question. Check the most plausible alternative before choosing your final answer.';
-const server = 'http://127.0.0.1:11434';
 const config = { endpoint: server + '/v1/chat/completions', apiKey: 'ollama', deadlineMs: 240000, requestTimeoutMs: 210000 };
-const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const exclusive = { flag: 'wx', mode: 0o600, flush: true };
-const encode = data => JSON.stringify(data) + '\n';
-
-export async function pinnedJson(path, digest) {
-  const bytes = await readFile(path);
-  assert.equal(hash(bytes), digest, 'input checksum mismatch');
-  return JSON.parse(bytes);
-}
-
 function worker(id, priority) {
   return { id, model: models[id === 'qwen' ? 'qwen' : 'llama'].tag, priority, weight: 1,
     ...(id === 'review' && { instruction }) };
-}
-
-async function optionalFile(path) {
-  try { return await readFile(path, 'utf8'); }
-  catch (error) { if (error.code === 'ENOENT') return null; throw error; }
-}
-
-async function bind(path, value) {
-  const expected = encode(value);
-  const saved = await optionalFile(path);
-  if (saved === null) await writeFile(path, expected, exclusive);
-  else assert.equal(saved, expected, 'existing study binding differs');
 }
 
 function recordedResponse(receipt) {
@@ -93,18 +73,6 @@ export async function replayPanel(item, row, last) {
 }
 
 const agreed = row => row.qwen.answer !== null && row.qwen.answer === row.llama.answer;
-
-async function inventory(folder) {
-  const [tags, version] = await Promise.all(['/api/tags', '/api/version'].map(async path => {
-    const res = await fetch(server + path, { redirect: 'error', signal: AbortSignal.timeout(5000) });
-    assert.ok(res.ok);
-    return res.json();
-  }));
-  for (const { tag, digest } of Object.values(models)) {
-    assert.equal(tags.models.find(row => row.name === tag)?.digest, digest, 'local model missing or changed');
-  }
-  await bind(join(folder, 'inventory.json'), { models, version: version.version });
-}
 
 export async function runStudy(folder, acquire) {
   const inputs = await pinnedJson(join(folder, 'inputs.json'), inputsDigest);
