@@ -72,6 +72,16 @@ if (mode === 'score') {
           t.qwenRetainsOwn += Number(q !== null && q === row.qwen.answer);
           t.llamaRetainsOwn += Number(l !== null && l === row.llama.answer);
           if (!agrees(row)) {
+            const byInitial = t.byInitial ??= {};
+            for (const [judge, final] of [['qwen', q], ['llama', l]]) {
+              const initial = row[judge].answer;
+              const state = initial === null ? 'abstained' : initial === gold ? 'correct' : 'wrong';
+              const counts = byInitial[judge] ??= {};
+              const cell = counts[state] ??= { cases: 0, retained: 0, finalCorrect: 0 };
+              cell.cases++;
+              cell.retained += Number(initial !== null && final === initial);
+              cell.finalCorrect += Number(final === gold);
+            }
             t.bothRetainOwn += Number(q !== null && l !== null && q === row.qwen.answer && l === row.llama.answer);
             t.bothSwitchToPeer += Number(q !== null && l !== null && q === row.llama.answer && l === row.qwen.answer);
           }
