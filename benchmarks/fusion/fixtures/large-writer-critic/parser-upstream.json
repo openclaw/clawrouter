@@ -1,0 +1,39 @@
+{
+  "camelcase_upstream": {
+    "llama3.3:70b-instruct-q4_K_M": {
+      "ordinary_revision": {
+        "complete": false,
+        "passed": 0,
+        "total": 34
+      },
+      "peer_diagnostic": {
+        "complete": false,
+        "passed": 0,
+        "total": 34
+      },
+      "writer_diagnostic": {
+        "complete": false,
+        "passed": 0,
+        "total": 34
+      }
+    },
+    "qwen3-coder-next:q4_K_M": {
+      "ordinary_revision": {
+        "complete": false,
+        "passed": 0,
+        "total": 34
+      },
+      "peer_diagnostic": {
+        "complete": false,
+        "passed": 0,
+        "total": 34
+      },
+      "writer_diagnostic": {
+        "complete": false,
+        "passed": 0,
+        "total": 34
+      }
+    }
+  },
+  "regraded_blocks": 8
+}
