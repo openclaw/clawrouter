@@ -1,0 +1,203 @@
+"""Allocate a fixed number of heavy reads using paired development outcomes."""
+
+import argparse
+import json
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+from contextual_entity import parse, rank, request
+from qampari import FAMILIES, cost, hashed
+from shadowlink import select
+from shortlist_confirmation import FAMILIES_IN_ORDER, shortlist
+from synthesize import checked_run, key
+
+TRAIN_SHA = "85fa1992fbd4d4ff277ec493db7817ab2a1c3ee43ba6e22355bd5e595dd7bdb1"
+
+
+@dataclass(frozen=True)
+class Features:
+    archive_rank: int
+    lexical_support: bool
+    gap: float
+    tie: str
+
+    @property
+    def bucket(self):
+        if self.archive_rank == 1:
+            return "first"
+        if self.archive_rank <= 3:
+            return "second_third"
+        return "other" if self.archive_rank <= 8 else "invalid"
+
+    @property
+    def cell(self):
+        return f"{self.bucket}:{int(self.lexical_support)}"
+
+
+def observable(c, cheap):
+    order, gap = rank(c, "semantic_pop")
+    return Features(
+        order.index(cheap) + 1 if cheap in order else 9,
+        rank(c, "tvsm")[0][0] == cheap,
+        gap,
+        hashed("shortlist-budget", c.before + c.mention + c.after),
+    )
+
+
+def readings(cases, journal):
+    plan = {
+        (i, f): request(c, f, f == "qwen")
+        for f in FAMILIES_IN_ORDER
+        for i, c in enumerate(cases)
+    }
+    keys = {key(req) for req, _ in plan.values()}
+    if len(keys) != len(plan) or not set(journal.done) <= keys:
+        raise ValueError("duplicate or unexpected budget request")
+    rows = [{} for _ in cases]
+    for (i, f), (req, labels) in plan.items():
+        receipt = journal.ask(req)
+        rows[i][f] = (parse(receipt, labels), receipt)
+    return rows
+
+
+def fit(cases, journal):
+    cells = defaultdict(list)
+    bins = defaultdict(list)
+    outcomes = []
+    for c, row in zip(cases, readings(cases, journal), strict=True):
+        x = observable(c, row["qwen"][0])
+        benefit = int(row["llama"][0] == c.gold) - int(row["qwen"][0] == c.gold)
+        cells[x.cell].append(benefit)
+        bins[x.bucket].append(benefit)
+        outcomes.append(benefit)
+    mean = sum(outcomes) / len(outcomes)
+    estimates = {}
+    for bucket in ("first", "second_third", "other", "invalid"):
+        values = bins[bucket]
+        parent = (sum(values) + 8 * mean) / (len(values) + 8)
+        for flag in (0, 1):
+            label = f"{bucket}:{flag}"
+            xs = cells[label]
+            estimates[label] = (sum(xs) + 8 * parent) / (len(xs) + 8)
+    return {
+        "estimates": estimates,
+        "calibration_cases": len(cases),
+        "global_gain": mean,
+    }
+
+
+def schedule(features, priority, quota):
+    if not 0 <= quota <= len(features):
+        raise ValueError("invalid heavy-reader quota")
+    order = sorted(range(len(features)), key=lambda i: (-priority[i], features[i].tie))
+    return set(order[:quota])
+
+
+def evaluate(data, journal):
+    cases, policy = data
+    reads = readings(cases, journal)
+    features = [observable(c, r["qwen"][0]) for c, r in zip(cases, reads, strict=True)]
+    gain = [
+        int(r["llama"][0] == c.gold) - int(r["qwen"][0] == c.gold)
+        for c, r in zip(cases, reads, strict=True)
+    ]
+    priorities = {
+        "learned": [policy["estimates"][x.cell] for x in features],
+        "rank": [x.archive_rank for x in features],
+        "margin": [-x.gap for x in features],
+        "oracle": gain,
+    }
+    baselines = {}
+    for family in FAMILIES_IN_ORDER:
+        baselines[family] = {
+            "correct": sum(
+                r[family][0] == c.gold for c, r in zip(cases, reads, strict=True)
+            ),
+            **cost([r[family][1] for r in reads]),
+        }
+    anchors = [rank(c, "semantic_pop")[0][0] for c in cases]
+    quality = defaultdict(dict)
+    for percent in (25, 50, 75):
+        quota = len(cases) * percent // 100
+        for arm, score in priorities.items():
+            selected = schedule(features, score, quota)
+            cheap_baseline = sum(
+                r["qwen"][0] == c.gold for c, r in zip(cases, reads, strict=True)
+            )
+            heavy = [reads[i]["llama"][1] for i in sorted(selected)]
+            cheap = [r["qwen"][1] for r in reads]
+            quality[percent][arm] = {
+                "correct": cheap_baseline + sum(gain[i] for i in selected),
+                "heavy": len(selected),
+                **cost([*cheap, *heavy]),
+            }
+            if arm == "margin":
+                quality[percent]["one_reader_margin"] = {
+                    "correct": quality[percent][arm]["correct"],
+                    "heavy": len(selected),
+                    **cost(
+                        [
+                            r["llama" if i in selected else "qwen"][1]
+                            for i, r in enumerate(reads)
+                        ]
+                    ),
+                }
+                quality[percent]["archive_or_llama"] = {
+                    "correct": sum(
+                        (reads[i]["llama"][0] if i in selected else anchors[i])
+                        == c.gold
+                        for i, c in enumerate(cases)
+                    ),
+                    "heavy": len(selected),
+                    **cost(heavy),
+                }
+        f = quota / len(cases)
+        quality[percent]["uniform_expectation"] = {
+            "correct": baselines["qwen"]["correct"] + f * sum(gain),
+            "heavy": quota,
+            "calls": len(cases) + quota,
+            "tokens": baselines["qwen"]["tokens"] + f * baselines["llama"]["tokens"],
+        }
+    return {
+        "policy": policy,
+        "groups": sorted({hashed("group", c.name) for c in cases}),
+        "cases": len(cases),
+        "retained": sum(c.gold in c.options for c in cases),
+        "archive_correct": sum(
+            a == c.gold for a, c in zip(anchors, cases, strict=True)
+        ),
+        "baselines": baselines,
+        "batch": quality,
+        "acquisition": cost(list(journal.done.values())),
+    }
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("mode", choices=("acquire", "replay"))
+    for name in ("cache", "training_journal", "journal"):
+        p.add_argument(name, type=Path)
+    p.add_argument("--expect-sha256")
+    a = p.parse_args()
+    previous, _ = select(a.cache)
+    wide, _ = select(a.cache, sizes=range(13, 31), exclude=previous)
+    if len(wide) < 96:
+        raise ValueError("incomplete transfer cohort")
+    cases = [shortlist(c) for pair in wide[:96] for c in pair]
+    policy = checked_run(
+        cases[:96], a.training_journal, "replay", TRAIN_SHA, evaluate=fit
+    )
+    result = checked_run(
+        (cases[96:], policy),
+        a.journal,
+        a.mode,
+        a.expect_sha256,
+        evaluate=evaluate,
+        models=FAMILIES.values(),
+    )
+    print(json.dumps(result, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
