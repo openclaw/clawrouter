@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { reviewPendingChoices } from '../../../../scripts/fusion-action-review.mjs';
+import { reviewPendingChoices, reviewPendingChoicesByStrength } from '../../../../scripts/fusion-action-review.mjs';
 
-const [root, cohort = "initial"] = process.argv.slice(2);
+const [root, cohort = "initial", mode = "binary"] = process.argv.slice(2);
 if (!root) throw new Error('Usage: node replay.mjs /path/to/JudgeBench [initial|confirmation]');
+assert.ok(['binary', 'strength'].includes(mode), 'unknown replay mode');
 const manifest = JSON.parse(await readFile(new URL('manifest.json', import.meta.url)));
+if (mode === 'strength') Object.assign(manifest, JSON.parse(await readFile(new URL('llama-manifest.json', import.meta.url))));
+const Llama = 'meta-llama_Meta-Llama-3.1-70B-Instruct';
 const GPT = 'gpt-4o-2024-05-13', Claude = 'claude-3-5-sonnet-20240620';
 const cohorts = { initial: ['business', 'economics', 'history', 'philosophy', 'psychology'], confirmation: ['law', 'other'] };
 if (!Object.hasOwn(cohorts, cohort)) throw new Error('Unknown cohort');
@@ -28,6 +31,16 @@ function readVote(judgment) {
   return choices.get(raw);
 }
 
+function readStrength(record) {
+  const matches = new Set(Array.from(record.judgment.response.matchAll(/\[\[([AB<>=]+)\]\]/g), m => m[1]));
+  assert.equal(matches.size, 1, 'ambiguous saved rank');
+  const [raw] = matches;
+  assert.equal(raw.replace('>>', '>'), record.decision);
+  if (raw === 'A=B') return 'insufficient';
+  assert.ok(['A>B', 'A>>B', 'B>A', 'B>>A'].includes(raw));
+  return (raw.includes('>>') ? 'strong_' : 'slight_') + raw[0];
+}
+
 function both(first, reverse) {
   if (first === null) return reverse;
   if (reverse === null || first === reverse) return first;
@@ -35,22 +48,25 @@ function both(first, reverse) {
 }
 
 // Carry only opaque alternatives through the real caller helper. Its layout selects the saved vote.
-async function panel(votes, primary, peer, mirrored) {
+async function panel(votes, primary, peer, mirrored, strength = false) {
   const ids = mirrored ? ['second', 'first'] : ['first', 'second'];
-  let peerCalls = 0;
-  const result = await reviewPendingChoices({
+  let calls = 0;
+  const run = strength ? reviewPendingChoicesByStrength : reviewPendingChoices;
+  const result = await run({
     conversation: 'The two saved responses refer to one case.',
-    candidates: ids.map(choice), reviewers: [primary, peer], checkOrder: true,
+    candidates: ids.map(choice), reviewers: [primary, peer], checkOrder: !strength,
     complete(body) {
       const { A, B } = JSON.parse(body.messages[1].content);
       assert.deepEqual([A.text, B.text].sort(), ['first', 'second']);
-      if (body.model === peer) peerCalls++;
+      calls++;
+      assert.equal(body.model, calls === (strength ? 2 : 3) ? peer : primary);
       const position = A.text === 'first' ? 0 : 1;
-      const index = votes[body.model][position];
-      return { choices: [choice(JSON.stringify({ choice: ['A', 'B'][index] ?? 'insufficient' }))] };
+      const vote = votes[body.model][position];
+      const label = strength ? vote : (['A', 'B'][vote] ?? 'insufficient');
+      return { choices: [choice(JSON.stringify({ choice: label }))] };
     },
   });
-  return { decision: mirrored ? flip(result.index) : result.index, calls: result.calls, peerCalls };
+  return { decision: mirrored ? flip(result.index) : result.index, calls: result.calls, peerCalls: Number(calls === (strength ? 2 : 3)) };
 }
 
 const questions = new Set();
@@ -59,7 +75,8 @@ for (const author of [Claude, GPT]) {
   const stem = 'dataset=judgebench,response_model=' + author;
   const cases = await records('data/' + stem + '.jsonl');
   const judges = {};
-  for (const model of [GPT, Claude]) {
+  const models = mode === 'strength' ? [GPT, Claude, Llama] : [GPT, Claude];
+  for (const model of models) {
     judges[model] = await records('outputs/' + stem + ',judge_name=arena_hard,judge_model=' + model + '.jsonl');
     assert.equal(judges[model].length, cases.length);
   }
@@ -73,14 +90,16 @@ for (const author of [Claude, GPT]) {
     assert.equal(data.response_model, author);
     sharedQuestions += questions.has(data.question);
     cohortQuestions.add(data.question);
-    const votes = {};
-    for (const model of [GPT, Claude]) {
+    const votes = {}, grades = {};
+    for (const model of models) {
       const row = judges[model][i];
       assert.equal(row.judge_name, 'arena_hard');
       for (const key of Object.keys(data)) assert.deepEqual(row[key], data[key], 'mismatched source ' + key);
       assert.equal(row.judgments.length, 2);
       assert.ok(row.judgments.every(j => j && j.decision != null), 'missing saved judgment cannot stand in for explicit insufficiency');
+      for (const j of row.judgments) assert.equal(j.judgment.judge_model, model.replace('meta-llama_', 'meta-llama/'));
       votes[model] = row.judgments.map(readVote);
+      if (mode === 'strength') grades[model] = row.judgments.map(readStrength);
     }
     const [g, gReverse] = votes[GPT], [c, cReverse] = votes[Claude];
     const gr = flip(gReverse), cr = flip(cReverse);
@@ -96,6 +115,16 @@ for (const author of [Claude, GPT]) {
       policies[name] = await panel(votes, a, b, false);
       policies[name + '_mirrored'] = await panel(votes, a, b, true);
     }
+    if (mode === 'strength') {
+      add('llama', votes[Llama][0], 1);
+      add('llama_reversed', flip(votes[Llama][1]), 1);
+      for (const mirror of [false, true]) {
+        const suffix = mirror ? '_reversed' : '';
+        for (const [name, peer] of [['self', Claude], ['gpt', GPT], ['llama', Llama]]) {
+          policies['strength_' + name + suffix] = await panel(grades, Claude, peer, mirror, true);
+        }
+      }
+    }
     const gold = readVote({ decision: data.label });
     assert.notEqual(gold, null);
     for (const [name, { decision, calls, peerCalls }] of Object.entries(policies)) {
@@ -104,7 +133,9 @@ for (const author of [Claude, GPT]) {
       s.abstained += Number(decision === null);
       s.calls += calls;
       s.peerCalls += peerCalls;
-      for (const base of ['gpt', 'claude', 'gpt_reversed', 'claude_reversed', 'gpt_keep', 'claude_keep']) {
+      const controls = ['gpt', 'claude', 'gpt_reversed', 'claude_reversed', 'gpt_keep', 'claude_keep'];
+      if (mode === 'strength') controls.push('strength_self', 'strength_self_reversed', 'llama', 'llama_reversed');
+      for (const base of controls) {
         const ref = policies[base].decision;
         const pair = s.versus[base] ??= { wins: 0, losses: 0 };
         pair.wins += Number(decision === gold && ref !== gold);

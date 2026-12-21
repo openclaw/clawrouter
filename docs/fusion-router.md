@@ -320,6 +320,10 @@ Set `checkOrder: true` with two reviewers to ask the primary to compare the prop
 
 Budget for two to three calls per comparison. On held-out knowledge subjects the Claude-first panel scored 30/44, versus 26/44 for original-order Claude and 31/44 for reversed-order Claude. Test both single-model orders on your own workload before enabling the extra calls. [Paired results and release inputs](../benchmarks/fusion/fixtures/judgebench-knowledge-order/README.md)
 
+For a one- or two-call review, import `reviewPendingChoicesByStrength` from the same module with the same arguments and two reviewer slots. Assign the same model to both slots to run a matched reread. A strong primary choice finishes immediately. A slight preference or explicit abstention sends the opposite presentation to the second slot. A strong peer choice can replace a slight primary choice. After a primary abstention, any decisive peer choice is sufficient. A selected result includes its `strength` (`slight` or `strong`) and the original candidate index.
+
+In the [strength replay](../benchmarks/fusion/fixtures/judgebench-knowledge-order/README.md#keep-the-original-strength-of-a-preference), 85 of 154 comparisons triggered the peer for the stronger primary presentation. The relative gains depended on which model took the second look and which candidate appeared first.
+
 ## Evaluation is separate
 
 [Read a chart with an extracted table](fusion-chart-reader.md) shows how a caller can share image evidence across several questions.

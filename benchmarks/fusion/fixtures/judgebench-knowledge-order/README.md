@@ -38,3 +38,31 @@ node replay.mjs /path/to/JudgeBench confirmation
 ```
 
 The replay verifies Git blob IDs, byte sizes, case identity, candidate texts and both recorded presentations. Its JSON reports results by response author, including abstentions, costs in judgments consulted and paired wins and losses against single-model controls. [Publisher scoring](https://github.com/ScalerLab/JudgeBench/blob/e2c52c284e735e139b3daa61c206ee208f36c461/utils/metrics.py)
+
+## Keep the original strength of a preference
+
+Arena-Hard asks the judge to distinguish a slight preference from a strong one. Its published binary decision collapses both. We recovered the original bracketed marker with the publisher's parser, checking it against every binary decision. The caller helper accepts an explicit strength in a one-field JSON response. The replay translates the archived marker into that contract. [Producer implementation](https://github.com/ScalerLab/JudgeBench/blob/e2c52c284e735e139b3daa61c206ee208f36c461/utils/judges.py#L38-L74)
+
+Keep a strong Claude preference immediately. On a slight preference or tie, consult a second reviewer with the candidates exchanged. A strong second preference can replace a slight first preference; a tie in the first read can be resolved by any decisive second preference. Otherwise keep the first. Compare with Claude rereading in the same second slot. Both methods see the same cases on the same call schedule. Reversed means that the primary starts with the archive's original candidate B in the first position.
+
+| Primary presentation and second reviewer | Initial (110) | Further subjects (44) | Judgments consulted |
+| --- | ---: | ---: | ---: |
+| Reversed, Claude alone | 70 | 31 | 154 |
+| Reversed, Claude rereads | 70 | 32 | 239 |
+| Reversed, GPT-4o peer | 73 | 33 | 239 |
+| Reversed, Llama 3.1 70B peer | 71 | 34 | 239 |
+| Original, Claude alone | 61 | 26 | 154 |
+| Original, Claude rereads | 64 | 27 | 236 |
+| Original, GPT-4o peer | 64 | 29 | 236 |
+| Original, Llama 3.1 70B peer | 62 | 28 | 236 |
+
+In reversed order the GPT peer rescued 13 and lost nine relative to Claude rereading; the 70B peer rescued ten and lost seven. The same 85 cases triggered a second judgment for each choice of peer. The 70B reviewer alone scored 85/154 in original and 81/154 in reversed order. As a peer it added three correct decisions over the same-call control. In original order it finished one below that control. Choosing initial order uniformly gives the GPT peer an expected 99.5/154, the 70B peer 97.5/154 and Claude rereading 96.5/154 (averages of two observed presentations).
+
+The strength rule and the primary orientation were fixed after the binary study, before inspecting the ordinal outcomes. Both sets of tasks had already been examined. The Llama reviewer was specified before inspecting either of its result files. This checks transfer to a previously unused peer on the same tasks. It does not supply an independent task holdout, a current-model comparison or an inference-cost estimate. The archive may use multiple generations to obtain one judgment.
+
+To reproduce, add the two pinned objects in `llama-manifest.json` to the six above and run the same helper-backed replay:
+
+```sh
+node replay.mjs /path/to/JudgeBench initial strength
+node replay.mjs /path/to/JudgeBench confirmation strength
+```

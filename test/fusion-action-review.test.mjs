@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reviewPendingChoices } from '../scripts/fusion-action-review.mjs';
+import { reviewPendingChoices, reviewPendingChoicesByStrength } from '../scripts/fusion-action-review.mjs';
 
 const answer = content => ({ finish_reason: 'stop', message: { role: 'assistant', content } });
 const call = (name, args, id = 'opaque') => ({ id, type: 'function', function: { name, arguments: args } });
@@ -117,4 +117,36 @@ test('an unavailable decision at any stage stops the order check', async () => {
     assert.equal(review.index, null);
   }
   await assert.rejects(reviewPendingChoices({ ...base, checkOrder: true, reviewers: ['primary'], complete: () => assert.fail() }), TypeError);
+});
+
+test('strength review keeps strong preferences and gives a reversed peer a chance on a slight preference or tie', async () => {
+  const labels = ['strong_A', 'strong_B', 'slight_A', 'slight_B', 'insufficient'];
+  for (const first of labels) for (const second of labels) {
+    const bodies = [];
+    const review = await reviewPendingChoicesByStrength({ ...base, complete(body) {
+      bodies.push(body);
+      return response(bodies.length === 1 ? first : second);
+    } });
+    const stop = first.startsWith('strong');
+    const usePeer = !stop && (first === 'insufficient' || second.startsWith('strong'));
+    const selected = usePeer ? second : first;
+    const expected = selected === 'insufficient' ? null : Number(selected.endsWith(usePeer ? 'A' : 'B'));
+    assert.equal(review.calls, stop ? 1 : 2);
+    assert.equal(review.index, expected);
+    assert.equal(review.model, expected === null ? null : base.reviewers[Number(usePeer)]);
+    assert.equal(review.strength, expected === null ? undefined : selected.split('_')[0]);
+    if (!stop) {
+      const [a, b] = bodies.map(body => JSON.parse(body.messages[1].content));
+      assert.deepEqual(b, { ...a, A: a.B, B: a.A });
+    }
+  }
+});
+
+test('strength and binary verdicts have separate contracts; a failed peer terminates review', async () => {
+  assert.equal((await reviewPendingChoicesByStrength({ ...base, complete: () => response('A') })).status, 'unavailable');
+  assert.equal((await reviewPendingChoices({ ...base, complete: () => response('strong_A') })).status, 'unavailable');
+  const reviews = ['slight_A', 'unparseable'];
+  assert.deepEqual(await reviewPendingChoicesByStrength({ ...base, reviewers: ['solo', 'solo'], complete: () => response(reviews.shift()) }),
+    { status: 'unavailable', index: null, model: 'solo', calls: 2 });
+  await assert.rejects(reviewPendingChoicesByStrength({ ...base, checkOrder: true, complete: () => assert.fail() }), TypeError);
 });
