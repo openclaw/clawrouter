@@ -30,7 +30,7 @@ class WholeFileTest(unittest.TestCase):
         study = json.loads(
             (Path(__file__).parent / "whole-file-results.json").read_bytes()
         )
-        ctxs = dict.fromkeys(study["cases"], {})
+        ctxs = {task: {} for task in study["cases"]}
         with patch.object(w.run, "qualify", return_value=ctxs):
             damaged = copy.deepcopy(study)
             del damaged["cases"][next(iter(ctxs))]["direct-qwen"]
