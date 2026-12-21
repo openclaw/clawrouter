@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from archive import method_examples, source
+from confirmation_inputs import CONFIRM, confirmation_inputs
 from grade import HERE, run_container
 from grade_examples import HOLDOUT
 from judge import PRELUDE
@@ -15,15 +16,17 @@ from probes import probes
 MODELS = ("gpt4o", "claude", "r1")
 
 
-def fingerprint(cache):
-    archives = {m: source(cache, m, False, HOLDOUT) for m in MODELS}
+def fingerprint(cache, *, ids=HOLDOUT, generate=probes):
+    archives = {m: source(cache, m, False, ids) for m in MODELS}
     jobs = []
     rows = []
-    for ident in HOLDOUT:
+    for ident in ids:
         base = archives["gpt4o"][ident]
         case = method_examples(base)[0]
-        kind = {bool: "bool", int: "int", list: "indices"}[type(case["expected"])]
-        arguments = probes(ident)
+        kind = {bool: "bool", int: "int", list: "indices", str: "str"}[
+            type(case["expected"])
+        ]
+        arguments = generate(ident)
         raw = json.dumps(arguments, separators=(",", ":")).encode()
         row = {
             "id": ident,
@@ -73,5 +76,12 @@ def fingerprint(cache):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("cache", type=Path)
-    for row in fingerprint(p.parse_args().cache):
+    p.add_argument("--confirmation", action="store_true")
+    a = p.parse_args()
+    rows = (
+        fingerprint(a.cache, ids=CONFIRM, generate=confirmation_inputs)
+        if a.confirmation
+        else fingerprint(a.cache)
+    )
+    for row in rows:
         print(json.dumps(row, separators=(",", ":")))

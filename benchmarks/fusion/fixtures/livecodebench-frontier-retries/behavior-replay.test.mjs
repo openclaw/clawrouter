@@ -28,3 +28,12 @@ test('published signatures reproduce the complete three-draw report', async () =
   assert.deepEqual(JSON.parse(execFileSync(process.execPath,[fileURLToPath(new URL('./behavior-replay.mjs',import.meta.url))])),
     JSON.parse(readFileSync(new URL('./behavior-results.json',import.meta.url))));
 });
+
+test('the disjoint transfer reproduces the stored behavior comparison', async () => {
+  const {execFileSync} = await import('node:child_process');
+  const {fileURLToPath} = await import('node:url');
+  const {readFileSync} = await import('node:fs');
+  const script = fileURLToPath(new URL('./behavior-replay.mjs',import.meta.url));
+  assert.deepEqual(JSON.parse(execFileSync(process.execPath,[script,'--confirmation'])),
+    JSON.parse(readFileSync(new URL('./confirmation-results.json',import.meta.url))));
+});
