@@ -1,0 +1,296 @@
+{
+  "journal_sha256": "df65a384cdf97f8689bcd39557425bdf9c913bd9fff594456ff1079a25b5a6c0",
+  "models": {
+    "llama3.3:70b-instruct-q4_K_M": "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
+    "qwen3-coder-next:q4_K_M": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"
+  },
+  "records": {
+    "count/first/llama": {
+      "elapsed_ns": 36818282833,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 169,
+      "patch": [
+        [
+          4,
+          5,
+          "      if (value !== null && value !== undefined && !isNaN(value) && typeof value === 'number' || (typeof value === 'string' && !isNaN(Number(value)))) {\n"
+        ],
+        [
+          11,
+          12,
+          "      value = valueof(value, ++index, values);\n      if (value !== null && value !== undefined && !isNaN(value) && typeof value === 'number' || (typeof value === 'string' && !isNaN(Number(value)))) {\n"
+        ]
+      ],
+      "prompt_tokens": 176,
+      "request": "46e8ede0d7ca5b29e6fae319e8baa2ac99280a786253dd1028bd010a19335286",
+      "source_sha256": "3b3078b6763e3bf403e60923ae5aff36e3c272537b6d156221529bcd8d8358b7",
+      "stop": "stop"
+    },
+    "count/first/qwen": {
+      "elapsed_ns": 11287064125,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 128,
+      "patch": [
+        [
+          4,
+          5,
+          "      if (value != null && !Number.isNaN(Number(value))) {\n"
+        ],
+        [
+          10,
+          12,
+          "    for (const value of values) {\n      const transformed = valueof(value, ++index, values);\n      if (transformed != null && !Number.isNaN(Number(transformed))) {\n"
+        ]
+      ],
+      "prompt_tokens": 174,
+      "request": "0525b56a18c70a1aec53aded8c8dfbf28e4f7deb6029062712e422b92d1bef5b",
+      "source_sha256": "0f3f89e033cbce8e2a4eb047e25cc904fecd9c24a7b064fba77c079e1f6e3048",
+      "stop": "stop"
+    },
+    "count/second/llama": {
+      "elapsed_ns": 28929008167,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 169,
+      "patch": [
+        [
+          4,
+          5,
+          "      if (value !== null && value !== undefined && !isNaN(value) && typeof value === 'number' || (typeof value === 'string' && !isNaN(Number(value)))) {\n"
+        ],
+        [
+          11,
+          12,
+          "      value = valueof(value, ++index, values);\n      if (value !== null && value !== undefined && !isNaN(value) && typeof value === 'number' || (typeof value === 'string' && !isNaN(Number(value)))) {\n"
+        ]
+      ],
+      "prompt_tokens": 176,
+      "request": "6b035e03103540bcd9f563950262e04289fc13f5a75487aa7c4e18866b75d2ea",
+      "source_sha256": "3b3078b6763e3bf403e60923ae5aff36e3c272537b6d156221529bcd8d8358b7",
+      "stop": "stop"
+    },
+    "count/second/qwen": {
+      "elapsed_ns": 1586011041,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 130,
+      "patch": [
+        [
+          4,
+          5,
+          "      if (value != null && !Number.isNaN(Number(value))) {\n"
+        ],
+        [
+          10,
+          12,
+          "    for (const value of values) {\n      const convertedValue = valueof(value, ++index, values);\n      if (convertedValue != null && !Number.isNaN(Number(convertedValue))) {\n"
+        ]
+      ],
+      "prompt_tokens": 174,
+      "request": "70905be35f5d99baf09ef3aa2ce710e02a51fa85acd7caef70d40a614eaddc24",
+      "source_sha256": "50c03b4370b9585c083c616afa3b24681bd38e134a5907e75a9d37683fdd05b8",
+      "stop": "stop"
+    },
+    "cross/first/llama": {
+      "elapsed_ns": 42490343584,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 251,
+      "patch": [
+        [
+          16,
+          16,
+          "  \n  // Check if there are no dimensions or any dimension has zero length\n  if (values.length === 0 || lengths.some(length => length === 0)) {\n    return reduce ? [] : [];\n  }\n\n"
+        ]
+      ],
+      "prompt_tokens": 272,
+      "request": "cb384b8f69ca0bc9f03a6e8b49cf732705c37bfe799c4c7cec4312bd7238a2e6",
+      "source_sha256": "ca1e90c86929c045513b63dad0b04984d0051bcb22f7ca466416034c10faed1f",
+      "stop": "stop"
+    },
+    "cross/first/qwen": {
+      "elapsed_ns": 5201019625,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 291,
+      "patch": [
+        [
+          13,
+          13,
+          "  // Handle empty input case\n  if (values.length === 0) return [];\n  \n  // Check for reducer function at the end\n"
+        ],
+        [
+          14,
+          14,
+          "  \n  // Convert all inputs to arrays\n"
+        ],
+        [
+          15,
+          15,
+          "  \n  // Check if any dimension has zero length\n  for (let i = 0; i < values.length; i++) {\n    if (length(values[i]) === 0) return [];\n  }\n  \n"
+        ],
+        [
+          19,
+          19,
+          "  \n"
+        ],
+        [
+          20,
+          21,
+          "    product.push(index.map((idx, i) => values[i][idx]));\n    \n"
+        ]
+      ],
+      "prompt_tokens": 270,
+      "request": "5b6d76932916c8cc27ec7726f3ef55ea738bc0d5b686745158fb53da62f3e977",
+      "source_sha256": "aee4e7ea2858e0f2bae700368e841c7a9024a322033ba08b49bc9ee26b168b3b",
+      "stop": "stop"
+    },
+    "cross/second/llama": {
+      "elapsed_ns": 42643848125,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 251,
+      "patch": [
+        [
+          16,
+          16,
+          "\n  // Check if there are no dimensions or any dimension has zero length\n  if (lengths.length === 0 || lengths.some(length => length === 0)) {\n    return reduce ? [] : [];\n  }\n\n"
+        ]
+      ],
+      "prompt_tokens": 272,
+      "request": "cdc2d6aa7374ff87168f5b4341c9919e19bc34f768740f7d052b911f7b6cf63b",
+      "source_sha256": "4e0490772bfa873176601e00fc16c8a09bf206cbf64220e68ad25355a0dfb308",
+      "stop": "stop"
+    },
+    "cross/second/qwen": {
+      "elapsed_ns": 5232651334,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 318,
+      "patch": [
+        [
+          13,
+          13,
+          "  // Handle empty arguments or any zero-length dimension\n  if (values.length === 0) return [];\n  \n  // Check if last argument is a reducer function\n"
+        ],
+        [
+          14,
+          14,
+          "  \n  // Convert all dimensions to arrays\n"
+        ],
+        [
+          15,
+          15,
+          "  \n  // Check for any zero-length dimension\n  for (let i = 0; i < values.length; i++) {\n    if (length(values[i]) === 0) return [];\n  }\n  \n  const j = values.length - 1;\n"
+        ],
+        [
+          16,
+          17,
+          ""
+        ],
+        [
+          19,
+          19,
+          "  \n"
+        ],
+        [
+          20,
+          21,
+          "    // Add current combination to product\n    product.push(index.map((idx, i) => values[i][idx]));\n    \n    // Generate next index combination\n"
+        ],
+        [
+          22,
+          23,
+          "    while (i >= 0 && ++index[i] === lengths[i]) {\n"
+        ],
+        [
+          24,
+          25,
+          "      index[i] = 0;\n      i--;\n"
+        ]
+      ],
+      "prompt_tokens": 270,
+      "request": "6180ff47d1603ed145f9f417ad09cc0f479c4b53e50f05accc7a554230ff85ee",
+      "source_sha256": "d2437e5620f0d40d234058f993587755807b299c5d15d610083ad8271748d306",
+      "stop": "stop"
+    },
+    "ticks/first/llama": {
+      "elapsed_ns": 166687742208,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 831,
+      "patch": [
+        [
+          14,
+          22,
+          "  if ((step = tickIncrement(start, stop, count)) === 0 || !isFinite(step)) {\n    if (count >= 0.5 && count <= 1) {\n      step = tickStep(start, stop, count);\n      if (step > 0) {\n        let r0 = Math.round(start / step), r1 = Math.round(stop / step);\n        if (r0 * step < start) ++r0;\n        if (r1 * step > stop) --r1;\n        ticks = new Array(n = r1 - r0 + 1);\n        while (++i < n) ticks[i] = (r0 + i) * step;\n      } else {\n        step = -step;\n        let r0 = Math.round(start * step), r1 = Math.round(stop * step);\n        if (r0 / step < start) ++r0;\n        if (r1 / step > stop) --r1;\n        ticks = new Array(n = r1 - r0 + 1);\n        while (++i < n) ticks[i] = (r0 + i) / step;\n      }\n    } else {\n      return [];\n    }\n"
+        ],
+        [
+          23,
+          29,
+          "    if (step > 0) {\n      let r0 = Math.round(start / step), r1 = Math.round(stop / step);\n      if (r0 * step < start) ++r0;\n      if (r1 * step > stop) --r1;\n      ticks = new Array(n = r1 - r0 + 1);\n      while (++i < n) ticks[i] = (r0 + i) * step;\n    } else {\n      step = -step;\n      let r0 = Math.round(start * step), r1 = Math.round(stop * step);\n      if (r0 / step < start) ++r0;\n      if (r1 / step > stop) --r1;\n      ticks = new Array(n = r1 - r0 + 1);\n      while (++i < n) ticks[i] = (r0 + i) / step;\n    }\n"
+        ]
+      ],
+      "prompt_tokens": 685,
+      "request": "998ffc4e54c64c7b47f2a6e7f484b275a9f5770e39a172eec5c03c593f93cae0",
+      "source_sha256": "6236e0b70670bc14fce10f54bbf4b44e7554146299e014e82a00cb4250eb087f",
+      "stop": "stop"
+    },
+    "ticks/first/qwen": {
+      "elapsed_ns": 20432203917,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 1174,
+      "patch": [
+        [
+          14,
+          15,
+          "  \n  // Get the base step\n  step = tickIncrement(start, stop, count);\n  \n  // If step is zero or non-finite, try to find a nice tick\n  if (step === 0 || !isFinite(step)) {\n    // Try to find a nice tick for counts from 0.5 to 1\n    if (count >= 0.5 && count <= 1) {\n      // Try to get at least one tick in the range\n      // Use tickStep to get a reasonable step\n      step = tickStep(start, stop, 1);\n      if (step === 0 || !isFinite(step)) return [];\n      \n      // Check if we can fit at least one tick\n      if (start <= stop) {\n        // For increasing range, include start if it's a multiple of step\n        // Otherwise, find the first multiple >= start\n        let r0 = Math.round(start / step);\n        if (r0 * step < start) ++r0;\n        if (r0 * step <= stop) {\n          ticks = [r0 * step];\n          if (reverse) ticks.reverse();\n          return ticks;\n        }\n      } else {\n        // For decreasing range (will be reversed later)\n        let r0 = Math.round(start / step);\n        if (r0 * step > start) --r0;\n        if (r0 * step >= stop) {\n          ticks = [r0 * step];\n          if (reverse) ticks.reverse();\n          return ticks;\n        }\n      }\n    }\n    return [];\n  }\n"
+        ],
+        [
+          20,
+          20,
+          "    \n    // Ensure at least one tick if count is between 0.5 and 1\n    if (count >= 0.5 && count <= 1 && r1 < r0) {\n      // Try to include at least one tick near the start\n      let r0_adjusted = Math.round(start / step);\n      if (r0_adjusted * step < start) ++r0_adjusted;\n      if (r0_adjusted * step <= stop) {\n        ticks = [r0_adjusted * step];\n        if (reverse) ticks.reverse();\n        return ticks;\n      }\n    }\n    \n"
+        ],
+        [
+          27,
+          27,
+          "    \n    // Ensure at least one tick if count is between 0.5 and 1\n    if (count >= 0.5 && count <= 1 && r1 < r0) {\n      // Try to include at least one tick near the start\n      let r0_adjusted = Math.round(start * step);\n      if (r0_adjusted / step < start) ++r0_adjusted;\n      if (r0_adjusted / step <= stop) {\n        ticks = [r0_adjusted / step];\n        if (reverse) ticks.reverse();\n        return ticks;\n      }\n    }\n    \n"
+        ]
+      ],
+      "prompt_tokens": 698,
+      "request": "3939a3c7f2d958f3587afd1ea5996bd6f792eabfb38ea694b0165d9d76be8903",
+      "source_sha256": "ad949fb48158c74b689b9028f6ed874d4a693a1f81216ed24ae2d5830e8a00cb",
+      "stop": "stop"
+    },
+    "ticks/second/llama": {
+      "elapsed_ns": 111939799334,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 640,
+      "patch": [
+        [
+          14,
+          15,
+          "  if ((step = tickIncrement(start, stop, count)) === 0 || !isFinite(step)) {\n    step = tickIncrement(start, stop, Math.max(0.5, Math.min(1, count)));\n    if (step === 0 || !isFinite(step)) return [];\n  }\n"
+        ]
+      ],
+      "prompt_tokens": 685,
+      "request": "7b311a1a6fd49a070a058041ff7b793bb9881d9d3684a58b223ecfe05f0fdc8c",
+      "source_sha256": "c4d9251418804d2d46c4aed602932688f698d3e9242755595d3d9b54dde25039",
+      "stop": "stop"
+    },
+    "ticks/second/qwen": {
+      "elapsed_ns": 18108220708,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 1111,
+      "patch": [
+        [
+          14,
+          15,
+          "  \n  // Get the standard tick increment\n  step = tickIncrement(start, stop, count);\n  \n  // If step is zero or non-finite, try to find a nice tick\n  if (step === 0 || !isFinite(step)) {\n    // Try to find a nice tick for counts between 0.5 and 1\n    if (count >= 0.5 && count <= 1 && start !== stop) {\n      // Try with count=1 to get a reasonable tick\n      step = tickIncrement(start, stop, 1);\n      if (step !== 0 && isFinite(step)) {\n        // Generate ticks with the adjusted increment\n        if (step > 0) {\n          let r0 = Math.round(start / step), r1 = Math.round(stop / step);\n          if (r0 * step < start) ++r0;\n          if (r1 * step > stop) --r1;\n          ticks = new Array(n = r1 - r0 + 1);\n          while (++i < n) ticks[i] = (r0 + i) * step;\n        } else {\n          step = -step;\n          let r0 = Math.round(start * step), r1 = Math.round(stop * step);\n          if (r0 / step < start) ++r0;\n          if (r1 / step > stop) --r1;\n          ticks = new Array(n = r1 - r0 + 1);\n          while (++i < n) ticks[i] = (r0 + i) / step;\n        }\n        if (reverse) ticks.reverse();\n        return ticks.length > 0 ? ticks : [start];\n      }\n    }\n    return [];\n  }\n"
+        ],
+        [
+          32,
+          32,
+          "\n  // Ensure we return at least one tick if count is between 0.5 and 1\n  if (count >= 0.5 && count <= 1 && ticks.length === 0) {\n    // Try to find a nice tick near the midpoint\n    let mid = (start + stop) / 2;\n    // Use tickIncrement with count=1 to get a reasonable step\n    let step1 = tickIncrement(start, stop, 1);\n    if (step1 > 0) {\n      let r = Math.round(mid / step1);\n      return [r * step1];\n    } else {\n      step1 = -step1;\n      let r = Math.round(mid * step1);\n      return [r / step1];\n    }\n  }\n"
+        ]
+      ],
+      "prompt_tokens": 698,
+      "request": "e96ff5d34f6ed615a43e73472ad308e4c4f786fa78681aa6fe5d43e7ee8d887b",
+      "source_sha256": "dda34492a981b17864c86fd50b6000c053b2dd85174fb2da7031dabbeef6d8cc",
+      "stop": "stop"
+    }
+  }
+}

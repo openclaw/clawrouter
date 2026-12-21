@@ -20,3 +20,20 @@ python3 -B -m unittest -q test_replay
 When the original native journal and its seal are available in the cache, also compare `python3 -B drafts.py replay "$cache"` with drafts.json. The source patches, request identities and usage in drafts.json suffice for public regrading.
 
 The controls ran with Deno 2.9.8, Node 26.13.0 and Python 3.14.10. The unchanged count, cross and ticks modules passed 3/4, 5/8 and 10/11 upstream groups respectively. The three empty-product groups have bounded execution because the unchanged implementation can loop. The corrected revisions passed all 23 groups and all 15 public probes.
+
+## Observed repairs
+
+Both gates selected complete first drafts on count and cross. Every first and second ticks draft gave the same five public verdicts as the original. The additional checks detected gaps in decimal reversal and the named exports, but supplied no new ranking between these four submissions. None passed the upstream small-count group. Even a perfect choice among these candidates would solve 2/3.
+
+| Policy on three repairs | Full repairs | Upstream groups / 23 | Calls | Input / output tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Raw Llama | 2 | 21 | 3 | 1,133 / 1,251 |
+| Raw Qwen | 2 | 22 | 3 | 1,142 / 1,593 |
+| Guarded Llama | 2 | 22 | 3 | 1,133 / 1,251 |
+| Guarded Qwen | 2 | 22 | 3 | 1,142 / 1,593 |
+| Llama → Llama | 2 | 22 | 4 | 1,818 / 1,891 |
+| Llama → Qwen | 2 | 22 | 4 | 1,831 / 2,362 |
+| Qwen → Qwen | 2 | 22 | 4 | 1,840 / 2,704 |
+| Qwen → Llama | 2 | 22 | 4 | 1,827 / 2,233 |
+
+The two- and five-check gates had identical dispatch, selections and scores on every task. The Llama guard retained the original ticks implementation, preserving one additional upstream group compared with its first draft. All 12 acquisition calls completed with 4,550 input and 5,463 output tokens and zero paid API spend. The count and cross repairs show both direct writers can fix these real defects. The ticks miss is a limit of the observed draft pool, which a stronger selector alone cannot repair. [Native source deltas and usage](drafts.json) · [Per-group grades and every decision](scores.json)
