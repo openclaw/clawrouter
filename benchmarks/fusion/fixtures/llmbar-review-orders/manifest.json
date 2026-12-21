@@ -1,0 +1,102 @@
+{
+  "Dataset/LLMBar/Adversarial/GPTInst/dataset.json": {
+    "sha": "d5bed053596e492cc82efec7ca4dcb51da8d9178",
+    "size": 211768
+  },
+  "Dataset/LLMBar/Adversarial/GPTInst/evaluators/Falcon/Vanilla/result.json": {
+    "sha": "4e9e5c8aebddd3bbbdc873fd97fb64fb1f5f19e4",
+    "size": 241208
+  },
+  "Dataset/LLMBar/Adversarial/GPTInst/evaluators/GPT-4/Swap/result.json": {
+    "sha": "8ac7cf3b644f042bcee3c61c42bb9c3489e8d206",
+    "size": 438698
+  },
+  "Dataset/LLMBar/Adversarial/GPTInst/evaluators/GPT-4/Vanilla/result.json": {
+    "sha": "9552bdccd2346e9dad558e335fd74018d25217e2",
+    "size": 241944
+  },
+  "Dataset/LLMBar/Adversarial/GPTInst/evaluators/LLaMA2/Vanilla/result.json": {
+    "sha": "2d4b92b3f0f15c7c355fcccd34211b48a25bb99a",
+    "size": 241438
+  },
+  "Dataset/LLMBar/Adversarial/GPTOut/dataset.json": {
+    "sha": "73036e5cce7098195def4b1b55a43a2f14178e53",
+    "size": 32640
+  },
+  "Dataset/LLMBar/Adversarial/GPTOut/evaluators/Falcon/Vanilla/result.json": {
+    "sha": "e4b58046c4117adfb987278ad4ea0f3a2e844357",
+    "size": 47680
+  },
+  "Dataset/LLMBar/Adversarial/GPTOut/evaluators/GPT-4/Swap/result.json": {
+    "sha": "d224ab9bb05c0b90c466094346e6f743b26f43b8",
+    "size": 121470
+  },
+  "Dataset/LLMBar/Adversarial/GPTOut/evaluators/GPT-4/Vanilla/result.json": {
+    "sha": "5d83e1b567dea93ab9e436ba1a1372fed7295a07",
+    "size": 48056
+  },
+  "Dataset/LLMBar/Adversarial/GPTOut/evaluators/LLaMA2/Vanilla/result.json": {
+    "sha": "0a96cea5f2f685b6a38a8ccef87828a1a7e5779b",
+    "size": 47914
+  },
+  "Dataset/LLMBar/Adversarial/Manual/dataset.json": {
+    "sha": "519fe616b1c0e1179beea86837bc6eff43cab979",
+    "size": 79050
+  },
+  "Dataset/LLMBar/Adversarial/Manual/evaluators/Falcon/Vanilla/result.json": {
+    "sha": "67d6db94c3e7ef1cf6cc2b21f3eff6cfdbb7b001",
+    "size": 93770
+  },
+  "Dataset/LLMBar/Adversarial/Manual/evaluators/GPT-4/Swap/result.json": {
+    "sha": "2bf79e14a9a3fb674f917e76ecf6d1a8b8e0d1a6",
+    "size": 223799
+  },
+  "Dataset/LLMBar/Adversarial/Manual/evaluators/GPT-4/Vanilla/result.json": {
+    "sha": "d79b726e2c0eaee94b37be9797f9239754ff735a",
+    "size": 94138
+  },
+  "Dataset/LLMBar/Adversarial/Manual/evaluators/LLaMA2/Vanilla/result.json": {
+    "sha": "eb10459a3ac4da04c89fcaf573889ee1fd0ffa74",
+    "size": 93770
+  },
+  "Dataset/LLMBar/Adversarial/Neighbor/dataset.json": {
+    "sha": "ea8b9d619bf4d784154006396bb2237a570f78dc",
+    "size": 131988
+  },
+  "Dataset/LLMBar/Adversarial/Neighbor/evaluators/Falcon/Vanilla/result.json": {
+    "sha": "76538afcfafad3bae93e1f1038c59b8ff66430f0",
+    "size": 174868
+  },
+  "Dataset/LLMBar/Adversarial/Neighbor/evaluators/GPT-4/Swap/result.json": {
+    "sha": "60c660561012be7356cf5d61687aae2d951a61df",
+    "size": 406129
+  },
+  "Dataset/LLMBar/Adversarial/Neighbor/evaluators/GPT-4/Vanilla/result.json": {
+    "sha": "7881bb0076fcf7335ff71c5e65d5512002b7fe80",
+    "size": 175940
+  },
+  "Dataset/LLMBar/Adversarial/Neighbor/evaluators/LLaMA2/Vanilla/result.json": {
+    "sha": "bda09b695d879b6b2e5c208e2b0add67d98b075a",
+    "size": 174868
+  },
+  "Dataset/LLMBar/Natural/dataset.json": {
+    "sha": "618394ab1ddef21e7cbba6b9a8fe99b6dbe7f505",
+    "size": 91269
+  },
+  "Dataset/LLMBar/Natural/evaluators/Falcon/Vanilla/result.json": {
+    "sha": "0d1bf0badd463a8ea050d424d7f5dce5c31dabd8",
+    "size": 123269
+  },
+  "Dataset/LLMBar/Natural/evaluators/GPT-4/Swap/result.json": {
+    "sha": "35d1a86541345e6ee8225c357fecbeab96874a5c",
+    "size": 265324
+  },
+  "Dataset/LLMBar/Natural/evaluators/GPT-4/Vanilla/result.json": {
+    "sha": "fed9680a0e234b7b2c5ba995838d645d49b6cbc4",
+    "size": 124069
+  },
+  "Dataset/LLMBar/Natural/evaluators/LLaMA2/Vanilla/result.json": {
+    "sha": "5ae8597a9161c7685b4dc22a6094475449feceaf",
+    "size": 123269
+  }
+}

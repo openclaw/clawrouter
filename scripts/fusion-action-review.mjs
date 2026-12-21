@@ -83,7 +83,8 @@ async function reviewChoices({
   if (firstPresentedIndex !== 0 && firstPresentedIndex !== 1) throw new TypeError('The first presented index must be 0 or 1.');
   const proposals = Array.from(candidates, proposal);
   if (isDeepStrictEqual(comparable(proposals[0]), comparable(proposals[1]))) throw new TypeError('Provide two distinct proposals.');
-  if (typeof checkOrder !== 'boolean' || (checkOrder && reviewers.length !== 2)) {
+  const peerFirst = checkOrder === 'peer-first';
+  if ((!peerFirst && typeof checkOrder !== 'boolean') || (checkOrder && reviewers.length !== 2)) {
     throw new TypeError('Checking both orders requires two reviewer models.');
   }
   if (byStrength && (reviewers.length !== 2 || checkOrder)) {
@@ -125,10 +126,16 @@ async function reviewChoices({
     return finish(first);
   }
 
+  let peerDecision;
+  if (peerFirst) {
+    peerDecision = await ask(peer);
+    if (peerDecision.status === 'unavailable') return finish(peerDecision);
+    if (first.index !== null && first.index === peerDecision.index) return finish(first);
+  }
   const second = await ask(primary, true);
   if (second.status === 'unavailable') return finish(second);
   if (first.index !== null && (first.index === second.index || second.index === null)) return finish(first);
   if (first.index === null && second.index !== null) return finish(second);
-  const deciding = await ask(peer);
+  const deciding = peerDecision ?? await ask(peer);
   return finish(deciding.status === 'insufficient' ? first : deciding);
 }
