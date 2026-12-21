@@ -25,3 +25,14 @@ test('calibrate only on supported public-check groups and count exact same-call 
   const scarce = await calibrate(train.slice(1));
   assert.equal(scarce.choices.nonePass,'claude');
 });
+
+test('recompute published calibration and score held data with the frozen fit', async () => {
+  const {execFileSync} = await import('node:child_process');
+  const {fileURLToPath} = await import('node:url');
+  const {readFileSync} = await import('node:fs');
+  const script = fileURLToPath(new URL('./partner-replay.mjs', import.meta.url));
+  for (const [action,path] of [['fit','partner-fit.json'],['score','large-results.json']]) {
+    assert.deepEqual(JSON.parse(execFileSync(process.execPath, [script, action])),
+      JSON.parse(readFileSync(new URL(path,import.meta.url))));
+  }
+});
