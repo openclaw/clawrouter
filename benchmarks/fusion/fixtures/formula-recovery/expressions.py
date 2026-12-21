@@ -24,8 +24,17 @@ def parse(text):
         return None
     try:
         node = ast.parse(text, mode="eval").body
-        return node if sum(1 for _ in ast.walk(node)) <= 80 else None
-    except (ValueError, SyntaxError, RecursionError):
+        nodes = list(ast.walk(node))
+        if len(nodes) > 80:
+            return None
+        # The AST stores floats as doubles. Use the original decimal spelling.
+        for item in nodes:
+            if isinstance(item, ast.Constant) and type(item.value) in (float, int):
+                item.value = Decimal(ast.get_source_segment(text, item))
+                if not item.value.is_finite() or abs(item.value.adjusted()) > 1000:
+                    return None
+        return node
+    except (ValueError, SyntaxError, RecursionError, DecimalException):
         return None
 
 
@@ -33,8 +42,8 @@ def compute(node, values):
     def visit(n):
         if isinstance(n, ast.Name) and WORDS.fullmatch(n.id):
             return Decimal(str(values[n.id]))
-        if isinstance(n, ast.Constant) and type(n.value) in (float, int):
-            return Decimal(str(n.value))
+        if isinstance(n, ast.Constant) and isinstance(n.value, Decimal):
+            return n.value
         if isinstance(n, ast.UnaryOp) and type(n.op) in (ast.UAdd, ast.USub):
             v = visit(n.operand)
             return v if isinstance(n.op, ast.UAdd) else -v

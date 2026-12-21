@@ -27,7 +27,8 @@ const queue = arms.flatMap(({ stage, name, seed }) => cases.map(({ id, packet })
 const result = await nativeBatch(mode, join(folder, 'calls'), queue, 39);
 if (result) {
   const rows = result.records.map((r, i) => {
-    const { id, stage, name } = queue[i];
+    const { id, stage, name, request } = queue[i];
+    assert.ok(r.output <= request.options.num_predict && r.input + request.options.num_predict <= request.options.num_ctx);
     let formula = null;
     if (r.done === 'stop') {
       try {
