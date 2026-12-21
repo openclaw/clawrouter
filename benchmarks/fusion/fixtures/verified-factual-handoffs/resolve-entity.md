@@ -71,3 +71,16 @@ python3 -B resolve_entity.py acquire packet.json handoff.jsonl --strategy qwen_h
 ```
 
 On [two forward panels](quorum-replication.md), the default handoff and direct Llama each gave 111 correct links in 144 passages. The handoff used 80 Llama reads and 144 Qwen reads. The schema variant used 73 Llama reads and gave 110 correct links.
+
+## Resolve a batch
+
+Pass a nonempty JSON array of the same packet objects and select a batch order.
+
+```sh
+python3 -B resolve_entity.py acquire packets.json batch.jsonl --strategy qwen_handoff --batch-order grouped
+python3 -B resolve_entity.py replay packets.json batch.jsonl --strategy qwen_handoff --batch-order grouped
+```
+
+With `packet`, the resolver finishes each packet before starting the next. With `grouped`, it asks for all first readings before any escalations. Both return decisions in input order. The top-level usage counts distinct model requests. Per-packet usage describes the readings each decision used, including shared readings. Use the original order when resuming or replaying a journal. Measured batch completion includes waiting for all decisions.
+
+The [six-batch serving comparison](serving-crossover.md) reports measured completion time and native load time for both orders and direct Llama.

@@ -15,6 +15,7 @@ PINS = {
     WRITER: "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
     JUDGE: "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074",
 }
+DURATIONS = ("total_duration", "load_duration", "prompt_eval_duration", "eval_duration")
 ENDPOINT = "http://127.0.0.1:11434"
 
 
@@ -25,6 +26,11 @@ def key(req):
 
 
 def validate_receipt(entry):
+    timings = entry.get("native_ns", {})
+    if not isinstance(timings, dict) or any(
+        k not in DURATIONS or type(v) is not int or v < 0 for k, v in timings.items()
+    ):
+        raise ValueError("invalid native timings")
     if (
         entry["model"] not in PINS
         or not isinstance(entry["answer"], str)
@@ -111,6 +117,8 @@ class Journal:
                 "output_tokens": data["eval_count"],
                 "stop": data.get("done_reason"),
             }
+            if timings := {k: data[k] for k in DURATIONS if k in data}:
+                entry["native_ns"] = timings
             validate_receipt(entry)
             self.append(entry)
             self.done[k] = entry

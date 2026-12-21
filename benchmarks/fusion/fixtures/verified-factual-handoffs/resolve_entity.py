@@ -6,6 +6,7 @@ from functools import partial
 from pathlib import Path
 
 from contextual_entity import choice_request, fallback_to_archive, parse, variant
+from local_receipts import validate_receipt
 from qampari import cost
 from retrieval_menu import lexical_width, menu_ids
 from shadowlink import norm
@@ -208,11 +209,20 @@ def run(data, journal, *, accept_exact_title=False, qwen_label_schema=False):
         packet, strategy, decode(prior, stages[0], accept_exact_title)
     ):
         raise ValueError("journal contains an unused escalation")
-    chosen, receipts = resolve(
-        packet, strategy, stages, journal.ask, accept_exact_title=accept_exact_title
+    result, receipts = resolve_result(
+        packet, strategy, stages, journal.ask, accept_exact_title, qwen_label_schema
     )
     if set(journal.done) != {r["key"] for r in receipts}:
         raise ValueError("journal contains an unused escalation")
+    return result
+
+
+def resolve_result(
+    packet, strategy, stages, ask, accept_exact_title, qwen_label_schema
+):
+    chosen, receipts = resolve(
+        packet, strategy, stages, ask, accept_exact_title=accept_exact_title
+    )
     result = {"candidate_id": chosen, "strategy": strategy, "usage": cost(receipts)}
     if qwen_label_schema:
         result["qwen_label_schema"] = True
@@ -222,7 +232,87 @@ def run(data, journal, *, accept_exact_title=False, qwen_label_schema=False):
         result["menu_size"] = len(stages[0][1])
     if strategy == "qwen_quorum" or strategy.endswith("_defer"):
         result["decision"] = "link" if chosen is not None else "defer"
-    return result
+    return result, receipts
+
+
+def prepare_batch(packets, strategy, qwen_label_schema):
+    if (
+        not isinstance(packets, list)
+        or not packets
+        or not all(isinstance(p, dict) for p in packets)
+    ):
+        raise ValueError("a batch must be a nonempty array of packet objects")
+    return [
+        (p, planned(p, strategy, qwen_label_schema=qwen_label_schema)) for p in packets
+    ]
+
+
+def cached_order(plans, journal, strategy, order, accept_exact_title):
+    if order == "grouped":
+        for _, stages in plans:
+            yield key(stages[0][0])
+    for packet, stages in plans:
+        first = key(stages[0][0])
+        yield first
+        receipt = journal.done.get(first)
+        if (
+            len(stages) > 1
+            and receipt is not None
+            and needs_confirmation(
+                packet, strategy, decode(receipt, stages[0], accept_exact_title)
+            )
+        ):
+            yield key(stages[1][0])
+
+
+def run_batch(
+    plans,
+    journal,
+    *,
+    strategy,
+    order,
+    accept_exact_title=False,
+    qwen_label_schema=False,
+):
+    if order not in ("packet", "grouped"):
+        raise ValueError("unknown batch order")
+    if journal.done:
+        models = {key(req): req["model"] for _, stages in plans for req, _ in stages}
+        for k, r in journal.done.items():
+            if (
+                k not in models
+                or models[k] != r.get("model")
+                or "elapsed_ns" not in r
+                or "stop" not in r
+            ):
+                raise ValueError("foreign or malformed batch receipt")
+            validate_receipt(r)
+        sequence = dict.fromkeys(
+            cached_order(plans, journal, strategy, order, accept_exact_title)
+        )
+        if list(journal.done) != list(sequence)[: len(journal.done)]:
+            raise ValueError(
+                "cached reading order differs from the requested batch order"
+            )
+
+    if order == "grouped":
+        for _, stages in plans:
+            journal.ask(stages[0][0])
+    results = []
+    used = set()
+    for packet, stages in plans:
+        result, receipts = resolve_result(
+            packet, strategy, stages, journal.ask, accept_exact_title, qwen_label_schema
+        )
+        results.append(result)
+        used.update(r["key"] for r in receipts)
+    if journal.done.keys() != used:
+        raise ValueError("unused batch receipt")
+    return {
+        "results": results,
+        "batch_order": order,
+        "usage": cost(list(journal.done.values())),
+    }
 
 
 def main():
@@ -241,27 +331,43 @@ def main():
         action="store_true",
         help="constrain the first Qwen reading to the displayed labels",
     )
+    p.add_argument(
+        "--batch-order",
+        choices=("packet", "grouped"),
+        help="read a JSON array in packet order or group first-stage calls",
+    )
     p.add_argument("--expect-sha256")
     a = p.parse_args()
     packet = json.loads(a.packet.read_bytes(), object_pairs_hook=unique_object)
-    if not isinstance(packet, dict):
-        p.error("packet must be an object")
-    models = {
-        req["model"]
-        for req, _ in planned(packet, a.strategy, qwen_label_schema=a.qwen_label_schema)
+    options = {
+        "accept_exact_title": a.accept_exact_title,
+        "qwen_label_schema": a.qwen_label_schema,
     }
+    if a.batch_order:
+        data = prepare_batch(packet, a.strategy, a.qwen_label_schema)
+        models = {req["model"] for _, stages in data for req, _ in stages}
+        evaluator = partial(
+            run_batch, strategy=a.strategy, order=a.batch_order, **options
+        )
+    else:
+        if not isinstance(packet, dict):
+            p.error("packet must be an object")
+        data = (packet, a.strategy)
+        models = {
+            req["model"]
+            for req, _ in planned(
+                packet, a.strategy, qwen_label_schema=a.qwen_label_schema
+            )
+        }
+        evaluator = partial(run, **options)
     print(
         json.dumps(
             checked_run(
-                (packet, a.strategy),
+                data,
                 a.journal,
                 a.mode,
                 a.expect_sha256,
-                evaluate=partial(
-                    run,
-                    accept_exact_title=a.accept_exact_title,
-                    qwen_label_schema=a.qwen_label_schema,
-                ),
+                evaluate=evaluator,
                 models=models,
             ),
             indent=2,

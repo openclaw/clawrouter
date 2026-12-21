@@ -1,5 +1,7 @@
 # Changelog
 
+- Group first-stage local entity readings across a batch while returning decisions in input order.
+
 - Let a Qwen-first entity request hand disputed links directly to Llama when callers want the second reader’s answer.
 
 - Let the local entity resolver constrain Qwen to candidate labels, accept exact returned titles, and consult Llama when Qwen disagrees with retrieval.
