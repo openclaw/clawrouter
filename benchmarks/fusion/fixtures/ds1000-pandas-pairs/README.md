@@ -1,0 +1,11 @@
+# Does one executable example justify switching a frontier data-analysis answer?
+
+Use the original [DS-1000 release](https://github.com/xlang-ai/DS-1000/tree/cddd24520f374c6cdf3497adf058467394f3cf0b/data). Both stored systems are OpenAI versions, GPT-4o 2024-08-06 and GPT-4 Turbo 2024-04-09. This tests escalation between model versions on data-frame programming. It uses actual historical submissions and exact upstream test code.
+
+## Registered comparison
+
+Before executing any candidate, freeze all 40 Pandas problems whose prompt contains “groupby”, “group by”, or “group-by” (case-insensitive) and whose metadata declare at least two test cases. They derive from 17 original problems, including several related perturbations. All 40 have answers from both models. The published runner uses every registered case. Use its first indexed case as an available acceptance check and reserve the other 44 individual cases exclusively for scoring. In a separate full execution run the unmodified upstream grader, including any test_string checks, and require its verdict to equal the conjunction of all isolated case outcomes. Require the reference code to pass every public, held and full evaluation; indicate missing coverage if any reference or harness check fails.
+
+Start from GPT-4o. Request Turbo only when 4o fails the first indexed case. Deliver Turbo only when it passes that case. Compare both direct systems, the same rule with Turbo as anchor and 4o as its alternate, and the outcome-oracle ceiling of the actual pair. Score delivered answers on all held cases for their task, including any original form constraints. Separately report full published grades, paired wins/losses per task and per original problem (average within original), extra reads, switches and publicly passing answers that fail held checks. No repeated draws are present for these historical variants. No per-request prices or tokens are inferred.
+
+The isolated evaluator uses a previously cached digest-pinned Linux/arm64 image with Python 3.10, pandas 1.5.3 and NumPy 1.26.4 to match the named upstream environment for these tasks. The cache uses a separate Linux interpreter and wheels so that the host installation is untouched. Run candidates without network or writable host mounts. Store only IDs and verdicts in the report.
