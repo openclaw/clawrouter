@@ -8,19 +8,55 @@ import json
 import re
 import urllib.request
 from pathlib import Path
+from typing import NamedTuple
 
 REV = "6ca212e9c2039373f6e5069d37ffa9db66e23736"
-BYTES = 4 * 1024 * 1024
+MIB = 1024 * 1024
+
+
+class Submission(NamedTuple):
+    name: str
+    size: int
+    digest: str
+    prefix: int
+    temperature: str
+    cache_name: str
+
+
 MODELS = {
-    "gpt4o": (
+    "gpt4o": Submission(
         "GPT-4O-2024-08-06",
         32778775,
         "e0a59990ed0b62e0ee51eb68c5adf5364cd6d8e8e01df6a3abe68e9145470460",
+        4 * MIB,
+        "0.2",
+        "gpt4o-submissions-6ca212e-prefix4m",
     ),
-    "claude": (
+    "claude": Submission(
         "Claude-3.5-Sonnet-20241022",
         29896047,
         "74c19ffe27e5e704e892eb5824939ac4ad5806e64972a0d9e9a638e5c65c1cb5",
+        4 * MIB,
+        "0.2",
+        "claude-submissions-6ca212e-prefix4m",
+    ),
+}
+LARGER = {
+    "v3": Submission(
+        "DeepSeek-V3",
+        36242668,
+        "1eeec296b6e82b94dc4e4127ed6a604758d67ba56bb34c68dcab4656e09bd594",
+        4 * MIB,
+        "0.2",
+        "DeepSeek-V3-submissions-6ca212e-matched-prefix",
+    ),
+    "r1": Submission(
+        "DeepSeek-R1-0528",
+        55720447,
+        "0409d5ec736e539f63fb943b3e457b9ab1b8c35b7d453582dff1f13389d38a25",
+        8 * MIB,
+        "0.6",
+        "DeepSeek-R1-0528-submissions-6ca212e-matched-prefix",
     ),
 }
 PILOT = ["1873_A", "1873_B", "1873_D", "1899_C", "2727", "2728"]
@@ -69,26 +105,30 @@ TRANSFER = [
 
 
 def source(cache, model, fetch, ids=None):
-    name, size, digest = MODELS[model]
-    path = cache / f"{model}-submissions-6ca212e-prefix4m"
+    spec = (MODELS | LARGER)[model]
+    path = cache / spec.cache_name
     if path.exists():
         data = path.read_bytes()
     elif fetch:
-        url = f"https://raw.githubusercontent.com/LiveCodeBench/submissions/{REV}/{name}/Scenario.codegeneration_10_0.2_eval_all.json"
+        url = f"https://raw.githubusercontent.com/LiveCodeBench/submissions/{REV}/{spec.name}/Scenario.codegeneration_10_{spec.temperature}_eval_all.json"
         r = urllib.request.Request(
             url,
-            headers={"Range": f"bytes=0-{BYTES - 1}", "Accept-Encoding": "identity"},
+            headers={
+                "Range": f"bytes=0-{spec.prefix - 1}",
+                "Accept-Encoding": "identity",
+            },
         )
         with urllib.request.urlopen(r, timeout=30) as resp:
             if (
                 resp.status != 206
-                or resp.headers["Content-Range"] != f"bytes 0-{BYTES - 1}/{size}"
+                or resp.headers["Content-Range"]
+                != f"bytes 0-{spec.prefix - 1}/{spec.size}"
             ):
                 raise ValueError("expected an immutable byte range")
-            data = resp.read(BYTES + 1)
+            data = resp.read(spec.prefix + 1)
     else:
         raise FileNotFoundError(path)
-    if len(data) != BYTES or hashlib.sha256(data).hexdigest() != digest:
+    if len(data) != spec.prefix or hashlib.sha256(data).hexdigest() != spec.digest:
         raise ValueError("submission prefix differs")
     if not path.exists():
         cache.mkdir(parents=True, exist_ok=True)
@@ -169,6 +209,7 @@ def method_examples(row, *, first_only=False):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("cache", type=Path)
+    p.add_argument("--larger", action="store_true")
     args = p.parse_args()
-    for model in MODELS:
+    for model in LARGER if args.larger else MODELS:
         print(model, len(source(args.cache, model, True)))

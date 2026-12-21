@@ -1,0 +1,76 @@
+{
+  "gpt4o": {
+    "anchor": "gpt4o",
+    "trainingTasks": 40,
+    "unitPerTask": 900,
+    "global": {
+      "best": "r1",
+      "scores": {
+        "gpt4o": 29000,
+        "claude": 31464,
+        "v3": 31932,
+        "r1": 32544
+      }
+    },
+    "choices": {
+      "allPass": "r1",
+      "nonePass": "r1",
+      "partialPass": "r1"
+    },
+    "support": {
+      "nonePass": 5,
+      "partialPass": 8
+    },
+    "strataScores": {
+      "nonePass": {
+        "gpt4o": 310,
+        "claude": 1908,
+        "v3": 1836,
+        "r1": 1980
+      },
+      "partialPass": {
+        "gpt4o": 700,
+        "claude": 1566,
+        "v3": 2106,
+        "r1": 2574
+      }
+    }
+  },
+  "r1": {
+    "anchor": "r1",
+    "trainingTasks": 40,
+    "unitPerTask": 900,
+    "global": {
+      "best": "r1",
+      "scores": {
+        "gpt4o": 35910,
+        "claude": 35910,
+        "v3": 35910,
+        "r1": 35910
+      }
+    },
+    "choices": {
+      "allPass": "r1",
+      "nonePass": "r1",
+      "partialPass": "r1"
+    },
+    "support": {
+      "nonePass": 0,
+      "partialPass": 0
+    },
+    "strataScores": {
+      "nonePass": {
+        "gpt4o": 0,
+        "claude": 0,
+        "v3": 0,
+        "r1": 0
+      },
+      "partialPass": {
+        "gpt4o": 0,
+        "claude": 0,
+        "v3": 0,
+        "r1": 0
+      }
+    }
+  }
+}
