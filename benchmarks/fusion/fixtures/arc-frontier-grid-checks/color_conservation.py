@@ -127,6 +127,8 @@ def source(cache):
                     "task": path.stem,
                     "index": i,
                     "eligible": bool(wanted),
+                    "gold_breaks_count": bool(wanted)
+                    and not signs(train, query, wanted, case["output"])["conserves"],
                     "options": options,
                 }
             )
@@ -174,6 +176,17 @@ def score(boards):
                     trigger,
                     switch,
                 )
+                diagnostic = totals[rule + "/" + alternative]
+                can_rescue = not first["correct"] and peer["correct"]
+                diagnostic.update(
+                    {
+                        "trigger_on_correct": int(trigger and first["correct"]),
+                        "rescue_outside_trigger": int(can_rescue and not trigger),
+                        "rescue_rejected_by_gate": int(
+                            can_rescue and trigger and not switch
+                        ),
+                    }
+                )
         for name, (correct, trigger, switch) in policies.items():
             panels[name][row["task"]].append(correct)
             t = totals[name]
@@ -200,6 +213,7 @@ def score(boards):
     return {
         "tasks": len(per_task["gpt1"]),
         "boards": len(boards),
+        "gold_breaks_count": sum(r["gold_breaks_count"] for r in boards),
         "mixed_vs_repeat": comparisons,
         "policies": {
             n: {

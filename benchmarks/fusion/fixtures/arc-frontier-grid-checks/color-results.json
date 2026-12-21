@@ -1,0 +1,561 @@
+{
+  "panels": {
+    "all": {
+      "boards": 146,
+      "gold_breaks_count": 20,
+      "mixed_vs_repeat": {
+        "both": {
+          "losses": 2,
+          "wins": 0
+        },
+        "counts": {
+          "losses": 2,
+          "wins": 0
+        },
+        "oracle": {
+          "losses": 4,
+          "wins": 3
+        },
+        "structure": {
+          "losses": 0,
+          "wins": 0
+        }
+      },
+      "policies": {
+        "both/claude1": {
+          "exact": 126,
+          "extra_reads": 24,
+          "harms": 2,
+          "rescue_outside_trigger": 4,
+          "rescue_rejected_by_gate": 1,
+          "rescues": 0,
+          "switches": 3,
+          "task_balanced_pct": 87.2274,
+          "trigger_on_correct": 22
+        },
+        "both/gpt2": {
+          "exact": 128,
+          "extra_reads": 24,
+          "harms": 0,
+          "rescue_outside_trigger": 7,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 1,
+          "task_balanced_pct": 88.162,
+          "trigger_on_correct": 22
+        },
+        "claude1": {
+          "exact": 103,
+          "extra_reads": 0,
+          "harms": 30,
+          "rescues": 5,
+          "switches": 0,
+          "task_balanced_pct": 71.8069
+        },
+        "claude2": {
+          "exact": 95,
+          "extra_reads": 0,
+          "harms": 34,
+          "rescues": 1,
+          "switches": 0,
+          "task_balanced_pct": 65.2648
+        },
+        "counts/claude1": {
+          "exact": 126,
+          "extra_reads": 21,
+          "harms": 2,
+          "rescue_outside_trigger": 4,
+          "rescue_rejected_by_gate": 1,
+          "rescues": 0,
+          "switches": 3,
+          "task_balanced_pct": 87.2274,
+          "trigger_on_correct": 19
+        },
+        "counts/gpt2": {
+          "exact": 128,
+          "extra_reads": 21,
+          "harms": 0,
+          "rescue_outside_trigger": 7,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 1,
+          "task_balanced_pct": 88.162,
+          "trigger_on_correct": 19
+        },
+        "gpt1": {
+          "exact": 128,
+          "extra_reads": 0,
+          "harms": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.162
+        },
+        "gpt2": {
+          "exact": 133,
+          "extra_reads": 0,
+          "harms": 2,
+          "rescues": 7,
+          "switches": 0,
+          "task_balanced_pct": 90.3427
+        },
+        "oracle/claude1": {
+          "exact": 133,
+          "extra_reads": 146,
+          "harms": 0,
+          "rescues": 5,
+          "switches": 0,
+          "task_balanced_pct": 91.9003
+        },
+        "oracle/gpt2": {
+          "exact": 135,
+          "extra_reads": 146,
+          "harms": 0,
+          "rescues": 7,
+          "switches": 0,
+          "task_balanced_pct": 92.2118
+        },
+        "structure/claude1": {
+          "exact": 128,
+          "extra_reads": 3,
+          "harms": 0,
+          "rescue_outside_trigger": 5,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.162,
+          "trigger_on_correct": 3
+        },
+        "structure/gpt2": {
+          "exact": 128,
+          "extra_reads": 3,
+          "harms": 0,
+          "rescue_outside_trigger": 7,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.162,
+          "trigger_on_correct": 3
+        }
+      },
+      "tasks": 107
+    },
+    "complete": {
+      "boards": 138,
+      "gold_breaks_count": 17,
+      "mixed_vs_repeat": {
+        "both": {
+          "losses": 2,
+          "wins": 0
+        },
+        "counts": {
+          "losses": 2,
+          "wins": 0
+        },
+        "oracle": {
+          "losses": 4,
+          "wins": 3
+        },
+        "structure": {
+          "losses": 0,
+          "wins": 0
+        }
+      },
+      "policies": {
+        "both/claude1": {
+          "exact": 119,
+          "extra_reads": 19,
+          "harms": 2,
+          "rescue_outside_trigger": 4,
+          "rescue_rejected_by_gate": 1,
+          "rescues": 0,
+          "switches": 2,
+          "task_balanced_pct": 87.0915,
+          "trigger_on_correct": 18
+        },
+        "both/gpt2": {
+          "exact": 121,
+          "extra_reads": 19,
+          "harms": 0,
+          "rescue_outside_trigger": 7,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.0719,
+          "trigger_on_correct": 18
+        },
+        "claude1": {
+          "exact": 100,
+          "extra_reads": 0,
+          "harms": 26,
+          "rescues": 5,
+          "switches": 0,
+          "task_balanced_pct": 73.8562
+        },
+        "claude2": {
+          "exact": 90,
+          "extra_reads": 0,
+          "harms": 32,
+          "rescues": 1,
+          "switches": 0,
+          "task_balanced_pct": 65.5229
+        },
+        "counts/claude1": {
+          "exact": 119,
+          "extra_reads": 17,
+          "harms": 2,
+          "rescue_outside_trigger": 4,
+          "rescue_rejected_by_gate": 1,
+          "rescues": 0,
+          "switches": 2,
+          "task_balanced_pct": 87.0915,
+          "trigger_on_correct": 16
+        },
+        "counts/gpt2": {
+          "exact": 121,
+          "extra_reads": 17,
+          "harms": 0,
+          "rescue_outside_trigger": 7,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.0719,
+          "trigger_on_correct": 16
+        },
+        "gpt1": {
+          "exact": 121,
+          "extra_reads": 0,
+          "harms": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.0719
+        },
+        "gpt2": {
+          "exact": 126,
+          "extra_reads": 0,
+          "harms": 2,
+          "rescues": 7,
+          "switches": 0,
+          "task_balanced_pct": 90.3595
+        },
+        "oracle/claude1": {
+          "exact": 126,
+          "extra_reads": 138,
+          "harms": 0,
+          "rescues": 5,
+          "switches": 0,
+          "task_balanced_pct": 91.9935
+        },
+        "oracle/gpt2": {
+          "exact": 128,
+          "extra_reads": 138,
+          "harms": 0,
+          "rescues": 7,
+          "switches": 0,
+          "task_balanced_pct": 92.3203
+        },
+        "structure/claude1": {
+          "exact": 121,
+          "extra_reads": 2,
+          "harms": 0,
+          "rescue_outside_trigger": 5,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.0719,
+          "trigger_on_correct": 2
+        },
+        "structure/gpt2": {
+          "exact": 121,
+          "extra_reads": 2,
+          "harms": 0,
+          "rescue_outside_trigger": 7,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.0719,
+          "trigger_on_correct": 2
+        }
+      },
+      "tasks": 102
+    },
+    "complete_eligible": {
+      "boards": 63,
+      "gold_breaks_count": 17,
+      "mixed_vs_repeat": {
+        "both": {
+          "losses": 2,
+          "wins": 0
+        },
+        "counts": {
+          "losses": 2,
+          "wins": 0
+        },
+        "oracle": {
+          "losses": 3,
+          "wins": 1
+        },
+        "structure": {
+          "losses": 0,
+          "wins": 0
+        }
+      },
+      "policies": {
+        "both/claude1": {
+          "exact": 52,
+          "extra_reads": 17,
+          "harms": 2,
+          "rescue_outside_trigger": 0,
+          "rescue_rejected_by_gate": 1,
+          "rescues": 0,
+          "switches": 2,
+          "task_balanced_pct": 86.5942,
+          "trigger_on_correct": 16
+        },
+        "both/gpt2": {
+          "exact": 54,
+          "extra_reads": 17,
+          "harms": 0,
+          "rescue_outside_trigger": 4,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.7681,
+          "trigger_on_correct": 16
+        },
+        "claude1": {
+          "exact": 39,
+          "extra_reads": 0,
+          "harms": 16,
+          "rescues": 1,
+          "switches": 0,
+          "task_balanced_pct": 65.942
+        },
+        "claude2": {
+          "exact": 38,
+          "extra_reads": 0,
+          "harms": 16,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 61.5942
+        },
+        "counts/claude1": {
+          "exact": 52,
+          "extra_reads": 17,
+          "harms": 2,
+          "rescue_outside_trigger": 0,
+          "rescue_rejected_by_gate": 1,
+          "rescues": 0,
+          "switches": 2,
+          "task_balanced_pct": 86.5942,
+          "trigger_on_correct": 16
+        },
+        "counts/gpt2": {
+          "exact": 54,
+          "extra_reads": 17,
+          "harms": 0,
+          "rescue_outside_trigger": 4,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.7681,
+          "trigger_on_correct": 16
+        },
+        "gpt1": {
+          "exact": 54,
+          "extra_reads": 0,
+          "harms": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.7681
+        },
+        "gpt2": {
+          "exact": 57,
+          "extra_reads": 0,
+          "harms": 1,
+          "rescues": 4,
+          "switches": 0,
+          "task_balanced_pct": 91.6667
+        },
+        "oracle/claude1": {
+          "exact": 55,
+          "extra_reads": 63,
+          "harms": 0,
+          "rescues": 1,
+          "switches": 0,
+          "task_balanced_pct": 89.8551
+        },
+        "oracle/gpt2": {
+          "exact": 58,
+          "extra_reads": 63,
+          "harms": 0,
+          "rescues": 4,
+          "switches": 0,
+          "task_balanced_pct": 93.8406
+        },
+        "structure/claude1": {
+          "exact": 54,
+          "extra_reads": 0,
+          "harms": 0,
+          "rescue_outside_trigger": 1,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.7681,
+          "trigger_on_correct": 0
+        },
+        "structure/gpt2": {
+          "exact": 54,
+          "extra_reads": 0,
+          "harms": 0,
+          "rescue_outside_trigger": 4,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.7681,
+          "trigger_on_correct": 0
+        }
+      },
+      "tasks": 46
+    },
+    "eligible": {
+      "boards": 67,
+      "gold_breaks_count": 20,
+      "mixed_vs_repeat": {
+        "both": {
+          "losses": 2,
+          "wins": 0
+        },
+        "counts": {
+          "losses": 2,
+          "wins": 0
+        },
+        "oracle": {
+          "losses": 3,
+          "wins": 1
+        },
+        "structure": {
+          "losses": 0,
+          "wins": 0
+        }
+      },
+      "policies": {
+        "both/claude1": {
+          "exact": 55,
+          "extra_reads": 21,
+          "harms": 2,
+          "rescue_outside_trigger": 0,
+          "rescue_rejected_by_gate": 1,
+          "rescues": 0,
+          "switches": 3,
+          "task_balanced_pct": 86.1111,
+          "trigger_on_correct": 19
+        },
+        "both/gpt2": {
+          "exact": 57,
+          "extra_reads": 21,
+          "harms": 0,
+          "rescue_outside_trigger": 4,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 1,
+          "task_balanced_pct": 88.1944,
+          "trigger_on_correct": 19
+        },
+        "claude1": {
+          "exact": 41,
+          "extra_reads": 0,
+          "harms": 17,
+          "rescues": 1,
+          "switches": 0,
+          "task_balanced_pct": 65.2778
+        },
+        "claude2": {
+          "exact": 40,
+          "extra_reads": 0,
+          "harms": 17,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 61.1111
+        },
+        "counts/claude1": {
+          "exact": 55,
+          "extra_reads": 21,
+          "harms": 2,
+          "rescue_outside_trigger": 0,
+          "rescue_rejected_by_gate": 1,
+          "rescues": 0,
+          "switches": 3,
+          "task_balanced_pct": 86.1111,
+          "trigger_on_correct": 19
+        },
+        "counts/gpt2": {
+          "exact": 57,
+          "extra_reads": 21,
+          "harms": 0,
+          "rescue_outside_trigger": 4,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 1,
+          "task_balanced_pct": 88.1944,
+          "trigger_on_correct": 19
+        },
+        "gpt1": {
+          "exact": 57,
+          "extra_reads": 0,
+          "harms": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.1944
+        },
+        "gpt2": {
+          "exact": 60,
+          "extra_reads": 0,
+          "harms": 1,
+          "rescues": 4,
+          "switches": 0,
+          "task_balanced_pct": 90.9722
+        },
+        "oracle/claude1": {
+          "exact": 58,
+          "extra_reads": 67,
+          "harms": 0,
+          "rescues": 1,
+          "switches": 0,
+          "task_balanced_pct": 89.2361
+        },
+        "oracle/gpt2": {
+          "exact": 61,
+          "extra_reads": 67,
+          "harms": 0,
+          "rescues": 4,
+          "switches": 0,
+          "task_balanced_pct": 93.0556
+        },
+        "structure/claude1": {
+          "exact": 57,
+          "extra_reads": 0,
+          "harms": 0,
+          "rescue_outside_trigger": 1,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.1944,
+          "trigger_on_correct": 0
+        },
+        "structure/gpt2": {
+          "exact": 57,
+          "extra_reads": 0,
+          "harms": 0,
+          "rescue_outside_trigger": 4,
+          "rescue_rejected_by_gate": 0,
+          "rescues": 0,
+          "switches": 0,
+          "task_balanced_pct": 88.1944,
+          "trigger_on_correct": 0
+        }
+      },
+      "tasks": 48
+    }
+  },
+  "source_digest": "52b5d0999b0ac72d79a6684da36a5f051a3161abf89aaf7732542dac3ddcbe97"
+}
