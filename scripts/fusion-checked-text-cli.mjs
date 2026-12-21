@@ -70,10 +70,13 @@ export async function runCheckedText({configPath, outputDirectory, catalogPath, 
   const ledger = new SpendLedger(costs, () => save('ledger.json', JSON.stringify({
     budgetMicros: job.budgetMicros, blocked: ledger.blocked, spentOrReservedMicros: ledger.total(), attempts: ledger.attempts,
   }) + '\n'));
+  const deadline = new AbortController();
+  const timer = setTimeout(() => deadline.abort(), job.deadlineMs ?? 900000);
   try {
     await ledger.persist();
     const result = await runPublicCheckCascade({
-      artifact: original, models: [job.fallbackModel], deadlineMs: job.deadlineMs, signal, reportCheckChanges: true,
+      artifact: original, models: [job.fallbackModel], deadlineMs: job.deadlineMs,
+      signal: signal ? AbortSignal.any([signal, deadline.signal]) : deadline.signal, reportCheckChanges: true,
       verify: ({artifact, signal}) => verify(artifact, {signal}),
       async invoke({model, signal}) {
         if (!text(catalogPath)) fail('checked_text_catalog_required');
@@ -93,7 +96,10 @@ export async function runCheckedText({configPath, outputDirectory, catalogPath, 
     await save('answer.txt', artifact);
     await save('result.json', JSON.stringify({passed, ...selection}) + '\n');
     return {passed, selectedAttempt: result.selectedAttempt, fallbackCalls: result.steps.length, estimatedFallbackCostMicros: result.costMicros};
-  } finally { await drainGatewayWorkers(ledger); }
+  } finally {
+    clearTimeout(timer);
+    await drainGatewayWorkers(ledger);
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

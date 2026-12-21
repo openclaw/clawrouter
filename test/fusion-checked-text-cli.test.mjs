@@ -106,3 +106,14 @@ test('budget denial sends no request and an indeterminate charge remains reserve
   assert.equal(ledger.attempts[0].costMicros, null);
   await assert.rejects(readFile(join(allowed.outputDirectory, 'result.json')), {code: 'ENOENT'});
 });
+
+
+test('the CLI waits for a verifier deadline and exits through its normal error path', async t => {
+  const f = await fixture(t);
+  await writeFile(f.configPath, JSON.stringify({...f.job, deadlineMs: 30}));
+  await writeFile(join(f.configPath, '..', 'verify.mjs'),
+    'export function verify(text, {signal}) { return new Promise(resolve => signal.addEventListener("abort", () => resolve(null), {once:true})); }');
+  await assert.rejects(exec(process.execPath, [cli, '--config', f.configPath, '--out', f.outputDirectory]),
+    err => err.code === 1 && err.stderr.includes('checked_text_failed') && !err.stderr.includes('unsettled'));
+  assert.deepEqual((await json(join(f.outputDirectory, 'ledger.json'))).attempts, []);
+});
