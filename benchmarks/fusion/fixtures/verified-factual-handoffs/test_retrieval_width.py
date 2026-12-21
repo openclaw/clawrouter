@@ -67,3 +67,36 @@ class RetrievalWidthTests(unittest.TestCase):
         self.assertEqual(
             (r["gained_wrong"], r["removed_wrong"], r["removed_deferrals"]), (1, 1, 1)
         )
+
+    def test_full_evaluation_counts_omitted_targets_and_standalone_controls(self):
+        from retrieval_width import evaluate
+        from synthesize import key
+
+        c = wide_example()
+        order, _ = rank(c, "semantic_pop")
+
+        class Journal:
+            def __init__(self):
+                self.done = {}
+
+            def ask(self, req):
+                h = key(req)
+                row = {
+                    "answer": '{"choice":"C1"}',
+                    "stop": "stop",
+                    "prompt_tokens": 10,
+                    "output_tokens": 1,
+                    "elapsed_ns": 50,
+                }
+                self.done[h] = row
+                return row
+
+        result = evaluate([replace(c, gold=order[13])], Journal())
+        self.assertEqual(result["retrieval_strata"]["outside_twelve"]["cases"], 1)
+        self.assertEqual(result["acquisition"]["calls"], 4)
+        for arm in ("llama_8", "llama_12", "qwen_12"):
+            self.assertIn(f"handoff_{arm}-vs-{arm}", result["comparisons"])
+        for metrics in result["routes"].values():
+            self.assertEqual(metrics["correct"], 0)
+            self.assertEqual(metrics["wrong"] + metrics["deferred"], 1)
+            self.assertEqual(metrics["tokens"], 11 * metrics["calls"])
