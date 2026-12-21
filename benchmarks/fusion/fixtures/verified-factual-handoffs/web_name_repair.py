@@ -26,13 +26,17 @@ from synthesize import checked_run, key
 ARCHIVE_SHA = "95cb9cd2f6b4e1116ba4bec348f08a7f5ca2a5df4f223ea5af3f9b25a971b0ee"
 
 
-def web_queries(path):
+def release_rows(path):
     if hashlib.sha256(path.read_bytes()).hexdigest() != ARCHIVE_SHA:
         raise ValueError("unrecognized WebQuestionsSP archive")
     with zipfile.ZipFile(path) as z:
         rows = json.loads(z.read("WebQSP/data/WebQSP.test.json"))["Questions"]
     if len(rows) != 1639 or len({r["QuestionId"] for r in rows}) != len(rows):
         raise ValueError("unexpected test roster")
+    return rows
+
+
+def web_queries(rows):
     for r in rows:
         q = r["RawQuestion"]
         topics = {
@@ -54,7 +58,7 @@ def name_passages(index, topic):
     return {i for i, _ in index.postings[rare] if mentions(index.texts[i], {topic})}
 
 
-def compare_web(data, journal):
+def compare_web(data, journal, *, visit=None):
     rows, index = data
     cases = [
         (qid, q, t, missing_names(q, index), missing_names(q, index, caseless=True))
@@ -112,6 +116,14 @@ def compare_web(data, journal):
                 e = receipts[q, arm]
                 tally.update(cost([e]))
                 tally["invalid_rewrites"] += int(parse_rewrite(e["answer"]) is None)
+        if visit:
+            visit(
+                qid,
+                q,
+                index,
+                {a: ranks[query] for a, query in routes.items()},
+                {f: receipts[q, f] for f in FAMILIES if (q, f) in receipts},
+            )
         changed = [
             arm
             for arm, search in routes.items()
@@ -139,6 +151,18 @@ def compare_web(data, journal):
     }
 
 
+def release_index(development, test):
+    rows = source_rows(development, SOURCE_SHA) + source_rows(test, TEST_SHA)
+    index = PassageIndex(
+        s
+        for row in rows
+        for item in row["answer_list"]
+        for s in proof_set(item)
+        if s.strip()
+    )
+    return index
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("acquire", "replay"))
@@ -148,15 +172,10 @@ def main():
     parser.add_argument("journal", type=Path)
     parser.add_argument("--expect-sha256")
     a = parser.parse_args()
-    rows = source_rows(a.development, SOURCE_SHA) + source_rows(a.test, TEST_SHA)
-    index = PassageIndex(
-        s
-        for row in rows
-        for item in row["answer_list"]
-        for s in proof_set(item)
-        if s.strip()
+    data = (
+        list(web_queries(release_rows(a.webqsp))),
+        release_index(a.development, a.test),
     )
-    data = (list(web_queries(a.webqsp)), index)
     print(
         json.dumps(
             checked_run(data, a.journal, a.mode, a.expect_sha256, evaluate=compare_web),
