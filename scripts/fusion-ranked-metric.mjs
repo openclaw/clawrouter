@@ -72,3 +72,25 @@ export function rankMetricRows(plan, rows, limit) {
   scored.sort((a,b) => sign * (a.score - b.score) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return scored.slice(0,limit);
 }
+
+/** Settle one table only when both interpretations agree at the caller's display precision. */
+export function rankMetricAgreement(interpretations, rows, limit, fractionDigits) {
+  if (!Array.isArray(interpretations) || interpretations.length !== 2
+    || !Number.isInteger(fractionDigits) || fractionDigits < 0 || fractionDigits > 100) {
+    throw new TypeError('Supply two interpretation results and a valid number of fraction digits.');
+  }
+  const [first, second] = interpretations;
+  for (const result of [first, second]) {
+    if (!['ready', 'unsupported', 'unavailable'].includes(result?.status)) {
+      throw new TypeError('Invalid interpretation result.');
+    }
+  }
+  if (first.status !== 'ready' || second.status !== 'ready') return { status: 'unresolved' };
+  const display = result => rankMetricRows(result.plan, rows, limit)
+    .map(({ id, score }) => ({ id, value: score.toFixed(fractionDigits) }));
+  const a = display(first), b = display(second);
+  if (!a.length || !a.every((row, i) => row.id === b[i].id && row.value === b[i].value)) {
+    return { status: 'unresolved' };
+  }
+  return { status: 'agreed', rows: a };
+}

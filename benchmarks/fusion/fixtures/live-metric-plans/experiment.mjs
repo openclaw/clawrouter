@@ -3,7 +3,7 @@ import path from 'node:path';
 import { appendFile, mkdir, open, readFile, unlink, writeFile } from 'node:fs/promises';
 import { models } from '../live-ordinal-instructions/cases.mjs';
 import { grade, hash, observedRows, explicitDecline } from '../live-draft-repair/cases.mjs';
-import { rankMetricRows, requestMetricPlan } from '../../../../scripts/fusion-ranked-metric.mjs';
+import { rankMetricAgreement, rankMetricRows, requestMetricPlan } from '../../../../scripts/fusion-ranked-metric.mjs';
 import { columns, taskSet } from './tasks.mjs';
 
 const [mode, cars, dest, previous] = process.argv.slice(2);
@@ -112,7 +112,9 @@ try {
         }
       }
       const a=result.compiled.llama,b=result.compiled.qwen;
-      result.agreed=a.text.length===3 && JSON.stringify(a.text)===JSON.stringify(b.text);
+      const paired = rankMetricAgreement([plans.llama[item.metric],plans.qwen[item.metric]],item.rows,3,1);
+      result.agreed = paired.status === 'agreed';
+      if (result.agreed) assert.deepEqual(paired.rows.map(r=>[r.id,r.value]),a.text);
       if(result.agreed) assert.equal(a.correct,b.correct);
       outcomes.push(result);
     }

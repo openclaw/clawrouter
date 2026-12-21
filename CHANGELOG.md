@@ -1,6 +1,6 @@
 # Changelog
 
-- Let a model interpret a ranking rule once and compute the ordered rows locally across tables.
+- Interpret a ranking rule once, compute the ordered rows locally, and flag disagreements between two model interpretations.
 
 - Skip paid review when an explicit requirement passes for one proposed response and fails for the other.
 

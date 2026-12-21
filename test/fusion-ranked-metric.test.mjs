@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rankMetricRows, requestMetricPlan } from '../scripts/fusion-ranked-metric.mjs';
+import { rankMetricAgreement, rankMetricRows, requestMetricPlan } from '../scripts/fusion-ranked-metric.mjs';
 const plan={numerator:'power',denominator:'weight',scale:1000,direction:'descending'};
 const rows=[{id:'C',values:{power:2,weight:20}}, {id:'A',values:{power:1,weight:10}},{id:'B',values:{power:3,weight:20}}];
 const opts={model:'example/reader',instruction:'Rank by power per thousand units of weight.',columns:{power:'power',weight:'weight'}};
@@ -62,4 +62,16 @@ test('computes representable results across intermediate overflow and underflow'
   assert.equal(evaluate(1e-50,1e-300,1e-300),1e-50);
   assert.equal(evaluate(1e-50,0,1e-300),0);
   assert.throws(()=>evaluate(1e-300,1e-300,1));
+});
+
+test('requires two completed matching interpretations on each table at the requested precision',()=>{
+  const result=p=>({status:'ready',plan:p});
+  assert.deepEqual(rankMetricAgreement([result(plan),result({...plan,scale:1000.01})],rows,2,1),{
+    status:'agreed',rows:[{id:'B',value:'150.0'},{id:'A',value:'100.0'}],
+  });
+  for (const peer of [result({...plan,scale:1100}),result({...plan,direction:'ascending'}),{status:'unsupported'},{status:'unavailable'}]) {
+    assert.deepEqual(rankMetricAgreement([result(plan),peer],rows,2,1),{status:'unresolved'});
+  }
+  assert.deepEqual(rankMetricAgreement([result(plan),result(plan)],[],2,1),{status:'unresolved'});
+  assert.throws(()=>rankMetricAgreement([result(plan),result(plan)],rows,2,101));
 });

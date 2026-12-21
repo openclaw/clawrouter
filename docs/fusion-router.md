@@ -79,7 +79,9 @@ if (result.status === "ready") {
 }
 ```
 
-A model can return `unsupported` when the columns or rule are insufficient. Invalid and unfinished completions return `unavailable`. Provider exceptions propagate. The caller can inspect the numerator, denominator, scale and direction before reusing the plan. A well-formed plan can still express the wrong units or ordering. The executor rejects missing operands, zero denominators and duplicate IDs. [Live comparison on ranked spreadsheet imports](../benchmarks/fusion/fixtures/live-metric-plans/README.md)
+A model can return `unsupported` when the columns or rule are insufficient. Invalid and unfinished completions return `unavailable`. Provider exceptions propagate. The caller can inspect the numerator, denominator, scale and direction before reusing the plan. A well-formed plan can still express the wrong units or ordering. The executor rejects missing operands, zero denominators and duplicate IDs.
+
+For independent interpretations, call `rankMetricAgreement([first, second], rows, limit, fractionDigits)`. It returns `agreed` with the original IDs and formatted values only when both ready plans produce the same ordering and values on this table. An incomplete interpretation or disagreement returns `unresolved`. Check each new table separately. Two models can share an interpretation error. [Live comparison on ranked spreadsheet imports](../benchmarks/fusion/fixtures/live-metric-plans/README.md)
 
 ### Review an existing draft
 
