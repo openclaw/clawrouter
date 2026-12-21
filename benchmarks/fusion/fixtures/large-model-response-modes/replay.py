@@ -8,6 +8,8 @@ import random
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from fractions import Fraction
+from itertools import combinations
 from pathlib import Path
 
 import duckdb
@@ -73,6 +75,15 @@ def read_archive(path, checksum, prior_keys=frozenset()):
         key = (task, qid)
         if arm in groups[key] or references.setdefault(key, gold) != gold:
             raise ValueError("duplicate arm or mismatched reference")
+        if (inputs is None or outputs is None) and str(response).strip().lower() in {
+            "",
+            "nan",
+            "none",
+            "null",
+            "error",
+        }:
+            groups[key][arm] = None
+            continue
         if any(
             x is None or not math.isfinite(x) or x < 0 or int(x) != x
             for x in (inputs, outputs)
@@ -191,10 +202,62 @@ def compare(held, first, second):
     }
 
 
+def blind_mixture(routes):
+    """Upper envelope of constant arm probabilities at the task route's token cost."""
+    budget = routes["family_and_mode"]["tokens"]
+    scores = {
+        arm: sum(
+            Fraction(r["correct"], r["of"]) for r in routes[arm]["per_task"].values()
+        )
+        / len(routes[arm]["per_task"])
+        for arm in ARMS
+    }
+    feasible = [{arm: Fraction(1)} for arm in ARMS if routes[arm]["tokens"] <= budget]
+    for a, b in combinations(ARMS, 2):
+        low, high = sorted((a, b), key=lambda arm: routes[arm]["tokens"])
+        lo, hi = routes[low]["tokens"], routes[high]["tokens"]
+        if lo < budget < hi:
+            share = Fraction(budget - lo, hi - lo)
+            feasible.append({low: 1 - share, high: share})
+    if not feasible:
+        return None
+    return max(
+        feasible,
+        key=lambda mix: (
+            sum(p * scores[a] for a, p in mix.items()),
+            -sum(p * routes[a]["tokens"] for a, p in mix.items()),
+        ),
+    )
+
+
+def expected(choices, routes):
+    if choices is None:
+        return None
+
+    def weighted(key):
+        return round(float(sum(p * routes[a][key] for a, p in choices.items())), 3)
+
+    per_task = routes["family_and_mode"]["per_task"]
+    macro = sum(
+        sum(p * routes[a]["per_task"][t]["correct"] for a, p in choices.items())
+        / r["of"]
+        for t, r in per_task.items()
+    ) / len(per_task)
+    return {
+        "probabilities": {a: str(p) for a, p in choices.items()},
+        "expected_correct": weighted("correct"),
+        "expected_tokens": weighted("tokens"),
+        "expected_macro_accuracy": round(float(macro), 6),
+    }
+
+
 def report(path, transfer=None):
     tasks, excluded, records, prior = read_archive(path, SOURCE_HASH)
     calibration, held = split(tasks)
     policies = fit(calibration)
+    fit_routes = {
+        name: evaluate(calibration, choices) for name, choices in policies.items()
+    }
     checksum = SOURCE_HASH
     if transfer is not None:
         checksum = TRANSFER_HASH
@@ -238,6 +301,10 @@ def report(path, transfer=None):
             )
         },
         "source_metric_audit": flags,
+        "task_blind_mixtures": {
+            "frozen_from_calibration": expected(blind_mixture(fit_routes), routes),
+            "retrospective_at_route_cost": expected(blind_mixture(routes), routes),
+        },
     }
 
 

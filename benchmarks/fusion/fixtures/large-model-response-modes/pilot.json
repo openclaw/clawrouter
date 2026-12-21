@@ -1,0 +1,697 @@
+{
+  "source_sha256": "bdea01c02d48a077f78c369ab0b1f17b12e1fb28fdd3bc1cfa5271a652054f96",
+  "fit_source_sha256": "bdea01c02d48a077f78c369ab0b1f17b12e1fb28fdd3bc1cfa5271a652054f96",
+  "archive_rows_in_scope": 1800,
+  "excluded_questions": {},
+  "calibration_questions": 150,
+  "test_questions": 150,
+  "routes": {
+    "deepseek-r1": {
+      "correct": 110,
+      "tokens": 110327,
+      "macro_accuracy": 0.733333,
+      "arms": {
+        "boolq": "deepseek-r1",
+        "commonsense_qa": "deepseek-r1",
+        "hellaswag": "deepseek-r1",
+        "natural_qa": "deepseek-r1",
+        "squad": "deepseek-r1",
+        "trivia_qa": "deepseek-r1"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 24,
+          "of": 25,
+          "tokens": 14008
+        },
+        "commonsense_qa": {
+          "correct": 19,
+          "of": 25,
+          "tokens": 19000
+        },
+        "hellaswag": {
+          "correct": 19,
+          "of": 25,
+          "tokens": 24058
+        },
+        "natural_qa": {
+          "correct": 17,
+          "of": 25,
+          "tokens": 19986
+        },
+        "squad": {
+          "correct": 22,
+          "of": 25,
+          "tokens": 16062
+        },
+        "trivia_qa": {
+          "correct": 9,
+          "of": 25,
+          "tokens": 17213
+        }
+      }
+    },
+    "deepseek-r1_think": {
+      "correct": 112,
+      "tokens": 115346,
+      "macro_accuracy": 0.746667,
+      "arms": {
+        "boolq": "deepseek-r1_think",
+        "commonsense_qa": "deepseek-r1_think",
+        "hellaswag": "deepseek-r1_think",
+        "natural_qa": "deepseek-r1_think",
+        "squad": "deepseek-r1_think",
+        "trivia_qa": "deepseek-r1_think"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 23,
+          "of": 25,
+          "tokens": 16061
+        },
+        "commonsense_qa": {
+          "correct": 20,
+          "of": 25,
+          "tokens": 19712
+        },
+        "hellaswag": {
+          "correct": 21,
+          "of": 25,
+          "tokens": 23611
+        },
+        "natural_qa": {
+          "correct": 17,
+          "of": 25,
+          "tokens": 20326
+        },
+        "squad": {
+          "correct": 22,
+          "of": 25,
+          "tokens": 17003
+        },
+        "trivia_qa": {
+          "correct": 9,
+          "of": 25,
+          "tokens": 18633
+        }
+      }
+    },
+    "mixtral-8x22b-instruct-v0.1": {
+      "correct": 105,
+      "tokens": 29885,
+      "macro_accuracy": 0.7,
+      "arms": {
+        "boolq": "mixtral-8x22b-instruct-v0.1",
+        "commonsense_qa": "mixtral-8x22b-instruct-v0.1",
+        "hellaswag": "mixtral-8x22b-instruct-v0.1",
+        "natural_qa": "mixtral-8x22b-instruct-v0.1",
+        "squad": "mixtral-8x22b-instruct-v0.1",
+        "trivia_qa": "mixtral-8x22b-instruct-v0.1"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 24,
+          "of": 25,
+          "tokens": 6573
+        },
+        "commonsense_qa": {
+          "correct": 19,
+          "of": 25,
+          "tokens": 3309
+        },
+        "hellaswag": {
+          "correct": 21,
+          "of": 25,
+          "tokens": 8121
+        },
+        "natural_qa": {
+          "correct": 14,
+          "of": 25,
+          "tokens": 3243
+        },
+        "squad": {
+          "correct": 22,
+          "of": 25,
+          "tokens": 6316
+        },
+        "trivia_qa": {
+          "correct": 5,
+          "of": 25,
+          "tokens": 2323
+        }
+      }
+    },
+    "mixtral-8x22b-instruct-v0.1_think": {
+      "correct": 102,
+      "tokens": 32745,
+      "macro_accuracy": 0.68,
+      "arms": {
+        "boolq": "mixtral-8x22b-instruct-v0.1_think",
+        "commonsense_qa": "mixtral-8x22b-instruct-v0.1_think",
+        "hellaswag": "mixtral-8x22b-instruct-v0.1_think",
+        "natural_qa": "mixtral-8x22b-instruct-v0.1_think",
+        "squad": "mixtral-8x22b-instruct-v0.1_think",
+        "trivia_qa": "mixtral-8x22b-instruct-v0.1_think"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 23,
+          "of": 25,
+          "tokens": 8343
+        },
+        "commonsense_qa": {
+          "correct": 20,
+          "of": 25,
+          "tokens": 3703
+        },
+        "hellaswag": {
+          "correct": 20,
+          "of": 25,
+          "tokens": 8610
+        },
+        "natural_qa": {
+          "correct": 13,
+          "of": 25,
+          "tokens": 2731
+        },
+        "squad": {
+          "correct": 21,
+          "of": 25,
+          "tokens": 6989
+        },
+        "trivia_qa": {
+          "correct": 5,
+          "of": 25,
+          "tokens": 2369
+        }
+      }
+    },
+    "palmyra-creative-122b": {
+      "correct": 106,
+      "tokens": 34226,
+      "macro_accuracy": 0.706667,
+      "arms": {
+        "boolq": "palmyra-creative-122b",
+        "commonsense_qa": "palmyra-creative-122b",
+        "hellaswag": "palmyra-creative-122b",
+        "natural_qa": "palmyra-creative-122b",
+        "squad": "palmyra-creative-122b",
+        "trivia_qa": "palmyra-creative-122b"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 21,
+          "of": 25,
+          "tokens": 6202
+        },
+        "commonsense_qa": {
+          "correct": 21,
+          "of": 25,
+          "tokens": 3114
+        },
+        "hellaswag": {
+          "correct": 22,
+          "of": 25,
+          "tokens": 7451
+        },
+        "natural_qa": {
+          "correct": 13,
+          "of": 25,
+          "tokens": 9119
+        },
+        "squad": {
+          "correct": 22,
+          "of": 25,
+          "tokens": 5803
+        },
+        "trivia_qa": {
+          "correct": 7,
+          "of": 25,
+          "tokens": 2537
+        }
+      }
+    },
+    "palmyra-creative-122b_think": {
+      "correct": 106,
+      "tokens": 74542,
+      "macro_accuracy": 0.706667,
+      "arms": {
+        "boolq": "palmyra-creative-122b_think",
+        "commonsense_qa": "palmyra-creative-122b_think",
+        "hellaswag": "palmyra-creative-122b_think",
+        "natural_qa": "palmyra-creative-122b_think",
+        "squad": "palmyra-creative-122b_think",
+        "trivia_qa": "palmyra-creative-122b_think"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 21,
+          "of": 25,
+          "tokens": 11971
+        },
+        "commonsense_qa": {
+          "correct": 22,
+          "of": 25,
+          "tokens": 12605
+        },
+        "hellaswag": {
+          "correct": 19,
+          "of": 25,
+          "tokens": 15576
+        },
+        "natural_qa": {
+          "correct": 14,
+          "of": 25,
+          "tokens": 13577
+        },
+        "squad": {
+          "correct": 23,
+          "of": 25,
+          "tokens": 10317
+        },
+        "trivia_qa": {
+          "correct": 7,
+          "of": 25,
+          "tokens": 10496
+        }
+      }
+    },
+    "global_fixed": {
+      "correct": 106,
+      "tokens": 74542,
+      "macro_accuracy": 0.706667,
+      "arms": {
+        "boolq": "palmyra-creative-122b_think",
+        "commonsense_qa": "palmyra-creative-122b_think",
+        "hellaswag": "palmyra-creative-122b_think",
+        "natural_qa": "palmyra-creative-122b_think",
+        "squad": "palmyra-creative-122b_think",
+        "trivia_qa": "palmyra-creative-122b_think"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 21,
+          "of": 25,
+          "tokens": 11971
+        },
+        "commonsense_qa": {
+          "correct": 22,
+          "of": 25,
+          "tokens": 12605
+        },
+        "hellaswag": {
+          "correct": 19,
+          "of": 25,
+          "tokens": 15576
+        },
+        "natural_qa": {
+          "correct": 14,
+          "of": 25,
+          "tokens": 13577
+        },
+        "squad": {
+          "correct": 23,
+          "of": 25,
+          "tokens": 10317
+        },
+        "trivia_qa": {
+          "correct": 7,
+          "of": 25,
+          "tokens": 10496
+        }
+      }
+    },
+    "r1_mode": {
+      "correct": 110,
+      "tokens": 110667,
+      "macro_accuracy": 0.733333,
+      "arms": {
+        "boolq": "deepseek-r1",
+        "commonsense_qa": "deepseek-r1",
+        "hellaswag": "deepseek-r1",
+        "natural_qa": "deepseek-r1_think",
+        "squad": "deepseek-r1",
+        "trivia_qa": "deepseek-r1"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 24,
+          "of": 25,
+          "tokens": 14008
+        },
+        "commonsense_qa": {
+          "correct": 19,
+          "of": 25,
+          "tokens": 19000
+        },
+        "hellaswag": {
+          "correct": 19,
+          "of": 25,
+          "tokens": 24058
+        },
+        "natural_qa": {
+          "correct": 17,
+          "of": 25,
+          "tokens": 20326
+        },
+        "squad": {
+          "correct": 22,
+          "of": 25,
+          "tokens": 16062
+        },
+        "trivia_qa": {
+          "correct": 9,
+          "of": 25,
+          "tokens": 17213
+        }
+      }
+    },
+    "single_family_mode": {
+      "correct": 105,
+      "tokens": 62125,
+      "macro_accuracy": 0.7,
+      "arms": {
+        "boolq": "palmyra-creative-122b_think",
+        "commonsense_qa": "palmyra-creative-122b_think",
+        "hellaswag": "palmyra-creative-122b_think",
+        "natural_qa": "palmyra-creative-122b",
+        "squad": "palmyra-creative-122b_think",
+        "trivia_qa": "palmyra-creative-122b"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 21,
+          "of": 25,
+          "tokens": 11971
+        },
+        "commonsense_qa": {
+          "correct": 22,
+          "of": 25,
+          "tokens": 12605
+        },
+        "hellaswag": {
+          "correct": 19,
+          "of": 25,
+          "tokens": 15576
+        },
+        "natural_qa": {
+          "correct": 13,
+          "of": 25,
+          "tokens": 9119
+        },
+        "squad": {
+          "correct": 23,
+          "of": 25,
+          "tokens": 10317
+        },
+        "trivia_qa": {
+          "correct": 7,
+          "of": 25,
+          "tokens": 2537
+        }
+      }
+    },
+    "family_direct_only": {
+      "correct": 110,
+      "tokens": 84377,
+      "macro_accuracy": 0.733333,
+      "arms": {
+        "boolq": "deepseek-r1",
+        "commonsense_qa": "mixtral-8x22b-instruct-v0.1",
+        "hellaswag": "deepseek-r1",
+        "natural_qa": "deepseek-r1",
+        "squad": "palmyra-creative-122b",
+        "trivia_qa": "deepseek-r1"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 24,
+          "of": 25,
+          "tokens": 14008
+        },
+        "commonsense_qa": {
+          "correct": 19,
+          "of": 25,
+          "tokens": 3309
+        },
+        "hellaswag": {
+          "correct": 19,
+          "of": 25,
+          "tokens": 24058
+        },
+        "natural_qa": {
+          "correct": 17,
+          "of": 25,
+          "tokens": 19986
+        },
+        "squad": {
+          "correct": 22,
+          "of": 25,
+          "tokens": 5803
+        },
+        "trivia_qa": {
+          "correct": 9,
+          "of": 25,
+          "tokens": 17213
+        }
+      }
+    },
+    "family_and_mode": {
+      "correct": 113,
+      "tokens": 74177,
+      "macro_accuracy": 0.753333,
+      "arms": {
+        "boolq": "deepseek-r1",
+        "commonsense_qa": "mixtral-8x22b-instruct-v0.1_think",
+        "hellaswag": "mixtral-8x22b-instruct-v0.1_think",
+        "natural_qa": "deepseek-r1_think",
+        "squad": "palmyra-creative-122b_think",
+        "trivia_qa": "deepseek-r1"
+      },
+      "per_task": {
+        "boolq": {
+          "correct": 24,
+          "of": 25,
+          "tokens": 14008
+        },
+        "commonsense_qa": {
+          "correct": 20,
+          "of": 25,
+          "tokens": 3703
+        },
+        "hellaswag": {
+          "correct": 20,
+          "of": 25,
+          "tokens": 8610
+        },
+        "natural_qa": {
+          "correct": 17,
+          "of": 25,
+          "tokens": 20326
+        },
+        "squad": {
+          "correct": 23,
+          "of": 25,
+          "tokens": 10317
+        },
+        "trivia_qa": {
+          "correct": 9,
+          "of": 25,
+          "tokens": 17213
+        }
+      }
+    }
+  },
+  "hindsight_solved_by_any": 124,
+  "family_and_mode_vs_baseline": {
+    "global_fixed": {
+      "wins": 16,
+      "losses": 9,
+      "ties": 125,
+      "macro_delta": 0.046667,
+      "bootstrap_95": [
+        -0.02,
+        0.106667
+      ],
+      "net_by_task": {
+        "boolq": 3,
+        "commonsense_qa": -2,
+        "hellaswag": 1,
+        "natural_qa": 3,
+        "squad": 0,
+        "trivia_qa": 2
+      }
+    },
+    "single_family_mode": {
+      "wins": 17,
+      "losses": 9,
+      "ties": 124,
+      "macro_delta": 0.053333,
+      "bootstrap_95": [
+        -0.013333,
+        0.113333
+      ],
+      "net_by_task": {
+        "boolq": 3,
+        "commonsense_qa": -2,
+        "hellaswag": 1,
+        "natural_qa": 4,
+        "squad": 0,
+        "trivia_qa": 2
+      }
+    },
+    "r1_mode": {
+      "wins": 9,
+      "losses": 6,
+      "ties": 135,
+      "macro_delta": 0.02,
+      "bootstrap_95": [
+        -0.026667,
+        0.073333
+      ],
+      "net_by_task": {
+        "boolq": 0,
+        "commonsense_qa": 1,
+        "hellaswag": 1,
+        "natural_qa": 0,
+        "squad": 1,
+        "trivia_qa": 0
+      }
+    },
+    "family_direct_only": {
+      "wins": 9,
+      "losses": 6,
+      "ties": 135,
+      "macro_delta": 0.02,
+      "bootstrap_95": [
+        -0.033333,
+        0.066667
+      ],
+      "net_by_task": {
+        "boolq": 0,
+        "commonsense_qa": 1,
+        "hellaswag": 1,
+        "natural_qa": 0,
+        "squad": 1,
+        "trivia_qa": 0
+      }
+    },
+    "deepseek-r1_think": {
+      "wins": 9,
+      "losses": 8,
+      "ties": 133,
+      "macro_delta": 0.006667,
+      "bootstrap_95": [
+        -0.046667,
+        0.06
+      ],
+      "net_by_task": {
+        "boolq": 1,
+        "commonsense_qa": 0,
+        "hellaswag": -1,
+        "natural_qa": 0,
+        "squad": 1,
+        "trivia_qa": 0
+      }
+    }
+  },
+  "source_metric_audit": {
+    "boolq": {
+      "deepseek-r1": {
+        "credited": 24,
+        "credited_with_multiple_labels": 5
+      },
+      "deepseek-r1_think": {
+        "credited": 23,
+        "credited_with_multiple_labels": 4
+      },
+      "mixtral-8x22b-instruct-v0.1": {
+        "credited": 24,
+        "credited_with_multiple_labels": 3
+      },
+      "mixtral-8x22b-instruct-v0.1_think": {
+        "credited": 23,
+        "credited_with_multiple_labels": 0
+      },
+      "palmyra-creative-122b": {
+        "credited": 21,
+        "credited_with_multiple_labels": 0
+      },
+      "palmyra-creative-122b_think": {
+        "credited": 21,
+        "credited_with_multiple_labels": 4
+      }
+    },
+    "commonsense_qa": {
+      "deepseek-r1": {
+        "credited": 19,
+        "credited_with_multiple_labels": 14
+      },
+      "deepseek-r1_think": {
+        "credited": 20,
+        "credited_with_multiple_labels": 17
+      },
+      "mixtral-8x22b-instruct-v0.1": {
+        "credited": 19,
+        "credited_with_multiple_labels": 1
+      },
+      "mixtral-8x22b-instruct-v0.1_think": {
+        "credited": 20,
+        "credited_with_multiple_labels": 0
+      },
+      "palmyra-creative-122b": {
+        "credited": 21,
+        "credited_with_multiple_labels": 1
+      },
+      "palmyra-creative-122b_think": {
+        "credited": 22,
+        "credited_with_multiple_labels": 22
+      }
+    },
+    "hellaswag": {
+      "deepseek-r1": {
+        "credited": 19,
+        "credited_with_multiple_labels": 7
+      },
+      "deepseek-r1_think": {
+        "credited": 21,
+        "credited_with_multiple_labels": 13
+      },
+      "mixtral-8x22b-instruct-v0.1": {
+        "credited": 21,
+        "credited_with_multiple_labels": 0
+      },
+      "mixtral-8x22b-instruct-v0.1_think": {
+        "credited": 20,
+        "credited_with_multiple_labels": 0
+      },
+      "palmyra-creative-122b": {
+        "credited": 22,
+        "credited_with_multiple_labels": 0
+      },
+      "palmyra-creative-122b_think": {
+        "credited": 19,
+        "credited_with_multiple_labels": 19
+      }
+    }
+  },
+  "task_blind_mixtures": {
+    "frozen_from_calibration": {
+      "probabilities": {
+        "palmyra-creative-122b_think": "1"
+      },
+      "expected_correct": 106.0,
+      "expected_tokens": 74542.0,
+      "expected_macro_accuracy": 0.706667
+    },
+    "retrospective_at_route_cost": {
+      "probabilities": {
+        "palmyra-creative-122b": "13723/27040",
+        "deepseek-r1_think": "13317/27040"
+      },
+      "expected_correct": 108.955,
+      "expected_tokens": 74177.0,
+      "expected_macro_accuracy": 0.726366
+    }
+  }
+}
