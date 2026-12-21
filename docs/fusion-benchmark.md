@@ -277,7 +277,7 @@ Changing a worker's instruction requires a matching policy.
 
 For a two-reader panel, set `referenceChoice` to the choice supplied by an independent source such as retrieval.
 Give each worker weight 1. The first reader's agreement with the reference settles the request after one call.
-On disagreement or abstention, the second reader votes. Two matching votes return that choice; three different
+On disagreement or abstention, the second reader votes. Two matching votes return that choice. Three different
 choices or insufficient agreement return `answer: null`. The client sends only the prompt and model instruction
 upstream. Keep the reference out of the prompt to preserve an independent reading.
 
