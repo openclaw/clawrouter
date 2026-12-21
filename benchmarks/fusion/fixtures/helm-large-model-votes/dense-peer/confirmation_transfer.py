@@ -48,7 +48,7 @@ def response(receipt):
         "model": receipt["model"],
         "done": True,
         "done_reason": receipt["stop"],
-        "message": {"role": "assistant", "content": receipt["answer"]},
+        "message": {"role": receipt.get("message_role"), "content": receipt["answer"]},
         "prompt_eval_count": receipt["prompt_tokens"],
         "eval_count": receipt["output_tokens"],
     }

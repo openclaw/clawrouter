@@ -107,6 +107,7 @@ class ChallengerConfirmationTests(unittest.TestCase):
                     ranking = ("ABCD", "DCBA")[len(self.done)]
                     self.done[h] = {
                         "answer": json.dumps({"fact": "colors", "ranking": ranking}),
+                        "message_role": "assistant",
                         "model": req["model"],
                         "stop": "stop",
                         "prompt_tokens": 10,
@@ -133,3 +134,40 @@ class ChallengerConfirmationTests(unittest.TestCase):
         self.assertEqual(result["scores"]["population"]["shared_wrong"], 1)
         self.assertEqual(result["scores"]["disagreements"]["rescued"], 1)
         self.assertEqual(result, evaluate([row, shared], journal))
+
+    def test_neither_nor_and_function_arguments(self):
+        from rank import confirm_challenger
+
+        c = {
+            "question": "Pick an expression.",
+            "options": ["f(a)", "f(b)", "f(c)", "f(d)"],
+            "suggestions": ["B", "C"],
+        }
+
+        def send(body):
+            return {"model": body["model"], "done": False}
+
+        self.assertEqual(len(confirm_challenger(c, send=send)["calls"]), 1)
+        c["options"][-1] = "Neither A nor B"
+        self.assertTrue(confirm_challenger(c, send=send)["position_dependent"])
+
+    def test_receipt_replay_preserves_nonassistant_roles(self):
+        from confirmation_transfer import response
+        from rank import MODEL, confirm_challenger
+
+        c = {
+            "question": "Pick a color.",
+            "options": ["red", "blue", "green", "gray"],
+            "suggestions": ["B", "A"],
+        }
+        receipt = {
+            "model": MODEL,
+            "stop": "stop",
+            "answer": json.dumps({"fact": "test", "ranking": "ABCD"}),
+            "message_role": "user",
+            "prompt_tokens": 10,
+            "output_tokens": 4,
+        }
+        result = confirm_challenger(c, send=lambda _: response(receipt))
+        self.assertEqual(result["answer"], "B")
+        self.assertIsNone(result["calls"][0]["ranking"])

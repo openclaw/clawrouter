@@ -106,6 +106,7 @@ class Journal:
                 "key": k,
                 "model": data["model"],
                 "answer": data["message"]["content"],
+                "message_role": data["message"].get("role"),
                 "prompt_tokens": data["prompt_eval_count"],
                 "output_tokens": data["eval_count"],
                 "stop": data.get("done_reason"),

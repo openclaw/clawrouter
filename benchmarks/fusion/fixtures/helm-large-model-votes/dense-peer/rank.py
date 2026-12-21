@@ -50,7 +50,7 @@ POSITION_REFERENCE = re.compile(
     r"|\b(?:option|answer|choice)s?\s+\(?[a-d]\)?\b"
     r"|\b(?:first|second|third|fourth|last|previous|next)\s+(?:answer|choice|option)\b", re.IGNORECASE
 )
-OPTION_LETTERS = re.compile(r"\([a-d]\)|\b[a-d]\s+(?:and|or|through)\s+[a-d]\b|^\s*[a-d]\s+only\b", re.IGNORECASE)
+OPTION_LETTERS = re.compile(r"(?<!\w)\([a-d]\)|\b[a-d]\s+(?:and|or|nor|through)\s+[a-d]\b|^\s*[a-d]\s+only\b", re.IGNORECASE)
 
 
 def confirm_challenger(case, model=MODEL, send=ollama):
