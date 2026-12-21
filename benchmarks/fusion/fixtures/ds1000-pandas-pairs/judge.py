@@ -1,0 +1,107 @@
+"""Execute the published grader in disposable child processes inside the offline container."""
+
+import ast
+import json
+import os
+import random
+import sys
+import typing
+import warnings
+
+
+def code_for_case(context, index, count):
+    if index is None:
+        return compile(context, "<upstream>", "exec")
+    tree = ast.parse(context)
+    functions = [
+        f
+        for f in tree.body
+        if isinstance(f, ast.FunctionDef) and f.name == "test_execution"
+    ]
+    if len(functions) != 1:
+        raise ValueError("unexpected test_execution")
+    loops = [n for n in ast.walk(functions[0]) if isinstance(n, ast.For)]
+    if (
+        len(loops) != 1
+        or ast.unparse(loops[0].iter) != f"range({count})"
+        or not 0 <= index < count
+    ):
+        raise ValueError("unexpected indexed upstream loop")
+    loops[0].iter = ast.copy_location(
+        ast.Tuple(elts=[ast.Constant(value=index)], ctx=ast.Load()), loops[0].iter
+    )
+    return compile(ast.fix_missing_locations(tree), "<one upstream case>", "exec")
+
+
+def verdict(context, code, seed):
+    import signal
+
+    import numpy as np
+
+    pid = os.fork()
+    if not pid:
+        with open(os.devnull, "wb") as sink:
+            os.dup2(sink.fileno(), 1)
+            os.dup2(sink.fileno(), 2)
+        signal.alarm(12)
+        random.seed(seed)
+        np.random.seed(seed)
+        try:
+            ns = {}
+            exec(context, ns)  # noqa: S102 -- exact upstream program in the sandboxed child
+            ns["test_execution"](code)
+            if "test_string" in ns:
+                ns["test_string"](code)
+        except BaseException:  # noqa: BLE001 -- any candidate exception fails its case
+            os._exit(1)
+        os._exit(0)
+    _, status = os.waitpid(pid, 0)
+    if not os.WIFEXITED(status) or os.WEXITSTATUS(status) not in (0, 1):
+        raise RuntimeError("graded child timed out or terminated abnormally")
+    return os.WEXITSTATUS(status) == 0
+
+
+def evaluate(payload):
+    sys.path.append("/packages")
+    import numpy
+    import pandas
+
+    if (sys.version_info[:2], numpy.__version__, pandas.__version__) != (
+        (3, 10),
+        "1.26.4",
+        "1.5.3",
+    ):
+        raise ValueError("runtime differs from pinned evaluation")
+    warnings.simplefilter("ignore")
+    namespace = {"List": typing.List}  # noqa: UP006 -- exact upstream annotation binding
+    exec(payload["postprocessor"], namespace)  # noqa: S102 -- hash-pinned upstream function
+    rows = []
+    for item in payload["tasks"]:
+        count = item["count"]
+        contexts = [
+            code_for_case(item["context"], i, count) for i in [None, *range(count)]
+        ]
+        scores = {}
+        for name, text in item["codes"].items():
+            code = text if name == "reference" else namespace["postprocess"](text)
+            if not isinstance(code, str) or not code.strip():
+                raise ValueError("empty candidate")
+            full, *cases = [verdict(ctx, code, 42) for ctx in contexts]
+            if full != all(cases):
+                raise ValueError(
+                    f"isolated cases do not reconstruct full verdict: {item['id']} {name}"
+                )
+            scores[name] = {"full": full, "public": cases[0], "held": cases[1:]}
+        if not scores["reference"]["full"]:
+            raise ValueError(f"reference failed: {item['id']}")
+        rows.append({"id": item["id"], "origin": item["origin"], "scores": scores})
+    return {
+        "python": sys.version.split()[0],
+        "pandas": pandas.__version__,
+        "numpy": numpy.__version__,
+        "rows": rows,
+    }
+
+
+if __name__ == "__main__":
+    print(json.dumps(evaluate(json.load(sys.stdin))))

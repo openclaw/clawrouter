@@ -1,0 +1,80 @@
+import unittest
+
+from judge import code_for_case
+from replay import route, summary
+
+
+def outcome(public, held):
+    return {"public": public, "held": held, "full": public and all(held)}
+
+
+class PairsTest(unittest.TestCase):
+    def test_only_the_case_iterator_is_replaced(self):
+        ctx = """def test_execution(solution):
+    for i in range(2):
+        solution.append((i, list(range(2))))
+"""
+        for index, expected in ((None, [(0, [0, 1]), (1, [0, 1])]), (1, [(1, [0, 1])])):
+            namespace = {}
+            exec(code_for_case(ctx, index, 2), namespace)  # noqa: S102 -- local synthetic fixture
+            seen = []
+            namespace["test_execution"](seen)
+            self.assertEqual(seen, expected)
+        with self.assertRaises(ValueError):
+            code_for_case(ctx, 1, 3)
+        with self.assertRaises(ValueError):
+            code_for_case(ctx, 2, 2)
+
+    def test_deployed_selector_uses_only_first_case(self):
+        rows = [
+            {
+                "id": 1,
+                "origin": 11,
+                "scores": {
+                    "4o": outcome(False, [False]),
+                    "turbo": outcome(True, [True]),
+                },
+            },
+            {
+                "id": 2,
+                "origin": 11,
+                "scores": {
+                    "4o": outcome(True, [False]),
+                    "turbo": outcome(True, [True]),
+                },
+            },
+            {
+                "id": 3,
+                "origin": 12,
+                "scores": {
+                    "4o": outcome(False, [True, True]),
+                    "turbo": outcome(False, [False, False]),
+                },
+            },
+        ]
+        plans = route(rows)
+        self.assertEqual(
+            plans["1"]["4o"], {"reads": ["4o", "turbo"], "choice": "turbo"}
+        )
+        self.assertEqual(plans["2"]["4o"], {"reads": ["4o"], "choice": "4o"})
+        self.assertEqual(plans["3"]["4o"], {"reads": ["4o", "turbo"], "choice": "4o"})
+        report = summary(rows)
+        routed = report["policies"]["4o/turbo"]
+        self.assertEqual(
+            (
+                routed["reads"],
+                routed["held_tasks"],
+                routed["held_cases"],
+                routed["full_tasks"],
+            ),
+            (5, 2, 3, 1),
+        )
+        self.assertEqual(
+            (routed["wins"], routed["losses"], routed["origin_balanced_delta_pp"]),
+            (1, 0, 25.0),
+        )
+        self.assertEqual(report["pair_held_ceiling"], 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
