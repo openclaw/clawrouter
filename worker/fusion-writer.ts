@@ -9,7 +9,7 @@ export interface FusionProposal {
 
 export type ChatMessage = { role: string; content: unknown };
 
-function singleSystemProvider(config: FusionConfig, provider: string | undefined): boolean {
+export function singleSystemProvider(config: FusionConfig, provider: string | undefined): boolean {
   return provider !== undefined && (config.singleSystemProviders ?? DEFAULT_SINGLE_SYSTEM_PROVIDERS).includes(provider);
 }
 

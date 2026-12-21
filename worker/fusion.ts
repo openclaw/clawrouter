@@ -3,7 +3,7 @@ import { fusionAdviserModels } from "../shared/fusion-strategy.ts";
 import { type DraftReviewMode, boundedAdviserHistory, boundedFusionText, fusionContentText } from "../shared/fusion-context.ts";
 import { assessModelRequest } from "../shared/model-request-parameters.ts";
 import type { CompiledEndpoint, CompiledModel } from "./types.ts";
-import { DEFAULT_SINGLE_SYSTEM_PROVIDERS, buildAggregatorBody, evidenceLayout, fusionInstruction, fusionMessagesValid, type ChatMessage, type FusionProposal } from "./fusion-writer.ts";
+import { DEFAULT_SINGLE_SYSTEM_PROVIDERS, buildAggregatorBody, evidenceLayout, fusionInstruction, fusionMessagesValid, singleSystemProvider, type ChatMessage, type FusionProposal } from "./fusion-writer.ts";
 import { HttpError } from "./http-error.ts";
 import { InternalHttpAbort } from "./http-operation.ts";
 import { inputRetirement } from "./input-retirement.ts";
