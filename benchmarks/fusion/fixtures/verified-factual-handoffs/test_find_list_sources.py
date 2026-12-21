@@ -78,3 +78,35 @@ class NameSearchTests(unittest.TestCase):
                     q, {"p": "films by Robin Smith"}, rewriter="llama", journal=None
                 )
             self.assertEqual(result["search"]["query"], q)
+
+    def test_missing_anchors_and_indexed_alphanumeric_names_cost_no_call(self):
+        for q, passage in (
+            ("Who reviewed Robin Smitth2?", "Robin Smith reviewed Smitth2."),
+            ("Who reviewed Robin Smaath?", "Our town welcomes Robin."),
+        ):
+            with patch(
+                "find_list_sources.checked_run",
+                side_effect=AssertionError("unexpected model call"),
+            ):
+                result = search(q, {"p": passage}, rewriter="llama")
+            self.assertEqual(result["search"]["query"], q)
+
+    def test_candidate_and_rewriter_must_use_the_same_side_of_the_same_anchor(self):
+        index = PassageIndex(
+            ["Robin Smith plays piano.", "Stone Hall is a music venue."]
+        )
+        q = "Which films feature Robin Smaath Hall?"
+        self.assertEqual(repair_query(q, missing_names(q, index), "Robin Stone"), q)
+
+    def test_user_can_enable_lowercase_matching_only_beside_a_rare_anchor(self):
+        sources = {str(i): f"a common example {i}" for i in range(105)}
+        sources["p"] = "robin smith made the record."
+        q = "which records did robin smitth make?"
+        self.assertEqual(search(q, sources)["search"]["query"], q)
+        self.assertIn(
+            "robin smith", search(q, sources, caseless=True)["search"]["query"]
+        )
+        common = "which common exampple?"
+        self.assertEqual(
+            search(common, sources, caseless=True)["search"]["query"], common
+        )

@@ -63,3 +63,18 @@ All 130 unique requests used 90,034 local tokens with zero length stops. The ful
 ### Real product question
 
 An additional input asked which of four manufacturer excerpts explicitly describes recording onto SD or microSD. The two-reader command returned *RØDECaster Pro II* and *Tascam Model 12* under their correct source IDs and omitted the two passages discussing other features. It used two calls, 980 tokens, no fallback and zero paid inference. The sealed journal replayed identically. This is one functional check of the normal command. A subsequent direct Qwen control returned exactly the same two source–name pairs using one call and 861 tokens. [RØDECaster Pro II](https://rode.com/en-au/products/rodecaster-pro-ii) · [Tascam Model 12](https://www.tascam.eu/en/model12)
+
+## Find passages in a larger collection
+
+Supply the same question and source-ID mapping as the solver. The search command ranks up to ten distinct passage texts with BM25 and writes their original source IDs. For identical passage texts it keeps the first supplied ID. It preserves the exact question for the subsequent reader. The output includes the retrieval query, model usage and optional journal digest. When search finds zero matching passages, the empty source map is the result.
+
+```sh
+python3 -B find_list_sources.py collection.json > selected.json
+python3 -B solve_source_list.py acquire selected.json answers.jsonl
+```
+
+By default search preserves indexed names and tries to repair a missing capitalized name component when exactly one spelling within one edit occurs beside the same name component in a passage. It accepts an insertion, deletion, substitution or adjacent transposition. Pass `--caseless` for lowercase search queries. Lowercase matching requires an indexed neighbouring term present in at most 1% of the distinct passages. This lexical path runs locally without a model. A spelling seen elsewhere in the collection is preserved even when it belongs to another person.
+
+To request one optional query rewrite when a missing token has corpus neighbours but no unique one-edit repair, pass `--rewriter qwen --journal rewrite.jsonl` or select `llama`. A proposed token must appear next to the same anchor in the same direction both in the rewrite and in the corpus. Other words in the rewrite do not replace the original question. Each model-assisted input needs its own journal. Add `--replay` to reuse sealed responses offline. A question resolved entirely by the lexical rule creates no journal. An existing unrelated journal raises an error. The requested model can still propose a different real person with a similar context; inspect the returned search query when identity matters.
+
+On the previously studied Adoor Gopalakrishnan question, the command corrected the missing letter and retrieved exactly the ten passages that had produced nine verified writing credits. Passing a Llama rewriter on that input made zero model calls. This reproduces the discovery example.

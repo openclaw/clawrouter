@@ -11,7 +11,7 @@ from retrieval_coverage import PassageIndex, parse_rewrite, rewrite_request
 from solve_source_list import load_input
 from synthesize import checked_run, key
 
-WORDS = re.compile(r"[^\W\d_]+", re.UNICODE)
+WORDS = re.compile(r"\w+")
 QUESTION_WORDS = frozenset(
     [
         "what",
@@ -72,16 +72,20 @@ class MissingName:
     start: int
     end: int
     token: str
-    contexts: list
-    candidates: set
+    candidates: dict[tuple[str, int], set[str]]
     lexical: str | None
 
 
-def name_contexts(question, index):
+def name_contexts(question, index, *, caseless=False):
     words = list(WORDS.finditer(question))
     for i, m in enumerate(words):
         word = norm(m.group())
-        if not m.group()[0].isupper() or len(word) < 4 or word in QUESTION_WORDS:
+        if (
+            not m.group().isalpha()
+            or (not caseless and not m.group()[0].isupper())
+            or len(word) < 4
+            or word in QUESTION_WORDS
+        ):
             continue
         contexts = []
         for j in (i - 1, i + 1):
@@ -92,7 +96,15 @@ def name_contexts(question, index):
             gap = question[min(n.end(), m.end()) : max(n.start(), m.start())]
             if (
                 gap.isspace()
-                and n.group()[0].isupper()
+                and n.group().isalpha()
+                and (
+                    (n.group()[0].isupper() and m.group()[0].isupper())
+                    or (
+                        caseless
+                        and 100 * len(index.postings.get(anchor, ()))
+                        <= len(index.texts)
+                    )
+                )
                 and len(anchor) >= 3
                 and anchor not in QUESTION_WORDS
                 and anchor in index.postings
@@ -103,33 +115,38 @@ def name_contexts(question, index):
 
 
 def adjacent_vocabulary(index, contexts):
-    candidates = set()
+    candidates = {}
     for anchor, offset in contexts:
+        nearby = set()
         for idx, _ in index.postings[anchor]:
-            candidates.update(
-                neighbours(norm(index.texts[idx]).split(), anchor, offset)
-            )
+            nearby.update(neighbours(norm(index.texts[idx]).split(), anchor, offset))
+        candidates[anchor, offset] = {word for word in nearby if word.isalpha()}
     return candidates
 
 
-def missing_names(question, index):
+def missing_names(question, index, *, caseless=False):
     missing = []
-    for m, word, contexts in name_contexts(question, index):
+    for m, word, contexts in name_contexts(question, index, caseless=caseless):
         if word in index.postings:
             continue
-        candidates = {s for s in adjacent_vocabulary(index, contexts) if s.isalpha()}
-        close = [s for s in candidates if one_edit(word, s)]
+        candidates = adjacent_vocabulary(index, contexts)
+        close = {
+            s for nearby in candidates.values() for s in nearby if one_edit(word, s)
+        }
         missing.append(
             MissingName(
                 m.start(),
                 m.end(),
                 word,
-                contexts,
                 candidates,
-                close[0] if len(close) == 1 else None,
+                next(iter(close)) if len(close) == 1 else None,
             )
         )
     return missing
+
+
+def needs_rewrite(missing):
+    return any(m.lexical is None and any(m.candidates.values()) for m in missing)
 
 
 def repair_query(question, missing, rewrite=None):
@@ -138,10 +155,12 @@ def repair_query(question, missing, rewrite=None):
     for m in missing:
         value = m.lexical
         if not value and rewritten:
-            proposals = set().union(
-                *(neighbours(rewritten, a, off) for a, off in m.contexts)
+            accepted = set().union(
+                *(
+                    neighbours(rewritten, a, off) & choices
+                    for (a, off), choices in m.candidates.items()
+                )
             )
-            accepted = proposals & m.candidates
             if len(accepted) == 1:
                 value = accepted.pop()
         if value:
@@ -159,16 +178,18 @@ def resolve_rewrite(question, model, journal):
     return {"rewrite": parse_rewrite(receipt["answer"]), "usage": cost([receipt])}
 
 
-def search(question, sources, *, rewriter=None, journal=None, replay=False):
+def search(
+    question, sources, *, rewriter=None, journal=None, replay=False, caseless=False
+):
     first_id = {}
     for sid, text in sources.items():
         first_id.setdefault(text, sid)
     index = PassageIndex(first_id)
-    missing = missing_names(question, index)
+    missing = missing_names(question, index, caseless=caseless)
     rewrite = None
     usage = cost([])
     digest = None
-    if rewriter and any(m.lexical is None for m in missing):
+    if rewriter and needs_rewrite(missing):
         model = FAMILIES[rewriter]
         result = checked_run(
             question,
@@ -205,6 +226,11 @@ def main():
     parser.add_argument("--rewriter", choices=FAMILIES)
     parser.add_argument("--journal", type=Path)
     parser.add_argument("--replay", action="store_true")
+    parser.add_argument(
+        "--caseless",
+        action="store_true",
+        help="also consider lowercase names next to rare corpus terms",
+    )
     args = parser.parse_args()
     if bool(args.rewriter) != bool(args.journal) or (args.replay and not args.journal):
         parser.error("use --rewriter and --journal together; --replay requires both")
@@ -215,6 +241,7 @@ def main():
                 rewriter=args.rewriter,
                 journal=args.journal,
                 replay=args.replay,
+                caseless=args.caseless,
             ),
             ensure_ascii=False,
             indent=2,
