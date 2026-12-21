@@ -80,3 +80,5 @@ cmp choices.csv rebuilt.csv
 python3 build_table.py "$SOURCE_ROOT" --allow-label-mismatch > input-aligned.csv
 python3 score.py input-aligned.csv
 ```
+
+The [free-text agreement transfer](AGREEMENT-TRANSFER.md) checks the review trigger against these same held-out questions using the original model responses.

@@ -1,0 +1,856 @@
+{
+  "calibration": {
+    "cases": 834,
+    "formats": {
+      "mistral": {
+        "native_valid": 824,
+        "strict_valid": 821,
+        "both_valid": 821,
+        "valid_but_different": 5
+      },
+      "deepseek": {
+        "native_valid": 825,
+        "strict_valid": 827,
+        "both_valid": 824,
+        "valid_but_different": 1
+      },
+      "hanami": {
+        "native_valid": 833,
+        "strict_valid": 833,
+        "both_valid": 833,
+        "valid_but_different": 0
+      }
+    },
+    "mistral_review_strict": {
+      "cases": 834,
+      "routes": {
+        "base": {
+          "calls": 1969,
+          "correct": 620,
+          "abstained": 0,
+          "wrong": 214
+        },
+        "flag": {
+          "calls": 1988,
+          "correct": 618,
+          "abstained": 0,
+          "wrong": 216
+        },
+        "matched": {
+          "calls": 1988,
+          "correct": 619,
+          "abstained": 0,
+          "wrong": 215
+        },
+        "native_mistral": {
+          "calls": 834,
+          "correct": 601,
+          "abstained": 10,
+          "wrong": 223
+        },
+        "strict_mistral": {
+          "calls": 834,
+          "correct": 599,
+          "abstained": 13,
+          "wrong": 222
+        }
+      },
+      "agreement_coverage": {
+        "all_agreements": {
+          "agreements": 533,
+          "initial_wrong": 109
+        },
+        "matched": {
+          "agreements": 19,
+          "initial_wrong": 2
+        },
+        "flag": {
+          "agreements": 19,
+          "initial_wrong": 3
+        }
+      },
+      "flag_vs": {
+        "base": {
+          "rescued": 1,
+          "lost": 3
+        },
+        "flag": {
+          "rescued": 0,
+          "lost": 0
+        },
+        "matched": {
+          "rescued": 1,
+          "lost": 2
+        },
+        "native_mistral": {
+          "rescued": 33,
+          "lost": 16
+        },
+        "strict_mistral": {
+          "rescued": 35,
+          "lost": 16
+        }
+      },
+      "correct_by_subject": {
+        "economics": {
+          "base": 226,
+          "flag": 226,
+          "matched": 226,
+          "native_mistral": 217,
+          "strict_mistral": 215
+        },
+        "business": {
+          "base": 206,
+          "flag": 205,
+          "matched": 205,
+          "native_mistral": 201,
+          "strict_mistral": 200
+        },
+        "history": {
+          "base": 86,
+          "flag": 85,
+          "matched": 86,
+          "native_mistral": 80,
+          "strict_mistral": 80
+        },
+        "philosophy": {
+          "base": 102,
+          "flag": 102,
+          "matched": 102,
+          "native_mistral": 103,
+          "strict_mistral": 104
+        }
+      }
+    },
+    "mistral_review_native": {
+      "cases": 834,
+      "routes": {
+        "base": {
+          "calls": 1970,
+          "correct": 619,
+          "abstained": 0,
+          "wrong": 215
+        },
+        "flag": {
+          "calls": 1988,
+          "correct": 619,
+          "abstained": 0,
+          "wrong": 215
+        },
+        "matched": {
+          "calls": 1988,
+          "correct": 618,
+          "abstained": 0,
+          "wrong": 216
+        },
+        "native_mistral": {
+          "calls": 834,
+          "correct": 601,
+          "abstained": 10,
+          "wrong": 223
+        },
+        "strict_mistral": {
+          "calls": 834,
+          "correct": 599,
+          "abstained": 13,
+          "wrong": 222
+        }
+      },
+      "agreement_coverage": {
+        "all_agreements": {
+          "agreements": 532,
+          "initial_wrong": 109
+        },
+        "matched": {
+          "agreements": 18,
+          "initial_wrong": 2
+        },
+        "flag": {
+          "agreements": 18,
+          "initial_wrong": 3
+        }
+      },
+      "flag_vs": {
+        "base": {
+          "rescued": 1,
+          "lost": 1
+        },
+        "flag": {
+          "rescued": 0,
+          "lost": 0
+        },
+        "matched": {
+          "rescued": 1,
+          "lost": 0
+        },
+        "native_mistral": {
+          "rescued": 32,
+          "lost": 14
+        },
+        "strict_mistral": {
+          "rescued": 35,
+          "lost": 15
+        }
+      },
+      "correct_by_subject": {
+        "economics": {
+          "base": 226,
+          "flag": 227,
+          "matched": 226,
+          "native_mistral": 217,
+          "strict_mistral": 215
+        },
+        "business": {
+          "base": 206,
+          "flag": 205,
+          "matched": 205,
+          "native_mistral": 201,
+          "strict_mistral": 200
+        },
+        "history": {
+          "base": 85,
+          "flag": 85,
+          "matched": 85,
+          "native_mistral": 80,
+          "strict_mistral": 80
+        },
+        "philosophy": {
+          "base": 102,
+          "flag": 102,
+          "matched": 102,
+          "native_mistral": 103,
+          "strict_mistral": 104
+        }
+      }
+    },
+    "hanami_review_strict": {
+      "cases": 834,
+      "routes": {
+        "base": {
+          "calls": 1877,
+          "correct": 612,
+          "abstained": 0,
+          "wrong": 222
+        },
+        "flag": {
+          "calls": 1914,
+          "correct": 601,
+          "abstained": 0,
+          "wrong": 233
+        },
+        "matched": {
+          "calls": 1914,
+          "correct": 605,
+          "abstained": 0,
+          "wrong": 229
+        },
+        "native_mistral": {
+          "calls": 834,
+          "correct": 601,
+          "abstained": 10,
+          "wrong": 223
+        },
+        "strict_mistral": {
+          "calls": 834,
+          "correct": 599,
+          "abstained": 13,
+          "wrong": 222
+        }
+      },
+      "agreement_coverage": {
+        "all_agreements": {
+          "agreements": 625,
+          "initial_wrong": 113
+        },
+        "matched": {
+          "agreements": 37,
+          "initial_wrong": 1
+        },
+        "flag": {
+          "agreements": 37,
+          "initial_wrong": 5
+        }
+      },
+      "flag_vs": {
+        "base": {
+          "rescued": 1,
+          "lost": 12
+        },
+        "flag": {
+          "rescued": 0,
+          "lost": 0
+        },
+        "matched": {
+          "rescued": 8,
+          "lost": 12
+        },
+        "native_mistral": {
+          "rescued": 50,
+          "lost": 50
+        },
+        "strict_mistral": {
+          "rescued": 52,
+          "lost": 50
+        }
+      },
+      "correct_by_subject": {
+        "economics": {
+          "base": 226,
+          "flag": 223,
+          "matched": 226,
+          "native_mistral": 217,
+          "strict_mistral": 215
+        },
+        "business": {
+          "base": 199,
+          "flag": 193,
+          "matched": 194,
+          "native_mistral": 201,
+          "strict_mistral": 200
+        },
+        "history": {
+          "base": 87,
+          "flag": 86,
+          "matched": 86,
+          "native_mistral": 80,
+          "strict_mistral": 80
+        },
+        "philosophy": {
+          "base": 100,
+          "flag": 99,
+          "matched": 99,
+          "native_mistral": 103,
+          "strict_mistral": 104
+        }
+      }
+    },
+    "hanami_review_native": {
+      "cases": 834,
+      "routes": {
+        "base": {
+          "calls": 1871,
+          "correct": 612,
+          "abstained": 0,
+          "wrong": 222
+        },
+        "flag": {
+          "calls": 1908,
+          "correct": 601,
+          "abstained": 0,
+          "wrong": 233
+        },
+        "matched": {
+          "calls": 1908,
+          "correct": 605,
+          "abstained": 0,
+          "wrong": 229
+        },
+        "native_mistral": {
+          "calls": 834,
+          "correct": 601,
+          "abstained": 10,
+          "wrong": 223
+        },
+        "strict_mistral": {
+          "calls": 834,
+          "correct": 599,
+          "abstained": 13,
+          "wrong": 222
+        }
+      },
+      "agreement_coverage": {
+        "all_agreements": {
+          "agreements": 631,
+          "initial_wrong": 116
+        },
+        "matched": {
+          "agreements": 37,
+          "initial_wrong": 1
+        },
+        "flag": {
+          "agreements": 37,
+          "initial_wrong": 4
+        }
+      },
+      "flag_vs": {
+        "base": {
+          "rescued": 1,
+          "lost": 12
+        },
+        "flag": {
+          "rescued": 0,
+          "lost": 0
+        },
+        "matched": {
+          "rescued": 8,
+          "lost": 12
+        },
+        "native_mistral": {
+          "rescued": 49,
+          "lost": 49
+        },
+        "strict_mistral": {
+          "rescued": 52,
+          "lost": 50
+        }
+      },
+      "correct_by_subject": {
+        "economics": {
+          "base": 226,
+          "flag": 223,
+          "matched": 226,
+          "native_mistral": 217,
+          "strict_mistral": 215
+        },
+        "business": {
+          "base": 200,
+          "flag": 194,
+          "matched": 195,
+          "native_mistral": 201,
+          "strict_mistral": 200
+        },
+        "history": {
+          "base": 86,
+          "flag": 85,
+          "matched": 85,
+          "native_mistral": 80,
+          "strict_mistral": 80
+        },
+        "philosophy": {
+          "base": 100,
+          "flag": 99,
+          "matched": 99,
+          "native_mistral": 103,
+          "strict_mistral": 104
+        }
+      }
+    }
+  },
+  "holdout": {
+    "cases": 1679,
+    "formats": {
+      "mistral": {
+        "native_valid": 1665,
+        "strict_valid": 1657,
+        "both_valid": 1656,
+        "valid_but_different": 16
+      },
+      "deepseek": {
+        "native_valid": 1645,
+        "strict_valid": 1650,
+        "both_valid": 1640,
+        "valid_but_different": 4
+      },
+      "hanami": {
+        "native_valid": 1676,
+        "strict_valid": 1676,
+        "both_valid": 1676,
+        "valid_but_different": 3
+      }
+    },
+    "mistral_review_strict": {
+      "cases": 1679,
+      "routes": {
+        "base": {
+          "calls": 3996,
+          "correct": 1222,
+          "abstained": 0,
+          "wrong": 457
+        },
+        "flag": {
+          "calls": 4041,
+          "correct": 1223,
+          "abstained": 0,
+          "wrong": 456
+        },
+        "matched": {
+          "calls": 4041,
+          "correct": 1222,
+          "abstained": 0,
+          "wrong": 457
+        },
+        "native_mistral": {
+          "calls": 1679,
+          "correct": 1211,
+          "abstained": 14,
+          "wrong": 454
+        },
+        "strict_mistral": {
+          "calls": 1679,
+          "correct": 1208,
+          "abstained": 22,
+          "wrong": 449
+        }
+      },
+      "agreement_coverage": {
+        "all_agreements": {
+          "agreements": 1041,
+          "initial_wrong": 196
+        },
+        "flag": {
+          "agreements": 45,
+          "initial_wrong": 10
+        },
+        "matched": {
+          "agreements": 45,
+          "initial_wrong": 9
+        }
+      },
+      "flag_vs": {
+        "base": {
+          "rescued": 4,
+          "lost": 3
+        },
+        "flag": {
+          "rescued": 0,
+          "lost": 0
+        },
+        "matched": {
+          "rescued": 4,
+          "lost": 3
+        },
+        "native_mistral": {
+          "rescued": 52,
+          "lost": 40
+        },
+        "strict_mistral": {
+          "rescued": 55,
+          "lost": 40
+        }
+      },
+      "correct_by_subject": {
+        "business": {
+          "base": 387,
+          "flag": 388,
+          "matched": 386,
+          "native_mistral": 370,
+          "strict_mistral": 367
+        },
+        "philosophy": {
+          "base": 222,
+          "flag": 224,
+          "matched": 223,
+          "native_mistral": 234,
+          "strict_mistral": 234
+        },
+        "economics": {
+          "base": 444,
+          "flag": 442,
+          "matched": 444,
+          "native_mistral": 442,
+          "strict_mistral": 440
+        },
+        "history": {
+          "base": 169,
+          "flag": 169,
+          "matched": 169,
+          "native_mistral": 165,
+          "strict_mistral": 167
+        }
+      }
+    },
+    "mistral_review_native": {
+      "cases": 1679,
+      "routes": {
+        "base": {
+          "calls": 3993,
+          "correct": 1225,
+          "abstained": 0,
+          "wrong": 454
+        },
+        "flag": {
+          "calls": 4038,
+          "correct": 1226,
+          "abstained": 0,
+          "wrong": 453
+        },
+        "matched": {
+          "calls": 4038,
+          "correct": 1225,
+          "abstained": 0,
+          "wrong": 454
+        },
+        "native_mistral": {
+          "calls": 1679,
+          "correct": 1211,
+          "abstained": 14,
+          "wrong": 454
+        },
+        "strict_mistral": {
+          "calls": 1679,
+          "correct": 1208,
+          "abstained": 22,
+          "wrong": 449
+        }
+      },
+      "agreement_coverage": {
+        "all_agreements": {
+          "agreements": 1044,
+          "initial_wrong": 196
+        },
+        "flag": {
+          "agreements": 45,
+          "initial_wrong": 10
+        },
+        "matched": {
+          "agreements": 45,
+          "initial_wrong": 10
+        }
+      },
+      "flag_vs": {
+        "base": {
+          "rescued": 4,
+          "lost": 3
+        },
+        "flag": {
+          "rescued": 0,
+          "lost": 0
+        },
+        "matched": {
+          "rescued": 4,
+          "lost": 3
+        },
+        "native_mistral": {
+          "rescued": 51,
+          "lost": 36
+        },
+        "strict_mistral": {
+          "rescued": 59,
+          "lost": 41
+        }
+      },
+      "correct_by_subject": {
+        "business": {
+          "base": 386,
+          "flag": 387,
+          "matched": 385,
+          "native_mistral": 370,
+          "strict_mistral": 367
+        },
+        "philosophy": {
+          "base": 222,
+          "flag": 224,
+          "matched": 223,
+          "native_mistral": 234,
+          "strict_mistral": 234
+        },
+        "economics": {
+          "base": 448,
+          "flag": 446,
+          "matched": 448,
+          "native_mistral": 442,
+          "strict_mistral": 440
+        },
+        "history": {
+          "base": 169,
+          "flag": 169,
+          "matched": 169,
+          "native_mistral": 165,
+          "strict_mistral": 167
+        }
+      }
+    },
+    "hanami_review_strict": {
+      "cases": 1679,
+      "routes": {
+        "base": {
+          "calls": 3818,
+          "correct": 1201,
+          "abstained": 0,
+          "wrong": 478
+        },
+        "flag": {
+          "calls": 3913,
+          "correct": 1181,
+          "abstained": 0,
+          "wrong": 498
+        },
+        "matched": {
+          "calls": 3913,
+          "correct": 1194,
+          "abstained": 0,
+          "wrong": 485
+        },
+        "native_mistral": {
+          "calls": 1679,
+          "correct": 1211,
+          "abstained": 14,
+          "wrong": 454
+        },
+        "strict_mistral": {
+          "calls": 1679,
+          "correct": 1208,
+          "abstained": 22,
+          "wrong": 449
+        }
+      },
+      "agreement_coverage": {
+        "all_agreements": {
+          "agreements": 1219,
+          "initial_wrong": 215
+        },
+        "matched": {
+          "agreements": 95,
+          "initial_wrong": 25
+        },
+        "flag": {
+          "agreements": 95,
+          "initial_wrong": 26
+        }
+      },
+      "flag_vs": {
+        "base": {
+          "rescued": 5,
+          "lost": 25
+        },
+        "flag": {
+          "rescued": 0,
+          "lost": 0
+        },
+        "matched": {
+          "rescued": 16,
+          "lost": 29
+        },
+        "native_mistral": {
+          "rescued": 91,
+          "lost": 121
+        },
+        "strict_mistral": {
+          "rescued": 96,
+          "lost": 123
+        }
+      },
+      "correct_by_subject": {
+        "business": {
+          "base": 381,
+          "flag": 366,
+          "matched": 374,
+          "native_mistral": 370,
+          "strict_mistral": 367
+        },
+        "philosophy": {
+          "base": 213,
+          "flag": 210,
+          "matched": 213,
+          "native_mistral": 234,
+          "strict_mistral": 234
+        },
+        "economics": {
+          "base": 441,
+          "flag": 438,
+          "matched": 440,
+          "native_mistral": 442,
+          "strict_mistral": 440
+        },
+        "history": {
+          "base": 166,
+          "flag": 167,
+          "matched": 167,
+          "native_mistral": 165,
+          "strict_mistral": 167
+        }
+      }
+    },
+    "hanami_review_native": {
+      "cases": 1679,
+      "routes": {
+        "base": {
+          "calls": 3811,
+          "correct": 1207,
+          "abstained": 0,
+          "wrong": 472
+        },
+        "flag": {
+          "calls": 3901,
+          "correct": 1187,
+          "abstained": 0,
+          "wrong": 492
+        },
+        "matched": {
+          "calls": 3901,
+          "correct": 1199,
+          "abstained": 0,
+          "wrong": 480
+        },
+        "native_mistral": {
+          "calls": 1679,
+          "correct": 1211,
+          "abstained": 14,
+          "wrong": 454
+        },
+        "strict_mistral": {
+          "calls": 1679,
+          "correct": 1208,
+          "abstained": 22,
+          "wrong": 449
+        }
+      },
+      "agreement_coverage": {
+        "all_agreements": {
+          "agreements": 1226,
+          "initial_wrong": 214
+        },
+        "matched": {
+          "agreements": 90,
+          "initial_wrong": 24
+        },
+        "flag": {
+          "agreements": 90,
+          "initial_wrong": 23
+        }
+      },
+      "flag_vs": {
+        "base": {
+          "rescued": 4,
+          "lost": 24
+        },
+        "flag": {
+          "rescued": 0,
+          "lost": 0
+        },
+        "matched": {
+          "rescued": 14,
+          "lost": 26
+        },
+        "native_mistral": {
+          "rescued": 92,
+          "lost": 116
+        },
+        "strict_mistral": {
+          "rescued": 100,
+          "lost": 121
+        }
+      },
+      "correct_by_subject": {
+        "business": {
+          "base": 383,
+          "flag": 368,
+          "matched": 376,
+          "native_mistral": 370,
+          "strict_mistral": 367
+        },
+        "philosophy": {
+          "base": 215,
+          "flag": 212,
+          "matched": 215,
+          "native_mistral": 234,
+          "strict_mistral": 234
+        },
+        "economics": {
+          "base": 443,
+          "flag": 440,
+          "matched": 442,
+          "native_mistral": 442,
+          "strict_mistral": 440
+        },
+        "history": {
+          "base": 166,
+          "flag": 167,
+          "matched": 166,
+          "native_mistral": 165,
+          "strict_mistral": 167
+        }
+      }
+    }
+  }
+}
