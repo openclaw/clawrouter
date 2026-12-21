@@ -31,7 +31,7 @@ cmp trials.csv /path/to/rebuilt.csv
 
 ## GPT-5.5 xhigh and Claude Opus 5 max
 
-Across all 97 banking tasks, one Opus attempt succeeded 48.71% of the time and one GPT-5.5 attempt succeeded 44.33%. A perfect chooser of one attempt from each model reached 59.19%. A perfect chooser of **two Opus attempts already reached 58.25%**. At two attempts per task, the family change added 0.95 percentage points (task-bootstrap 95% interval −3.27 to +5.67). Its average ceiling rose on 11 tasks, tied on 62 and declined on 24. This estimates what choosing between complete recorded attempts could achieve with access to their grades. It does not measure a real chooser, critique or revision.
+Across all 97 banking tasks, one Opus attempt succeeded 48.71% of the time and one GPT-5.5 attempt succeeded 44.33%. A perfect chooser of one attempt from each model reached 59.19%. A perfect chooser of **two Opus attempts already reached 58.25%**. At two attempts per task, the family change added 0.95 percentage points (task-bootstrap 95% interval −3.26 to +5.67). Its average ceiling rose on 11 tasks, tied on 62 and declined on 24. This estimates what choosing between complete recorded attempts could achieve with access to their grades. It does not measure a real chooser, critique or revision.
 
 We applied the same distinct-trial rule and reused the same scorer. Two GPT-5.5 attempts lacked a grade after an infrastructure error and counted as undelivered. On the 95 fully graded tasks the mixed ceiling was 59.47% against 58.42% for two Opus attempts (difference +1.05 points, interval −3.42 to +5.88). The experiment matches the number of attempts; it does not establish equal token spend or latency. This is an exploratory secondary comparison on the same task suite.
 
