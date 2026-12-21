@@ -62,7 +62,7 @@ def grade(cache):
     }
 
 
-def run_checks(cache, cases):
+def run_container(cache, payload, script):
     dep = (cache / "lcb-verifier-deps/sortedcontainers").resolve(strict=True)
     pins = {
         "__init__.py": "5ff5f92ee463bdeefb2b0b8942b0d44aed13f39e7d61ca28c106c09e3b8ced31",
@@ -96,11 +96,11 @@ def run_checks(cache, cases):
         "python",
         "-I",
         "-c",
-        (HERE / "judge.py").read_text(),
+        script,
     ]
     run = subprocess.run(
         cmd,
-        input=json.dumps(cases),
+        input=json.dumps(payload),
         capture_output=True,
         text=True,
         check=False,
@@ -108,7 +108,11 @@ def run_checks(cache, cases):
     )
     if run.returncode:
         raise RuntimeError(run.stderr[-1500:])
-    checks = json.loads(run.stdout)
+    return json.loads(run.stdout)
+
+
+def run_checks(cache, cases):
+    checks = run_container(cache, cases, (HERE / "judge.py").read_text())
     if len(checks) != len(cases) or not all(
         c in {"pass", "wrong", "error", "timeout"} for c in checks
     ):
