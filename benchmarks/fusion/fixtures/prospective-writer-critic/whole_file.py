@@ -192,6 +192,7 @@ def generate(cache, mode):
     for (task, family, intent), receipt in first.items():
         if intent == "plan":
             usage[receipt["key"]]["advice"] = answer(receipt)
+            usage[receipt["key"]]["answer_sha256"] = run.sha(receipt["answer"].encode())
     cases = {}
     for task, ctx in ctxs.items():
         paths = {}
