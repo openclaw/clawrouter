@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {types} from 'node:util';
 
 const modelId = value => typeof value === 'string' && Boolean(value.trim()) && value.length <= 256;
 async function bounded(signal, operation) {
@@ -11,6 +12,25 @@ async function bounded(signal, operation) {
   });
   try { return await Promise.race([Promise.resolve().then(() => { signal.throwIfAborted(); return operation(); }), stopped]); }
   finally { signal.removeEventListener('abort', abort); }
+}
+
+function assertPrivateArtifact(root) {
+  const seen = new Set(), pending = [root];
+  while (pending.length) {
+    const value = pending.pop();
+    if (value === null || typeof value !== 'object' || seen.has(value)) continue;
+    seen.add(value);
+    if (types.isSharedArrayBuffer(value)) throw new Error('shared_agreement_artifact');
+    if (ArrayBuffer.isView(value) || value instanceof WebAssembly.Memory) {
+      if (types.isSharedArrayBuffer(value.buffer)) throw new Error('shared_agreement_artifact');
+    } else if (value instanceof Map) {
+      for (const [key, entry] of value) pending.push(key, entry);
+    } else if (value instanceof Set) {
+      for (const entry of value) pending.push(entry);
+    } else {
+      for (const property of Object.getOwnPropertyNames(value)) pending.push(value[property]);
+    }
+  }
 }
 
 // Caller-owned native verification and budget admission; no provider calls here.
@@ -45,6 +65,7 @@ export async function runAgreementCascade({ draftModel, peerModel = draftModel, 
     }
     costMicros += receipt.costMicros;
     const candidate = { artifact: structuredClone(receipt.artifact), passed: receipt.tests?.passed === true };
+    if (corroborated) assertPrivateArtifact(candidate.artifact);
     checks.push(receipt);
     const step = { phase, model, costMicros: receipt.costMicros, nativePassed: candidate.passed, elapsedMs: performance.now() - start };
     steps.push(step);

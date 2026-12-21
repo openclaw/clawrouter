@@ -178,3 +178,17 @@ test('replay both caller policies on the published strong-anchor panels', async 
   const actual = execFileSync(process.execPath,[fileURLToPath(new URL('qualify-corroboration.mjs',fixture))]);
   assert.deepEqual(JSON.parse(actual),JSON.parse(readFileSync(new URL('corroboration-qualification.json',fixture))));
 });
+
+test('corroborated comparisons reject shared backing and preserve private typed bytes', async () => {
+  const shared = new SharedArrayBuffer(4);
+  const nested = new Map([['value',new Set([new DataView(shared)])]]);
+  const req = { ...options, selectionPolicy:'corroborated',
+    invokeAndVerify:({phase}) => receipt(phase === 'fallback' ? nested : new Uint8Array([1])),
+    compare:() => agreement(1) };
+  await assert.rejects(runAgreementCascade(req),/shared_agreement_artifact/);
+  let comparisons=0;
+  const result=await runAgreementCascade({...req,invokeAndVerify:() => receipt(new Uint8Array([1])),
+    compare:({second}) => {second.fill(0);return agreement(comparisons++ === 0 ? 1 : 0);}});
+  assert.deepEqual(result.artifact,new Uint8Array([1]));
+  assert.equal(result.corroboration.agreed,true);
+});
