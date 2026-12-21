@@ -151,6 +151,10 @@ def summarize(cases, decisions):
     if not cases:
         return {"cases": 0}
     totals = route_totals(cases, decisions)
+    for name, counts in totals.items():
+        counts["rounds_if_initial_pair_concurrent"] = sum(
+            max(1, len(row[name]["used"]) - 1) for row in decisions
+        )
     strata = defaultdict(Counter)
     for c, row in zip(cases, decisions, strict=True):
         used = row["deferred"]["used"]
@@ -180,6 +184,10 @@ def summarize(cases, decisions):
                 "revision_final",
                 REVISION,
             )
+        },
+        "paired_revision_final_vs": {
+            key: paired(cases, decisions, key, "revision_final")
+            for key in ("always_strong", "direct", REVISION)
         },
         "tradeoff": tradeoff(cases, decisions, totals),
     }
