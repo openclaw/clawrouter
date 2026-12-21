@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -87,7 +88,7 @@ def signals(rows, panel, native):
     return obs
 
 
-def qualify_cli(rows, obs, panel, tmp):
+def qualify_cli(rows, obs, panel, tmp, verify_next=False):
     first, second, third = panel
     pairs, thirds = tmp / "pairs.jsonl", tmp / "thirds.jsonl"
 
@@ -133,6 +134,36 @@ def qualify_cli(rows, obs, panel, tmp):
         }
         if json.loads(line) != expected:
             raise ValueError("CLI final answer differs")
+
+    if verify_next:
+        records = [
+            {
+                "id": row["key"],
+                "option_count": row["options"],
+                **{
+                    role: row["texts"].get(model)
+                    for role, model in zip(
+                        ("first", "second", "third"), panel, strict=True
+                    )
+                },
+                "expected": r["review"] if r["flag"] else r["base"],
+                "pair_calls": 3 if r["id"] in lookup else 2,
+            }
+            for row, r in zip(rows, obs, strict=True)
+        ]
+        return json.loads(
+            subprocess.check_output(
+                [
+                    sys.executable,
+                    HERE.parent / "verify_choice_next.py",
+                    "--scratch",
+                    tmp,
+                ],
+                input="".join(json.dumps(r) + "\n" for r in records),
+                text=True,
+            )
+        )
+    return None
 
 
 def summarize(obs):
@@ -192,7 +223,7 @@ def summarize(obs):
     }
 
 
-def study(root, scratch):
+def study(root, scratch, verify_next=False):
     rows = load(root)
     report = {}
     with tempfile.TemporaryDirectory(dir=scratch) as tmp:
@@ -215,7 +246,9 @@ def study(root, scratch):
                 for native in (False, True):
                     obs = signals(cohort, panel, native)
                     if not native:
-                        qualify_cli(cohort, obs, panel, Path(tmp))
+                        costs = qualify_cli(cohort, obs, panel, Path(tmp), verify_next)
+                        if costs is not None:
+                            results[panel_name + "_next_schedule"] = costs
                     results[panel_name + ("_native" if native else "_strict")] = (
                         summarize(obs)
                     )
@@ -227,5 +260,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--scratch", type=Path)
+    parser.add_argument("--verify-next", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(study(args.source, args.scratch), indent=2))
+    print(json.dumps(study(args.source, args.scratch, args.verify_next), indent=2))

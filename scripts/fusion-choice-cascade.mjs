@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { runExactVote } from './fusion-exact-vote.mjs';
 
 const usage = [
+  'node scripts/fusion-choice-cascade.mjs next <partial-ballots.jsonl> [--tie-break first|third] [--review-mentioned-options]',
   'node scripts/fusion-choice-cascade.mjs plan <pairs.jsonl> [--tie-break first|third] [--review-mentioned-options]',
   'node scripts/fusion-choice-cascade.mjs apply <pairs.jsonl> <thirds.jsonl> [--tie-break first|third] [--review-mentioned-options]',
 ].join('\n');
@@ -62,11 +63,57 @@ function options(args) {
   return { tie, reviewMentions };
 }
 
+async function resolvePair(panel, a, b, thirdAnswer) {
+  if (a.answer !== null && a.answer === b.answer && (a.multiple || b.multiple)) {
+    return { answer: thirdAnswer() ?? a.answer, votes_used: 3 };
+  }
+  const answers = { first: a.answer, second: b.answer };
+  const result = await runExactVote(panel, worker => worker === 'third' ? thirdAnswer() : answers[worker]);
+  return { answer: result.answer, votes_used: result.called.length };
+}
+
+async function nextStep(row, panel, reviewMentions, thirdPriority) {
+  const observed = {};
+  for (const worker of callOrder) {
+    if (Object.hasOwn(row, worker)) observed[worker] = readAnswer(row[worker], panel.choices, row.id, reviewMentions);
+  }
+  const votes_used = Object.keys(observed).length;
+  const { first, second, third } = observed;
+  if (first && second) {
+    let needsThird = false;
+    const { answer } = await resolvePair(panel, first, second, () => {
+      needsThird = !third;
+      return third?.answer ?? null;
+    });
+    return needsThird ? { next: 'third', votes_used } : { answer, votes_used };
+  }
+  if (votes_used < 2) {
+    if (!first) return { next: 'first', votes_used };
+    // On a disputed or missing first ballot, a valid tie-priority reviewer can settle the row alone with it.
+    const reviewerNext = thirdPriority && (first.multiple || first.answer === null);
+    return { next: reviewerNext ? 'third' : 'second', votes_used };
+  }
+  // The reviewer and one ordinary voter have answered. An unseen ordinary vote may
+  // agree, abstain, or trigger review through its additional mentions.
+  const missing = first ? 'second' : 'first';
+  let fixed;
+  for (const label of [null, ...panel.choices]) {
+    const variants = reviewMentions && label !== null ? [false, true] : [false];
+    for (const multiple of variants) {
+      const possible = { answer: label, multiple };
+      const { answer } = await resolvePair(panel, first ?? possible, second ?? possible, () => third.answer);
+      if (fixed !== undefined && answer !== fixed) return { next: missing, votes_used };
+      fixed = answer;
+    }
+  }
+  return { answer: fixed, votes_used };
+}
+
 async function main(args) {
   const [mode, pairsPath, thirdsPath] = args;
   if (mode === '--help' && args.length === 1) return usage + '\n';
-  if (mode !== 'plan' && mode !== 'apply') throw new Error(usage);
-  const required = mode === 'plan' ? 2 : 3;
+  if (!['plan', 'apply', 'next'].includes(mode)) throw new Error(usage);
+  const required = mode === 'apply' ? 3 : 2;
   if (args.length < required) throw new Error(usage);
   const { tie, reviewMentions } = options(args.slice(required));
   const tieOrder = tie === 'third' ? ['third', 'first', 'second'] : callOrder;
@@ -75,7 +122,8 @@ async function main(args) {
   const thirds = mode === 'apply' ? await readRows(thirdsPath) : null;
   const needed = [];
   const results = [];
-  for (const { id, option_count: count, option_labels: labels, first, second } of pairs.values()) {
+  for (const row of pairs.values()) {
+    const { id, option_count: count, option_labels: labels, first, second } = row;
     if (!Number.isInteger(count) || count < 2 || count > 10) {
       throw new Error(`option_count must be an integer from 2 to 10 for ${id}`);
     }
@@ -83,6 +131,11 @@ async function main(args) {
     if (!Array.isArray(choices) || choices.length !== count || new Set(choices).size !== count
       || !choices.every(x => typeof x === 'string' && /^[A-Z0-9]$/.test(x))) {
       throw new Error(`expected distinct single uppercase letters or digits as option_labels for ${id}`);
+    }
+    const panel = { version: 1, choices, workers };
+    if (mode === 'next') {
+      results.push({ id, ...await nextStep(row, panel, reviewMentions, tie === 'third') });
+      continue;
     }
     const a = readAnswer(first, choices, id, reviewMentions);
     const b = readAnswer(second, choices, id, reviewMentions);
@@ -94,15 +147,8 @@ async function main(args) {
       if (!thirds.has(id)) throw new Error(`missing third answer for ${id}`);
       return readAnswer(thirds.get(id).third, choices, id, reviewMentions).answer;
     }
-    if (a.answer !== null && a.answer === b.answer && (a.multiple || b.multiple)) {
-      const answer = thirdAnswer() ?? a.answer;
-      if (mode === 'apply') results.push({ id, answer, votes_used: 3 });
-    } else {
-      const panel = { version: 1, choices, workers };
-      const answers = { first: a.answer, second: b.answer };
-      const result = await runExactVote(panel, worker => worker === 'third' ? thirdAnswer() : answers[worker]);
-      if (mode === 'apply') results.push({ id, answer: result.answer, votes_used: result.called.length });
-    }
+    const decision = await resolvePair(panel, a, b, thirdAnswer);
+    if (mode === 'apply') results.push({ id, ...decision });
   }
   if (mode === 'plan') return JSON.stringify(needed) + '\n';
   return results.map(row => JSON.stringify(row) + '\n').join('');

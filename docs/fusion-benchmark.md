@@ -179,7 +179,7 @@ changes routing defaults or the spend ledger.
 
 ## Fixed-choice voting experiments
 
-For a batch of aligned letter choices, the [three-model choice cascade](../benchmarks/fusion/fixtures/mmlu-pro-choice-cascade/README.md) plans which items need a third answer and applies the same exact vote to sparse results. Its large-model replay reports per-subject accuracy and call counts. For free-text replies, the opt-in `--review-mentioned-options` mode can also request a review of a shared answer when either worker mentioned multiple allowed labels. [Free-text input format and sparse review example](../benchmarks/fusion/fixtures/mmlu-pro-choice-cascade/README.md#review-agreeing-free-text-answers).
+For a batch of aligned letter choices, the [three-model choice cascade](../benchmarks/fusion/fixtures/mmlu-pro-choice-cascade/README.md) plans which items need a third answer and applies the same exact vote to sparse results. Its large-model replay reports per-subject accuracy and call counts. For free-text replies, the opt-in `--review-mentioned-options` mode can also request a review of a shared answer when either worker mentioned multiple allowed labels. [Free-text input format and sparse review example](../benchmarks/fusion/fixtures/mmlu-pro-choice-cascade/README.md#review-agreeing-free-text-answers). Use the [next-worker CLI](../benchmarks/fusion/fixtures/mmlu-pro-choice-cascade/README.md#schedule-one-worker-at-a-time) to schedule serially from partial rows.
 
 `scripts/fusion-exact-vote.mjs` exports `runExactVote(panel, invoke)`. It calls
 workers sequentially and stops when the leading answer's weight exceeds every
