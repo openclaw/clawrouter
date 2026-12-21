@@ -1,0 +1,796 @@
+{
+  "journal_sha256": "49aa42553e0fc00dd8a6733bc22594c2ba046f4ab714d1f6cee23d2c27cfee5e",
+  "questions": 222,
+  "eligible": 35,
+  "admitted": 35,
+  "passages": 34206,
+  "rewrite_usage": {
+    "calls": 70,
+    "tokens": 7171,
+    "output_tokens": 980,
+    "elapsed_ns": 73862317507,
+    "length_stops": 0
+  },
+  "arms": {
+    "original": {
+      "questions": 222,
+      "attested": 93,
+      "hit": 75,
+      "edited": 0,
+      "edited_absent": 0
+    },
+    "rare": {
+      "questions": 222,
+      "attested": 93,
+      "hit": 69,
+      "edited": 222,
+      "edited_absent": 129
+    },
+    "case_sensitive": {
+      "questions": 222,
+      "attested": 93,
+      "hit": 75,
+      "edited": 0,
+      "edited_absent": 0
+    },
+    "caseless": {
+      "questions": 222,
+      "attested": 93,
+      "hit": 75,
+      "edited": 1,
+      "edited_absent": 1
+    },
+    "qwen": {
+      "questions": 222,
+      "attested": 93,
+      "hit": 75,
+      "edited": 1,
+      "edited_absent": 1,
+      "calls": 35,
+      "tokens": 3597,
+      "output_tokens": 531,
+      "elapsed_ns": 19962737839,
+      "length_stops": 0,
+      "invalid_rewrites": 0
+    },
+    "llama": {
+      "questions": 222,
+      "attested": 93,
+      "hit": 75,
+      "edited": 1,
+      "edited_absent": 1,
+      "calls": 35,
+      "tokens": 3574,
+      "output_tokens": 449,
+      "elapsed_ns": 53899579668,
+      "length_stops": 0,
+      "invalid_rewrites": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "WebQTest-106",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": false,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-109",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-128",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-174",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-281",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": false,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-313",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-323",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": false,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-349",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-382",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-392",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-472",
+      "attested": true,
+      "hit": {
+        "original": false,
+        "rare": true,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-538",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": false,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-612",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-706",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-741",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-788",
+      "attested": true,
+      "hit": {
+        "original": false,
+        "rare": true,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-791",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-838",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-863",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-927",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-944",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [
+        "caseless",
+        "qwen",
+        "llama"
+      ],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-960",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": false,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-1002",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1025",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1044",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1050",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": false,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-1096",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1180",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1194",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1252",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1263",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1289",
+      "attested": true,
+      "hit": {
+        "original": false,
+        "rare": true,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-1303",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1378",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1443",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1522",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1538",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1583",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1707",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": true,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1760",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1770",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1800",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": false,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-1825",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1888",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": false,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-1898",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": false,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": false,
+      "model_admitted": false
+    },
+    {
+      "id": "WebQTest-1928",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1990",
+      "attested": true,
+      "hit": {
+        "original": true,
+        "rare": true,
+        "case_sensitive": true,
+        "caseless": true,
+        "qwen": true,
+        "llama": true
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    },
+    {
+      "id": "WebQTest-1997",
+      "attested": false,
+      "hit": {
+        "original": false,
+        "rare": false,
+        "case_sensitive": false,
+        "caseless": false,
+        "qwen": false,
+        "llama": false
+      },
+      "edited": [],
+      "model_eligible": true,
+      "model_admitted": true
+    }
+  ]
+}

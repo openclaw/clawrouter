@@ -1,0 +1,137 @@
+{
+  "journal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "rewrite_usage": {
+    "calls": 0,
+    "tokens": 0,
+    "output_tokens": 0,
+    "elapsed_ns": 0,
+    "length_stops": 0
+  },
+  "metrics": {
+    "natural": {
+      "original": {
+        "questions": 16,
+        "gold": 94,
+        "covered": 69,
+        "complete": 7,
+        "edited": 0
+      },
+      "rare": {
+        "questions": 16,
+        "gold": 94,
+        "covered": 63,
+        "complete": 8,
+        "edited": 16
+      },
+      "lexical": {
+        "questions": 16,
+        "gold": 94,
+        "covered": 69,
+        "complete": 7,
+        "edited": 0
+      },
+      "qwen": {
+        "questions": 16,
+        "gold": 94,
+        "covered": 69,
+        "complete": 7,
+        "edited": 0
+      },
+      "llama": {
+        "questions": 16,
+        "gold": 94,
+        "covered": 69,
+        "complete": 7,
+        "edited": 0
+      }
+    },
+    "deletion": {
+      "original": {
+        "questions": 13,
+        "gold": 75,
+        "covered": 32,
+        "complete": 0,
+        "edited": 0,
+        "restored_question": 0
+      },
+      "rare": {
+        "questions": 13,
+        "gold": 75,
+        "covered": 30,
+        "complete": 2,
+        "edited": 13,
+        "restored_question": 0
+      },
+      "lexical": {
+        "questions": 13,
+        "gold": 75,
+        "covered": 56,
+        "complete": 6,
+        "edited": 13,
+        "restored_question": 13
+      },
+      "qwen": {
+        "questions": 13,
+        "gold": 75,
+        "covered": 56,
+        "complete": 6,
+        "edited": 13,
+        "restored_question": 13
+      },
+      "llama": {
+        "questions": 13,
+        "gold": 75,
+        "covered": 56,
+        "complete": 6,
+        "edited": 13,
+        "restored_question": 13
+      },
+      "clean_reference": {
+        "questions": 13,
+        "gold": 75,
+        "covered": 56,
+        "complete": 6,
+        "edited": 13,
+        "restored_question": 13
+      }
+    }
+  },
+  "natural_flags": [],
+  "cohort": {
+    "dev": [
+      "561__wikidata_simple__dev",
+      "785__wikidata_simple__dev",
+      "796__wikidata_simple__dev",
+      "753__wikidata_simple__dev",
+      "699__wikidata_simple__dev",
+      "693__wikidata_simple__dev"
+    ],
+    "test": [
+      "766__wikidata_simple__test",
+      "826__wikidata_simple__test",
+      "896__wikidata_simple__test",
+      "904__wikidata_simple__test",
+      "680__wikidata_simple__test",
+      "585__wikidata_simple__test",
+      "924__wikidata_simple__test",
+      "562__wikidata_simple__test",
+      "932__wikidata_simple__test",
+      "858__wikidata_simple__test"
+    ]
+  },
+  "stress_cases": [
+    "561__wikidata_simple__dev",
+    "826__wikidata_simple__test",
+    "896__wikidata_simple__test",
+    "904__wikidata_simple__test",
+    "680__wikidata_simple__test",
+    "585__wikidata_simple__test",
+    "785__wikidata_simple__dev",
+    "924__wikidata_simple__test",
+    "753__wikidata_simple__dev",
+    "562__wikidata_simple__test",
+    "932__wikidata_simple__test",
+    "858__wikidata_simple__test",
+    "699__wikidata_simple__dev"
+  ]
+}

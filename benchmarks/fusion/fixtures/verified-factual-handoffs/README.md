@@ -53,3 +53,5 @@ python3 -m unittest discover -p 'test*.py'
 [Run the source-indexed list solver](source-list-transfer.md) with your own passages, or reproduce its independent QAMPARI comparison.
 
 [Retrieval and source coverage](retrieval-coverage.md) compares large-model query rewrites, lexical controls, rank fusion and a fixed reader on the retrieved passages.
+
+[Corpus-backed name repair](name-repair.md) tests naturally worded queries, controlled spelling deletions, cross-family rewrite costs and a real false correction.
