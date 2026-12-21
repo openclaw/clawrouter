@@ -5,7 +5,7 @@ from bounded_review import reviewed_translation
 
 
 class BoundedReviewTest(unittest.TestCase):
-    def run_pair(self, scores):
+    def run_pair(self, scores, *, early=False):
         calls = []
         def generate(name):
             calls.append(('generate', name))
@@ -15,7 +15,8 @@ class BoundedReviewTest(unittest.TestCase):
                 calls.append((name, candidate))
                 return scores[name][candidate]
             return score
-        result = reviewed_translation(0, 1, generate=generate, judge=reviewer('first'), confirm=reviewer('second'))
+        result = reviewed_translation(0, 1, generate=generate, judge=reviewer('first'), confirm=reviewer('second'),
+                                      precheck_confirmation=early)
         return result, calls
 
     def test_exact_margin_and_unreachable_calls(self):
@@ -24,6 +25,14 @@ class BoundedReviewTest(unittest.TestCase):
             self.assertEqual(picked, int(b - a >= 10 and d - c >= 10))
             self.assertEqual(('generate', 1) in calls, a <= 90)
             self.assertEqual(('second', 0) in calls, b - a >= 10)
+            self.assertEqual(('second', 1) in calls, b - a >= 10 and c <= 90)
+
+    def test_early_confirmation_keeps_boundary_and_skips_the_challenger(self):
+        for a, b, c, d in itertools.product((0, 89.5, 90, 90.5, 100), repeat=4):
+            picked, calls = self.run_pair({'first': [a, b], 'second': [c, d]}, early=True)
+            self.assertEqual(picked, int(b - a >= 10 and d - c >= 10))
+            self.assertEqual(('generate', 1) in calls, a <= 90 and c <= 90)
+            self.assertEqual(calls.count(('second', 0)), int(a <= 90))
             self.assertEqual(('second', 1) in calls, b - a >= 10 and c <= 90)
 
     def test_invalid_observation(self):

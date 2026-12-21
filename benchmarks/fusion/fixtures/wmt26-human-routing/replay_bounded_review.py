@@ -10,7 +10,7 @@ from prefix_choice import route
 from replay import MODELS, paired_interval, project
 
 
-def evaluate(rows, judge_root, priors):
+def evaluate(rows, judge_root, priors, *, precheck_confirmation=False, terra_first=False):
     cohort = {}
     for row in rows:
         if row['dev'] or set(row['answers']) != set(MODELS):
@@ -20,6 +20,7 @@ def evaluate(rows, judge_root, priors):
             raise ValueError('duplicate held-out item identifier')
         cohort[item] = row
     candidates, judges = read_openings(judge_root, cohort)
+    primary_scores, secondary_scores = (judges["Terra"], judges["Sol medium"]) if terra_first else (judges["Sol medium"], judges["Terra"])
     counts = Counter()
     outcomes = Counter()
     scored = []
@@ -37,14 +38,15 @@ def evaluate(rows, judge_root, priors):
             return item, model
         def score(key):
             counts['primary_scores'] += 1
-            return judges['Sol medium'][key]
+            return primary_scores[key]
         def confirm(key):
             counts['confirmation_scores'] += 1
-            return judges['Terra'][key]
-        _, winner = reviewed_translation(first, other, generate=generate, judge=score, confirm=confirm)
+            return secondary_scores[key]
+        _, winner = reviewed_translation(first, other, generate=generate, judge=score, confirm=confirm,
+                                         precheck_confirmation=precheck_confirmation)
         base, peer = (item, first), (item, other)
-        primary = judges['Sol medium'][peer] - judges['Sol medium'][base] >= 10
-        secondary = judges['Terra'][peer] - judges['Terra'][base] >= 10
+        primary = primary_scores[peer] - primary_scores[base] >= 10
+        secondary = secondary_scores[peer] - secondary_scores[base] >= 10
         expected = other if primary and secondary else first
         if winner != expected:
             raise ValueError('bounded decision differs from dense decision')
@@ -71,6 +73,9 @@ if __name__ == '__main__':
     parser.add_argument('annotations', type=Path)
     parser.add_argument('builder', type=Path)
     parser.add_argument('judges', type=Path)
+    parser.add_argument('--precheck-confirmation', action='store_true')
+    parser.add_argument('--terra-first', action='store_true', help='swap the two reviewers')
     args = parser.parse_args()
     priors = json.loads(Path(__file__).with_name('prefix-priors.json').read_text())
-    print(json.dumps(evaluate(project(args.annotations, args.builder), args.judges, priors), indent=2))
+    print(json.dumps(evaluate(project(args.annotations, args.builder), args.judges, priors,
+                              precheck_confirmation=args.precheck_confirmation, terra_first=args.terra_first), indent=2))

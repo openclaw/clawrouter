@@ -48,7 +48,7 @@ def screen_text(html):
     return None if reader.media else "".join(reader.parts)
 
 
-def compare(official, filtered):
+def joint_sources(official, filtered):
     _, displayed, rejected = official["extract_item_system_evidence"](filtered)
     if any(rejected.values()):
         raise ValueError("Retained rating lacks a displayed translation")
@@ -64,6 +64,11 @@ def compare(official, filtered):
                     source = item["src"]
                     if not isinstance(source, str) or sources.setdefault(key, source) != source:
                         raise ValueError("Inconsistent displayed source for joint review")
+    return joint, sources, displayed
+
+
+def compare(official, filtered):
+    joint, sources, displayed = joint_sources(official, filtered)
     results = {}
     for first, peer in (MODELS, MODELS[::-1]):
         rows = []
