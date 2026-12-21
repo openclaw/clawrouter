@@ -7,6 +7,7 @@ import re
 import subprocess
 import unicodedata
 from collections import Counter
+from functools import partial
 from pathlib import Path
 
 from synthesize import JUDGE as QWEN
@@ -145,6 +146,25 @@ def unique_object(pairs):
     return value
 
 
+def grounded_fill(lead, candidate, docs):
+    try:
+        existing = json.loads(lead, object_pairs_hook=unique_object)
+        other = json.loads(candidate, object_pairs_hook=unique_object)
+    except ValueError:
+        return lead
+    if not isinstance(existing, dict) or not isinstance(other, dict):
+        return lead
+    for sid, passage in docs.items():
+        proposed = other.get(sid)
+        if (
+            existing.get(sid) is None
+            and isinstance(proposed, str)
+            and mentions(passage, {norm(proposed)})
+        ):
+            existing[sid] = proposed
+    return json.dumps(existing, ensure_ascii=False)
+
+
 def evaluate(text, docs, gold):
     try:
         output = json.loads(text, object_pairs_hook=unique_object)
@@ -198,6 +218,8 @@ def native_batch(planned, journal, earlier=None):
     )
     requests = {}
     for (tag, _), body in zip(planned, bodies, strict=True):
+        if body["response_format"] != {"type": "json_object"}:
+            raise ValueError("native writer did not preserve the requested JSON format")
         req = {
             "model": body["model"],
             "stream": False,
@@ -271,7 +293,7 @@ def record_arm(totals, case, gold, arm, parts, charged):
     }
 
 
-def run(rows, journal):
+def run(rows, journal, *, gap_fill=False):
     planned = []
     for family, model in FAMILIES.items():
         for i, (_, q, docs, _) in enumerate(rows):
@@ -329,6 +351,21 @@ def run(rows, journal):
                 record_arm(
                     totals, case, gold, arm.replace("_shards", "_union"), parts, notes
                 )
+        if gap_fill:
+            lead = reads[i, "qwen", "direct"]
+            for label, candidate in (
+                ("peer_fill", reads[i, "llama", "direct"]),
+                ("revision_fill", writes[i, "qwen_revision"]),
+            ):
+                answer = grounded_fill(lead["answer"], candidate["answer"], docs)
+                record_arm(
+                    totals,
+                    case,
+                    gold,
+                    label,
+                    [evaluate(answer, docs, gold)],
+                    [lead, candidate],
+                )
         details.append(
             {"question_id": qid, "gold_sources": sorted(gold), "outcomes": case}
         )
@@ -339,6 +376,19 @@ def run(rows, journal):
         counts["f1"] = round(
             2 * correct / (counts["gold"] + correct + counts["wrong"]), 5
         )
+    if gap_fill:
+        kept = ("qwen_direct", "qwen_revision", "peer_fill", "revision_fill")
+        return {
+            "questions": len(rows),
+            "arms": {a: totals[a] for a in kept},
+            "cases": [
+                {
+                    "question_id": r["question_id"],
+                    "outcomes": {a: r["outcomes"][a] for a in kept},
+                }
+                for r in details
+            ],
+        }
     paired = {}
     for arm in totals:
         pairs = [
@@ -364,7 +414,14 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("journal", type=Path)
     parser.add_argument("--expect-sha256")
+    parser.add_argument(
+        "--gap-fill",
+        action="store_true",
+        help="report the separate sealed two-call gap-fill comparison",
+    )
     args = parser.parse_args()
+    if args.gap_fill and args.mode != "replay":
+        parser.error("the gap-fill comparison uses offline replay")
     print(
         json.dumps(
             checked_run(
@@ -372,7 +429,7 @@ if __name__ == "__main__":
                 args.journal,
                 args.mode,
                 args.expect_sha256,
-                evaluate=run,
+                evaluate=partial(run, gap_fill=args.gap_fill),
             ),
             indent=2,
         )

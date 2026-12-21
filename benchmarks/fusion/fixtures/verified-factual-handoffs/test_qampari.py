@@ -1,6 +1,17 @@
+import json
 import unittest
+from unittest.mock import Mock
 
-from qampari import arm_notes, evaluate, positive_docs, record_arm, split_docs
+from qampari import (
+    arm_notes,
+    evaluate,
+    grounded_fill,
+    native_batch,
+    positive_docs,
+    record_arm,
+    request,
+    split_docs,
+)
 from synthesize import WRITER, validate_receipt
 
 
@@ -39,6 +50,38 @@ class ListEvidenceTests(unittest.TestCase):
         self.assertEqual(len(positive_docs(row)), 4)
         answers[0]["proof"][0]["proof_text"] += " The same composer also wrote Noon."
         self.assertEqual(positive_docs(row), {})
+
+    def test_native_writer_routes_only_the_supplied_notes_and_sources(self):
+        journal = Mock(done={})
+        journal.ask.side_effect = lambda r: r
+        item = request(
+            "writer",
+            "Who wrote it?",
+            {"S1": "A sample."},
+            320,
+            [{"model": "reader", "answer": "draft note"}],
+        )
+        forwarded = native_batch([("full", item)], journal)["full"]
+        self.assertEqual(forwarded["options"]["num_predict"], 320)
+        self.assertEqual(
+            [m["role"] for m in forwarded["messages"]], ["system", "user", "user"]
+        )
+        self.assertIn("BEGIN ADVISER 1 (reader)", forwarded["messages"][1]["content"])
+        self.assertEqual(
+            json.loads(forwarded["messages"][-1]["content"]),
+            {"question": "Who wrote it?", "sources": {"S1": "A sample."}},
+        )
+        self.assertEqual(forwarded["format"], "json")
+
+    def test_fill_keeps_existing_answers_and_never_reads_gold(self):
+        docs = {"S1": "Pick Alpha.", "S2": "Then Beta.", "S3": "Try Gamma."}
+        lead = '{"S1":"first","S2":null}'
+        other = '{"S1":"Alpha","S2":"Beta","S3":"Delta","S9":"bogus"}'
+        self.assertEqual(
+            json.loads(grounded_fill(lead, other, docs)), {"S1": "first", "S2": "Beta"}
+        )
+        self.assertEqual(grounded_fill("broken", other, docs), "broken")
+        self.assertEqual(grounded_fill(lead, "broken", docs), lead)
 
     def test_same_allowance_and_split_swap(self):
         docs = dict.fromkeys(["S4", "S2", "S1", "S3"])
