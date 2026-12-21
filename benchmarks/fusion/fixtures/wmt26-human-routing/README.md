@@ -30,6 +30,8 @@ The other 20 directions used Gemini. These are retrospective human ratings of th
 
 Two secondary checks kept the table frozen. On 3,070 additional held-out segments with human scores for both routed systems but an incomplete four-system panel, the route scored **75.52** versus **73.52** for Gemini (interval for the difference **+0.69 to +3.10**). Mean major-error spans increased from **0.529 to 0.740**. Fewer segments acquired a major-error flag than lost one, but the affected translations could contain multiple spans. On 609 segments from 194 documents absent from both complete-panel splits, the route scored **84.57**, Gemini **83.62**, and GPT **85.31**. That cohort covered only Czech → German and Czech → Ukrainian; its interval against Gemini was **−0.75 to +2.73**. The secondary cohorts share 381 segments. Keep the mean human score and severe errors as separate acceptance criteria.
 
+[Compare language direction with the source medium](source-medium.md) tests whether distinguishing text, images and audiovisual material improves the first model choice.
+
 ## Query the fitted policy
 
 From the repository root, use the existing domain router to look up a direction before generation.
