@@ -117,3 +117,111 @@ test('the CLI waits for a verifier deadline and exits through its normal error p
     err => err.code === 1 && err.stderr.includes('checked_text_failed') && !err.stderr.includes('unsettled'));
   assert.deepEqual((await json(join(f.outputDirectory, 'ledger.json'))).attempts, []);
 });
+
+async function peerFixture(t, {answer = 'AB:first', budget = 100000, probeSource} = {}) {
+  const f = await fixture(t,{answer,budget});
+  const peerModel = 'example/peer';
+  const copy = structuredClone(catalog), provider = copy.providers[0];
+  provider.models.push({...provider.models[0],id:peerModel,upstream:'peer'});
+  provider.offers.push({...provider.offers[0],modelId:peerModel});
+  const job = {...f.job,corroboration:{peerModel,probeCount:2}};
+  const src = 'export function verify(t) { return {a:t.includes("A"), b:t.includes("B")}; }\n'
+    + (probeSource ?? 'export function probe(t) { return ["private-probe-value",t.split(":")[1]]; }');
+  await Promise.all([writeFile(f.configPath,JSON.stringify(job)),writeFile(f.catalogPath,JSON.stringify(copy)),
+    writeFile(join(f.configPath,'..','verify.mjs'),src)]);
+  return {...f,job};
+}
+
+test('corroborated CLI reserves each leg, selects the corroborated text and keeps probe outputs local', async t => {
+  const f = await peerFixture(t), calls = [];
+  const server = createServer(async (req,res) => {
+    const chunks = []; for await (const chunk of req) chunks.push(chunk);
+    const body = JSON.parse(Buffer.concat(chunks)), providerModel = body.model.split('/')[1];
+    calls.push({body,ledger:await json(join(f.outputDirectory,'ledger.json'))});
+    res.writeHead(200,{'content-type':'application/json','x-clawrouter-upstream-provider':'example'});
+    res.end(JSON.stringify({...completion('AB:second'),model:providerModel}));
+  });
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const {stdout} = await exec(process.execPath,[cli,'--config',f.configPath,'--out',f.outputDirectory,'--catalog',f.catalogPath,
+    '--base-url','http://127.0.0.1:'+server.address().port],{env:{...process.env,CLAWROUTER_API_KEY:'test-only'}});
+  assert.deepEqual(JSON.parse(stdout),{passed:true,selectedAttempt:2,fallbackCalls:2,estimatedFallbackCostMicros:16});
+  assert.deepEqual(calls.map(c => c.body.model),['example/peer','example/alternate']);
+  for (const [i,c] of calls.entries()) {
+    assert.deepEqual(c.body.messages,f.job.messages);
+    assert.equal(c.ledger.attempts.length,i+1);
+    assert.equal(c.ledger.attempts[i].costMicros,null);
+    assert.deepEqual(c.ledger.attempts.map(a=>a.gateway.workerId),['peer','fallback'].slice(0,i+1));
+  }
+  assert.equal(calls[1].ledger.attempts[0].costMicros,8);
+  assert.equal((await json(join(f.outputDirectory,'ledger.json'))).spentOrReservedMicros,16);
+  assert.equal(await readFile(join(f.outputDirectory,'answer.txt'),'utf8'),'AB:second');
+  const observed = await readFile(join(f.outputDirectory,'result.json'),'utf8');
+  assert.ok(!observed.includes('private-probe-value') && !observed.includes('AB:second'));
+  assert.equal(JSON.parse(observed).corroboration.mismatches,0);
+});
+
+for (const [name, answer] of [['matching peer','AB:first'],['peer fails a check','A:first']]) {
+  test('corroborated mode skips the third program when '+name, async t => {
+    const f = await peerFixture(t);
+    let calls = 0;
+    const result = await runCheckedText({...f,fetcher: async () => {
+      calls++;
+      return Response.json({...completion(answer),model:'peer'},{headers:{'x-clawrouter-upstream-provider':'example'}});
+    }});
+    assert.equal(calls,1);
+    assert.deepEqual(result,{passed:true,selectedAttempt:0,fallbackCalls:1,estimatedFallbackCostMicros:8});
+    assert.equal((await json(join(f.outputDirectory,'result.json'))).probeComplete,true);
+  });
+}
+
+test('a missing probe export or malformed original vector stops before paid calls', async t => {
+  for (const probeSource of ['', 'export const probe = () => Array(2);', 'export const probe = () => ["one"];',
+    'export const probe = () => [1,2,3].map(async () => {throw new Error("private");});']) {
+    const f = await peerFixture(t,{probeSource});
+    let calls=0;
+    await assert.rejects(runCheckedText({...f,fetcher:async () => {calls++;}}),/invalid_checked_text_(verifier|probe)/);
+    assert.equal(calls,0);
+  }
+});
+
+test('corroboration compares indexed probe outputs even with an empty custom iterator', async t => {
+  const probeSource = 'export function probe(t) { const out=[t,"constant"]; out[Symbol.iterator]=function*() {}; return out; }';
+  const f = await peerFixture(t,{probeSource});
+  let calls = 0;
+  await runCheckedText({...f,fetcher:async () => {
+    const model = calls++ === 0 ? 'peer' : 'alternate';
+    return Response.json({...completion('AB:second'),model},{headers:{'x-clawrouter-upstream-provider':'example'}});
+  }});
+  assert.equal(calls,2);
+  assert.equal(await readFile(join(f.outputDirectory,'answer.txt'),'utf8'),'AB:second');
+});
+
+test('an unknown peer charge blocks further calls and preserves the reservation',async t => {
+  const f = await peerFixture(t);
+  let calls=0;
+  await assert.rejects(runCheckedText({...f,fetcher:async () => {calls++;throw new Error('unknown');}}),/gateway_group_accounting_failed/);
+  assert.equal(calls,1);
+  const ledger = await json(join(f.outputDirectory,'ledger.json'));
+  assert.equal(ledger.blocked,true);
+  assert.equal(ledger.attempts[0].gateway.workerId,'peer');
+  assert.equal(ledger.attempts[0].costMicros,null);
+});
+
+test('a settled peer consumes budget before the tiebreaker can reserve',async t => {
+  let peerReservation;
+  const getPeer = (f,answer) => async () => {
+    const ledger = await json(join(f.outputDirectory,'ledger.json'));
+    assert.equal(ledger.attempts.length,1);
+    peerReservation = ledger.spentOrReservedMicros;
+    return Response.json({...completion(answer),model:'peer'},{headers:{'x-clawrouter-upstream-provider':'example'}});
+  };
+  const screen = await peerFixture(t);
+  await runCheckedText({...screen,fetcher:getPeer(screen,'AB:first')});
+  assert.ok(peerReservation > 8);
+  const capped = await peerFixture(t,{budget:peerReservation});
+  await assert.rejects(runCheckedText({...capped,fetcher:getPeer(capped,'AB:second')}),/gateway_group_reservation_failed/);
+  const ledger = await json(join(capped.outputDirectory,'ledger.json'));
+  assert.equal(ledger.attempts.length,1);
+  assert.equal(ledger.attempts[0].costMicros,8);
+});
