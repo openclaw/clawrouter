@@ -51,3 +51,10 @@ python3 -B margin_transfer.py replay /path/to/source-cache /path/to/choice-margi
 ```
 
 [How to run the packet CLI](resolve-entity.md) · [Complete paired outcomes](choice-margin-transfer-results.json) · [Timed trials](choice-margin-trials-results.json)
+
+To measure another local host under the same frozen policy, save the new campaign's timing report and use it when scoring that campaign. Use a fresh directory and supplementary journal.
+
+```sh
+python3 -B margin_trials.py acquire /path/to/source-cache /path/to/new-trials > my-trials.json
+python3 -B margin_transfer.py acquire /path/to/source-cache /path/to/new-supplement.jsonl --trials-directory /path/to/new-trials --trials-report my-trials.json
+```
