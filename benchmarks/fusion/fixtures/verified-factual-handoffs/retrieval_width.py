@@ -8,6 +8,7 @@ from pathlib import Path
 from contextual_entity import choice_request, parse, rank
 from plan_shortlist_batch import plan as plan_batch
 from qampari import FAMILIES, cost, hashed
+from retrieval_menu import lexical_width, menu_ids
 from shadowlink import select, title
 from shortlist_confirmation import FAMILIES_IN_ORDER, agree
 from synthesize import checked_run, discordant_p, key, validate_receipt
@@ -18,11 +19,8 @@ WIDTHS = (8, 12)
 def menu_request(case, family, order, width):
     if width not in WIDTHS or len(order) < 12:
         raise ValueError("expected an eight- or twelve-candidate menu from a wide pool")
-    first, extra = set(order[:8]), set(order[8:width])
     presentation = case.options[::-1] if family == "qwen" else case.options
-    ids = [u for u in presentation if u in first] + [
-        u for u in presentation if u in extra
-    ]
+    ids = menu_ids(presentation, order, width)
     return choice_request(
         family, case.before, case.mention, case.after, ((u, title(u)) for u in ids)
     )
@@ -73,7 +71,7 @@ def routing(case, order, row):
             l, q = ("llama", lw), ("qwen", qw)
             arms[f"agree_{lw}_{qw}"] = (agree(row[l][0], row[q][0]), [l, q])
     lexical = {rank(case, method)[0][0] for method in ("vsm", "tvsm")}
-    chosen = 12 if lexical.intersection(order[8:12]) else 8
+    chosen = lexical_width(order, lexical)
     for f in FAMILIES_IN_ORDER:
         arms[f"{f}_lexical_width"] = arms[f"{f}_{chosen}"]
     first = ("qwen", 8)
