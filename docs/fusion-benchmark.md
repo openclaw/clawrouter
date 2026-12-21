@@ -272,7 +272,8 @@ set their three priorities to 1, 2 and 0 in call order, and add
 `"instruction": "Compare the options and check the most plausible alternative."`
 to the third worker. With three equal votes, two matching early choices settle
 the decision before the third request. Each worker sees the same original
-question.
+question. Trained scheduling policies bind the exact instruction by SHA-256.
+Changing a worker's instruction requires a matching policy.
 
 Set `CLAWROUTER_API_KEY` for the selected endpoint, then run:
 

@@ -2,7 +2,7 @@ import { open } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runExactVote } from './fusion-exact-vote.mjs';
-import { createVotePolicy } from './fusion-vote-policy.mjs';
+import { createVotePolicy, validateVoteInstruction } from './fusion-vote-policy.mjs';
 
 const responseLimit = 128 * 1024;
 const labelInstruction = 'Choose one allowed answer label, or null to abstain. Return only the requested JSON object.';
@@ -52,9 +52,7 @@ export async function runFusionVote(input, { endpoint, apiKey, signal, fetcher =
   }
   const systemMessages = new Map();
   for (const worker of input.workers) {
-    const instruction = worker?.instruction;
-    if (instruction !== undefined && (typeof instruction !== 'string' || !instruction.trim()
-      || Buffer.byteLength(instruction) > 4096)) throw new Error('invalid_vote_instruction');
+    const instruction = validateVoteInstruction(worker?.instruction);
     systemMessages.set(worker?.id, instruction === undefined ? labelInstruction : instruction + '\n' + labelInstruction);
   }
   // Validate the complete panel before dispatching any billable request.

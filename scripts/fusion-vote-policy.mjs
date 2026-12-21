@@ -1,16 +1,31 @@
+import { createHash } from 'node:crypto';
 import { runExactVote } from './fusion-exact-vote.mjs';
 
-const copyPanel = input => {
+export function validateVoteInstruction(instruction) {
+  if (instruction !== undefined && (typeof instruction !== 'string' || !instruction.trim()
+    || Buffer.byteLength(instruction) > 4096)) throw new Error('invalid_vote_instruction');
+  return instruction;
+}
+
+export function bindVotePolicyPanel(input, stored = false) {
   if (!Array.isArray(input?.choices) || input.choices.length < 2 || input.choices.length > 32
     || !Array.isArray(input?.workers) || !input.workers.length || input.workers.length > 64
     || input.workers.some(worker => worker?.model !== undefined && (typeof worker.model !== 'string'
       || !worker.model.length || worker.model.length > 256 || /\s|[\x00-\x1f\x7f]/.test(worker.model)))) {
     throw new Error('invalid_vote_policy');
   }
-  return { version: input.version, choices: [...input.choices], workers: input.workers.map(worker => ({
-    id: worker?.id, weight: worker?.weight, priority: worker?.priority, model: worker?.model,
-  })) };
-};
+  return { version: input.version, choices: [...input.choices], workers: input.workers.map(worker => {
+    const instruction = validateVoteInstruction(worker?.instruction);
+    let instructionSha256 = instruction === undefined ? undefined : createHash('sha256').update(instruction).digest('hex');
+    if (stored && worker?.instructionSha256 !== undefined) {
+      if (instruction !== undefined || typeof worker.instructionSha256 !== 'string'
+        || !/^[0-9a-f]{64}$/.test(worker.instructionSha256)) throw new Error('invalid_vote_policy');
+      instructionSha256 = worker.instructionSha256;
+    }
+    return { id: worker?.id, weight: worker?.weight, priority: worker?.priority, model: worker?.model,
+      ...(instructionSha256 === undefined ? {} : { instructionSha256 }) };
+  }) };
+}
 
 /** Bind a data-only scheduling table to one canonical weighted panel. */
 export async function createVotePolicy(input, policy) {
@@ -18,7 +33,7 @@ export async function createVotePolicy(input, policy) {
     throw new Error('invalid_vote_policy');
   }
   // Copy all caller-owned data before the first await.
-  const panel = copyPanel(input), configured = copyPanel(policy.panel);
+  const panel = bindVotePolicyPanel(input), configured = bindVotePolicyPanel(policy.panel, true);
   const entries = policy.entries.map(entry => {
     if (!Array.isArray(entry?.answers) || entry.answers.length > 64) throw new Error('invalid_vote_policy');
     return { answers: [...entry.answers], next: entry.next };

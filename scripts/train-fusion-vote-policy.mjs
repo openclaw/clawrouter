@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runExactVote } from './fusion-exact-vote.mjs';
 import { replayFusionVote } from './replay-fusion-vote.mjs';
-import { createVotePolicy } from './fusion-vote-policy.mjs';
+import { bindVotePolicyPanel, createVotePolicy } from './fusion-vote-policy.mjs';
 
 /** Fit call order on complete training traces, without correctness labels. */
 export async function trainVotePolicy(input, { maxStates = 50000, maxRowVisits = 5000000 } = {}) {
@@ -14,7 +14,7 @@ export async function trainVotePolicy(input, { maxStates = 50000, maxRowVisits =
     || !Array.isArray(input.choices) || input.choices.length < 2 || input.choices.length > 32
     || !Array.isArray(input.cases) || !input.cases.length || input.cases.length > 10000) throw new Error('invalid_vote_training');
   const panel = { version: input.version, choices: [...input.choices], workers: input.workers.map(w => ({
-    id: w?.id, weight: w?.weight, priority: w?.priority, model: w?.model,
+    id: w?.id, weight: w?.weight, priority: w?.priority, model: w?.model, instruction: w?.instruction,
   })) };
   const cases = Array.from(input.cases, row => {
     if (!Array.isArray(row?.answers) || row.answers.length !== panel.workers.length
@@ -22,7 +22,8 @@ export async function trainVotePolicy(input, { maxStates = 50000, maxRowVisits =
     return { answers: [...row.answers], costs: [...row.costs] };
   });
   // Snapshot the full training input before validation yields to caller code.
-  await createVotePolicy(panel, { version: 1, panel, entries: [] });
+  const boundPanel = bindVotePolicyPanel(panel);
+  await createVotePolicy(panel, { version: 1, panel: boundPanel, entries: [] });
   const fixed = await replayFusionVote({ ...panel, cases });
   const rows = cases.map(row => ({ answers: row.answers.map(a => a === null ? -1 : panel.choices.indexOf(a)), costs: row.costs }));
   const indices = new Map(panel.workers.map((w, i) => [w.id, i]));
@@ -70,12 +71,12 @@ export async function trainVotePolicy(input, { maxStates = 50000, maxRowVisits =
     entries.push({ answers: state, next: selected }); memo.set(key, best); return best;
   }
   const expectedCost = await fit(panel.workers.map(() => -2), rows);
-  const policy = { version: 1, panel, entries };
+  const policy = { version: 1, panel: boundPanel, entries };
   const selectNext = await createVotePolicy(panel, policy);
   const adaptive = await replayFusionVote({ ...panel, cases }, { selectNext });
   if (Math.abs(adaptive.meanCost - expectedCost) > 1e-10 * Math.max(1, expectedCost)) throw new Error('vote_training_replay_mismatch');
   policy.training = { cases: cases.length, states, rowVisits: visits,
-    dataSha256: createHash('sha256').update(JSON.stringify({ panel, cases })).digest('hex'),
+    dataSha256: createHash('sha256').update(JSON.stringify({ panel: boundPanel, cases })).digest('hex'),
     fixedMeanCost: fixed.meanCost, adaptiveMeanCost: adaptive.meanCost,
     scope: 'Training-set cost fit only; assumes order-independent recorded costs. Evaluate on separate traces before claiming savings.' };
   return policy;
