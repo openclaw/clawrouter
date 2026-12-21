@@ -1,5 +1,7 @@
 # Changelog
 
+- Let a Qwen-first entity request hand disputed links directly to Llama when callers want the second reader’s answer.
+
 - Let the local entity resolver constrain Qwen to candidate labels, accept exact returned titles, and consult Llama when Qwen disagrees with retrieval.
 
 - Let the local entity resolver widen its candidate list when either lexical ranker supports a lower-ranked entity.
