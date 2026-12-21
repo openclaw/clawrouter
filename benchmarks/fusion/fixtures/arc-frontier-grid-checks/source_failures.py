@@ -26,7 +26,7 @@ def recover_rows(answers, raw):
 
 def evidence(answers, raw, usage, cost):
     if not isinstance(raw, str):
-        raise ValueError("expected the source raw-output string")
+        raise TypeError("expected the source raw-output string")
     if raw.startswith("Generation failed:"):
         if (
             "RetryError" not in raw
@@ -99,7 +99,11 @@ def evaluate(tasks, panels, details, keys, lead, peer):
 def study(cache):
     details = {}
 
-    def inspect(key, model, answers, raw, usage, cost):
+    def inspect(key, model, answers, original, raw, usage, cost):
+        if original != answers:
+            raise ValueError(
+                "source has a wrong board count or a non-null malformed prediction"
+            )
         details[key, model] = evidence(answers, raw, usage, cost)
 
     tasks, panels = read_sources(cache, observe_response=inspect)

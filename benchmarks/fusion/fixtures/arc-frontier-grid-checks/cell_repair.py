@@ -145,7 +145,7 @@ def read_sources(root, *, observe_response=None):
                 panels[key][model] = (answers, sum(usage), cost)
                 if observe_response is not None:
                     observe_response(
-                        key, model, answers, row["raw_output"], usage, cost
+                        key, model, answers, raw, row["raw_output"], usage, cost
                     )
     if set(tasks) != set(panels) or any(set(p) != set(MODELS) for p in panels.values()):
         raise ValueError("incomplete puzzle or model coverage")
