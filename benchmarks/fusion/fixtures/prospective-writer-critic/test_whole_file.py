@@ -40,6 +40,18 @@ class WholeFileTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             editor_request("indent-string", ctx, " ")
 
+    def test_orphaned_continuation_cannot_start_new_initial_requests(self):
+        with tempfile.TemporaryDirectory() as folder:
+            cache = Path(folder)
+            (cache / "whole-file-resume.jsonl.sha256").write_text("a" * 64)
+            with patch.object(w, "stage") as dispatch:
+                for original in (None, b"modified"):
+                    if original is not None:
+                        (cache / "whole-file-initial.jsonl").write_bytes(original)
+                    with self.assertRaisesRegex(ValueError, "original journal"):
+                        w.initial_stage(cache, "acquire", {})
+                dispatch.assert_not_called()
+
     def test_timeout_continuation_skips_every_started_request(self):
         requests = {
             name: {"model": w.run.WRITER, "messages": [name]}

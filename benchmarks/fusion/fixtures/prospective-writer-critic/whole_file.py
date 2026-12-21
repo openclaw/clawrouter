@@ -117,7 +117,18 @@ def initial_stage(cache, mode, requests):
     from local_receipts import validate_receipt
 
     path = cache / "whole-file-initial.jsonl"
-    if not path.exists() or run.sha(path.read_bytes()) != TIMEOUT_JOURNAL:
+    original = run.sha(path.read_bytes()) if path.is_file() else None
+    resumed = any(
+        (cache / name).exists()
+        for name in ("whole-file-resume.jsonl", "whole-file-resume.jsonl.sha256")
+    )
+    downstream = any(
+        (cache / name).exists()
+        for name in ("whole-file-planned.jsonl", "whole-file-planned.jsonl.sha256")
+    )
+    if (resumed and original != TIMEOUT_JOURNAL) or (downstream and original is None):
+        raise ValueError("prior acquisition exists without its original journal")
+    if original != TIMEOUT_JOURNAL:
         receipts, seal = stage(cache, mode, "whole-file-initial", requests)
         return receipts, [seal]
 
