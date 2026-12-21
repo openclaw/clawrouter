@@ -1,5 +1,7 @@
 # Does a different frontier model beat a retry?
 
+[Post-release comparison on March 2025 tasks](post-release.md) compares GPT-4o and Claude 3.5 against repeat draws on all 27 tasks, and DeepSeek-V3 on the 11 with executable submissions.
+
 [LiveCodeBench](https://github.com/LiveCodeBench/submissions/tree/6ca212e9c2039373f6e5069d37ffa9db66e23736) published ten Python programs per problem at temperature 0.2 for GPT-4o-2024-08-06 and Claude 3.5 Sonnet-20241022. These program-level records allow equal-call comparisons against both same-checkpoint retries. The official full-test verdict is the endpoint. The only signal for routing is a separately executed example from the problem statement.
 
 ## Frozen comparison

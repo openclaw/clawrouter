@@ -1,0 +1,17 @@
+{
+  "claude": {
+    "length": 2497882,
+    "sha256": "9e84af39a105d45bd07911966a6e8d29b09ebab178f71c8ef3fc530fab234911",
+    "start": 22716197
+  },
+  "gpt4o": {
+    "length": 1390224,
+    "sha256": "c85ee894fddb7b86f6537f210f425c802fc7572c48bf2c195a415bf7aed657b1",
+    "start": 27120444
+  },
+  "v3": {
+    "length": 2501756,
+    "sha256": "3f151c9edbf83a6660ead183cf8f44d4ec4c6efcb169cbe300f5f3e40b8b2885",
+    "start": 27254706
+  }
+}

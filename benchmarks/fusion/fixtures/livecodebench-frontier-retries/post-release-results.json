@@ -1,0 +1,168 @@
+{
+  "all": {
+    "tasks": 27,
+    "direct": {
+      "gpt4o": {
+        "solved": 0.344444,
+        "falsePass": 85,
+        "falseFail": 0
+      },
+      "claude": {
+        "solved": 0.314815,
+        "falsePass": 115,
+        "falseFail": 0
+      }
+    },
+    "routes": {
+      "gpt4o/gpt4o": {
+        "solved": 0.353086,
+        "calls": 1.340741,
+        "ceiling": 0.353086,
+        "wins": [],
+        "losses": []
+      },
+      "gpt4o/claude": {
+        "solved": 0.357407,
+        "calls": 1.340741,
+        "ceiling": 0.357407,
+        "wins": [
+          "3832"
+        ],
+        "losses": []
+      },
+      "claude/gpt4o": {
+        "solved": 0.335185,
+        "calls": 1.259259,
+        "ceiling": 0.357407,
+        "wins": [
+          "3785"
+        ],
+        "losses": [
+          "3832"
+        ]
+      },
+      "claude/claude": {
+        "solved": 0.331276,
+        "calls": 1.259259,
+        "ceiling": 0.339095,
+        "wins": [],
+        "losses": []
+      }
+    }
+  },
+  "completeIDs": [
+    "3705",
+    "3717",
+    "3722",
+    "3744",
+    "3750",
+    "3759",
+    "3765",
+    "3770",
+    "3788",
+    "3789",
+    "3791"
+  ],
+  "complete": {
+    "tasks": 11,
+    "direct": {
+      "gpt4o": {
+        "solved": 0.181818,
+        "falsePass": 43,
+        "falseFail": 0
+      },
+      "claude": {
+        "solved": 0.172727,
+        "falsePass": 62,
+        "falseFail": 0
+      },
+      "v3": {
+        "solved": 0.227273,
+        "falsePass": 25,
+        "falseFail": 0
+      }
+    },
+    "routes": {
+      "gpt4o/gpt4o": {
+        "solved": 0.181818,
+        "calls": 1.427273,
+        "ceiling": 0.181818,
+        "wins": [],
+        "losses": []
+      },
+      "gpt4o/claude": {
+        "solved": 0.181818,
+        "calls": 1.427273,
+        "ceiling": 0.181818,
+        "wins": [],
+        "losses": []
+      },
+      "gpt4o/v3": {
+        "solved": 0.218182,
+        "calls": 1.427273,
+        "ceiling": 0.245455,
+        "wins": [
+          "3744"
+        ],
+        "losses": []
+      },
+      "claude/gpt4o": {
+        "solved": 0.181818,
+        "calls": 1.263636,
+        "ceiling": 0.181818,
+        "wins": [],
+        "losses": []
+      },
+      "claude/claude": {
+        "solved": 0.181818,
+        "calls": 1.263636,
+        "ceiling": 0.181818,
+        "wins": [],
+        "losses": []
+      },
+      "claude/v3": {
+        "solved": 0.217273,
+        "calls": 1.263636,
+        "ceiling": 0.244545,
+        "wins": [
+          "3744"
+        ],
+        "losses": [
+          "3705"
+        ]
+      },
+      "v3/gpt4o": {
+        "solved": 0.236364,
+        "calls": 1.545455,
+        "ceiling": 0.245455,
+        "wins": [],
+        "losses": [
+          "3744",
+          "3759"
+        ]
+      },
+      "v3/claude": {
+        "solved": 0.236364,
+        "calls": 1.545455,
+        "ceiling": 0.244545,
+        "wins": [],
+        "losses": [
+          "3744",
+          "3759"
+        ]
+      },
+      "v3/v3": {
+        "solved": 0.281818,
+        "calls": 1.545455,
+        "ceiling": 0.290909,
+        "wins": [],
+        "losses": []
+      }
+    }
+  },
+  "gptV3FullPanel": {
+    "lower": 0.359259,
+    "upper": 0.525926,
+    "unobservedTriggeredAnchors": 45
+  }
+}
