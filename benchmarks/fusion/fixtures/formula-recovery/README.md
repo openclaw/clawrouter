@@ -92,3 +92,15 @@ python3 deferred_score.py report deferred-observations.json
 ```
 
 The scorer verifies the original ledgers, external source/dispatch digests and miss-only packet inventory. The published evidence contains counts, IDs and hashes. The summary distinguishes the policy call count from all model calls actually acquired.
+
+## Can a successful model intervention help the next workbook?
+
+[Intervention-to-Skill](https://arxiv.org/abs/2612.05100) reuses large-model interventions verified by environment feedback. We tested a narrower idea on the existing local Qwen and Llama receipts. Whenever fixed search failed on the pilot, a model formula could enter the library if it passed every visible row, withheld row and defined single-field perturbation of its training workbook. Formulas were canonicalized by field position. On transfer, the policy tried these templates with every distinct assignment of visible columns, after fixed search and before Qwen. Only the three visible examples were available for matching. Acquisition and train/test membership came from the preceding studies. Transfer outcomes had already been reported when we specified this comparison.
+
+All three attempts on one of the 13 training workbooks qualified. They gave one distinct template. None of the six local-search misses in the 21 transfer workbooks matched it. Each ordering therefore required the same six Qwen calls and 1,558 tokens in replay, with 16 correct formulas, one wrong and four unresolved. This experiment added zero inference. It supplies no evidence to ship template reuse from this pilot.
+
+Run the replay against the original sealed cohorts and compare its output with [the recorded measurements](intervention-observations.json).
+
+```sh
+python3 intervention.py "$CONF" "$TRANSFER"
+```

@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
 from fusion_formula_recovery import compute, matches, parse, search
+from intervention import compare, pilot_templates
 from score import choose, delivered_results, perturb
 
 
@@ -26,6 +27,36 @@ class FormulaRecovery(unittest.TestCase):
                 "unresolved": 1,
             },
         )
+
+    def test_pilot_template_transfers_across_field_names_and_order(self):
+        def example(a, b, names):
+            return {"fields": {names[0]: a, names[1]: b}, "value": a + 2 * b}
+
+        inputs = [(1, 4), (2, 1), (5, 3), (8, 6)]
+        pilot_rows = [example(a, b, ("A", "B")) for a, b in inputs]
+        pilot = {
+            "id": "train",
+            "examples": pilot_rows[:3],
+            "held": pilot_rows[3:],
+            "relation": "A+2*B",
+        }
+        accepted, counts = pilot_templates(
+            [pilot],
+            {"train": {"primary": {"formula": "A+2*B"}, "peer": {"formula": "B+A"}}},
+        )
+        self.assertEqual(
+            counts, {"source_cases": 1, "accepted_attempts": {"primary": 1}}
+        )
+        transfer = [example(a, b, ("Z", "C")) for a, b in inputs]
+        result = compare(
+            {"id": "eval", "examples": transfer[:3], "held": transfer[3:]},
+            {"formula": "ABSTAIN", "input": 70, "output": 8},
+            accepted,
+        )
+        self.assertEqual(
+            (result["baseline"], result["with_reuse"]), ("unresolved", "correct")
+        )
+        self.assertEqual((result["baseline_calls"], result["reuse_calls"]), (1, 0))
 
     def test_exact_literal(self):
         self.assertEqual(

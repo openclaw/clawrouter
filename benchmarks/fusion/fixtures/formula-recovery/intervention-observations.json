@@ -1,0 +1,30 @@
+{
+  "training_cases": 13,
+  "source_cases": 1,
+  "accepted_attempts": {
+    "primary": 1,
+    "retry": 1,
+    "peer": 1
+  },
+  "distinct_templates": 1,
+  "templates_digest": "fd90e87247f11cf5febd88af703f954a8b4046efccd41cc7ce483221723d46bb",
+  "transfer_cases": 21,
+  "matches": 0,
+  "baseline": {
+    "correct": 16,
+    "unresolved": 4,
+    "wrong": 1
+  },
+  "with_reuse": {
+    "correct": 16,
+    "unresolved": 4,
+    "wrong": 1
+  },
+  "rescues": 0,
+  "harms": 0,
+  "baseline_calls": 6,
+  "reuse_calls": 6,
+  "baseline_tokens": 1558,
+  "reuse_tokens": 1558,
+  "rows_digest": "20bb0dcf5989d7d94dc85d5caac19bbf519adf6fb94325f022134ed900c9eae8"
+}
