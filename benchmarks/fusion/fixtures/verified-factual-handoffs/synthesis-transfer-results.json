@@ -1,0 +1,2250 @@
+{
+  "source_audit": {
+    "reserved_originals": 202,
+    "aligned": 202,
+    "excluded": {},
+    "excluded_discovery_questions": 64
+  },
+  "journal_sha256": "722a1bcbe18272536b0843eab766a83cd76a1767bc078fe3c49d3738d0cabba7",
+  "cases": 138,
+  "outcomes": {
+    "blind": {
+      "exact": 4,
+      "semantic": {
+        "B": 129,
+        "A": 9
+      },
+      "writer_requests": 138,
+      "writer_tokens": 13709,
+      "archived_requests": 0,
+      "archived_requests_by_model": {},
+      "archived_tokens": 0,
+      "archived_usd": "0"
+    },
+    "qwen": {
+      "exact": 44,
+      "semantic": {
+        "A": 64,
+        "B": 74
+      },
+      "writer_requests": 138,
+      "writer_tokens": 23696,
+      "archived_requests": 138,
+      "archived_requests_by_model": {
+        "qwen3-235b-a22b-2507": 138
+      },
+      "archived_tokens": 15910,
+      "archived_usd": "0.00685337"
+    },
+    "gpt": {
+      "exact": 30,
+      "semantic": {
+        "A": 54,
+        "B": 84
+      },
+      "writer_requests": 138,
+      "writer_tokens": 15694,
+      "archived_requests": 138,
+      "archived_requests_by_model": {
+        "gpt-5": 138
+      },
+      "archived_tokens": 211012,
+      "archived_usd": "2.0651975000000000292"
+    },
+    "both": {
+      "exact": 44,
+      "semantic": {
+        "A": 63,
+        "B": 75
+      },
+      "writer_requests": 138,
+      "writer_tokens": 25699,
+      "archived_requests": 276,
+      "archived_requests_by_model": {
+        "qwen3-235b-a22b-2507": 138,
+        "gpt-5": 138
+      },
+      "archived_tokens": 226922,
+      "archived_usd": "2.0720508700000000292"
+    },
+    "qwen3-235b-a22b-2507": {
+      "exact": 0,
+      "semantic": {
+        "A": 69,
+        "B": 69
+      },
+      "writer_requests": 0,
+      "writer_tokens": 0,
+      "archived_requests": 138,
+      "archived_requests_by_model": {
+        "qwen3-235b-a22b-2507": 138
+      },
+      "archived_tokens": 15910,
+      "archived_usd": "0.00685337"
+    },
+    "gpt-5": {
+      "exact": 22,
+      "semantic": {
+        "A": 56,
+        "B": 75,
+        "C": 7
+      },
+      "writer_requests": 0,
+      "writer_tokens": 0,
+      "archived_requests": 138,
+      "archived_requests_by_model": {
+        "gpt-5": 138
+      },
+      "archived_tokens": 211012,
+      "archived_usd": "2.0651975000000000292"
+    },
+    "sparse": {
+      "exact": 44,
+      "semantic": {
+        "A": 64,
+        "B": 74
+      },
+      "writer_requests": 138,
+      "writer_tokens": 24199,
+      "archived_requests": 160,
+      "archived_requests_by_model": {
+        "qwen3-235b-a22b-2507": 138,
+        "gpt-5": 22
+      },
+      "archived_tokens": 56984,
+      "archived_usd": "0.4103396200000000194"
+    },
+    "matched_hash": {
+      "exact": 44,
+      "semantic": {
+        "A": 64,
+        "B": 74
+      },
+      "writer_requests": 138,
+      "writer_tokens": 24005,
+      "archived_requests": 160,
+      "archived_requests_by_model": {
+        "qwen3-235b-a22b-2507": 138,
+        "gpt-5": 22
+      },
+      "archived_tokens": 61994,
+      "archived_usd": "0.460089620000000007"
+    }
+  },
+  "both_vs": {
+    "blind": {
+      "exact": {
+        "gains": 41,
+        "losses": 1
+      },
+      "semantic": {
+        "gains": 56,
+        "losses": 2
+      }
+    },
+    "qwen": {
+      "exact": {
+        "gains": 0,
+        "losses": 0
+      },
+      "semantic": {
+        "gains": 2,
+        "losses": 3
+      }
+    },
+    "gpt": {
+      "exact": {
+        "gains": 31,
+        "losses": 17
+      },
+      "semantic": {
+        "gains": 33,
+        "losses": 24
+      }
+    },
+    "qwen3-235b-a22b-2507": {
+      "exact": {
+        "gains": 44,
+        "losses": 0
+      },
+      "semantic": {
+        "gains": 2,
+        "losses": 8
+      }
+    },
+    "gpt-5": {
+      "exact": {
+        "gains": 34,
+        "losses": 12
+      },
+      "semantic": {
+        "gains": 33,
+        "losses": 26
+      }
+    }
+  },
+  "primary_exact_p_two_sided": 1.0,
+  "per_question": {
+    "arm_order": [
+      "blind",
+      "qwen",
+      "gpt",
+      "both",
+      "qwen3-235b-a22b-2507",
+      "gpt-5",
+      "sparse",
+      "matched_hash"
+    ],
+    "rows": [
+      {
+        "question_sha256": "bb695965e6581181df273113819d127177aa3f2cff59e92f93c743a68035bf43",
+        "exact": "01110111",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "6ad81b7a42be420545c86b06364ff77b61a651bbc6cfaf88f339e8557f86e4e7",
+        "exact": "00100000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "f7e27c904c0574ea60fa737fd11ef709e351c822ad6e816dbbdc4224b5f3ea84",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "edfb55a3ec33a272d1517c8f52e1bd3da2058a91f72988e4c49be365703762bf",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "f089576952c465bd481bc6699919a04d2c9475270e0b628a0cf83b886a7da99e",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "df415bc158992865ed9ab96b597761f511b6d5ffc10a14f39b02c301f1983eb4",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "db4f7376d17fb5525562ba72757176b9c22ae50f6f5585b96d538f096a16e19f",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "db40665eb48b50609dc3a0a9d62c3cb20a602c20fe23f8dc1dbaec9ae30293b4",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "96db4bb692d18fa6b178b13dbf1851cf7736e925b26e6b6739e7a8f85dac9bf1",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "C",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "f61877b7b7cec1a9175fc83b48f3974dd63d6e9363c6d3a04f4c09f9bd4f0a0a",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "5808baabec9c6bd786d4dfec0efdf8bed213fa8721d04f0a0e72764680d4cc54",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "d607ff3db26a13ef139b1075cb633c6b91ed2e8693d9d1008afa9f0444ba00f8",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "cce9337b53bdeed4ed9a622587fe22bcac85da77a0c0a100b90be651922d2764",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "76ae737b623697d38553e2b05baf8b86f8e2cd2766ac9565972b879fc8c6a760",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "3b562eea2b82210a659b290859cd9cd294955c0df624fc979172ddb7ecbaac05",
+        "exact": "11110111",
+        "semantic": [
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "cc242327c170e4a280129e8af7d2518148c13010bf00ca22dc74438bd0bb8713",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "82c724c10c442aaff5f4b3eecb2a6b6347ce62a402dc3d57f8220648c9c761be",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "cd1960e2c0451ae6e6cf09fede2cc0fe5c14d3bf937d00f886ac213da66d2394",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "C",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "42cfed8cb9d5e25b4136096fbdb4ce3f7adb98390855424098466c6860c356b9",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "f2a4de62520bb98238d03b5b35e5fc10e6cf77332a46a55965ad94ac34dbb64e",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "0ea8e6ea70ba4eb2091c736db6f86acfa4332a0a11d254bd62f116fad97de41a",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "9fa4368eb454a564c0959d9e0506b81145adf9923d6b3dcd38f46069269fa539",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "4abb10d25d15c105342d4069938655d666e117deed8a9bdfb6c17936c020754c",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "9b55711bb79f44fe3caea85eae26d2514ab095bbefd6a0c1810bf46648c62a45",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "a58fcad1b3523e47ff31c22c541229d82c3b0d317ec895d7d072f106bf91ce33",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "ab52e62cc40d2a8ede22a8fb7d9b7e136c6548e16b9a8cb06a86a1dd3e52dc27",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "9e93276f1a934904a883bd7db230044bab8e2108978fa8252916f106b5efcf10",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "bb22e89353688fdad89b1b8f4c6a52fdee02314c31a8fa19c68be42397bff3c9",
+        "exact": "00100000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "d7d9170b7991411e9c1cd02c323fb95c1b1d9e03fbe00737531a05d9003536b2",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "3b469f36108b7584e594d7eb0ac7a9aa8803536b326c31faca9ce1020492c7c0",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "f8e1894895838817d6ed7b68042232cecdbc54e19cf095e622b9e5c4b5a30986",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "d037f2f5cf71ae48df9fb03b894e4130d5e809c6d806550d9401bb2658771f29",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "da586822ec2d59edc3a24d5c3ef05791e07dbbd78a4411c021209f0503e37d71",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "0b6ea86ce060c3d7a4ecb7105ed119251bc2243c885cc8ce06ff2487298531e5",
+        "exact": "01110111",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "1b36296621b47db27ef2805f6718f70fc51e99c989231c80c52dab8452490630",
+        "exact": "11110111",
+        "semantic": [
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "327c67f569ce4d5be85bbd7ec66dde7e1495ded9552498e787e1d7d81fd8fbe7",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "2e09df61fc08dc8d8962ed63eddac275642a833a017b294974f19a2d79ed1c6c",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "3475a47c54a6d55500036a0828de7fba2be02d774d9f0d5257d8df437337ef7a",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "8b18d929e3ede693a21a1672b89b6d050ea225ba5162dd26a6196469efec7628",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "22903e04bfedbd371c7f6fbf07451a698a1eb53e56f1ae6df010adfe0ae1efe7",
+        "exact": "01110111",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "0da2e3354f6425492cfe2dcb45136bbc835166769dcda750c3a72f5b451c16ca",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "906c7f7e5649c019f8707aa7f6adc1762e1a93da88cb8ed666113730792d1479",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "90185c8429108c2ed68439cdeff617dac34be7e43f81cae1e74b233d6115f601",
+        "exact": "00000000",
+        "semantic": [
+          "A",
+          "A",
+          "B",
+          "B",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "9efd6c265faac30ce7d17495b48ec67296397bd84e976edddc7dec84b7ce8de3",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "5e5f1055a4ffbbf95295172aa7f20c3a9a8bce5ffc2f4e98a87cd4b7ecd156a2",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "f167e3f5082996c43a586a0e3eaf5461f0c25883ab50b52778288cd067ff16a6",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "6b0ade29ef360ad707d9b9afa392d807fb8802232a7c4ab3fb908cefd58702f5",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "0bc14bf43a090a7ef64156bbb9bd0f22d7caa625e7e417a789e9a8fde91649aa",
+        "exact": "01110011",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "7927317cb50b258c2dcf23b885e54e9f340132216e6f4511c9a1e9218518fb42",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "a5ae6b107389bf4b72b2d7243bedb6bc6c6cc56077d6d4f2cf1e033284b4d8e6",
+        "exact": "01110011",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "9a53297e5dbff66689b0f08dfa8462dcee8f231b29fda611f71b8a0b0737329e",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "dc9b21c15d989380e5225d5a17a97a6e134cede17d00e7f9bf10a6a3e462f340",
+        "exact": "01110111",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "3b552a2a8bf7259a145290912d8981a9c23af4c099e7098c930bfda14a0452f8",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "6296e0c6927fd0981e400d41ab9a44b7ce8e1883007ff260eeeda2b90a1500b0",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "97b7e490e35b30e2cd4bbfffa1644f0e64ef2d0946e6f4b4cdd8c185ee552e03",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "582375f2f340511180a33ca7800dd18257fb72598e7444569fd3ca9f5d939cec",
+        "exact": "01110111",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "0a4221ec854f3efcfcaa85de72d10b4924f874fe49220fd7c15b5820a608af89",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "e1668e84c002df00823c8f858627b31491ff80db10050a5da909c2075216bc36",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "53b90941692c60b3bb049f0b045bb6276430465ded248d68723d28a4e3c0f180",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "a0621135570e9bbfdae48f7fad9f06c253f95d93de7942986e4489f98153aab4",
+        "exact": "00000100",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "A",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "80925cfa3a67da5af1ac9e4781e74a1ab33a327f1b53a86b78ff8a2cf6ec390a",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "15641d0c1ba872bf9c0046801484c7d03bce5f254da058c24df757adaab6a5cb",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "7c16cf9d8fb0a266ad523b35c51a4c135b6999f990fba9eb735200652526725e",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "832886004fa55b97fa7338a4d81c8f27021d9b573e14001769e1bfa8f64a8f71",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "0f1d0e7a2f35a7d5739b79816b2979bf176f347a08b44ef214c77906175d1591",
+        "exact": "00000000",
+        "semantic": [
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "edbd4e71fbe8ba25c2034076e913f4fa0eb2d0ceae58f175bbab0344f37a47dd",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "3e4e8398d51e3298c7d6a4cd108101ad542d22e3ddd50e0f8e6019f7a553b009",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "c9f0f5da4d63a878c986527cecc049aaec50e48b4f4190ebbe5731d48fd1f869",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "71b25827c81c8d67d0fda3bc93d446231df11a6893014586ea89bacc2fb1fb99",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "5decfa54b9d937b6414e5419aee817e39b9c944da0896cde1b98dce409976008",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "853634c5a651f7bc297bdb2dd989b500ca96b4e9341e8d81fed130487721e266",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "9910dd9c1f0c744189f28e5c44014bf6a3f09e6f310fae9dfab33b7a0f1ef817",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "A",
+          "A",
+          "C",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "d987f94c9bf1d13e07ca1086e7b6362400d4f353387201e532f7e337c6f4d704",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "266d71196718f61d050251a3d165e7441d2690d96735746fbf8b84fe3808b493",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "5757afb7bdc1306f2ea631ef6c6ba8b68c578b7ad52166f49daeb6c9f5b2d32a",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "c251c5ee37dc5607d9c03616020b00637bea2ac39f45a9282a6d5acd45909cf5",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "C",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "243f8c72bd4163d5a72613bad568ca926e6a0017b0476eb886b58c9c5f2c0e6e",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "032133aefd45092321725aba998b35bce1962a6a6c11e20f52c936b6ba708dbc",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "e149dfa7845090e3a90be775682305158277d1d2c5c7faf2093c05ce955d606c",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "eccbe601f9087e57646e2c52117531659a561cff0d53311d80c846f5618413bf",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "C",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "dddeffc7ed51acabed06485f407f514288501a0b73ed3458de87017e10e23fb4",
+        "exact": "10000000",
+        "semantic": [
+          "A",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "dff75dbca22d0da0a42e3fb354c0dad277a770a7f28488c3b6a11573c122179d",
+        "exact": "00100000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "4af090882c9f361a85bee268b8a01410a3dde0e27dbf70e97bfb8b6714968bca",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "07302da1105522cc2b561d5403995b8f0658d0c4ac5455cb7825831c7c2cef55",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "d5bae8b8ccf84976c841acc565a97c3bf68a1e39ab62e33a997da5dceda80ba3",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "b4b0513f137a5d34ba8de2cc28b2bdeca7305bb88301cc813f02fe4f7b456205",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "e728ec62402cac5317fa4c9acf98a6b2e9dc5dd79014bf06a6487f9c7d56d22f",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "ae75f176b4f20ccc31cb9d17c0e1b17707581131c9faddb51950398579420bbe",
+        "exact": "01110111",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "05e7d08a2c4bcc447285b850c75fde31d12e8a8b9ed8a953ff472a7302fd72c7",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "b316e7eac9cf9f2f3cfc4dd2b04ce504ca058b58d672e86a9244f7675dee7f35",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "8a1286b9b2a40bc10d9daec75b01a1c9011daf2b05032bf0543a9872811eb50f",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "dbd6554c094cc1366d4ffa02fe6c2ae180c475dfcd6754a8c5cf69edaba95202",
+        "exact": "00000000",
+        "semantic": [
+          "A",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "05ccb6dfe749652cb5e901e267be0b1a292e4bbaace17d7e9dc0090eb74cff13",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "f05e55ee6c4576aae7b477534d24878bbe7748d16aaa48b9a159b0ca5c4ec6b9",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "7a39fa2062ce827d992c41c1bea91a6e1f041c040d76ee2c724b9ea294de4062",
+        "exact": "00100000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "061c7909f4cfe518cd3effc675677446513534e2b0a0bcbfcd6443269a9643c3",
+        "exact": "11010011",
+        "semantic": [
+          "A",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "d8429b4c7c143e543c3de91ed0887fd0779bf03f02ea90204f2e4bbeb38ade6d",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "ab0f3e15c3e4b49aa5cd04302d9978ba0b6efec521d40e1e1d76e3d544771ec4",
+        "exact": "00000000",
+        "semantic": [
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "dc148bc44e92a26ed8a641bc79b282758eccdcb1e1191eb02d52dfc1e6b52b8d",
+        "exact": "00000000",
+        "semantic": [
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "7c7e22094bc3a69955829f6ed935ec65be845b7c305f849be6e0493e84b4a16e",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "82c68ee7d7fb2e51382ea2fb8e22644f0427865a9d34e767fac76f3e1d9a2ab8",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "1c3c18e13940d9779810b65ef724f019fdb01d25bd5f20d64447cc28614d3441",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "583c967e4170f17f8ad9d91a04f986334f12a6fe11399ca7ea5bd443d6600df8",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "0b0ac16e46620cd1dcd83a9e5a657e6dd8e467b4ba52572185341df97a154713",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "7d27ce52753e83fb0850334de248cd5695c36411b22df9d73ba863b6847d6254",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "d27054f18536b059f5d4c41657b6f296fd3028cd766c0501d5a144c4cab4d4fb",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "bdb16fc2397f54f94bc133360990176b1742be4cb37851759b7f6c2be169dddb",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "64493e6a7c4bd29489b772fe1fdbf07de343a960a803761c897ca6300861ad0b",
+        "exact": "00100000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "3cfe7d47285ab8ef8f329da1286d18144afe1d2182391bc00e182e5f3d24c1b5",
+        "exact": "00100000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "42982c6fcd1093331fad380b8bd8e549ca26f792d94ebeb6179928182f67cd57",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "91db712a20079c244bcc7ecf4dc83d815b3b7615b39a1a82f1ba5307cf6ecc3c",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "53a7e1f8bc546e028792965b9fa8728945edd9d3c77e0f6558888b4c719afe88",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "3b49314faeeed8bee02a2696fa2b182169f85127613f606be69d49d064caf71a",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "fa08f8b2749e0d10737de30071a961f34d5ea08cc03f5d57d5eac1a0114bc21c",
+        "exact": "01110111",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "7ef3f4b25f80c81162c4a6e2bae54d62f2e99f1b0c05090e8b1456f57064f70d",
+        "exact": "01110011",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "f24a7e43287a1a38cc1b2d328fb6787f4a3e971f264ea53a46c691f1a05171ce",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "8b25eb9bba343a2a1b4ba683f48dc1802f667d498275ab6e1918fd60dc730ab6",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "d63d227aac9c69a0e73b71565bcb4350d2d9134163624af194ad4f354f33e781",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "C",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "d93ea717500a1460f1b767d5c0182a1b82e36aa1b88e3bd53d6006611b40ef7e",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "4fcd13291d33cf8f9d47f71e9aa554d603c462c5ce2fbdc8d7c2d09c625cc066",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "09b69cafacafb7b32f2d901c4aa50012b48a9b0fac7c4a304c784b22779ed0af",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "1edc5e554a733fa1141b07a6e517e499c4c8e660a08e873cf3d59743d15e5262",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "42b89959a21409fedb25d0f6a15416a96951ced9ad9b76c2f1cf488c19f677da",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "e3c6dfee0d3ea1b93a41c63dfdbe911fa4d3b0a53d046fd18c52cfc2588104d5",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "0fce645e91c59751e4246df74c81d85c9eefdfccbc70f00640c635df45fb8da5",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "C",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "1661834b4df07d627cd876e350c0f9e5d78613a50e58f2cff30eae5ba061cc5f",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "4015ca133b43f3054bb91191c576239b36c81b500b3f95b0015fddacbc480da6",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "96181e3bad0075263fa8c526ba386348e95f1c65bffc47d25c6b8c89715bebb3",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "111b8c8c8e54b9ff656e7692bf776677aca85230f8a03e516b1e36057f0ccc32",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "0c909eec967cea02b1c3f5c0b783e8143bf0faaac28b22988fc22e5a3cf98dea",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "118cbb0df2ba9555471db74fd9e5e4933c277c1ab51a9c697735f35360aa9163",
+        "exact": "01110111",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "9f92cf3cac0acbef302aa7bdae7113af589578c9885cc2443a581828fa2aa523",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "794aa1832cab6d8808649e47138af1f01cb5a2e5edc75de97a4fdb63e5e3d346",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "3e65f3a809163c49e09400746bfe5358d6a016a3a034cfa6ee97bf089ec82b07",
+        "exact": "00100100",
+        "semantic": [
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "60f5c66bbc860cfb8d01d4c7b0bae42700b50fc65c8529af0e4dd0eaaaaa1e68",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "83d39378f9e9be4ede0beee99adb66996f034c5f077471184da326c97ad32e9b",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      {
+        "question_sha256": "091aba1d741afad53cfbff184ce75165084f9ac0ae17a723766a7d8fd2907cb0",
+        "exact": "01010011",
+        "semantic": [
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      {
+        "question_sha256": "d1edaaf188168b6b8ef99507a82021c25ae859970c52fb865648059d7f248b63",
+        "exact": "00000000",
+        "semantic": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      }
+    ]
+  },
+  "sparse_vs": {
+    "qwen": {
+      "exact": {
+        "gains": 0,
+        "losses": 0
+      },
+      "semantic": {
+        "gains": 0,
+        "losses": 0
+      }
+    },
+    "both": {
+      "exact": {
+        "gains": 0,
+        "losses": 0
+      },
+      "semantic": {
+        "gains": 3,
+        "losses": 2
+      }
+    },
+    "matched_hash": {
+      "exact": {
+        "gains": 0,
+        "losses": 0
+      },
+      "semantic": {
+        "gains": 0,
+        "losses": 0
+      }
+    }
+  },
+  "joint_correct_by_single_draft_count": {
+    "exact": {
+      "0": {
+        "cases": 77,
+        "joint_correct": 0
+      },
+      "1": {
+        "cases": 48,
+        "joint_correct": 31
+      },
+      "2": {
+        "cases": 13,
+        "joint_correct": 13
+      }
+    },
+    "semantic": {
+      "0": {
+        "cases": 49,
+        "joint_correct": 1
+      },
+      "1": {
+        "cases": 60,
+        "joint_correct": 33
+      },
+      "2": {
+        "cases": 29,
+        "joint_correct": 29
+      }
+    }
+  },
+  "draft_order_semantic": {
+    "qwen_first": {
+      "both_correct": 33,
+      "qwen_rewrite_correct": 34,
+      "gpt_rewrite_correct": 24
+    },
+    "gpt_first": {
+      "both_correct": 30,
+      "qwen_rewrite_correct": 30,
+      "gpt_rewrite_correct": 30
+    }
+  },
+  "draft_exposure": {
+    "two_usable": 138,
+    "two_usable_and_distinct": 138
+  },
+  "truncated_drafts": {
+    "qwen3-235b-a22b-2507": 0,
+    "gpt-5": 0
+  },
+  "local_vs_archive_correctness": {
+    "qwen3-235b-a22b-2507": {
+      "gains": 6,
+      "losses": 0
+    },
+    "gpt-5": {
+      "gains": 3,
+      "losses": 1
+    }
+  },
+  "native_archived_grades": {
+    "qwen3-235b-a22b-2507": {
+      "A": 63,
+      "B": 73,
+      "C": 2
+    },
+    "gpt-5": {
+      "A": 54,
+      "B": 75,
+      "C": 9
+    }
+  },
+  "acquisition": {
+    "llama3.3:70b-instruct-q4_K_M": {
+      "requests": 552,
+      "tokens": 78798,
+      "length_stops": 0
+    },
+    "qwen3-coder-next:q4_K_M": {
+      "requests": 598,
+      "tokens": 80359,
+      "length_stops": 0
+    }
+  },
+  "mechanical_qwen_exact": 29
+}
