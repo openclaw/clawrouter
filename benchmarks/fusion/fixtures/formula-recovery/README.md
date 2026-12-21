@@ -69,3 +69,26 @@ python3 score.py report transfer-observations.json
 node infer.mjs acquire "$TRANSFER" transfer
 python3 score.py score "$TRANSFER" "$TRANSFER/measured.json" --cohort transfer
 ```
+
+## Try the local library before a model call
+
+A caller that has examples before it requests a proposal can run the local search immediately. Only a miss invokes the supplied model callback. On each of the previous 34 cases we replayed the real Qwen receipt through the new helper if the callback was invoked. The original model-first search route used 34 Qwen calls and 9,579 tokens. The local-first ordering would use 12 Qwen calls and 3,062 tokens for the same 24 correct deliveries, one wrong delivery and nine unresolved cases. The original experiments actually acquired 102 calls across all their comparison arms.
+
+| Workload | Enrolled | Model calls under local-first | Correct | Wrong | Unresolved |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Verified-400 pilot, retrospective | 13 | 6 | 8 | 0 | 5 |
+| 912-task first-instance transfer, retrospective | 21 | 6 | 16 | 1 | 4 |
+| Public equity workbooks, prospective | 3 | 0 | 3 | 0 | 0 |
+
+We first screened second input instances from the 912-task release, excluding every previously enrolled task. Six IDs lacked this instance. Of 872 available inputs, 871 had no eligible formula and the remaining case overlapped prior numeric evidence. This furnished zero new cases.
+
+For a separate prospective test, we pinned a public collection of equity-analysis workbooks and selected 32 distinct XLSX blobs up to 1 MiB each in fixed hash order. Three workbooks qualified. No complete numeric row or workbook hash overlapped either previous cohort. The helper found a local match on each of the three, so the sealed model queue was empty. All three expressions matched all 27 withheld values across those cases. We made zero model calls. Performance of a direct model on these three files was unobserved. This small single-author sample tested the local-hit path only. [Pinned external collection](https://github.com/Charlie-Hill/Financial-Models/tree/9de2e6bb6124aa3c07e7dd57666bdc8b159cb053)
+
+```sh
+python3 deferred_cohort.py "$CACHE" "$CONF/cohort.json" "$TRANSFER/cohort.json" "$SECOND" --source second-instance
+python3 deferred_cohort.py "$CACHE" "$CONF/cohort.json" "$TRANSFER/cohort.json" "$EQUITY" --source equity
+python3 deferred_score.py score "$CONF" "$TRANSFER" "$EQUITY" "$EQUITY/results.json"
+python3 deferred_score.py report deferred-observations.json
+```
+
+The scorer verifies the original ledgers, external source/dispatch digests and miss-only packet inventory. The published evidence contains counts, IDs and hashes. The summary distinguishes the policy call count from all model calls actually acquired.
