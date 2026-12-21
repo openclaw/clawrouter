@@ -4,6 +4,7 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+from extra_row import choose_row, plan_case
 from fusion_formula_recovery import compute, matches, parse, search
 from intervention import compare, pilot_templates
 from score import choose, delivered_results, perturb
@@ -57,6 +58,37 @@ class FormulaRecovery(unittest.TestCase):
             (result["baseline"], result["with_reuse"]), ("unresolved", "correct")
         )
         self.assertEqual((result["baseline_calls"], result["reuse_calls"]), (1, 0))
+
+    def test_query_uses_inputs_only_and_preserves_grading_rows(self):
+        def row(a, b, y):
+            return {"fields": {"A": a, "B": b}, "value": y}
+
+        case = {
+            "examples": [row(i, i, i) for i in [1, 2, 3]],
+            "held": [row(4, 4, 4), row(5, 8, 8), row(6, 12, 12), row(7, 13, 13)],
+        }
+        attempts = {
+            stage: {"formula": expr}
+            for stage, expr in [("primary", "A"), ("peer", "B"), ("retry", "A")]
+        }
+        choices, size, final, score = plan_case(case, attempts)
+        self.assertEqual(
+            (size, choices["active"]["index"], choices["random"]["index"]), (2, 1, 0)
+        )
+        self.assertGreater(score, 0)
+        self.assertEqual(choices["active"]["formula"], "B")
+        self.assertEqual(final, case["held"][2:])
+        case["held"][2:] = [row(15, 99, 0), row(25, 77, -9)]
+        self.assertEqual(plan_case(case, attempts)[0], choices)
+        case["held"][1]["value"] = -8
+        changed = plan_case(case, attempts)[0]["active"]
+        self.assertEqual(changed["index"], 1)
+        self.assertIsNone(changed["formula"])
+
+    def test_query_counts_undefined_prediction_and_breaks_ties_by_order(self):
+        fields = [{"A": 0}, {"A": 1}]
+        self.assertEqual(choose_row([parse("1/A"), parse("NOFIELD")], fields), (1, 1))
+        self.assertEqual(choose_row([parse("A"), parse("A")], fields), (0, 0))
 
     def test_exact_literal(self):
         self.assertEqual(
