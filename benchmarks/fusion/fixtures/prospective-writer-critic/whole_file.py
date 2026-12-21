@@ -103,7 +103,10 @@ def generate(cache, mode):
                 )
     second, seal2 = run.stage(cache, mode, "whole-file-planned", planned)
     usage = {
-        r["key"]: {k: r[k] for k in ("model", "prompt_tokens", "output_tokens", "stop")}
+        r["key"]: {
+            k: r[k]
+            for k in ("model", "prompt_tokens", "output_tokens", "elapsed_ns", "stop")
+        }
         for r in [*first.values(), *second.values()]
     }
     for (task, family, intent), receipt in first.items():
@@ -202,6 +205,7 @@ def regrade(cache, study):
                 "score": scored,
                 "solved": run.complete(scored),
                 "changed": code is not None and code != ctx["parent"],
+                "serial_request_ns": sum(r["elapsed_ns"] for r in receipts),
                 "input_tokens": sum(r["prompt_tokens"] for r in receipts),
                 "output_tokens": sum(r["output_tokens"] for r in receipts),
             }
