@@ -1,0 +1,80 @@
+import unittest
+from unittest.mock import patch
+
+from find_list_sources import (
+    PassageIndex,
+    missing_names,
+    one_edit,
+    repair_query,
+    search,
+)
+
+
+class NameSearchTests(unittest.TestCase):
+    def test_edits_include_transposition_and_reject_distant_tokens(self):
+        for left, right in [
+            ("khana", "khan"),
+            ("khan", "khana"),
+            ("lake", "lace"),
+            ("lake", "lkae"),
+        ]:
+            self.assertTrue(one_edit(left, right))
+        for pair in [("same", "same"), ("south", "north"), ("east", "west")]:
+            self.assertFalse(one_edit(*pair))
+
+    def test_unambiguous_neighbour_keeps_original_question_and_caller_ids(self):
+        q = "Which film did Robin Smitth write?"
+        result = search(
+            q,
+            {
+                "studio": "A film by Robin Smith.",
+                "duplicate": "A film by Robin Smith.",
+                "spare": "A film by Andrew Smitt.",
+            },
+        )
+        self.assertEqual(result["question"], q)
+        self.assertEqual(result["search"]["query"], "Which film did Robin smith write?")
+        self.assertEqual(next(iter(result["sources"])), "studio")
+        self.assertNotIn("duplicate", result["sources"])
+        self.assertEqual(result["search"]["usage"]["calls"], 0)
+
+    def test_model_advice_requires_same_anchor_and_indexed_pair(self):
+        index = PassageIndex(
+            [
+                "Robin Smyth plays piano.",
+                "Robin Smith writes books.",
+                "Alberto Stone directs films.",
+            ]
+        )
+        q = "Which films feature Robin Smiith?"
+        missing = missing_names(q, index)
+        self.assertEqual(repair_query(q, missing), "Which films feature Robin smith?")
+        q = "Which films feature Robin Smaath?"
+        missing = missing_names(q, index)
+        self.assertEqual(repair_query(q, missing), q)
+        self.assertEqual(
+            repair_query(q, missing, "films by Robin Smyth"),
+            "Which films feature Robin smyth?",
+        )
+        for other in (
+            "Alberto Stone films",
+            "Robin Stone films",
+            "Robin Smyth and Robin Smith",
+        ):
+            self.assertEqual(repair_query(q, missing, other), q)
+
+    def test_known_names_and_absent_anchors_do_not_call_a_model(self):
+        for q in (
+            "Films by Robin Smith?",
+            "Films by Smitth?",
+            "Films by Robin, Smitth?",
+            "Where Smitth?",
+        ):
+            with patch(
+                "find_list_sources.checked_run",
+                side_effect=AssertionError("unexpected call"),
+            ):
+                result = search(
+                    q, {"p": "films by Robin Smith"}, rewriter="llama", journal=None
+                )
+            self.assertEqual(result["search"]["query"], q)
