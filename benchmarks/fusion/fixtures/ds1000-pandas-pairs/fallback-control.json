@@ -1,0 +1,18 @@
+{
+  "groupby": {
+    "full_tasks": 25,
+    "guard_harms_vs_unconditional": 0,
+    "guard_rescues_vs_unconditional": 2,
+    "guarded_vs_anchor_origin_sign_p": 0.0625,
+    "held_tasks": 25,
+    "reads": 59
+  },
+  "origin-transfer": {
+    "full_tasks": 80,
+    "guard_harms_vs_unconditional": 0,
+    "guard_rescues_vs_unconditional": 0,
+    "guarded_vs_anchor_origin_sign_p": 0.000518798828125,
+    "held_tasks": 80,
+    "reads": 246
+  }
+}
