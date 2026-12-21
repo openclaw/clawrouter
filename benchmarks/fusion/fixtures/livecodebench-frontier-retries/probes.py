@@ -12,7 +12,7 @@ def probes(ident):
         n = SIZES[i % len(SIZES)]
         form = i % 5
 
-        def values(size, lo=1, hi=9):
+        def values(size, lo=1, hi=9, *, form=form):
             width = hi - lo + 1
             if form == 0:
                 return [lo] * size
