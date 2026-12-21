@@ -1,0 +1,77 @@
+{
+  "None-gsm8k.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=None/max5_p2+tool+cd/reasoning/gsm8k/results.jsonl",
+    "sha": "2b6ef2ad0fc5284e8e7c6f1c7a38301c79bdec7d",
+    "size": 309075
+  },
+  "None-hotpotqa.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=None/max5_p2+tool+cd/reasoning/hotpotqa/results.jsonl",
+    "sha": "47ab3c9e9dbfaebe3f65292ee3b409e313b5f327",
+    "size": 433989
+  },
+  "None-alfworld.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=None/max5_p2+tool+cd/decision_making/alfworld/results.jsonl",
+    "sha": "0c87ebc9efc5259cefea9ee0ee5c6b1d7bdcaa65",
+    "size": 1528047
+  },
+  "gpt-3.5-turbo-16k-0613-gsm8k.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=gpt-3.5-turbo-16k-0613/PHF=no_GT-textual/max5_p2+tool+cd/reasoning/gsm8k/results.jsonl",
+    "sha": "7b503105530594ec40740532e0177c411b0a1f80",
+    "size": 499926
+  },
+  "gpt-3.5-turbo-16k-0613-hotpotqa.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=gpt-3.5-turbo-16k-0613/PHF=no_GT-textual/max5_p2+tool+cd/reasoning/hotpotqa/results.jsonl",
+    "sha": "06d269363cf44d03555994b8d8bde8ed60186e71",
+    "size": 635159
+  },
+  "gpt-3.5-turbo-16k-0613-alfworld.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=gpt-3.5-turbo-16k-0613/PHF=no_GT-textual/max5_p2+tool+cd/decision_making/alfworld/results.jsonl",
+    "sha": "68497d2d70580bf060e5b4218c8d6608b0088502",
+    "size": 2197118
+  },
+  "gpt-4-0613-gsm8k.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=gpt-4-0613/PHF=no_GT-textual/max5_p2+tool+cd/reasoning/gsm8k/results.jsonl",
+    "sha": "c1cc4aabd1bb476ee19d73c9d1f527b2953db5ad",
+    "size": 374929
+  },
+  "gpt-4-0613-hotpotqa.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=gpt-4-0613/PHF=no_GT-textual/max5_p2+tool+cd/reasoning/hotpotqa/results.jsonl",
+    "sha": "4c557b73e92f263449d793fb1e2dd11adda59ac9",
+    "size": 509007
+  },
+  "gpt-4-0613-alfworld.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=gpt-4-0613/PHF=no_GT-textual/max5_p2+tool+cd/decision_making/alfworld/results.jsonl",
+    "sha": "5a39cca3a1b1c0d4a417af550b03e40c98564a88",
+    "size": 1807929
+  },
+  "Llama-2-70b-chat-hf-gsm8k.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=Llama-2-70b-chat-hf/PHF=no_GT-textual/max5_p2+tool+cd/reasoning/gsm8k/results.jsonl",
+    "sha": "d107edcf83256173182084be574fc6451a5b209e",
+    "size": 550316
+  },
+  "Llama-2-70b-chat-hf-hotpotqa.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=Llama-2-70b-chat-hf/PHF=no_GT-textual/max5_p2+tool+cd/reasoning/hotpotqa/results.jsonl",
+    "sha": "074e226eae892ce3009540a29ad2cf7521d679ab",
+    "size": 626331
+  },
+  "Llama-2-70b-chat-hf-alfworld.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=Llama-2-70b-chat-hf/PHF=no_GT-textual/max5_p2+tool+cd/decision_making/alfworld/results.jsonl",
+    "sha": "9ded165d65e3c2268e810f0ffb3a3d64b7767a05",
+    "size": 1957462
+  },
+  "claude-instant-1-gsm8k.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=claude-instant-1/PHF=no_GT-textual/max5_p2+tool+cd/reasoning/gsm8k/results.jsonl",
+    "sha": "c8f0aec314367cc4ff5ce08408f9c92ed2038121",
+    "size": 439081
+  },
+  "claude-instant-1-hotpotqa.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=claude-instant-1/PHF=no_GT-textual/max5_p2+tool+cd/reasoning/hotpotqa/results.jsonl",
+    "sha": "d42f34e45e1c636cec550dd20fd82a47eb68dea1",
+    "size": 581574
+  },
+  "claude-instant-1-alfworld.jsonl": {
+    "path": "data/outputs/gpt-3.5-turbo-0613/F=claude-instant-1/PHF=no_GT-textual/max5_p2+tool+cd/decision_making/alfworld/results.jsonl",
+    "sha": "a06840bbe4903367556c71a0dc003a22e7dda1f5",
+    "size": 1950528
+  }
+}
