@@ -42,6 +42,20 @@ class ResolveEntityTest(unittest.TestCase):
             data["candidates"]["C1"]["description"], "A supplied short description."
         )
 
+    def test_direct_qwen_cards_match_the_existing_challenger_without_a_preference(self):
+        packet = {k: v for k, v in self.p.items() if k != "preferred"}
+        direct = planned(packet, "qwen_cards")
+        self.assertEqual(direct, planned(self.p, "cross_cards")[1:])
+        req, labels = direct[0]
+        (formatted,) = planned(packet, "qwen_cards", qwen_label_schema=True)
+        self.assertEqual(formatted[0]["messages"], req["messages"])
+        self.assertEqual(
+            formatted[0]["format"]["properties"]["choice"]["enum"], list(labels)
+        )
+        reply = {"answer": '{"choice":"C1"}', "stop": "stop"}
+        pick, used = resolve(packet, "qwen_cards", direct, lambda _: reply)
+        self.assertEqual((pick, used), (labels["C1"], [reply]))
+
     def test_fast_path_and_disagreement(self):
         stages = planned(self.p, "cross_cards")
 
