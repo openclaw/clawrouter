@@ -402,7 +402,7 @@ def receipt_digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def checked_run(rows, path, mode, expected=None):
+def checked_run(rows, path, mode, expected=None, *, evaluate=None):
     seal = path.with_name(path.name + ".sha256")
     if seal.exists() and not path.is_file():
         raise ValueError("sealed journal is missing")
@@ -422,7 +422,7 @@ def checked_run(rows, path, mode, expected=None):
         j.live = mode == "acquire" and recorded is None and expected is None
         if j.live:
             check_installed()
-        result = run(rows, j)
+        result = (evaluate or run)(rows, j)
         if j.live:
             check_installed()
         checksum = receipt_digest(path)

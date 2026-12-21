@@ -1,0 +1,764 @@
+{
+  "journal_sha256": "96e6250c1967de3a6121c5de6349f4c4170c33d8a03a744fd55e750377fe0904",
+  "packets": 41,
+  "slots": 90,
+  "conflicts": {
+    "conflict_packets": 8,
+    "conflict_slots": 12
+  },
+  "initial_span_status": {
+    "qwen3-coder-next:q4_K_M": {
+      "grounded": 67,
+      "unsupported_span": 6,
+      "explicit_null": 17
+    },
+    "llama3.3:70b-instruct-q4_K_M": {
+      "explicit_null": 30,
+      "unsupported_span": 2,
+      "grounded": 58
+    }
+  },
+  "same_family_gap_rereads": {
+    "qwen3-coder-next:q4_K_M": {
+      "requests": 17,
+      "identical_raw": 14,
+      "identical_grounding": 17
+    },
+    "llama3.3:70b-instruct-q4_K_M": {
+      "requests": 24,
+      "identical_raw": 21,
+      "identical_grounding": 22
+    }
+  },
+  "routes": {
+    "qwen": {
+      "correct": 50,
+      "article_insensitive_correct": 50,
+      "missing": 23,
+      "incorrect_grounded": 17,
+      "complete_packets": 16,
+      "calls": 41,
+      "tokens": 19600,
+      "gains_vs_qwen": 0,
+      "losses_vs_qwen": 0,
+      "gains_vs_llama": 15,
+      "losses_vs_llama": 3,
+      "gains_vs_reread": 1,
+      "losses_vs_reread": 4,
+      "gains_vs_reread_qwen_gaps": 0,
+      "losses_vs_reread_qwen_gaps": 0,
+      "gains_vs_reread_llama_gaps": 14,
+      "losses_vs_reread_llama_gaps": 4,
+      "correct_minus_wrong": 33
+    },
+    "llama": {
+      "correct": 38,
+      "article_insensitive_correct": 41,
+      "missing": 32,
+      "incorrect_grounded": 20,
+      "complete_packets": 8,
+      "calls": 41,
+      "tokens": 18787,
+      "gains_vs_qwen": 3,
+      "losses_vs_qwen": 15,
+      "gains_vs_llama": 0,
+      "losses_vs_llama": 0,
+      "gains_vs_reread": 0,
+      "losses_vs_reread": 15,
+      "gains_vs_reread_qwen_gaps": 3,
+      "losses_vs_reread_qwen_gaps": 15,
+      "gains_vs_reread_llama_gaps": 0,
+      "losses_vs_reread_llama_gaps": 2,
+      "correct_minus_wrong": 18
+    },
+    "fill_qwen": {
+      "correct": 52,
+      "article_insensitive_correct": 53,
+      "missing": 17,
+      "incorrect_grounded": 21,
+      "complete_packets": 16,
+      "calls": 58,
+      "tokens": 28065,
+      "gains_vs_qwen": 2,
+      "losses_vs_qwen": 0,
+      "gains_vs_llama": 15,
+      "losses_vs_llama": 1,
+      "gains_vs_reread": 1,
+      "losses_vs_reread": 2,
+      "gains_vs_reread_qwen_gaps": 2,
+      "losses_vs_reread_qwen_gaps": 0,
+      "gains_vs_reread_llama_gaps": 14,
+      "losses_vs_reread_llama_gaps": 2,
+      "correct_minus_wrong": 31
+    },
+    "fill_llama": {
+      "correct": 51,
+      "article_insensitive_correct": 54,
+      "missing": 17,
+      "incorrect_grounded": 22,
+      "complete_packets": 16,
+      "calls": 65,
+      "tokens": 30022,
+      "gains_vs_qwen": 3,
+      "losses_vs_qwen": 2,
+      "gains_vs_llama": 13,
+      "losses_vs_llama": 0,
+      "gains_vs_reread": 0,
+      "losses_vs_reread": 2,
+      "gains_vs_reread_qwen_gaps": 3,
+      "losses_vs_reread_qwen_gaps": 2,
+      "gains_vs_reread_llama_gaps": 12,
+      "losses_vs_reread_llama_gaps": 1,
+      "correct_minus_wrong": 29
+    },
+    "reread_qwen_gaps": {
+      "correct": 50,
+      "article_insensitive_correct": 50,
+      "missing": 23,
+      "incorrect_grounded": 17,
+      "complete_packets": 16,
+      "calls": 58,
+      "tokens": 28472,
+      "gains_vs_qwen": 0,
+      "losses_vs_qwen": 0,
+      "gains_vs_llama": 15,
+      "losses_vs_llama": 3,
+      "gains_vs_reread": 1,
+      "losses_vs_reread": 4,
+      "gains_vs_reread_qwen_gaps": 0,
+      "losses_vs_reread_qwen_gaps": 0,
+      "gains_vs_reread_llama_gaps": 14,
+      "losses_vs_reread_llama_gaps": 4,
+      "correct_minus_wrong": 33
+    },
+    "reread_llama_gaps": {
+      "correct": 40,
+      "article_insensitive_correct": 43,
+      "missing": 30,
+      "incorrect_grounded": 20,
+      "complete_packets": 9,
+      "calls": 65,
+      "tokens": 29818,
+      "gains_vs_qwen": 4,
+      "losses_vs_qwen": 14,
+      "gains_vs_llama": 2,
+      "losses_vs_llama": 0,
+      "gains_vs_reread": 1,
+      "losses_vs_reread": 14,
+      "gains_vs_reread_qwen_gaps": 4,
+      "losses_vs_reread_qwen_gaps": 14,
+      "gains_vs_reread_llama_gaps": 0,
+      "losses_vs_reread_llama_gaps": 0,
+      "correct_minus_wrong": 20
+    },
+    "reread": {
+      "correct": 53,
+      "article_insensitive_correct": 56,
+      "missing": 17,
+      "incorrect_grounded": 20,
+      "complete_packets": 17,
+      "calls": 90,
+      "tokens": 40961,
+      "gains_vs_qwen": 4,
+      "losses_vs_qwen": 1,
+      "gains_vs_llama": 15,
+      "losses_vs_llama": 0,
+      "gains_vs_reread": 0,
+      "losses_vs_reread": 0,
+      "gains_vs_reread_qwen_gaps": 4,
+      "losses_vs_reread_qwen_gaps": 1,
+      "gains_vs_reread_llama_gaps": 14,
+      "losses_vs_reread_llama_gaps": 1,
+      "correct_minus_wrong": 33
+    },
+    "adjudicated": {
+      "correct": 52,
+      "article_insensitive_correct": 55,
+      "missing": 17,
+      "incorrect_grounded": 21,
+      "complete_packets": 16,
+      "calls": 90,
+      "tokens": 41477,
+      "gains_vs_qwen": 2,
+      "losses_vs_qwen": 0,
+      "gains_vs_llama": 15,
+      "losses_vs_llama": 1,
+      "gains_vs_reread": 1,
+      "losses_vs_reread": 2,
+      "gains_vs_reread_qwen_gaps": 2,
+      "losses_vs_reread_qwen_gaps": 0,
+      "gains_vs_reread_llama_gaps": 14,
+      "losses_vs_reread_llama_gaps": 2,
+      "correct_minus_wrong": 31
+    }
+  },
+  "paired_slot_accuracy_interval_pp": {
+    "fill_qwen": {
+      "qwen": [
+        0.0,
+        6.818
+      ],
+      "llama": [
+        6.977,
+        24.719
+      ]
+    },
+    "fill_llama": {
+      "qwen": [
+        -4.494,
+        7.447
+      ],
+      "llama": [
+        7.447,
+        22.222
+      ]
+    },
+    "adjudicated": {
+      "qwen": [
+        0.0,
+        6.818
+      ],
+      "llama": [
+        6.977,
+        24.719
+      ]
+    }
+  },
+  "per_packet": [
+    {
+      "id": "-3211839191682699435",
+      "scores": {
+        "qwen": "BA",
+        "llama": "CC",
+        "fill_qwen": "BA",
+        "fill_llama": "BA",
+        "reread_qwen_gaps": "BA",
+        "reread_llama_gaps": "CA",
+        "reread": "BA",
+        "adjudicated": "BA"
+      }
+    },
+    {
+      "id": "-3587852235107899284",
+      "scores": {
+        "qwen": "AAAA",
+        "llama": "CCAA",
+        "fill_qwen": "AAAA",
+        "fill_llama": "AAAA",
+        "reread_qwen_gaps": "AAAA",
+        "reread_llama_gaps": "CCAA",
+        "reread": "AAAA",
+        "adjudicated": "AAAA"
+      }
+    },
+    {
+      "id": "-447198893588059167",
+      "scores": {
+        "qwen": "CC",
+        "llama": "CC",
+        "fill_qwen": "CC",
+        "fill_llama": "CC",
+        "reread_qwen_gaps": "CC",
+        "reread_llama_gaps": "CC",
+        "reread": "CC",
+        "adjudicated": "CC"
+      }
+    },
+    {
+      "id": "-458049314494088060",
+      "scores": {
+        "qwen": "ABA",
+        "llama": "CBA",
+        "fill_qwen": "ABA",
+        "fill_llama": "ABA",
+        "reread_qwen_gaps": "ABA",
+        "reread_llama_gaps": "CBA",
+        "reread": "ABA",
+        "adjudicated": "ABA"
+      }
+    },
+    {
+      "id": "-4728900912577712058",
+      "scores": {
+        "qwen": "CA",
+        "llama": "CA",
+        "fill_qwen": "CA",
+        "fill_llama": "CA",
+        "reread_qwen_gaps": "CA",
+        "reread_llama_gaps": "CA",
+        "reread": "CA",
+        "adjudicated": "CA"
+      }
+    },
+    {
+      "id": "-5144857012337911560",
+      "scores": {
+        "qwen": "CC",
+        "llama": "CC",
+        "fill_qwen": "CC",
+        "fill_llama": "CC",
+        "reread_qwen_gaps": "CC",
+        "reread_llama_gaps": "CC",
+        "reread": "CC",
+        "adjudicated": "CC"
+      }
+    },
+    {
+      "id": "-6375322453988787926",
+      "scores": {
+        "qwen": "AC",
+        "llama": "AB",
+        "fill_qwen": "AB",
+        "fill_llama": "AB",
+        "reread_qwen_gaps": "AC",
+        "reread_llama_gaps": "AB",
+        "reread": "AB",
+        "adjudicated": "AB"
+      }
+    },
+    {
+      "id": "-6429742195389252000",
+      "scores": {
+        "qwen": "AAB",
+        "llama": "AAA",
+        "fill_qwen": "AAB",
+        "fill_llama": "AAA",
+        "reread_qwen_gaps": "AAB",
+        "reread_llama_gaps": "AAA",
+        "reread": "AAA",
+        "adjudicated": "AAB"
+      }
+    },
+    {
+      "id": "-7612789396027174533",
+      "scores": {
+        "qwen": "BB",
+        "llama": "BB",
+        "fill_qwen": "BB",
+        "fill_llama": "BB",
+        "reread_qwen_gaps": "BB",
+        "reread_llama_gaps": "BB",
+        "reread": "BB",
+        "adjudicated": "BB"
+      }
+    },
+    {
+      "id": "-7757809414567741478",
+      "scores": {
+        "qwen": "BC",
+        "llama": "CC",
+        "fill_qwen": "BC",
+        "fill_llama": "BC",
+        "reread_qwen_gaps": "BC",
+        "reread_llama_gaps": "CC",
+        "reread": "BC",
+        "adjudicated": "BC"
+      }
+    },
+    {
+      "id": "-8200397320513472205",
+      "scores": {
+        "qwen": "BB",
+        "llama": "BB",
+        "fill_qwen": "BB",
+        "fill_llama": "BB",
+        "reread_qwen_gaps": "BB",
+        "reread_llama_gaps": "BB",
+        "reread": "BB",
+        "adjudicated": "BB"
+      }
+    },
+    {
+      "id": "-8749546022725061810",
+      "scores": {
+        "qwen": "AA",
+        "llama": "CA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "CA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "-8867264869660631865",
+      "scores": {
+        "qwen": "AA",
+        "llama": "AA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "AA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "1079593365333531395",
+      "scores": {
+        "qwen": "AA",
+        "llama": "AC",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "AC",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "1117313536397383491",
+      "scores": {
+        "qwen": "CA",
+        "llama": "CA",
+        "fill_qwen": "CA",
+        "fill_llama": "CA",
+        "reread_qwen_gaps": "CA",
+        "reread_llama_gaps": "CA",
+        "reread": "CA",
+        "adjudicated": "CA"
+      }
+    },
+    {
+      "id": "1144392089980726106",
+      "scores": {
+        "qwen": "AB",
+        "llama": "AB",
+        "fill_qwen": "AB",
+        "fill_llama": "AB",
+        "reread_qwen_gaps": "AB",
+        "reread_llama_gaps": "AB",
+        "reread": "AB",
+        "adjudicated": "AB"
+      }
+    },
+    {
+      "id": "139599631968821342",
+      "scores": {
+        "qwen": "AA",
+        "llama": "AA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "AA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "1529278072993681202",
+      "scores": {
+        "qwen": "CA",
+        "llama": "BB",
+        "fill_qwen": "BA",
+        "fill_llama": "BB",
+        "reread_qwen_gaps": "CA",
+        "reread_llama_gaps": "BB",
+        "reread": "BB",
+        "adjudicated": "BA"
+      }
+    },
+    {
+      "id": "1562107426015252284",
+      "scores": {
+        "qwen": "CB",
+        "llama": "CB",
+        "fill_qwen": "CB",
+        "fill_llama": "CB",
+        "reread_qwen_gaps": "CB",
+        "reread_llama_gaps": "CB",
+        "reread": "CB",
+        "adjudicated": "CB"
+      }
+    },
+    {
+      "id": "1755596894603341451",
+      "scores": {
+        "qwen": "AA",
+        "llama": "BC",
+        "fill_qwen": "AA",
+        "fill_llama": "BA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "BC",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "2240932998074597895",
+      "scores": {
+        "qwen": "AA",
+        "llama": "AA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "AA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "2331772686290214536",
+      "scores": {
+        "qwen": "AAA",
+        "llama": "AAA",
+        "fill_qwen": "AAA",
+        "fill_llama": "AAA",
+        "reread_qwen_gaps": "AAA",
+        "reread_llama_gaps": "AAA",
+        "reread": "AAA",
+        "adjudicated": "AAA"
+      }
+    },
+    {
+      "id": "2672878621544629523",
+      "scores": {
+        "qwen": "CA",
+        "llama": "CA",
+        "fill_qwen": "CA",
+        "fill_llama": "CA",
+        "reread_qwen_gaps": "CA",
+        "reread_llama_gaps": "CA",
+        "reread": "CA",
+        "adjudicated": "CA"
+      }
+    },
+    {
+      "id": "4214526319411191996",
+      "scores": {
+        "qwen": "CCC",
+        "llama": "CAA",
+        "fill_qwen": "CAA",
+        "fill_llama": "CAA",
+        "reread_qwen_gaps": "CCC",
+        "reread_llama_gaps": "CAA",
+        "reread": "CAA",
+        "adjudicated": "CAA"
+      }
+    },
+    {
+      "id": "422810910814179234",
+      "scores": {
+        "qwen": "AA",
+        "llama": "CA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "CA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "4279258962653508811",
+      "scores": {
+        "qwen": "CC",
+        "llama": "CC",
+        "fill_qwen": "CC",
+        "fill_llama": "CC",
+        "reread_qwen_gaps": "CC",
+        "reread_llama_gaps": "CC",
+        "reread": "CC",
+        "adjudicated": "CC"
+      }
+    },
+    {
+      "id": "449370609603105131",
+      "scores": {
+        "qwen": "CC",
+        "llama": "CC",
+        "fill_qwen": "CC",
+        "fill_llama": "CC",
+        "reread_qwen_gaps": "CC",
+        "reread_llama_gaps": "CC",
+        "reread": "CC",
+        "adjudicated": "CC"
+      }
+    },
+    {
+      "id": "4900335155787291240",
+      "scores": {
+        "qwen": "BA",
+        "llama": "BA",
+        "fill_qwen": "BA",
+        "fill_llama": "BA",
+        "reread_qwen_gaps": "BA",
+        "reread_llama_gaps": "BA",
+        "reread": "BA",
+        "adjudicated": "BA"
+      }
+    },
+    {
+      "id": "5382399624277720362",
+      "scores": {
+        "qwen": "CA",
+        "llama": "BA",
+        "fill_qwen": "BA",
+        "fill_llama": "BA",
+        "reread_qwen_gaps": "CA",
+        "reread_llama_gaps": "BA",
+        "reread": "BA",
+        "adjudicated": "BA"
+      }
+    },
+    {
+      "id": "5601519979032697915",
+      "scores": {
+        "qwen": "AA",
+        "llama": "CA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "CA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "5730743033148160819",
+      "scores": {
+        "qwen": "AAA",
+        "llama": "CCA",
+        "fill_qwen": "AAA",
+        "fill_llama": "AAA",
+        "reread_qwen_gaps": "AAA",
+        "reread_llama_gaps": "CCA",
+        "reread": "AAA",
+        "adjudicated": "AAA"
+      }
+    },
+    {
+      "id": "5818337347612986915",
+      "scores": {
+        "qwen": "AA",
+        "llama": "CA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "CA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "6017191541488869938",
+      "scores": {
+        "qwen": "BB",
+        "llama": "BB",
+        "fill_qwen": "BB",
+        "fill_llama": "BB",
+        "reread_qwen_gaps": "BB",
+        "reread_llama_gaps": "BB",
+        "reread": "BB",
+        "adjudicated": "BB"
+      }
+    },
+    {
+      "id": "6818525918465491519",
+      "scores": {
+        "qwen": "BC",
+        "llama": "BC",
+        "fill_qwen": "BC",
+        "fill_llama": "BC",
+        "reread_qwen_gaps": "BC",
+        "reread_llama_gaps": "BC",
+        "reread": "BC",
+        "adjudicated": "BC"
+      }
+    },
+    {
+      "id": "7080973364954686043",
+      "scores": {
+        "qwen": "AA",
+        "llama": "AA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "AA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "7104023322609731285",
+      "scores": {
+        "qwen": "AA",
+        "llama": "AA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "AA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "7640844637176662879",
+      "scores": {
+        "qwen": "AA",
+        "llama": "CA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "CA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "7700360324532701450",
+      "scores": {
+        "qwen": "CB",
+        "llama": "CB",
+        "fill_qwen": "CB",
+        "fill_llama": "CB",
+        "reread_qwen_gaps": "CB",
+        "reread_llama_gaps": "CB",
+        "reread": "CB",
+        "adjudicated": "CB"
+      }
+    },
+    {
+      "id": "8076533896253127762",
+      "scores": {
+        "qwen": "CA",
+        "llama": "CA",
+        "fill_qwen": "CA",
+        "fill_llama": "CA",
+        "reread_qwen_gaps": "CA",
+        "reread_llama_gaps": "AA",
+        "reread": "CA",
+        "adjudicated": "CA"
+      }
+    },
+    {
+      "id": "8959142203012458666",
+      "scores": {
+        "qwen": "AA",
+        "llama": "AA",
+        "fill_qwen": "AA",
+        "fill_llama": "AA",
+        "reread_qwen_gaps": "AA",
+        "reread_llama_gaps": "AA",
+        "reread": "AA",
+        "adjudicated": "AA"
+      }
+    },
+    {
+      "id": "8989950493209334434",
+      "scores": {
+        "qwen": "BBC",
+        "llama": "BBB",
+        "fill_qwen": "BBB",
+        "fill_llama": "BBB",
+        "reread_qwen_gaps": "BBC",
+        "reread_llama_gaps": "BBB",
+        "reread": "ABB",
+        "adjudicated": "BBB"
+      }
+    }
+  ],
+  "unique_acquired_calls": 139,
+  "unique_acquired_tokens": 63954
+}

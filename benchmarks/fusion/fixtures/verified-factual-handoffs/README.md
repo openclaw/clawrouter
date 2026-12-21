@@ -43,3 +43,5 @@ python3 -m unittest discover -p 'test*.py'
 [Calibrated second-call routing](calibrated.md) fits an accuracy signal on disjoint original SimpleQA questions and compares three large open-model families on an untouched split.
 
 [Live two-draft synthesis](synthesis.md) compares Qwen and GPT-5 drafts under one 70B writer and a separate blinded 79.7B grader, with fixed and sparse draft allocations.
+
+[Source-grounded ASQA answers](asqa.md) compares sparse peer fills, same-model gap rereads and anonymous adjudication on real multi-source requests.
