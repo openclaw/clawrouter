@@ -26,7 +26,7 @@ if (cases.length === 0) {
 }
 const schema = { type: 'object', properties: { formula: { type: 'string' } },
   required: ['formula'], additionalProperties: false };
-const instruction = 'Recover a reusable spreadsheet formula from three value-only example rows. Each example gives named numeric fields and the computed value as decimal strings. Infer one scalar expression that will work on further rows. Use field letters without row numbers, numeric literals, parentheses, + - * /, or SUM, AVERAGE, MIN, MAX, ROUND, ABS functions. Decimal point is a period. Output a JSON object with the formula string, or ABSTAIN if you cannot infer a plausible rule. Do not fit a polynomial to the examples or list row-specific constants.';
+const instruction = (await readFile(new URL('../../../../scripts/fusion_formula_prompt.txt', import.meta.url), 'utf8')).trimEnd();
 const arms = [
   { stage: 'primary', name: 'qwen', seed: 20261221 },
   { stage: 'retry', name: 'qwen', seed: 20261222 },

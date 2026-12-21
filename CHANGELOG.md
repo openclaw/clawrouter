@@ -1,5 +1,7 @@
 # Changelog
 
+- Let the formula CLI try one OpenAI-compatible model after local recovery misses and report its token usage.
+
 - Recover scaled or offset spreadsheet formulas locally from three numeric examples before requesting an optional model proposal.
 
 - Skip the model request when local formula search already matches all three example rows.
