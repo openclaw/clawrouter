@@ -176,7 +176,7 @@ class ChallengerConfirmationTests(unittest.TestCase):
             ],
             [],
         )
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             confirm_challenger({**c, "position_dependent": "yes"}, send=forbidden)
 
     def test_receipt_replay_preserves_nonassistant_roles(self):

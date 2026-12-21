@@ -63,7 +63,7 @@ def confirm_challenger(case, model=MODEL, send=ollama):
     incumbent = case["suggestions"][0]
     sensitive = case.get("position_dependent", False)
     if not isinstance(sensitive, bool):
-        raise ValueError("position_dependent must be boolean")
+        raise TypeError("position_dependent must be boolean")
     if (sensitive or any(POSITION_REFERENCE.search(text) for text in [case["question"], *case["options"]])
             or any(OPTION_LETTERS.search(text) for text in case["options"])):
         return {"answer": incumbent, "calls": [], "position_dependent": True}
