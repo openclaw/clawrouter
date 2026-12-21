@@ -1,0 +1,826 @@
+{
+  "pooled": {
+    "any_member_correct": 873,
+    "archived_model_score_vectors": 3820,
+    "correct": {
+      "dbrx": 726,
+      "falcon": 667,
+      "mixtral": 773,
+      "plurality": 764,
+      "qwen": 763,
+      "rank_pool": 758,
+      "soft_pool": 768
+    },
+    "correct_outside_all_first_choices": 0,
+    "items": 955,
+    "soft_pool_vs": {
+      "dbrx": {
+        "exact_p": 3.885014426598705e-05,
+        "rescued": 72,
+        "spoiled": 30
+      },
+      "falcon": {
+        "exact_p": 1.2248159148500596e-15,
+        "rescued": 134,
+        "spoiled": 33
+      },
+      "mixtral": {
+        "exact_p": 0.6718086491746106,
+        "rescued": 42,
+        "spoiled": 47
+      },
+      "plurality": {
+        "exact_p": 0.5715881884098053,
+        "rescued": 16,
+        "spoiled": 12
+      },
+      "qwen": {
+        "exact_p": 0.6089207154048287,
+        "rescued": 33,
+        "spoiled": 28
+      },
+      "rank_pool": {
+        "exact_p": 0.14330665429588407,
+        "rescued": 24,
+        "spoiled": 14
+      }
+    },
+    "vectors_used_by_primary": 3820
+  },
+  "pooled_unique": {
+    "any_member_correct": 871,
+    "archived_model_score_vectors": 3812,
+    "correct": {
+      "dbrx": 725,
+      "falcon": 666,
+      "mixtral": 771,
+      "plurality": 763,
+      "qwen": 762,
+      "rank_pool": 757,
+      "soft_pool": 767
+    },
+    "correct_outside_all_first_choices": 0,
+    "items": 953,
+    "soft_pool_vs": {
+      "dbrx": {
+        "exact_p": 3.885014426598705e-05,
+        "rescued": 72,
+        "spoiled": 30
+      },
+      "falcon": {
+        "exact_p": 1.2248159148500596e-15,
+        "rescued": 134,
+        "spoiled": 33
+      },
+      "mixtral": {
+        "exact_p": 0.7493290032022806,
+        "rescued": 42,
+        "spoiled": 46
+      },
+      "plurality": {
+        "exact_p": 0.5715881884098053,
+        "rescued": 16,
+        "spoiled": 12
+      },
+      "qwen": {
+        "exact_p": 0.6089207154048287,
+        "rescued": 33,
+        "spoiled": 28
+      },
+      "rank_pool": {
+        "exact_p": 0.14330665429588407,
+        "rescued": 24,
+        "spoiled": 14
+      }
+    },
+    "vectors_used_by_primary": 3812
+  },
+  "subjects": {
+    "econometrics": {
+      "any_member_correct": 95,
+      "archived_model_score_vectors": 456,
+      "correct": {
+        "dbrx": 69,
+        "falcon": 55,
+        "mixtral": 72,
+        "plurality": 76,
+        "qwen": 73,
+        "rank_pool": 72,
+        "soft_pool": 73
+      },
+      "correct_outside_all_first_choices": 0,
+      "items": 114,
+      "soft_pool_vs": {
+        "dbrx": {
+          "exact_p": 0.480682373046875,
+          "rescued": 11,
+          "spoiled": 7
+        },
+        "falcon": {
+          "exact_p": 0.0029350556433200836,
+          "rescued": 26,
+          "spoiled": 8
+        },
+        "mixtral": {
+          "exact_p": 1.0,
+          "rescued": 8,
+          "spoiled": 7
+        },
+        "plurality": {
+          "exact_p": 0.453125,
+          "rescued": 2,
+          "spoiled": 5
+        },
+        "qwen": {
+          "exact_p": 1.0,
+          "rescued": 6,
+          "spoiled": 6
+        },
+        "rank_pool": {
+          "exact_p": 1.0,
+          "rescued": 4,
+          "spoiled": 3
+        }
+      },
+      "vectors_used_by_primary": 456
+    },
+    "high_school_macroeconomics": {
+      "any_member_correct": 357,
+      "archived_model_score_vectors": 1560,
+      "correct": {
+        "dbrx": 298,
+        "falcon": 270,
+        "mixtral": 317,
+        "plurality": 307,
+        "qwen": 310,
+        "rank_pool": 306,
+        "soft_pool": 309
+      },
+      "correct_outside_all_first_choices": 0,
+      "items": 390,
+      "soft_pool_vs": {
+        "dbrx": {
+          "exact_p": 0.11727520595741225,
+          "rescued": 26,
+          "spoiled": 15
+        },
+        "falcon": {
+          "exact_p": 2.612848003590018e-06,
+          "rescued": 54,
+          "spoiled": 15
+        },
+        "mixtral": {
+          "exact_p": 0.2429849540349096,
+          "rescued": 14,
+          "spoiled": 22
+        },
+        "plurality": {
+          "exact_p": 0.75390625,
+          "rescued": 6,
+          "spoiled": 4
+        },
+        "qwen": {
+          "exact_p": 1.0,
+          "rescued": 10,
+          "spoiled": 11
+        },
+        "rank_pool": {
+          "exact_p": 0.6476058959960938,
+          "rescued": 11,
+          "spoiled": 8
+        }
+      },
+      "vectors_used_by_primary": 1560
+    },
+    "high_school_microeconomics": {
+      "any_member_correct": 227,
+      "archived_model_score_vectors": 952,
+      "correct": {
+        "dbrx": 195,
+        "falcon": 181,
+        "mixtral": 209,
+        "plurality": 211,
+        "qwen": 207,
+        "rank_pool": 209,
+        "soft_pool": 213
+      },
+      "correct_outside_all_first_choices": 0,
+      "items": 238,
+      "soft_pool_vs": {
+        "dbrx": {
+          "exact_p": 0.0002771615982055664,
+          "rescued": 21,
+          "spoiled": 3
+        },
+        "falcon": {
+          "exact_p": 1.831543272601266e-06,
+          "rescued": 39,
+          "spoiled": 7
+        },
+        "mixtral": {
+          "exact_p": 0.3876953125,
+          "rescued": 8,
+          "spoiled": 4
+        },
+        "plurality": {
+          "exact_p": 0.6875,
+          "rescued": 4,
+          "spoiled": 2
+        },
+        "qwen": {
+          "exact_p": 0.210113525390625,
+          "rescued": 11,
+          "spoiled": 5
+        },
+        "rank_pool": {
+          "exact_p": 0.125,
+          "rescued": 4,
+          "spoiled": 0
+        }
+      },
+      "vectors_used_by_primary": 952
+    },
+    "management": {
+      "any_member_correct": 99,
+      "archived_model_score_vectors": 412,
+      "correct": {
+        "dbrx": 85,
+        "falcon": 86,
+        "mixtral": 90,
+        "plurality": 88,
+        "qwen": 90,
+        "rank_pool": 90,
+        "soft_pool": 89
+      },
+      "correct_outside_all_first_choices": 0,
+      "items": 103,
+      "soft_pool_vs": {
+        "dbrx": {
+          "exact_p": 0.34375,
+          "rescued": 7,
+          "spoiled": 3
+        },
+        "falcon": {
+          "exact_p": 0.375,
+          "rescued": 4,
+          "spoiled": 1
+        },
+        "mixtral": {
+          "exact_p": 1.0,
+          "rescued": 4,
+          "spoiled": 5
+        },
+        "plurality": {
+          "exact_p": 1.0,
+          "rescued": 2,
+          "spoiled": 1
+        },
+        "qwen": {
+          "exact_p": 1.0,
+          "rescued": 3,
+          "spoiled": 4
+        },
+        "rank_pool": {
+          "exact_p": 1.0,
+          "rescued": 1,
+          "spoiled": 2
+        }
+      },
+      "vectors_used_by_primary": 412
+    },
+    "public_relations": {
+      "any_member_correct": 95,
+      "archived_model_score_vectors": 440,
+      "correct": {
+        "dbrx": 79,
+        "falcon": 75,
+        "mixtral": 85,
+        "plurality": 82,
+        "qwen": 83,
+        "rank_pool": 81,
+        "soft_pool": 84
+      },
+      "correct_outside_all_first_choices": 0,
+      "items": 110,
+      "soft_pool_vs": {
+        "dbrx": {
+          "exact_p": 0.1796875,
+          "rescued": 7,
+          "spoiled": 2
+        },
+        "falcon": {
+          "exact_p": 0.0224609375,
+          "rescued": 11,
+          "spoiled": 2
+        },
+        "mixtral": {
+          "exact_p": 1.0,
+          "rescued": 8,
+          "spoiled": 9
+        },
+        "plurality": {
+          "exact_p": 0.5,
+          "rescued": 2,
+          "spoiled": 0
+        },
+        "qwen": {
+          "exact_p": 1.0,
+          "rescued": 3,
+          "spoiled": 2
+        },
+        "rank_pool": {
+          "exact_p": 0.375,
+          "rescued": 4,
+          "spoiled": 1
+        }
+      },
+      "vectors_used_by_primary": 440
+    }
+  },
+  "transfer": {
+    "pooled": {
+      "any_member_correct": 1092,
+      "archived_model_score_vectors": 4664,
+      "correct": {
+        "dbrx": 923,
+        "falcon": 865,
+        "mixtral": 962,
+        "plurality": 984,
+        "qwen": 973,
+        "rank_pool": 980,
+        "soft_pool": 993,
+        "top_two": 989,
+        "training_single": 962,
+        "weighted": 995
+      },
+      "correct_outside_all_first_choices": 0,
+      "items": 1166,
+      "vectors_used_by_primary": 3498,
+      "weighted_vs": {
+        "dbrx": {
+          "exact_p": 1.4957587495764933e-09,
+          "rescued": 108,
+          "spoiled": 36
+        },
+        "falcon": {
+          "exact_p": 6.207028221123871e-19,
+          "rescued": 177,
+          "spoiled": 47
+        },
+        "mixtral": {
+          "exact_p": 0.0006102590502807981,
+          "rescued": 61,
+          "spoiled": 28
+        },
+        "plurality": {
+          "exact_p": 0.1351564508456704,
+          "rescued": 28,
+          "spoiled": 17
+        },
+        "qwen": {
+          "exact_p": 0.015440262020906361,
+          "rescued": 49,
+          "spoiled": 27
+        },
+        "rank_pool": {
+          "exact_p": 0.08168153394154005,
+          "rescued": 40,
+          "spoiled": 25
+        },
+        "soft_pool": {
+          "exact_p": 0.8505540192127228,
+          "rescued": 15,
+          "spoiled": 13
+        },
+        "top_two": {
+          "exact_p": 0.40503224614076316,
+          "rescued": 21,
+          "spoiled": 15
+        },
+        "training_single": {
+          "exact_p": 0.0006102590502807981,
+          "rescued": 61,
+          "spoiled": 28
+        }
+      }
+    },
+    "pooled_unique": {
+      "any_member_correct": 1092,
+      "archived_model_score_vectors": 4664,
+      "correct": {
+        "dbrx": 923,
+        "falcon": 865,
+        "mixtral": 962,
+        "plurality": 984,
+        "qwen": 973,
+        "rank_pool": 980,
+        "soft_pool": 993,
+        "top_two": 989,
+        "training_single": 962,
+        "weighted": 995
+      },
+      "correct_outside_all_first_choices": 0,
+      "items": 1166,
+      "vectors_used_by_primary": 3498,
+      "weighted_vs": {
+        "dbrx": {
+          "exact_p": 1.4957587495764933e-09,
+          "rescued": 108,
+          "spoiled": 36
+        },
+        "falcon": {
+          "exact_p": 6.207028221123871e-19,
+          "rescued": 177,
+          "spoiled": 47
+        },
+        "mixtral": {
+          "exact_p": 0.0006102590502807981,
+          "rescued": 61,
+          "spoiled": 28
+        },
+        "plurality": {
+          "exact_p": 0.1351564508456704,
+          "rescued": 28,
+          "spoiled": 17
+        },
+        "qwen": {
+          "exact_p": 0.015440262020906361,
+          "rescued": 49,
+          "spoiled": 27
+        },
+        "rank_pool": {
+          "exact_p": 0.08168153394154005,
+          "rescued": 40,
+          "spoiled": 25
+        },
+        "soft_pool": {
+          "exact_p": 0.8505540192127228,
+          "rescued": 15,
+          "spoiled": 13
+        },
+        "top_two": {
+          "exact_p": 0.40503224614076316,
+          "rescued": 21,
+          "spoiled": 15
+        },
+        "training_single": {
+          "exact_p": 0.0006102590502807981,
+          "rescued": 61,
+          "spoiled": 28
+        }
+      }
+    },
+    "subjects": {
+      "astronomy": {
+        "any_member_correct": 145,
+        "archived_model_score_vectors": 608,
+        "correct": {
+          "dbrx": 127,
+          "falcon": 116,
+          "mixtral": 131,
+          "plurality": 139,
+          "qwen": 138,
+          "rank_pool": 137,
+          "soft_pool": 139,
+          "top_two": 139,
+          "training_single": 131,
+          "weighted": 140
+        },
+        "correct_outside_all_first_choices": 0,
+        "items": 152,
+        "vectors_used_by_primary": 456,
+        "weighted_vs": {
+          "dbrx": {
+            "exact_p": 0.0009765625,
+            "rescued": 14,
+            "spoiled": 1
+          },
+          "falcon": {
+            "exact_p": 8.046627044677734e-07,
+            "rescued": 25,
+            "spoiled": 1
+          },
+          "mixtral": {
+            "exact_p": 0.0224609375,
+            "rescued": 11,
+            "spoiled": 2
+          },
+          "plurality": {
+            "exact_p": 1.0,
+            "rescued": 2,
+            "spoiled": 1
+          },
+          "qwen": {
+            "exact_p": 0.6875,
+            "rescued": 4,
+            "spoiled": 2
+          },
+          "rank_pool": {
+            "exact_p": 0.375,
+            "rescued": 4,
+            "spoiled": 1
+          },
+          "soft_pool": {
+            "exact_p": 1.0,
+            "rescued": 1,
+            "spoiled": 0
+          },
+          "top_two": {
+            "exact_p": 1.0,
+            "rescued": 2,
+            "spoiled": 1
+          },
+          "training_single": {
+            "exact_p": 0.0224609375,
+            "rescued": 11,
+            "spoiled": 2
+          }
+        }
+      },
+      "high_school_statistics": {
+        "any_member_correct": 186,
+        "archived_model_score_vectors": 864,
+        "correct": {
+          "dbrx": 142,
+          "falcon": 115,
+          "mixtral": 150,
+          "plurality": 150,
+          "qwen": 152,
+          "rank_pool": 148,
+          "soft_pool": 155,
+          "top_two": 155,
+          "training_single": 150,
+          "weighted": 154
+        },
+        "correct_outside_all_first_choices": 0,
+        "items": 216,
+        "vectors_used_by_primary": 648,
+        "weighted_vs": {
+          "dbrx": {
+            "exact_p": 0.05761267291381955,
+            "rescued": 23,
+            "spoiled": 11
+          },
+          "falcon": {
+            "exact_p": 2.612848003590018e-06,
+            "rescued": 54,
+            "spoiled": 15
+          },
+          "mixtral": {
+            "exact_p": 0.5234670639038086,
+            "rescued": 13,
+            "spoiled": 9
+          },
+          "plurality": {
+            "exact_p": 0.454498291015625,
+            "rescued": 10,
+            "spoiled": 6
+          },
+          "qwen": {
+            "exact_p": 0.8238029479980469,
+            "rescued": 11,
+            "spoiled": 9
+          },
+          "rank_pool": {
+            "exact_p": 0.28627872467041016,
+            "rescued": 14,
+            "spoiled": 8
+          },
+          "soft_pool": {
+            "exact_p": 1.0,
+            "rescued": 3,
+            "spoiled": 4
+          },
+          "top_two": {
+            "exact_p": 1.0,
+            "rescued": 3,
+            "spoiled": 4
+          },
+          "training_single": {
+            "exact_p": 0.5234670639038086,
+            "rescued": 13,
+            "spoiled": 9
+          }
+        }
+      },
+      "logical_fallacies": {
+        "any_member_correct": 154,
+        "archived_model_score_vectors": 652,
+        "correct": {
+          "dbrx": 130,
+          "falcon": 133,
+          "mixtral": 142,
+          "plurality": 141,
+          "qwen": 142,
+          "rank_pool": 140,
+          "soft_pool": 140,
+          "top_two": 141,
+          "training_single": 142,
+          "weighted": 142
+        },
+        "correct_outside_all_first_choices": 0,
+        "items": 163,
+        "vectors_used_by_primary": 489,
+        "weighted_vs": {
+          "dbrx": {
+            "exact_p": 0.007537841796875,
+            "rescued": 15,
+            "spoiled": 3
+          },
+          "falcon": {
+            "exact_p": 0.063568115234375,
+            "rescued": 14,
+            "spoiled": 5
+          },
+          "mixtral": {
+            "exact_p": 1.0,
+            "rescued": 4,
+            "spoiled": 4
+          },
+          "plurality": {
+            "exact_p": 1.0,
+            "rescued": 3,
+            "spoiled": 2
+          },
+          "qwen": {
+            "exact_p": 1.0,
+            "rescued": 5,
+            "spoiled": 5
+          },
+          "rank_pool": {
+            "exact_p": 0.625,
+            "rescued": 3,
+            "spoiled": 1
+          },
+          "soft_pool": {
+            "exact_p": 0.5,
+            "rescued": 2,
+            "spoiled": 0
+          },
+          "top_two": {
+            "exact_p": 1.0,
+            "rescued": 2,
+            "spoiled": 1
+          },
+          "training_single": {
+            "exact_p": 1.0,
+            "rescued": 4,
+            "spoiled": 4
+          }
+        }
+      },
+      "philosophy": {
+        "any_member_correct": 295,
+        "archived_model_score_vectors": 1244,
+        "correct": {
+          "dbrx": 250,
+          "falcon": 242,
+          "mixtral": 257,
+          "plurality": 261,
+          "qwen": 251,
+          "rank_pool": 263,
+          "soft_pool": 266,
+          "top_two": 259,
+          "training_single": 257,
+          "weighted": 266
+        },
+        "correct_outside_all_first_choices": 0,
+        "items": 311,
+        "vectors_used_by_primary": 933,
+        "weighted_vs": {
+          "dbrx": {
+            "exact_p": 0.022628841205914796,
+            "rescued": 30,
+            "spoiled": 14
+          },
+          "falcon": {
+            "exact_p": 0.0018415547884925443,
+            "rescued": 40,
+            "spoiled": 16
+          },
+          "mixtral": {
+            "exact_p": 0.0931396484375,
+            "rescued": 16,
+            "spoiled": 7
+          },
+          "plurality": {
+            "exact_p": 0.2265625,
+            "rescued": 8,
+            "spoiled": 3
+          },
+          "qwen": {
+            "exact_p": 0.004077315330505371,
+            "rescued": 20,
+            "spoiled": 5
+          },
+          "rank_pool": {
+            "exact_p": 0.6636238098144531,
+            "rescued": 12,
+            "spoiled": 9
+          },
+          "soft_pool": {
+            "exact_p": 1.0,
+            "rescued": 8,
+            "spoiled": 8
+          },
+          "top_two": {
+            "exact_p": 0.143463134765625,
+            "rescued": 12,
+            "spoiled": 5
+          },
+          "training_single": {
+            "exact_p": 0.0931396484375,
+            "rescued": 16,
+            "spoiled": 7
+          }
+        }
+      },
+      "prehistory": {
+        "any_member_correct": 312,
+        "archived_model_score_vectors": 1296,
+        "correct": {
+          "dbrx": 274,
+          "falcon": 259,
+          "mixtral": 282,
+          "plurality": 293,
+          "qwen": 290,
+          "rank_pool": 292,
+          "soft_pool": 293,
+          "top_two": 295,
+          "training_single": 282,
+          "weighted": 293
+        },
+        "correct_outside_all_first_choices": 0,
+        "items": 324,
+        "vectors_used_by_primary": 972,
+        "weighted_vs": {
+          "dbrx": {
+            "exact_p": 0.0013187271542847157,
+            "rescued": 26,
+            "spoiled": 7
+          },
+          "falcon": {
+            "exact_p": 3.385685953372075e-06,
+            "rescued": 44,
+            "spoiled": 10
+          },
+          "mixtral": {
+            "exact_p": 0.03468966484069824,
+            "rescued": 17,
+            "spoiled": 6
+          },
+          "plurality": {
+            "exact_p": 1.0,
+            "rescued": 5,
+            "spoiled": 5
+          },
+          "qwen": {
+            "exact_p": 0.60723876953125,
+            "rescued": 9,
+            "spoiled": 6
+          },
+          "rank_pool": {
+            "exact_p": 1.0,
+            "rescued": 7,
+            "spoiled": 6
+          },
+          "soft_pool": {
+            "exact_p": 1.0,
+            "rescued": 1,
+            "spoiled": 1
+          },
+          "top_two": {
+            "exact_p": 0.6875,
+            "rescued": 2,
+            "spoiled": 4
+          },
+          "training_single": {
+            "exact_p": 0.03468966484069824,
+            "rescued": 17,
+            "spoiled": 6
+          }
+        }
+      }
+    }
+  },
+  "weights_in_tenths": {
+    "top_two": [
+      5,
+      5,
+      0,
+      0
+    ],
+    "training_single": [
+      0,
+      10,
+      0,
+      0
+    ],
+    "weighted": [
+      3,
+      5,
+      2,
+      0
+    ]
+  }
+}
