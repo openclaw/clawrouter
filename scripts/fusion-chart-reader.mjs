@@ -57,7 +57,8 @@ function evidenceText(response, stage, name) {
 }
 
 /** Fit on jointly scored examples. Model order sets the fallback and breaks ties. */
-export function fitChartFieldProfile(models, examples) {
+export function fitChartFieldProfile(models, examples, { allowPartialCredit = false } = {}) {
+  if (typeof allowPartialCredit !== 'boolean') throw new TypeError('allowPartialCredit must be boolean.');
   if (!Array.isArray(models) || !models.length || new Set(models).size !== models.length) {
     throw new TypeError('Provide distinct answer models in preference order.');
   }
@@ -68,16 +69,20 @@ export function fitChartFieldProfile(models, examples) {
     const counts = fields.get(field) ?? models.map(() => 0);
     for (const [i, model] of models.entries()) {
       const score = scores?.[model];
-      if (!Object.hasOwn(scores ?? {}, model) || ![0, 1, false, true].includes(score)) {
-        throw new TypeError('Each calibration example needs a binary score for every answer model.');
+      const valid = [0, 1, false, true].includes(score) || (allowPartialCredit && Number.isFinite(score) && score >= 0 && score <= 1);
+      if (!Object.hasOwn(scores ?? {}, model) || !valid) {
+        const expected = allowPartialCredit ? 'score between zero and one' : 'binary score';
+        throw new TypeError(`Each calibration example needs a ${expected} for every answer model.`);
       }
       counts[i] += Number(score);
     }
     fields.set(field, counts);
   }
-  const modelByField = Object.fromEntries(Array.from(fields, ([field, counts]) => [
-    field, models[counts.indexOf(Math.max(...counts))],
-  ]));
+  const modelByField = Object.fromEntries(Array.from(fields, ([field, counts]) => {
+    const best = Math.max(...counts);
+    const tolerance = allowPartialCredit ? 8 * Number.EPSILON * best : 0;
+    return [field, models[counts.findIndex(value => best - value <= tolerance)]];
+  }));
   return { model: models[0], modelByField };
 }
 

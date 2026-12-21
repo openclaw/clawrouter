@@ -38,6 +38,8 @@ jobs:
         run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/chartbench-extracted-tables
       - name: Check frontier chart consensus
         run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/charxiv-frontier-consensus
+      - name: Check cross-benchmark chart routing
+        run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/mega-chart-transfer
       - name: Check human-rated translation routing
         run: python3 -B -m unittest discover -s benchmarks/fusion/fixtures/wmt26-human-routing
       - name: Check dense-model Fusion comparisons
