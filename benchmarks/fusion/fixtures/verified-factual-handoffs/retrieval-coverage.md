@@ -20,3 +20,20 @@ Use the pinned QAMPARI development and test JSONL files linked in the [reader de
 python3 -B retrieval_coverage.py acquire dev_data.jsonl test_data.jsonl rewrites.jsonl
 python3 -B retrieval_coverage.py replay dev_data.jsonl test_data.jsonl rewrites.jsonl --expect-sha256 DIGEST
 ```
+
+## Source coverage at ten passages
+
+| Search | Development entities / 76 | Fully covered / 12 | Test entities / 89 | Fully covered / 13 | Rewrite calls per question |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original question | 75 | 11 | 73 | 9 | 0 |
+| Two rare terms | 73 | 9 | 81 | 10 | 0 |
+| Qwen rewrite | 75 | 11 | 86 | 11 | 1 |
+| Llama rewrite | 72 | 11 | 82 | 10 | 1 |
+| Original + two rare terms | 76 | 12 | 80 | 10 | 0 |
+| Original + Qwen | 76 | 12 | 81 | 10 | 1 |
+| Original + Llama | 76 | 12 | 81 | 10 | 1 |
+| Original + Qwen + Llama | 76 | 12 | 81 | 10 | 2 |
+
+On the primary panel, original + Qwen recovered one entity over either of its component rankings. A rare-term search combined with the original recovered the same entity with zero model calls. On the exploratory test panel, original + Qwen added eight entities across two questions and lost none relative to the original. Using the Qwen ranking by itself recovered five more entities than their fusion. Adding Llama to the fused ranking produced identical per-question coverage to original + Qwen on both panels.
+
+The development and test indexes contained 17,416 and 17,737 distinct passages, respectively. All 50 query rewrites parsed; acquiring them used 5,092 local tokens. Replaying the original zero-score-padding implementation with the same receipts affected only the combined rare-term control on development, which lost one covered entity and one complete list. [Sealed retrieval measurements](retrieval-coverage-results.json)

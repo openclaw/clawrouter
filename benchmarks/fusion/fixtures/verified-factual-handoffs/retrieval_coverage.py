@@ -104,7 +104,7 @@ def coverage(row, retrieved, docs, gold):
     return {"selected_proofs": selected, "covered_entities": sorted(covered)}
 
 
-def compare(data, journal):
+def compare(data, journal, *, visit_query=None):
     requests = {
         (split, qid, family): rewrite_request(model, question)
         for split, (_, targets) in data.items()
@@ -144,6 +144,10 @@ def compare(data, journal):
             ranks["original_qwen_llama"] = fused_rank(
                 [ranks["original"], ranks["qwen"], ranks["llama"]]
             )
+            if visit_query is not None:
+                visit_query(
+                    split, originals[qid], index, ranks, receipts[split, qid, "qwen"]
+                )
             case = {}
             for arm, ranked in ranks.items():
                 retrieved = [index.texts[i] for i in ranked[:10]]
@@ -169,6 +173,19 @@ def compare(data, journal):
     return {"acquisition": cost(list(journal.done.values())), "splits": results}
 
 
+def panels(development_source, test_source):
+    return {
+        "dev": (
+            source_rows(development_source, SOURCE_SHA),
+            packets(development_source),
+        ),
+        "test": (
+            source_rows(test_source, TEST_SHA),
+            packets(test_source, development_source),
+        ),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("acquire", "seal", "replay"))
@@ -177,16 +194,7 @@ def main():
     parser.add_argument("journal", type=Path)
     parser.add_argument("--expect-sha256")
     args = parser.parse_args()
-    data = {
-        "dev": (
-            source_rows(args.development_source, SOURCE_SHA),
-            packets(args.development_source),
-        ),
-        "test": (
-            source_rows(args.test_source, TEST_SHA),
-            packets(args.test_source, args.development_source),
-        ),
-    }
+    data = panels(args.development_source, args.test_source)
     result = checked_run(
         data, args.journal, args.mode, args.expect_sha256, evaluate=compare
     )
