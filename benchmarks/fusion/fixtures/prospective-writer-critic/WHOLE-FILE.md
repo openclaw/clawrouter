@@ -50,4 +50,25 @@ python3 -B whole_file.py supplemental "$cache" | diff - whole-file-supplemental.
 python3 -B -m unittest -q test_whole_file
 ```
 
-The private acquisition journals also support byte-for-byte native replay with `python3 -B whole_file.py replay "$cache"`. The bounded-advice correction is registered separately above; its paired outcomes follow the separate acquisition.
+The private acquisition journals also support byte-for-byte native replay with `python3 -B whole_file.py replay "$cache"`. The bounded-advice correction uses the same checked sources. Its paired outcomes follow below.
+## Scores with actual planner text
+
+| Planner → Qwen editor | Solves / 3 | Public / 9 | Feedback / 174 | Transfer / 174 | Upstream / 36 | Supplemental / 108 | Input tokens | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| llama → qwen | 0 | 4 | 58 | 54 | 13 | 52 | 5,240 | 3,005 |
+| qwen → qwen | 0 | 7 | 126 | 122 | 24 | 100 | 5,305 | 3,471 |
+
+indent-string complete repairs: none.
+
+parse-ms complete repairs: none.
+
+round-to complete repairs: none.
+
+Each planner delivered 256 tokens of actual bounded text to Qwen; the six fresh editor requests completed the registered comparison. Neither planner family supplied a full fix. With Qwen's own plan the editor passed 122/174 transfer checks and 24/36 upstream cases. With Llama's plan it passed 54/174 and 13/36. The missing-plan Qwen baseline scored 110/174 and 29/36. Better transfer and fewer upstream passes on the same-family arm illustrate why neither score alone establishes a working repair.
+
+[Public records](bounded-advice-results.json) bind the planner responses, editor requests and resulting deltas to their digests. [Paired grades](bounded-advice-scores.json) include all three tasks. Regrading uses the pinned source cache; native replay additionally requires the sealed local journals.
+
+```sh
+python3 -B bounded_advice.py verify "$cache" | diff - bounded-advice-scores.json
+python3 -B bounded_advice.py replay "$cache" | diff - bounded-advice-results.json
+```

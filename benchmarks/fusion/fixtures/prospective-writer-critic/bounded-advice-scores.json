@@ -1,0 +1,212 @@
+{
+  "indent-string": {
+    "llama": {
+      "logical_tokens": {
+        "output_tokens": 837,
+        "prompt_tokens": 1099
+      },
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 34,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 34,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 12,
+          "total": 15
+        }
+      },
+      "solved": false,
+      "supplemental": {
+        "executable": true,
+        "passed": 28,
+        "total": 36
+      }
+    },
+    "qwen": {
+      "logical_tokens": {
+        "output_tokens": 565,
+        "prompt_tokens": 1096
+      },
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 36,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 14,
+          "total": 15
+        }
+      },
+      "solved": false,
+      "supplemental": {
+        "executable": true,
+        "passed": 28,
+        "total": 36
+      }
+    }
+  },
+  "parse-ms": {
+    "llama": {
+      "logical_tokens": {
+        "output_tokens": 861,
+        "prompt_tokens": 1782
+      },
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 24,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 20,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 1,
+          "total": 5
+        }
+      },
+      "solved": false,
+      "supplemental": {
+        "executable": true,
+        "passed": 24,
+        "total": 24
+      }
+    },
+    "qwen": {
+      "logical_tokens": {
+        "output_tokens": 1198,
+        "prompt_tokens": 1838
+      },
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 24,
+          "total": 48
+        },
+        "public": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 20,
+          "total": 48
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 1,
+          "total": 5
+        }
+      },
+      "solved": false,
+      "supplemental": {
+        "executable": true,
+        "passed": 24,
+        "total": 24
+      }
+    }
+  },
+  "round-to": {
+    "llama": {
+      "logical_tokens": {
+        "output_tokens": 1307,
+        "prompt_tokens": 2359
+      },
+      "score": {
+        "feedback": {
+          "executable": false,
+          "passed": 0,
+          "total": 78
+        },
+        "public": {
+          "executable": false,
+          "passed": 0,
+          "total": 3
+        },
+        "transfer": {
+          "executable": false,
+          "passed": 0,
+          "total": 78
+        },
+        "upstream": {
+          "complete": false,
+          "passed": 0,
+          "total": 16
+        }
+      },
+      "solved": false,
+      "supplemental": {
+        "executable": false,
+        "passed": 0,
+        "total": 48
+      }
+    },
+    "qwen": {
+      "logical_tokens": {
+        "output_tokens": 1708,
+        "prompt_tokens": 2371
+      },
+      "score": {
+        "feedback": {
+          "executable": true,
+          "passed": 66,
+          "total": 78
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 66,
+          "total": 78
+        },
+        "upstream": {
+          "complete": true,
+          "passed": 9,
+          "total": 16
+        }
+      },
+      "solved": false,
+      "supplemental": {
+        "executable": true,
+        "passed": 48,
+        "total": 48
+      }
+    }
+  }
+}
