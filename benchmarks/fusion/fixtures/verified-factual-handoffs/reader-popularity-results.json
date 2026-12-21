@@ -1,0 +1,84 @@
+{
+  "all": {
+    "cases": 192,
+    "correct": 155,
+    "gold_absent": 15,
+    "higher": 16,
+    "invalid_on_menu": 0,
+    "lower": 6,
+    "misses": 37,
+    "tied": 0,
+    "uniform_expected_higher": 8.948051948051948,
+    "uniform_expected_higher_fraction": "689/77",
+    "valid_on_menu_misses": 22
+  },
+  "by_kind": {
+    "Shadow": {
+      "cases": 96,
+      "correct": 67,
+      "gold_absent": 12,
+      "higher": 13,
+      "invalid_on_menu": 0,
+      "lower": 4,
+      "misses": 29,
+      "tied": 0,
+      "uniform_expected_higher": 7.571428571428571,
+      "uniform_expected_higher_fraction": "53/7",
+      "valid_on_menu_misses": 17
+    },
+    "Top": {
+      "cases": 96,
+      "correct": 88,
+      "gold_absent": 3,
+      "higher": 3,
+      "invalid_on_menu": 0,
+      "lower": 2,
+      "misses": 8,
+      "tied": 0,
+      "uniform_expected_higher": 1.3766233766233766,
+      "uniform_expected_higher_fraction": "106/77",
+      "valid_on_menu_misses": 5
+    }
+  },
+  "panels": {
+    "confirmation_critique": {
+      "cases": 48,
+      "correct": 38,
+      "gold_absent": 5,
+      "higher": 4,
+      "invalid_on_menu": 0,
+      "lower": 1,
+      "misses": 10,
+      "tied": 0,
+      "uniform_expected_higher": 2.0,
+      "uniform_expected_higher_fraction": "2",
+      "valid_on_menu_misses": 5
+    },
+    "confirmation_serving": {
+      "cases": 48,
+      "correct": 41,
+      "gold_absent": 4,
+      "higher": 2,
+      "invalid_on_menu": 0,
+      "lower": 1,
+      "misses": 7,
+      "tied": 0,
+      "uniform_expected_higher": 1.6493506493506493,
+      "uniform_expected_higher_fraction": "127/77",
+      "valid_on_menu_misses": 3
+    },
+    "fresh_transfer": {
+      "cases": 96,
+      "correct": 76,
+      "gold_absent": 6,
+      "higher": 10,
+      "invalid_on_menu": 0,
+      "lower": 4,
+      "misses": 20,
+      "tied": 0,
+      "uniform_expected_higher": 5.298701298701299,
+      "uniform_expected_higher_fraction": "408/77",
+      "valid_on_menu_misses": 14
+    }
+  }
+}
