@@ -39,3 +39,5 @@ python3 -B -m unittest -q
 ```
 
 [Unchanged weights on ARC-Challenge](arc-transfer.md) scored 820/1,172 when the readers scored whole answer strings. A length-normalized single reader scored 852.
+
+[Two live large readers at equal call count](local-labels.md) scored 77/96, tied with repeating Qwen on the opposite order.
