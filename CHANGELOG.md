@@ -1,5 +1,7 @@
 # Changelog
 
+- Let a supplied retrieval choice and two model votes resolve a fixed-choice request, deferring when no two agree.
+
 - Let the local entity resolver defer a link when two readings disagree about its intended meaning.
 
 - Resolve ambiguous mentions locally from supplied candidate titles and descriptions, with optional second-model review.

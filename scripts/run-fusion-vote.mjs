@@ -44,7 +44,7 @@ export async function runFusionVote(input, { endpoint, apiKey, signal, fetcher =
     || typeof input?.prompt !== 'string' || !input.prompt.trim() || Buffer.byteLength(input.prompt) > 32768
     || !Array.isArray(input.workers)) throw new Error('invalid_vote_request');
   const prompt = input.prompt;
-  const panel = { version: input.version, choices: Array.isArray(input.choices) ? [...input.choices] : input.choices,
+  const panel = { version: input.version, referenceChoice: input.referenceChoice, choices: Array.isArray(input.choices) ? [...input.choices] : input.choices,
     workers: input.workers.map(worker => ({ id: worker?.id, weight: worker?.weight, priority: worker?.priority })) };
   const models = new Map(input.workers.map(worker => [worker?.id, worker?.model]));
   if ([...models.values()].some(model => typeof model !== 'string' || !model.length || model.length > 256 || /\s|[\x00-\x1f\x7f]/.test(model))) {

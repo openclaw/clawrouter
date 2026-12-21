@@ -14,7 +14,8 @@ export function bindVotePolicyPanel(input, stored = false) {
       || !worker.model.length || worker.model.length > 256 || /\s|[\x00-\x1f\x7f]/.test(worker.model)))) {
     throw new Error('invalid_vote_policy');
   }
-  return { version: input.version, choices: [...input.choices], workers: input.workers.map(worker => {
+  return { version: input.version, ...(input.referenceChoice === undefined ? {} : { referenceChoice: input.referenceChoice }),
+    choices: [...input.choices], workers: input.workers.map(worker => {
     const instruction = validateVoteInstruction(worker?.instruction);
     let instructionSha256 = instruction === undefined ? undefined : createHash('sha256').update(instruction).digest('hex');
     if (stored && worker?.instructionSha256 !== undefined) {

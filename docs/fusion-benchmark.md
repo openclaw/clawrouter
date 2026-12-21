@@ -275,6 +275,29 @@ the decision before the third request. Each worker sees the same original
 question. Trained scheduling policies bind the exact instruction by SHA-256.
 Changing a worker's instruction requires a matching policy.
 
+For a two-reader panel, set `referenceChoice` to the choice supplied by an independent source such as retrieval.
+Give each worker weight 1. The first reader's agreement with the reference settles the request after one call.
+On disagreement or abstention, the second reader votes. Two matching votes return that choice; three different
+choices or insufficient agreement return `answer: null`. The client sends only the prompt and model instruction
+upstream. Keep the reference out of the prompt to preserve an independent reading.
+
+```json
+{
+  "version": 1,
+  "prompt": "A passage says that Meridian released a new album. Which entity is intended? A: Meridian Museum. B: Meridian (band).",
+  "choices": ["A", "B"],
+  "referenceChoice": "B",
+  "workers": [
+    {"id": "first", "model": "provider/first-reader", "weight": 1, "priority": 0},
+    {"id": "second", "model": "provider/second-reader", "weight": 1, "priority": 1}
+  ]
+}
+```
+
+The reference contributes no model call or token usage. Select the cheaper reader first when the two call orders
+have comparable agreement rates with retrieval. Replay and scheduling-policy training accept the same field.
+A stored policy binds the reference choice along with the panel.
+
 Set `CLAWROUTER_API_KEY` for the selected endpoint, then run:
 
 ```sh

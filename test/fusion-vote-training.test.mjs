@@ -73,3 +73,16 @@ test('a fitted policy binds worker instructions without saving their text', asyn
   input.workers[0].instructionSha256 = policy.panel.workers[0].instructionSha256;
   await assert.rejects(createVotePolicy(input, policy), /vote_policy_panel_mismatch/);
 });
+
+test('training and replay charge the reader that settles a reference vote', async () => {
+  const input = { ...training(), referenceChoice: 'A' };
+  input.workers = input.workers.slice(0, 2);
+  input.cases = [{ answers: ['B', 'A'], costs: [10, 1] }];
+  const policy = await trainVotePolicy(input);
+  assert.equal(policy.panel.referenceChoice, 'A');
+  const selectNext = await createVotePolicy(input, policy);
+  const result = await replayFusionVote(input, { selectNext });
+  assert.equal(result.meanCost, 1);
+  assert.equal(result.fullPanelMeanCost, 11);
+  await assert.rejects(createVotePolicy({ ...input, referenceChoice: 'B' }, policy), /panel_mismatch/);
+});
