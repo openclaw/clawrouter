@@ -79,11 +79,11 @@ def evaluate(joined, *, last=False, unique=False):
                          pair=(answers["qwen"], answers["gpt"]),
                          hits={arm: answers[arm] == item["label"].lower() for arm in ARMS}))
     held = held_out(rows)
+    comparisons = [(policy, base) for policy in MENUS for base in ("qwen", "panel_deplot")]
+    comparisons.extend([("choose_with_table_reader", "choose_frontier"),
+                        ("choose_with_table_reader", "choose_with_image_reader")])
     return dict(questions=len(held), policies={p: summary(held, p) for p in (*ARMS, *MENUS)},
-                paired={a + "_vs_" + b: compare(held, a, b) for a, b in (
-                    ("choose_frontier", "qwen"), ("choose_with_table_reader", "qwen"),
-                    ("choose_with_table_reader", "panel_deplot"), ("choose_with_table_reader", "choose_frontier"),
-                    ("choose_with_table_reader", "choose_with_image_reader"))})
+                paired={a + "_vs_" + b: compare(held, a, b) for a, b in comparisons})
 
 
 if __name__ == "__main__":

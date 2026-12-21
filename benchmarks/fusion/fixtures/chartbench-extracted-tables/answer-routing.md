@@ -8,7 +8,7 @@ GPT-4o and Qwen2.5-VL-72B-Instruct both answer the chart question. Does knowing 
 | Last occurrence | 1,680 | **1,340** | 1,335 | 1,324 | 1,318 | 93 / 354 |
 | Drop repeated GPT IDs | 1,152 | 935 | **941** | 915 | 916 | 102 / 238 |
 
-On first occurrences, the conditional table route rescued 33 of Qwen's misses and introduced 54 errors. Its paired 95% image-bootstrap interval was −2.20 to −0.36 percentage points versus Qwen. The 88 tiebreaks used tables from 43 images. The selector still needed both large models on **every** question, since their answers are its input. These are replayed counts, with no observed provider bills or latency. The third reader sees the question, original chart and DePlot table when called.
+On first occurrences, the conditional table route rescued 33 of Qwen's misses and introduced 54 errors. Its paired 95% image-bootstrap interval was −2.20 to −0.36 percentage points versus Qwen. All 21 net errors against Qwen arose in the 268 cases where Qwen said no and GPT said yes. Qwen got 133 of those right, and the conditional rule got 112. The 88 tiebreaks used tables from 43 images. The selector still needed both large models on **every** question, since their answers are its input. These are replayed counts, with no observed provider bills or latency. The third reader sees the question, original chart and DePlot table when called.
 
 ## Selection and controls
 
