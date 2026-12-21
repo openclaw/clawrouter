@@ -34,7 +34,9 @@ function isToolResult(role: string | undefined): boolean {
 
 type HistoryMessage = { role: string; content: unknown; tool_call_id?: unknown; tool_calls?: unknown };
 
-export function draftReviewHistory(messages: HistoryMessage[], maxChars: number):
+export type DraftReviewMode = "draft" | "draft-text";
+
+export function draftReviewHistory(messages: HistoryMessage[], maxChars: number, mode: DraftReviewMode = "draft"):
     { messages: HistoryMessage[] } | { error: string } | { skip: "input_limit" } {
   if (messages.at(-2)?.role !== "assistant" || messages.at(-1)?.role !== "user"
       || !messages.some((m, i) => m.role === "user" && i < messages.length - 2)) {
@@ -54,6 +56,7 @@ export function draftReviewHistory(messages: HistoryMessage[], maxChars: number)
         return { error: "Draft review requires one text result for each preceding tool call." };
       }
       pending.delete(message.tool_call_id);
+      if (mode === "draft-text") continue;
       units += label.length + content.length;
       projected.push({ role: "user", content: label + content });
       continue;
@@ -74,7 +77,7 @@ export function draftReviewHistory(messages: HistoryMessage[], maxChars: number)
         }
         pending.set(call.id, count === 1 ? TOOL_LABEL : `[Tool result for call ${offset + 1} of ${count}]\n`);
       }
-      if (count > 1 && count <= 32 && lastRequest.length <= 8192) {
+      if (mode === "draft" && count > 1 && count <= 32 && lastRequest.length <= 8192) {
         const batch = messages.slice(index, index + count + 1);
         if (batch.length === count + 1 && batch.slice(1).every(m => m.role === "tool" && typeof m.tool_call_id === "string")) {
           const labels = parallelSubjectLabels(batch, 1, lastRequest);

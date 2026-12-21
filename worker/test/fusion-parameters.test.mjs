@@ -568,10 +568,24 @@ test("draft reviewers receive observed tool text while the writer keeps the orig
   assert.deepEqual(sent[0].messages.slice(1), [messages[0], { role: "user", content: "[Tool result]\nPickup: Tuesday." }, ...messages.slice(-2)]);
   assert.deepEqual(sent[1].tools, tools);
   assert.deepEqual(sent[1].messages.filter(m => !m.content?.includes("BEGIN ADVISER")), messages);
+  const scopedHeaders = { "x-clawrouter-fusion-review": "draft-text" };
+  const supplied = [...messages.slice(0, -1), { role: "user", content: "Check against the published notice: pickup Tuesday." }];
+  const large = supplied.map(m => m.role === "tool" ? { ...m, content: "x".repeat(24001) } : m);
+  const scoped = await f.callRaw(path, { ...body, messages: large }, scopedHeaders);
+  assert.equal(scoped.status, 200);
+  assert.equal(scoped.headers.get("x-clawrouter-fusion-review"), "draft-text");
+  assert.equal(scoped.headers.get("x-clawrouter-fusion-adviser-count"), "1");
+  await scoped.text(); await f.drain();
+  assert.equal(sent.length, 4);
+  assert.match(sent[2].messages[0].content, /Earlier tool observations are omitted/);
+  assert.deepEqual(sent[2].messages.slice(1), [large[0], ...large.slice(-2)]);
+  assert.deepEqual(sent[3].messages.filter(m => !m.content?.includes("BEGIN ADVISER")), large);
   const charges = f.ledgerCalls.length;
-  const invalid = await f.callRaw(path, { ...body, messages: messages.filter(m => m.role !== "tool") }, headers);
-  assert.equal(invalid.status, 400);
-  assert.equal((await invalid.json()).error.code, "fusion_history_invalid");
-  assert.equal(sent.length, 2);
+  for (const h of [headers, scopedHeaders]) {
+    const invalid = await f.callRaw(path, { ...body, messages: messages.filter(m => m.role !== "tool") }, h);
+    assert.equal(invalid.status, 400);
+    assert.equal((await invalid.json()).error.code, "fusion_history_invalid");
+  }
+  assert.equal(sent.length, 4);
   assert.equal(f.ledgerCalls.length, charges);
 });
