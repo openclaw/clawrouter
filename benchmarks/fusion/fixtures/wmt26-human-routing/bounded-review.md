@@ -15,6 +15,8 @@ answer = reviewed_translation(
 )
 ```
 
+[Choose a reviewer order or enable an early confirmation](review-signal.md) compares both call orders against the same decisions and shows when the extra review saves challenger generations.
+
 ## Held-out replay
 
 The two generators come from the published GPT 5.5, Gemini 3.1 Pro, DeepSeek V4 Pro and GPT OSS 120B pool. GPT-5.6 Sol medium and Terra supplied the two archived source-based, reference-free scores. The replay checks release digests, the source shared by the four candidates, and each translation against the text human evaluators actually saw. Of the original 3,323 held-out segments, 1,014 across 202 source documents and eight directions have complete matched evidence. The original split and inclusion rules are in the [human routing study](README.md). The score files and caveats are in the [organizers' evaluation release](https://huggingface.co/datasets/wmt/wmt26-mteval-data/tree/99e33155f88540c0c2855b810e42d5f3eab63fe7).
