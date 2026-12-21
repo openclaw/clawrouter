@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { runPublicCheckCascade } from '../../../../scripts/fusion-verified-workflow.mjs';
+
+async function compare(row, first, second) {
+  const initial = row.scores[first];
+  let selected = first;
+  const charged = [first];
+  if (second) {
+    const peer = row.scores[second];
+    const result = await runPublicCheckCascade({
+      artifact: first,
+      models: [second],
+      verify: ({ artifact }) => ({ 'case-1': row.scores[artifact].public }),
+      invoke: ({ model }) => ({ artifact: row.scores[model].available ? model : null, costMicros: null }),
+    });
+    charged.push(...result.steps.map((step) => step.model));
+    selected = result.artifact;
+    assert.equal(charged.length, initial.public ? 1 : 2);
+    assert.equal(selected, !initial.public && peer.public ? second : first);
+  }
+  return { selected, charged };
+}
+
+export async function summarizePairs(rows) {
+  assert.ok(rows.length && new Set(rows.map((row) => row.id)).size === rows.length);
+  const coverage = { both: [], qwenOnly: [], llamaOnly: [], neither: [] };
+  const routes = {};
+  const policies = {
+    qwen: ['qwen'],
+    llama: ['llama'],
+    qwenThenLlama: ['qwen', 'llama'],
+    llamaThenQwen: ['llama', 'qwen'],
+  };
+  for (const row of rows) {
+    const { qwen, llama } = row.scores;
+    const category = qwen.full ? (llama.full ? 'both' : 'qwenOnly') : (llama.full ? 'llamaOnly' : 'neither');
+    coverage[category].push(row.id);
+    for (const [route, [first, second]] of Object.entries(policies)) {
+      const out = routes[route] ??= {
+        held: 0,
+        full: 0,
+        calls: 0,
+        promptTokens: 0,
+        outputTokens: 0,
+        elapsedNs: 0,
+        hiddenFullRescues: [],
+        heldWins: [],
+        heldLosses: [],
+        fullWins: [],
+      };
+      const { selected, charged } = await compare(row, first, second);
+      const lead = row.scores[first], choice = row.scores[selected];
+      assert.ok(choice.held.length);
+      const held = choice.held.every(Boolean);
+      assert.equal(choice.full, choice.public && held);
+      out.full += Number(choice.full);
+      out.held += Number(held);
+      if (held !== lead.held.every(Boolean)) (held ? out.heldWins : out.heldLosses).push(row.id);
+      if (choice.full && !lead.full) out.fullWins.push(row.id);
+      if (second && lead.public && !lead.full && row.scores[second].full) out.hiddenFullRescues.push(row.id);
+      for (const model of charged) {
+        const draw = row.scores[model];
+        out.calls++;
+        out.promptTokens += draw.prompt_tokens;
+        out.outputTokens += draw.output_tokens;
+        out.elapsedNs += draw.elapsed_ns;
+      }
+    }
+  }
+  return { tasks: rows.length, coverage, routes };
+}
+
+function file(name) {
+  return JSON.parse(readFileSync(new URL(name, import.meta.url)));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const current = file('direct-pair-grades.json'), earlier = file('grades.json');
+  const firstStudy = file('results.json');
+  assert.equal(current.seals.anchor, earlier.anchorSeal);
+  assert.equal(current.seals.retries, earlier.retrySeal);
+  assert.deepEqual(current.rows.map((r) => r.id), earlier.rows.map((r) => r.id));
+  for (const [i, row] of current.rows.entries()) {
+    const old = earlier.rows[i];
+    assert.equal(row.library, old.library);
+    assert.equal(row.origin, old.origin);
+    assert.deepEqual(row.scores.qwen, old.scores.anchor);
+    if (old.scores.llamaBlind) assert.deepEqual(row.scores.llama, old.scores.llamaBlind);
+  }
+  const result = {};
+  for (const library of ['Numpy', 'Scipy']) {
+    const report = await summarizePairs(current.rows.filter((row) => row.library === library));
+    for (const [route, original] of [['qwen', 'direct'], ['qwenThenLlama', 'llamaBlind']]) {
+      for (const field of ['held', 'full', 'calls', 'promptTokens', 'outputTokens', 'elapsedNs']) {
+        assert.equal(report.routes[route][field], firstStudy[library].results[original][field]);
+      }
+    }
+    result[library] = report;
+  }
+  console.log(JSON.stringify(result, null, 2));
+}
