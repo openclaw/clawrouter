@@ -101,11 +101,29 @@ for (const [arm, [submission, hash]] of Object.entries(arms)) {
   const stats = Object.fromEntries(methods.map(key => [key, { ready: 0, sumRecall: 0, full: 0 }]));
   const versus = { recent: [0, 0, 0], engine: [0, 0, 0], engineWhole: [0, 0, 0], catalog: [0, 0, 0] };
   let completeFit = 0, noDraft = 0, visibleOversize = 0;
+  const recordedGrades = { pass: 0, missing: 0, misses: {}, failedWithoutLaterToolCalls: 0, usesNaturalLanguageGrade: 0 };
   for (const row of rows) {
     const upstream = index.simulation_index.filter(r => r.trial === 0 && r.task_id === row.task);
     assert.equal(upstream.length, 1); assert.equal(upstream[0].id, row.id);
     const run = readArchive(join(simulationDir, row.id + ".json.gz"), row.sha256, row.bytes);
     assert.deepEqual([run.task_id, run.id, run.trial, run.seed], [row.task, row.id, 0, 626729]);
+    // Retrospective diagnostics only. None of these values enter request construction.
+    assert.equal(run.reward_info?.reward ?? null, upstream[0].reward);
+    if (!run.reward_info) recordedGrades.missing++;
+    else {
+      const { reward, reward_basis, reward_breakdown } = run.reward_info;
+      assert.deepEqual(Object.keys(reward_breakdown).sort(), [...reward_basis].sort());
+      if (reward_basis.includes("NL_ASSERTION")) recordedGrades.usesNaturalLanguageGrade++;
+      if (reward === 1) recordedGrades.pass++;
+      else {
+        assert.equal(reward, 0);
+        const missed = reward_basis.filter(k => reward_breakdown[k] !== 1).sort().join("+");
+        assert.ok(missed);
+        recordedGrades.misses[missed] = (recordedGrades.misses[missed] ?? 0) + 1;
+        const end = run.messages.findLastIndex(m => m.role === "assistant" && m.content?.trim() && !m.tool_calls?.length);
+        if (end >= 0 && !run.messages.slice(end + 1).some(m => m.tool_calls?.length)) recordedGrades.failedWithoutLaterToolCalls++;
+      }
+    }
     const messages = transcript(run.messages);
     if (!messages) {
       noDraft++;
@@ -143,5 +161,5 @@ for (const [arm, [submission, hash]] of Object.entries(arms)) {
   }
   const metrics = Object.fromEntries(methods.map(k => [k, { ready: stats[k].ready, full: stats[k].full,
     meanRecall: Number((stats[k].sumRecall / rows.length).toFixed(5)) }]));
-  console.log(JSON.stringify({ arm, tasks: rows.length, noDraft, visibleOversize, completeFit, metrics, versus }));
+  console.log(JSON.stringify({ arm, tasks: rows.length, noDraft, visibleOversize, completeFit, metrics, versus, recordedGrades }));
 }
