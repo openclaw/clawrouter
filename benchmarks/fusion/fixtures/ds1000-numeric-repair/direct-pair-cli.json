@@ -1,0 +1,34 @@
+{
+  "Numpy": {
+    "thenQwen": {
+      "tasks": 54,
+      "calls": 66,
+      "held": 41,
+      "full": 41,
+      "gatewayBodies": 12
+    },
+    "thenLlama": {
+      "tasks": 54,
+      "calls": 66,
+      "held": 39,
+      "full": 39,
+      "gatewayBodies": 12
+    }
+  },
+  "Scipy": {
+    "thenQwen": {
+      "tasks": 26,
+      "calls": 34,
+      "held": 18,
+      "full": 18,
+      "gatewayBodies": 8
+    },
+    "thenLlama": {
+      "tasks": 26,
+      "calls": 34,
+      "held": 18,
+      "full": 18,
+      "gatewayBodies": 8
+    }
+  }
+}

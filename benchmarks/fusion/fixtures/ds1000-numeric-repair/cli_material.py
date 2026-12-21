@@ -73,17 +73,20 @@ def stream(cache):
         }
 
 
-if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("cache", type=Path)
-    cache = p.parse_args().cache
+def replay_cli(rows, *args):
     with subprocess.Popen(
-        ["node", HERE / "cli_replay.mjs"], stdin=subprocess.PIPE, text=True
+        ["node", HERE / "cli_replay.mjs", *args], stdin=subprocess.PIPE, text=True
     ) as child:
         try:
-            for row in stream(cache):
+            for row in rows:
                 child.stdin.write(json.dumps(row, separators=(",", ":")) + "\n")
         finally:
             child.stdin.close()
         if child.wait():
             raise RuntimeError("checked-text replay did not match the published policy")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("cache", type=Path)
+    replay_cli(stream(p.parse_args().cache))
