@@ -1,0 +1,418 @@
+{
+  "asqa": {
+    "human_citation_support": {
+      "questions": 100,
+      "fixed_means": {
+        "direct": 0.746917,
+        "vicuna": 0.516,
+        "rerank4": 0.793476,
+        "interactive": 0.664833
+      },
+      "best_fixed": "rerank4",
+      "best_whole_answer_with_hindsight": 0.947333,
+      "selection": {
+        "two_families": {
+          "mean": 0.760917,
+          "picks": {
+            "direct": 87,
+            "vicuna": 13
+          },
+          "versus_direct": {
+            "difference": 0.014,
+            "wins": 5,
+            "ties": 91,
+            "losses": 4
+          },
+          "versus_best_fixed": {
+            "difference": -0.03256,
+            "wins": 18,
+            "ties": 57,
+            "losses": 25
+          }
+        },
+        "direct_and_rerank": {
+          "mean": 0.80156,
+          "picks": {
+            "rerank4": 25,
+            "direct": 75
+          },
+          "versus_direct": {
+            "difference": 0.054643,
+            "wins": 18,
+            "ties": 77,
+            "losses": 5
+          },
+          "versus_best_fixed": {
+            "difference": 0.008083,
+            "wins": 11,
+            "ties": 81,
+            "losses": 8
+          }
+        },
+        "all": {
+          "mean": 0.808226,
+          "picks": {
+            "rerank4": 16,
+            "direct": 64,
+            "interactive": 7,
+            "vicuna": 13
+          },
+          "versus_direct": {
+            "difference": 0.06131,
+            "wins": 22,
+            "ties": 68,
+            "losses": 10
+          },
+          "versus_best_fixed": {
+            "difference": 0.01475,
+            "wins": 17,
+            "ties": 71,
+            "losses": 12
+          }
+        },
+        "all_gpt_workflows": {
+          "mean": 0.833226,
+          "picks": {
+            "rerank4": 23,
+            "direct": 66,
+            "interactive": 11
+          },
+          "versus_direct": {
+            "difference": 0.08631,
+            "wins": 25,
+            "ties": 68,
+            "losses": 7
+          },
+          "versus_best_fixed": {
+            "difference": 0.03975,
+            "wins": 17,
+            "ties": 75,
+            "losses": 8
+          }
+        }
+      },
+      "all_versus_gpt_workflows": {
+        "difference": -0.025,
+        "wins": 2,
+        "ties": 92,
+        "losses": 6
+      }
+    },
+    "human_utility": {
+      "questions": 98,
+      "fixed_means": {
+        "direct": 3.765306,
+        "vicuna": 3.887755,
+        "rerank4": 3.693878,
+        "interactive": 3.867347
+      },
+      "best_fixed": "vicuna",
+      "best_whole_answer_with_hindsight": 4.816327,
+      "selection": {
+        "two_families": {
+          "mean": 3.908163,
+          "picks": {
+            "direct": 85,
+            "vicuna": 13
+          },
+          "versus_direct": {
+            "difference": 0.142857,
+            "wins": 7,
+            "ties": 91,
+            "losses": 0
+          },
+          "versus_best_fixed": {
+            "difference": 0.020408,
+            "wins": 28,
+            "ties": 41,
+            "losses": 29
+          }
+        },
+        "direct_and_rerank": {
+          "mean": 3.836735,
+          "picks": {
+            "rerank4": 24,
+            "direct": 74
+          },
+          "versus_direct": {
+            "difference": 0.071429,
+            "wins": 11,
+            "ties": 81,
+            "losses": 6
+          },
+          "versus_best_fixed": {
+            "difference": -0.05102,
+            "wins": 27,
+            "ties": 39,
+            "losses": 32
+          }
+        },
+        "all": {
+          "mean": 3.94898,
+          "picks": {
+            "rerank4": 15,
+            "direct": 63,
+            "interactive": 7,
+            "vicuna": 13
+          },
+          "versus_direct": {
+            "difference": 0.183673,
+            "wins": 16,
+            "ties": 76,
+            "losses": 6
+          },
+          "versus_best_fixed": {
+            "difference": 0.061224,
+            "wins": 30,
+            "ties": 40,
+            "losses": 28
+          }
+        },
+        "all_gpt_workflows": {
+          "mean": 3.897959,
+          "picks": {
+            "rerank4": 22,
+            "direct": 65,
+            "interactive": 11
+          },
+          "versus_direct": {
+            "difference": 0.132653,
+            "wins": 16,
+            "ties": 74,
+            "losses": 8
+          },
+          "versus_best_fixed": {
+            "difference": 0.010204,
+            "wins": 31,
+            "ties": 37,
+            "losses": 30
+          }
+        }
+      },
+      "all_versus_gpt_workflows": {
+        "difference": 0.05102,
+        "wins": 2,
+        "ties": 95,
+        "losses": 1
+      }
+    },
+    "vicuna_switches": {
+      "automatic_tie": {
+        "questions": 11,
+        "human_support_change_over_full_panel": -0.03
+      },
+      "strict_score_win": {
+        "questions": 2,
+        "human_support_change_over_full_panel": 0.005
+      }
+    }
+  },
+  "eli5": {
+    "human_citation_support": {
+      "questions": 100,
+      "fixed_means": {
+        "direct": 0.508206,
+        "vicuna": 0.134119,
+        "rerank4": 0.597381,
+        "interactive": 0.509492
+      },
+      "best_fixed": "rerank4",
+      "best_whole_answer_with_hindsight": 0.720763,
+      "selection": {
+        "two_families": {
+          "mean": 0.52054,
+          "picks": {
+            "direct": 96,
+            "vicuna": 4
+          },
+          "versus_direct": {
+            "difference": 0.012333,
+            "wins": 3,
+            "ties": 96,
+            "losses": 1
+          },
+          "versus_best_fixed": {
+            "difference": -0.076841,
+            "wins": 21,
+            "ties": 34,
+            "losses": 45
+          }
+        },
+        "direct_and_rerank": {
+          "mean": 0.585,
+          "picks": {
+            "rerank4": 44,
+            "direct": 56
+          },
+          "versus_direct": {
+            "difference": 0.076794,
+            "wins": 30,
+            "ties": 59,
+            "losses": 11
+          },
+          "versus_best_fixed": {
+            "difference": -0.012381,
+            "wins": 7,
+            "ties": 77,
+            "losses": 16
+          }
+        },
+        "all": {
+          "mean": 0.636655,
+          "picks": {
+            "rerank4": 38,
+            "direct": 41,
+            "interactive": 19,
+            "vicuna": 2
+          },
+          "versus_direct": {
+            "difference": 0.128448,
+            "wins": 43,
+            "ties": 44,
+            "losses": 13
+          },
+          "versus_best_fixed": {
+            "difference": 0.039274,
+            "wins": 21,
+            "ties": 62,
+            "losses": 17
+          }
+        },
+        "all_gpt_workflows": {
+          "mean": 0.633321,
+          "picks": {
+            "rerank4": 38,
+            "direct": 42,
+            "interactive": 20
+          },
+          "versus_direct": {
+            "difference": 0.125115,
+            "wins": 42,
+            "ties": 45,
+            "losses": 13
+          },
+          "versus_best_fixed": {
+            "difference": 0.03594,
+            "wins": 20,
+            "ties": 63,
+            "losses": 17
+          }
+        }
+      },
+      "all_versus_gpt_workflows": {
+        "difference": 0.003333,
+        "wins": 1,
+        "ties": 99,
+        "losses": 0
+      }
+    },
+    "human_utility": {
+      "questions": 95,
+      "fixed_means": {
+        "direct": 3.452632,
+        "vicuna": 3.578947,
+        "rerank4": 3.505263,
+        "interactive": 3.768421
+      },
+      "best_fixed": "interactive",
+      "best_whole_answer_with_hindsight": 4.673684,
+      "selection": {
+        "two_families": {
+          "mean": 3.515789,
+          "picks": {
+            "direct": 91,
+            "vicuna": 4
+          },
+          "versus_direct": {
+            "difference": 0.063158,
+            "wins": 2,
+            "ties": 93,
+            "losses": 0
+          },
+          "versus_best_fixed": {
+            "difference": -0.252632,
+            "wins": 32,
+            "ties": 23,
+            "losses": 40
+          }
+        },
+        "direct_and_rerank": {
+          "mean": 3.463158,
+          "picks": {
+            "rerank4": 42,
+            "direct": 53
+          },
+          "versus_direct": {
+            "difference": 0.010526,
+            "wins": 14,
+            "ties": 68,
+            "losses": 13
+          },
+          "versus_best_fixed": {
+            "difference": -0.305263,
+            "wins": 31,
+            "ties": 23,
+            "losses": 41
+          }
+        },
+        "all": {
+          "mean": 3.610526,
+          "picks": {
+            "rerank4": 36,
+            "direct": 38,
+            "interactive": 19,
+            "vicuna": 2
+          },
+          "versus_direct": {
+            "difference": 0.157895,
+            "wins": 23,
+            "ties": 55,
+            "losses": 17
+          },
+          "versus_best_fixed": {
+            "difference": -0.157895,
+            "wins": 27,
+            "ties": 37,
+            "losses": 31
+          }
+        },
+        "all_gpt_workflows": {
+          "mean": 3.589474,
+          "picks": {
+            "rerank4": 36,
+            "direct": 39,
+            "interactive": 20
+          },
+          "versus_direct": {
+            "difference": 0.136842,
+            "wins": 23,
+            "ties": 55,
+            "losses": 17
+          },
+          "versus_best_fixed": {
+            "difference": -0.178947,
+            "wins": 26,
+            "ties": 38,
+            "losses": 31
+          }
+        }
+      },
+      "all_versus_gpt_workflows": {
+        "difference": 0.021053,
+        "wins": 1,
+        "ties": 94,
+        "losses": 0
+      }
+    },
+    "vicuna_switches": {
+      "automatic_tie": {
+        "questions": 1,
+        "human_support_change_over_full_panel": 0.0
+      },
+      "strict_score_win": {
+        "questions": 1,
+        "human_support_change_over_full_panel": 0.003333
+      }
+    }
+  }
+}
