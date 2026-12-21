@@ -86,3 +86,5 @@ file are in [the manifest](sources.jsonl).
 The [same-prompt adjudicator comparison](dense-peer/archive.md) measures what changes on GPT/Claude disagreements when the independent third model grows from 8B to 70B to 405B.
 
 The [local 70B ballot and review study](dense-peer/README.md) includes runnable callers and paired outcomes.
+
+The [consensus audit](consensus-audit.md) tests whether similar answer options identify wrong GPT/Claude agreements that an independent 405B reader can correct.
