@@ -4,10 +4,10 @@ This offline replay uses recorded GPT-5.5 (xhigh) and Claude Opus 5 (max) dialog
 
 | Actor | Drafts with tool evidence | Eligible under text-only review | Complete at 24,000 | Complete at 200,000 | Projected UTF-16 units, min–max |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| GPT-5.5 | 24/24 | 0 | 0 | 8 | 25,139–716,290 |
-| Claude Opus 5 | 24/24 | 0 | 0 | 7 | 93,230–379,991 |
+| GPT-5.5 | 24/24 | 0 | 0 | 8 | 25,171–716,962 |
+| Claude Opus 5 | 24/24 | 0 | 0 | 7 | 93,326–380,503 |
 
-The last standalone assistant text is the draft. We keep the visible user and assistant text through that point and assistant-requested tool observations, then append the same revision instruction. The projection excludes private simulator actions, provider internals, hidden task criteria, later turns and the environment's separate system policy. Adding caller system instructions would consume more space. For each admitted dialogue the replay checks that the native adviser history contains every projected turn in order. The 33 oversized dialogues take the single-writer path at the maximum. These counts measure input coverage. The actors worked independently; the archives contain no cross-model critiques or revised answers.
+The last standalone assistant text is the draft. We keep the visible user and assistant text through that point and assistant-requested tool observations, then append the same revision instruction. The projection excludes private simulator actions, provider internals, hidden task criteria, later turns and the environment's separate system policy. Adding caller system instructions would consume more space. For each admitted dialogue the replay checks that the native adviser history contains every projected turn in order. The projection marks 33 dialogues for the single-writer fallback even at the maximum; the replay does not exercise provider or Worker admission. These counts measure input coverage. The actors worked independently; the archives contain no cross-model critiques or revised answers.
 
 ## Reproduce
 

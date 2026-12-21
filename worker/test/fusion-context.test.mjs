@@ -345,7 +345,7 @@ test("draft review shares completed observations and rejects partial evidence", 
   const results = [result("b", "east"), result("a", "")];
   const history = [ask, calls, ...results, draft, revise];
   const expected = [ask, { role: "assistant", content: "Checking." },
-    { role: "user", content: "[Tool result]\neast" }, { role: "user", content: "[Tool result]\n" }, draft, revise];
+    { role: "user", content: "[Tool result for call 2 of 2]\neast" }, { role: "user", content: "[Tool result for call 1 of 2]\n" }, draft, revise];
   const size = expected.reduce((sum, turn) => sum + turn.content.length, 0);
   assert.deepEqual(draftReviewHistory(history, size), { messages: expected });
   assert.deepEqual(draftReviewHistory(history, size - 1), { skip: "input_limit" });
@@ -357,4 +357,20 @@ test("draft review shares completed observations and rejects partial evidence", 
     assert.ok(draftReviewHistory([ask, ...middle, draft, revise], 0).error);
   }
   assert.ok(draftReviewHistory([ask, calls, revise], size).error);
+});
+
+test("draft review binds parallel observations to user-named subjects using the call IDs", () => {
+  const request = { role: "user", content: "Which of Paris and Berlin opens first?" };
+  const caller = { role: "assistant", content: null, tool_calls: ["Paris", "Berlin"].map((city, i) => ({
+    id: String(i), type: "function", function: { name: "lookup", arguments: JSON.stringify({ city, account: "private-tag" }) }
+  })) };
+  for (const [first, second] of [[0, 1], [1, 0]]) {
+    const history = [request, caller, { role: "tool", tool_call_id: String(first), content: "9" },
+      { role: "tool", tool_call_id: String(second), content: "10" }, { role: "assistant", content: "Paris opens first." },
+      { role: "user", content: "Check the draft." }];
+    const { messages } = draftReviewHistory(history, 1000);
+    const cities = ["Paris", "Berlin"];
+    assert.deepEqual(messages.slice(1, 3), [{ role: "user", content: `[Tool result for "${cities[first]}"]\n9` },
+      { role: "user", content: `[Tool result for "${cities[second]}"]\n10` }]);
+  }
 });

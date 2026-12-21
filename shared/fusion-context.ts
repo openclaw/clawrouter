@@ -41,18 +41,21 @@ export function draftReviewHistory(messages: HistoryMessage[], maxChars: number)
     return { error: "Draft review requires the original user request, an assistant draft, and a final user revision request." };
   }
   const projected: Array<{ role: string; content: string }> = [];
-  const pending = new Set<string>();
+  const pending = new Map<string, string>();
+  let lastRequest = "";
   let units = 0;
   for (const [index, message] of messages.entries()) {
     const { role, content } = message;
     if (role === "tool") {
-      if (typeof message.tool_call_id !== "string" || !pending.delete(message.tool_call_id)
+      const label = typeof message.tool_call_id === "string" && pending.get(message.tool_call_id);
+      if (!label || typeof message.tool_call_id !== "string"
           || typeof content !== "string"
           || Object.keys(message).some(key => !["role", "content", "tool_call_id"].includes(key))) {
         return { error: "Draft review requires one text result for each preceding tool call." };
       }
-      units += TOOL_LABEL.length + content.length;
-      projected.push({ role: "user", content: TOOL_LABEL + content });
+      pending.delete(message.tool_call_id);
+      units += label.length + content.length;
+      projected.push({ role: "user", content: label + content });
       continue;
     }
     if (pending.size) return { error: "Complete the preceding tool calls before continuing the draft history." };
@@ -62,13 +65,21 @@ export function draftReviewHistory(messages: HistoryMessage[], maxChars: number)
           || Object.keys(message).some(key => !["role", "content", "tool_calls"].includes(key))) {
         return { error: "Only earlier assistant turns can supply function calls for draft review." };
       }
-      for (const call of message.tool_calls) {
+      const count = message.tool_calls.length;
+      for (const [offset, call] of message.tool_calls.entries()) {
         if (call?.type !== "function" || typeof call.id !== "string" || !call.id.trim() || pending.has(call.id)
             || typeof call.function?.name !== "string" || !call.function.name.trim()
             || typeof call.function.arguments !== "string") {
           return { error: "Draft review requires function calls with distinct IDs, names and string arguments." };
         }
-        pending.add(call.id);
+        pending.set(call.id, count === 1 ? TOOL_LABEL : `[Tool result for call ${offset + 1} of ${count}]\n`);
+      }
+      if (count > 1 && count <= 32 && lastRequest.length <= 8192) {
+        const batch = messages.slice(index, index + count + 1);
+        if (batch.length === count + 1 && batch.slice(1).every(m => m.role === "tool" && typeof m.tool_call_id === "string")) {
+          const labels = parallelSubjectLabels(batch, 1, lastRequest);
+          labels?.forEach((label, offset) => pending.set(batch[offset + 1].tool_call_id as string, label));
+        }
       }
       if (typeof content === "string" && /\S/.test(content)) {
         units += content.length;
@@ -81,6 +92,7 @@ export function draftReviewHistory(messages: HistoryMessage[], maxChars: number)
         || Object.keys(message).some(key => key !== "role" && key !== "content")) {
       return { error: "Draft review accepts text turns and completed function-call exchanges." };
     }
+    if (role === "user") lastRequest = content;
     units += content.length + (role === "system" || role === "developer" ? 2 : 0);
     projected.push({ role, content });
   }
