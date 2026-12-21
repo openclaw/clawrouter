@@ -24,12 +24,16 @@ def normalize(value):
     return " ".join(unicodedata.normalize("NFC", value).casefold().split())
 
 
-def assemble(fields, records):
-    """Take a plurality among usable values; input reader order breaks ties."""
+def check_fields(fields):
     if (not isinstance(fields, (tuple, list)) or not fields
             or any(not isinstance(k, str) or not k for k in fields)
             or len(set(fields)) != len(fields)):
         raise ValueError("expected unique field names")
+
+
+def assemble(fields, records):
+    """Take a plurality among usable values; input reader order breaks ties."""
+    check_fields(fields)
     if not isinstance(records, (tuple, list)) or not records or not all(isinstance(r, dict) for r in records):
         raise ValueError("expected a nonempty ordered list of records")
     result, sources = {}, {}
@@ -42,6 +46,50 @@ def assemble(fields, records):
             result[field] = records[source][field]
             sources[field] = source
     return {"record": result, "sources": sources}
+
+
+def whole_record(fields, records):
+    """Return the single reader with the most supported fields across its peers."""
+    canonical = [{k: normalize(r.get(k)) for k in fields} for r in records]
+    def support(i):
+        return sum(a is not None and a == other[k] for k, a in canonical[i].items()
+                   for j, other in enumerate(canonical) if i != j)
+    source = max(range(len(records)), key=support)
+    available = [k for k, v in canonical[source].items() if v is not None]
+    return {"record": {k: records[source][k] for k in available}, "sources": dict.fromkeys(available, source)}
+
+
+def read_record(fields, readers, *, policy="plurality"):
+    """Call up to three readers for a field vote or to fill missing values in order."""
+    check_fields(fields)
+    if len(readers) != 3 or not all(callable(reader) for reader in readers):
+        raise ValueError("expected three ordered reader callbacks")
+    if policy not in ("plurality", "whole", "fill"):
+        raise ValueError("unknown record policy")
+    records = []
+    for reader in readers:
+        row = reader()
+        if not isinstance(row, dict):
+            raise ValueError("reader must return a record")
+        records.append(row)
+        if policy == "fill":
+            if all(any(normalize(r.get(k)) is not None for r in records) for k in fields):
+                break
+        elif len(records) == 2 and all(normalize(row.get(k)) is not None
+                                       and normalize(row[k]) == normalize(records[0].get(k)) for k in fields):
+            break
+    if policy == "plurality":
+        result = assemble(fields, records)
+    elif policy == "whole":
+        result = whole_record(fields, records)
+    else:
+        sources = {}
+        for i, row in enumerate(records):
+            for k in fields:
+                if normalize(row.get(k)) is not None:
+                    sources.setdefault(k, i)
+        result = {"record": {k: records[i][k] for k, i in sources.items()}, "sources": sources}
+    return {**result, "calls": len(records)}
 
 
 if __name__ == "__main__":

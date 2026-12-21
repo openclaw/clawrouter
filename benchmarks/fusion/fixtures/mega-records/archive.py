@@ -56,14 +56,15 @@ def parse(raw):
     return {}
 
 
-def observations(cache):
+def observations(cache, schemas=FIELDS):
     roster = {**FILES, **OPEN_FILES}
-    tasks = {m: release_tasks(cache, m, FIELDS, files=roster) for m in roster}
+    tasks = {m: release_tasks(cache, m, schemas, files=roster) for m in roster}
+    source = tasks[next(iter(tasks))]
     rows = []
-    for task, idx, query, aligned in aligned_queries(tasks, FIELDS):
+    for task, idx, query, aligned in aligned_queries(tasks, schemas, allow_global_images=True):
         gold = query["correct_answer"]
-        if set(gold) != set(FIELDS[task]) or any(not isinstance(v, str) for v in gold.values()):
+        if set(gold) != set(schemas[task]) or any(not isinstance(v, str) for v in gold.values()):
             raise ValueError(f"unexpected target schema for {task}/{idx}")
-        rows.append(dict(task=task, index=idx, images=query["images"], gold=gold,
+        rows.append(dict(task=task, index=idx, images=[*source[task]["global_images"], *query["images"]], gold=gold,
                          records={m: parse(r["response"]) for m, r in aligned.items()}))
     return rows
