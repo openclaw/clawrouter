@@ -12,6 +12,12 @@
       "revision": "059c979e92cd24fa5836ef8eb8a07006700ab53a",
       "bytes": 4226,
       "sha256": "5373a195e61aa867aab26b344f947de69302336492c607467135432761656c11"
+    },
+    "suite": {
+      "revision": "059c979e92cd24fa5836ef8eb8a07006700ab53a",
+      "path": "test.js",
+      "bytes": 18716,
+      "sha256": "9e75e7bbf24d92cb1c64088c82c439f1abb395c1df01a36bcb2968bc0f3b1615"
     }
   },
   {

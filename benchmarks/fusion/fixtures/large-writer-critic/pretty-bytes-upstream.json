@@ -1,0 +1,156 @@
+{
+  "fixed": {
+    "complete": true,
+    "failed_cases": [],
+    "passed": 19,
+    "total": 19
+  },
+  "parent": {
+    "complete": true,
+    "failed_cases": [
+      "rounding carries across every decimal unit boundary",
+      "rounding carries across every binary unit boundary",
+      "rounding carries values above unit boundary thresholds",
+      "rounding carries BigInt values across unit boundaries",
+      "rounding carries with presentation options"
+    ],
+    "passed": 14,
+    "total": 19
+  },
+  "primary_sha256": "cb84d3363ed283023671ba47fe177b512070a878776fbd0ca626581f0bdccde9",
+  "selected": {
+    "llama3.3:70b-instruct-q4_K_M": {
+      "cross_critic": {
+        "complete": false,
+        "failed_cases": null,
+        "passed": 0,
+        "selected_edit": "4efd5a6ca9998ae62e716668c50c083858bd152741c4e1e7c64070ffdeeb98b3",
+        "total": 19
+      },
+      "draft": {
+        "complete": false,
+        "failed_cases": null,
+        "passed": 0,
+        "selected_edit": "4efd5a6ca9998ae62e716668c50c083858bd152741c4e1e7c64070ffdeeb98b3",
+        "total": 19
+      },
+      "evidence_only": {
+        "complete": false,
+        "failed_cases": null,
+        "passed": 0,
+        "selected_edit": "4efd5a6ca9998ae62e716668c50c083858bd152741c4e1e7c64070ffdeeb98b3",
+        "total": 19
+      },
+      "peer_takes_over": {
+        "complete": true,
+        "failed_cases": [
+          "rounding carries with presentation options"
+        ],
+        "passed": 18,
+        "selected_edit": "6fbbc260ef83e9410174c70e6ae0b5d75f8fbbe38fb794db739b4f494c87f4d7",
+        "total": 19
+      },
+      "same_critic": {
+        "complete": false,
+        "failed_cases": null,
+        "passed": 0,
+        "selected_edit": "4efd5a6ca9998ae62e716668c50c083858bd152741c4e1e7c64070ffdeeb98b3",
+        "total": 19
+      }
+    },
+    "qwen3-coder-next:q4_K_M": {
+      "cross_critic": {
+        "complete": true,
+        "failed_cases": [
+          "converts bytes to human readable strings",
+          "rounding carries across every decimal unit boundary",
+          "rounding carries across every binary unit boundary",
+          "rounding carries values above unit boundary thresholds",
+          "rounding carries BigInt values across unit boundaries",
+          "rounding carries with presentation options",
+          "fractional digit options do not carry across unit boundaries",
+          "bits option",
+          "binary option",
+          "bits and binary option",
+          "space option"
+        ],
+        "passed": 8,
+        "selected_edit": "68afac12050a78a6204420491d638235e04a0132e5a4a79be6bb7a8cf8a10eed",
+        "total": 19
+      },
+      "draft": {
+        "complete": true,
+        "failed_cases": [
+          "converts bytes to human readable strings",
+          "rounding carries across every decimal unit boundary",
+          "rounding carries across every binary unit boundary",
+          "rounding carries values above unit boundary thresholds",
+          "rounding carries BigInt values across unit boundaries",
+          "rounding carries with presentation options",
+          "fractional digit options do not carry across unit boundaries",
+          "bits option",
+          "binary option",
+          "bits and binary option",
+          "space option"
+        ],
+        "passed": 8,
+        "selected_edit": "43bd416a7335e607ec1df1a85b947a060188d5d75ded8775ec8bc6e3047e3a4c",
+        "total": 19
+      },
+      "evidence_only": {
+        "complete": true,
+        "failed_cases": [
+          "converts bytes to human readable strings",
+          "rounding carries across every decimal unit boundary",
+          "rounding carries across every binary unit boundary",
+          "rounding carries values above unit boundary thresholds",
+          "rounding carries BigInt values across unit boundaries",
+          "rounding carries with presentation options",
+          "fractional digit options do not carry across unit boundaries",
+          "bits option",
+          "binary option",
+          "bits and binary option",
+          "space option"
+        ],
+        "passed": 8,
+        "selected_edit": "43bd416a7335e607ec1df1a85b947a060188d5d75ded8775ec8bc6e3047e3a4c",
+        "total": 19
+      },
+      "peer_takes_over": {
+        "complete": true,
+        "failed_cases": [
+          "converts bytes to human readable strings",
+          "rounding carries across every decimal unit boundary",
+          "rounding carries across every binary unit boundary",
+          "rounding carries values above unit boundary thresholds",
+          "rounding carries BigInt values across unit boundaries",
+          "rounding carries with presentation options",
+          "fractional digit options do not carry across unit boundaries",
+          "bits option",
+          "binary option",
+          "bits and binary option",
+          "space option"
+        ],
+        "passed": 8,
+        "selected_edit": "7f4a9e9db9fffc6c611f68d376d96ed207babca04915e26bf5d94e7f5b667514",
+        "total": 19
+      },
+      "same_critic": {
+        "complete": true,
+        "failed_cases": [
+          "converts bytes to human readable strings",
+          "rounding carries across every decimal unit boundary",
+          "rounding carries BigInt values across unit boundaries",
+          "bits option",
+          "binary option",
+          "bits and binary option",
+          "space option"
+        ],
+        "passed": 12,
+        "selected_edit": "53eee3573f46d31461c643797145d00811976e216b095a9ef5c9e95b26853809",
+        "total": 19
+      }
+    }
+  },
+  "test_source_sha256": "9e75e7bbf24d92cb1c64088c82c439f1abb395c1df01a36bcb2968bc0f3b1615"
+}

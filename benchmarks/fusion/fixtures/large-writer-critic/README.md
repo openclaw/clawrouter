@@ -32,6 +32,8 @@ python3 -B correction.py replay "$cache" | diff - results.json
 ```
 
 For a fresh run in an empty cache with the pinned local models installed, run `study.py fetch` then `study.py acquire`, each with the cache as its argument. Each acquisition freezes its evaluator at startup. The correction path is specific to the historical acquisition described below.
+[Upstream cross-check and follow-up on the apparent pretty-bytes repair](UPSTREAM-LOCALE.md)
+
 ## Results
 
 | Policy | Solved / 8 | Held inputs passed / 308 | Raw patches executed / 8 | Logical calls | Input tokens | Output tokens |
