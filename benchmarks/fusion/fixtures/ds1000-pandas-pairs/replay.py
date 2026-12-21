@@ -121,7 +121,7 @@ def payload(cache, fetch, panel="groupby"):
     }
 
 
-def grade(cache, data):
+def grade(cache, data, *, runner="judge.py"):
     runtime = (cache / "runtime/cpython-3.10.22-linux-aarch64-gnu").resolve(strict=True)
     packages = (cache / "packages").resolve(strict=True)
     opts = [
@@ -153,7 +153,7 @@ def grade(cache, data):
         "-I",
         "-S",
         "-c",
-        (HERE / "judge.py").read_text(),
+        (HERE / runner).read_text(),
     ]
     run = subprocess.run(
         opts,
