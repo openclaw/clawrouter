@@ -366,6 +366,8 @@ model changes, and latency require their own evaluation.
 
 For instruction-following evaluations, the optional evidence judge first asks for a checklist and a reference answer using only the instruction. Its third call compares both candidate answers against that evidence. It can run over a caller-provided chat transport or emit the message arrays for batch submission. The historical paired benchmark includes direct, reordered and conditional multi-model controls. [Evidence judge, CLI examples and replay](../benchmarks/fusion/fixtures/llmbar-evidence-judge/README.md)
 
+The [ToolPRMBench action-choice replay](../benchmarks/fusion/fixtures/toolprm-action-panel/README.md) compares three published judges, a confidence cascade and a same-output control on 445 paired cases.
+
 ## Retrospective fallback replay
 
 `node scripts/fusion-fallback-replay.mjs [study.json]` runs offline. Its default input is the pinned [replay fixture](../benchmarks/fusion/replay/livecodebench.json). The [original study](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/fusion-livecodebench-study.md) documents its limitations. This is not a current model recommendation.
