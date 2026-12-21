@@ -1,0 +1,968 @@
+{
+  "count": {
+    "candidates": {
+      "first/llama": {
+        "available": true,
+        "elapsed_ns": 36818282833,
+        "output_tokens": 169,
+        "prompt_tokens": 176,
+        "public": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "solved": true,
+        "source_sha256": "3b3078b6763e3bf403e60923ae5aff36e3c272537b6d156221529bcd8d8358b7",
+        "upstream": {
+          "count() accepts an accessor": true,
+          "count() accepts an iterable": true,
+          "count() coerces to a number": true,
+          "count() ignores NaN, null": true
+        }
+      },
+      "first/qwen": {
+        "available": true,
+        "elapsed_ns": 11287064125,
+        "output_tokens": 128,
+        "prompt_tokens": 174,
+        "public": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "solved": true,
+        "source_sha256": "0f3f89e033cbce8e2a4eb047e25cc904fecd9c24a7b064fba77c079e1f6e3048",
+        "upstream": {
+          "count() accepts an accessor": true,
+          "count() accepts an iterable": true,
+          "count() coerces to a number": true,
+          "count() ignores NaN, null": true
+        }
+      },
+      "parent": {
+        "available": true,
+        "public": [
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        "solved": false,
+        "upstream": {
+          "count() accepts an accessor": true,
+          "count() accepts an iterable": true,
+          "count() coerces to a number": false,
+          "count() ignores NaN, null": true
+        }
+      },
+      "second/llama": {
+        "available": true,
+        "elapsed_ns": 28929008167,
+        "output_tokens": 169,
+        "prompt_tokens": 176,
+        "public": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "solved": true,
+        "source_sha256": "3b3078b6763e3bf403e60923ae5aff36e3c272537b6d156221529bcd8d8358b7",
+        "upstream": {
+          "count() accepts an accessor": true,
+          "count() accepts an iterable": true,
+          "count() coerces to a number": true,
+          "count() ignores NaN, null": true
+        }
+      },
+      "second/qwen": {
+        "available": true,
+        "elapsed_ns": 1586011041,
+        "output_tokens": 130,
+        "prompt_tokens": 174,
+        "public": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "solved": true,
+        "source_sha256": "50c03b4370b9585c083c616afa3b24681bd38e134a5907e75a9d37683fdd05b8",
+        "upstream": {
+          "count() accepts an accessor": true,
+          "count() accepts an iterable": true,
+          "count() coerces to a number": true,
+          "count() ignores NaN, null": true
+        }
+      }
+    },
+    "five": {
+      "direct/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 176,
+        "output_tokens": 169,
+        "selected": "first/llama",
+        "serial_ns": 36818282833,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "direct/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 174,
+        "output_tokens": 128,
+        "selected": "first/qwen",
+        "serial_ns": 11287064125,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 176,
+        "output_tokens": 169,
+        "selected": "first/llama",
+        "serial_ns": 36818282833,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "llama/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 176,
+        "output_tokens": 169,
+        "selected": "first/llama",
+        "serial_ns": 36818282833,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "llama/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 176,
+        "output_tokens": 169,
+        "selected": "first/llama",
+        "serial_ns": 36818282833,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 174,
+        "output_tokens": 128,
+        "selected": "first/qwen",
+        "serial_ns": 11287064125,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "qwen/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 174,
+        "output_tokens": 128,
+        "selected": "first/qwen",
+        "serial_ns": 11287064125,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "qwen/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 174,
+        "output_tokens": 128,
+        "selected": "first/qwen",
+        "serial_ns": 11287064125,
+        "solved": true,
+        "upstream_passed": 4
+      }
+    },
+    "two": {
+      "direct/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 176,
+        "output_tokens": 169,
+        "selected": "first/llama",
+        "serial_ns": 36818282833,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "direct/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 174,
+        "output_tokens": 128,
+        "selected": "first/qwen",
+        "serial_ns": 11287064125,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 176,
+        "output_tokens": 169,
+        "selected": "first/llama",
+        "serial_ns": 36818282833,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "llama/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 176,
+        "output_tokens": 169,
+        "selected": "first/llama",
+        "serial_ns": 36818282833,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "llama/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 176,
+        "output_tokens": 169,
+        "selected": "first/llama",
+        "serial_ns": 36818282833,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 174,
+        "output_tokens": 128,
+        "selected": "first/qwen",
+        "serial_ns": 11287064125,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "qwen/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 174,
+        "output_tokens": 128,
+        "selected": "first/qwen",
+        "serial_ns": 11287064125,
+        "solved": true,
+        "upstream_passed": 4
+      },
+      "qwen/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 174,
+        "output_tokens": 128,
+        "selected": "first/qwen",
+        "serial_ns": 11287064125,
+        "solved": true,
+        "upstream_passed": 4
+      }
+    }
+  },
+  "cross": {
+    "candidates": {
+      "first/llama": {
+        "available": true,
+        "elapsed_ns": 42490343584,
+        "output_tokens": 251,
+        "prompt_tokens": 272,
+        "public": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "solved": true,
+        "source_sha256": "ca1e90c86929c045513b63dad0b04984d0051bcb22f7ca466416034c10faed1f",
+        "upstream": {
+          "cross() returns an empty array": true,
+          "cross([1, 2], []) returns an empty array": true,
+          "cross([]) returns an empty array": true,
+          "cross(a, b) returns Cartesian product a\u00d7b": true,
+          "cross(a, b) returns Cartesian product a\u00d7b of generators": true,
+          "cross(a, b, c) returns Cartesian product a\u00d7b\u00d7c": true,
+          "cross(a, b, c, f) invokes the specified function for each triple": true,
+          "cross(a, b, f) invokes the specified function for each pair": true
+        }
+      },
+      "first/qwen": {
+        "available": true,
+        "elapsed_ns": 5201019625,
+        "output_tokens": 291,
+        "prompt_tokens": 270,
+        "public": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "solved": true,
+        "source_sha256": "aee4e7ea2858e0f2bae700368e841c7a9024a322033ba08b49bc9ee26b168b3b",
+        "upstream": {
+          "cross() returns an empty array": true,
+          "cross([1, 2], []) returns an empty array": true,
+          "cross([]) returns an empty array": true,
+          "cross(a, b) returns Cartesian product a\u00d7b": true,
+          "cross(a, b) returns Cartesian product a\u00d7b of generators": true,
+          "cross(a, b, c) returns Cartesian product a\u00d7b\u00d7c": true,
+          "cross(a, b, c, f) invokes the specified function for each triple": true,
+          "cross(a, b, f) invokes the specified function for each pair": true
+        }
+      },
+      "parent": {
+        "available": true,
+        "public": [
+          false,
+          true,
+          false,
+          true,
+          true
+        ],
+        "solved": false,
+        "upstream": {
+          "cross() returns an empty array": false,
+          "cross([1, 2], []) returns an empty array": false,
+          "cross([]) returns an empty array": false,
+          "cross(a, b) returns Cartesian product a\u00d7b": true,
+          "cross(a, b) returns Cartesian product a\u00d7b of generators": true,
+          "cross(a, b, c) returns Cartesian product a\u00d7b\u00d7c": true,
+          "cross(a, b, c, f) invokes the specified function for each triple": true,
+          "cross(a, b, f) invokes the specified function for each pair": true
+        }
+      },
+      "second/llama": {
+        "available": true,
+        "elapsed_ns": 42643848125,
+        "output_tokens": 251,
+        "prompt_tokens": 272,
+        "public": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "solved": true,
+        "source_sha256": "4e0490772bfa873176601e00fc16c8a09bf206cbf64220e68ad25355a0dfb308",
+        "upstream": {
+          "cross() returns an empty array": true,
+          "cross([1, 2], []) returns an empty array": true,
+          "cross([]) returns an empty array": true,
+          "cross(a, b) returns Cartesian product a\u00d7b": true,
+          "cross(a, b) returns Cartesian product a\u00d7b of generators": true,
+          "cross(a, b, c) returns Cartesian product a\u00d7b\u00d7c": true,
+          "cross(a, b, c, f) invokes the specified function for each triple": true,
+          "cross(a, b, f) invokes the specified function for each pair": true
+        }
+      },
+      "second/qwen": {
+        "available": true,
+        "elapsed_ns": 5232651334,
+        "output_tokens": 318,
+        "prompt_tokens": 270,
+        "public": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "solved": true,
+        "source_sha256": "d2437e5620f0d40d234058f993587755807b299c5d15d610083ad8271748d306",
+        "upstream": {
+          "cross() returns an empty array": true,
+          "cross([1, 2], []) returns an empty array": true,
+          "cross([]) returns an empty array": true,
+          "cross(a, b) returns Cartesian product a\u00d7b": true,
+          "cross(a, b) returns Cartesian product a\u00d7b of generators": true,
+          "cross(a, b, c) returns Cartesian product a\u00d7b\u00d7c": true,
+          "cross(a, b, c, f) invokes the specified function for each triple": true,
+          "cross(a, b, f) invokes the specified function for each pair": true
+        }
+      }
+    },
+    "five": {
+      "direct/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 272,
+        "output_tokens": 251,
+        "selected": "first/llama",
+        "serial_ns": 42490343584,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "direct/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 270,
+        "output_tokens": 291,
+        "selected": "first/qwen",
+        "serial_ns": 5201019625,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 272,
+        "output_tokens": 251,
+        "selected": "first/llama",
+        "serial_ns": 42490343584,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "llama/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 272,
+        "output_tokens": 251,
+        "selected": "first/llama",
+        "serial_ns": 42490343584,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "llama/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 272,
+        "output_tokens": 251,
+        "selected": "first/llama",
+        "serial_ns": 42490343584,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 270,
+        "output_tokens": 291,
+        "selected": "first/qwen",
+        "serial_ns": 5201019625,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "qwen/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 270,
+        "output_tokens": 291,
+        "selected": "first/qwen",
+        "serial_ns": 5201019625,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "qwen/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 270,
+        "output_tokens": 291,
+        "selected": "first/qwen",
+        "serial_ns": 5201019625,
+        "solved": true,
+        "upstream_passed": 8
+      }
+    },
+    "two": {
+      "direct/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 272,
+        "output_tokens": 251,
+        "selected": "first/llama",
+        "serial_ns": 42490343584,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "direct/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 270,
+        "output_tokens": 291,
+        "selected": "first/qwen",
+        "serial_ns": 5201019625,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 272,
+        "output_tokens": 251,
+        "selected": "first/llama",
+        "serial_ns": 42490343584,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "llama/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 272,
+        "output_tokens": 251,
+        "selected": "first/llama",
+        "serial_ns": 42490343584,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "llama/qwen": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 272,
+        "output_tokens": 251,
+        "selected": "first/llama",
+        "serial_ns": 42490343584,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 270,
+        "output_tokens": 291,
+        "selected": "first/qwen",
+        "serial_ns": 5201019625,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "qwen/llama": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 270,
+        "output_tokens": 291,
+        "selected": "first/qwen",
+        "serial_ns": 5201019625,
+        "solved": true,
+        "upstream_passed": 8
+      },
+      "qwen/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": true,
+        "input_tokens": 270,
+        "output_tokens": 291,
+        "selected": "first/qwen",
+        "serial_ns": 5201019625,
+        "solved": true,
+        "upstream_passed": 8
+      }
+    }
+  },
+  "ticks": {
+    "candidates": {
+      "first/llama": {
+        "available": true,
+        "elapsed_ns": 166687742208,
+        "output_tokens": 831,
+        "prompt_tokens": 685,
+        "public": [
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "solved": false,
+        "source_sha256": "6236e0b70670bc14fce10f54bbf4b44e7554146299e014e82a00cb4250eb087f",
+        "upstream": {
+          "ticks(start, stop, count) does not include negative zero": true,
+          "ticks(start, stop, count) handles precision problems": true,
+          "ticks(start, stop, count) remains within the domain": true,
+          "ticks(start, stop, count) returns approximately count + 1 ticks when start < stop": true,
+          "ticks(start, stop, count) returns the empty array if any argument is NaN": false,
+          "ticks(start, stop, count) returns the empty array if count is infinity": true,
+          "ticks(start, stop, count) returns the empty array if count is not positive": true,
+          "ticks(start, stop, count) returns the empty array if start === stop and count is non-positive": true,
+          "ticks(start, stop, count) returns the empty array if start === stop and count is positive": true,
+          "ticks(start, stop, count) returns the reverse of ticks(stop, start, count)": true,
+          "ticks(start, stop, count) tries to return at least one tick if count >= 0.5": false
+        }
+      },
+      "first/qwen": {
+        "available": true,
+        "elapsed_ns": 20432203917,
+        "output_tokens": 1174,
+        "prompt_tokens": 698,
+        "public": [
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "solved": false,
+        "source_sha256": "ad949fb48158c74b689b9028f6ed874d4a693a1f81216ed24ae2d5830e8a00cb",
+        "upstream": {
+          "ticks(start, stop, count) does not include negative zero": true,
+          "ticks(start, stop, count) handles precision problems": true,
+          "ticks(start, stop, count) remains within the domain": true,
+          "ticks(start, stop, count) returns approximately count + 1 ticks when start < stop": true,
+          "ticks(start, stop, count) returns the empty array if any argument is NaN": true,
+          "ticks(start, stop, count) returns the empty array if count is infinity": true,
+          "ticks(start, stop, count) returns the empty array if count is not positive": true,
+          "ticks(start, stop, count) returns the empty array if start === stop and count is non-positive": true,
+          "ticks(start, stop, count) returns the empty array if start === stop and count is positive": true,
+          "ticks(start, stop, count) returns the reverse of ticks(stop, start, count)": true,
+          "ticks(start, stop, count) tries to return at least one tick if count >= 0.5": false
+        }
+      },
+      "parent": {
+        "available": true,
+        "public": [
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "solved": false,
+        "upstream": {
+          "ticks(start, stop, count) does not include negative zero": true,
+          "ticks(start, stop, count) handles precision problems": true,
+          "ticks(start, stop, count) remains within the domain": true,
+          "ticks(start, stop, count) returns approximately count + 1 ticks when start < stop": true,
+          "ticks(start, stop, count) returns the empty array if any argument is NaN": true,
+          "ticks(start, stop, count) returns the empty array if count is infinity": true,
+          "ticks(start, stop, count) returns the empty array if count is not positive": true,
+          "ticks(start, stop, count) returns the empty array if start === stop and count is non-positive": true,
+          "ticks(start, stop, count) returns the empty array if start === stop and count is positive": true,
+          "ticks(start, stop, count) returns the reverse of ticks(stop, start, count)": true,
+          "ticks(start, stop, count) tries to return at least one tick if count >= 0.5": false
+        }
+      },
+      "second/llama": {
+        "available": true,
+        "elapsed_ns": 111939799334,
+        "output_tokens": 640,
+        "prompt_tokens": 685,
+        "public": [
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "solved": false,
+        "source_sha256": "c4d9251418804d2d46c4aed602932688f698d3e9242755595d3d9b54dde25039",
+        "upstream": {
+          "ticks(start, stop, count) does not include negative zero": true,
+          "ticks(start, stop, count) handles precision problems": true,
+          "ticks(start, stop, count) remains within the domain": true,
+          "ticks(start, stop, count) returns approximately count + 1 ticks when start < stop": true,
+          "ticks(start, stop, count) returns the empty array if any argument is NaN": true,
+          "ticks(start, stop, count) returns the empty array if count is infinity": false,
+          "ticks(start, stop, count) returns the empty array if count is not positive": false,
+          "ticks(start, stop, count) returns the empty array if start === stop and count is non-positive": true,
+          "ticks(start, stop, count) returns the empty array if start === stop and count is positive": true,
+          "ticks(start, stop, count) returns the reverse of ticks(stop, start, count)": true,
+          "ticks(start, stop, count) tries to return at least one tick if count >= 0.5": false
+        }
+      },
+      "second/qwen": {
+        "available": true,
+        "elapsed_ns": 18108220708,
+        "output_tokens": 1111,
+        "prompt_tokens": 698,
+        "public": [
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "solved": false,
+        "source_sha256": "dda34492a981b17864c86fd50b6000c053b2dd85174fb2da7031dabbeef6d8cc",
+        "upstream": {
+          "ticks(start, stop, count) does not include negative zero": true,
+          "ticks(start, stop, count) handles precision problems": true,
+          "ticks(start, stop, count) remains within the domain": true,
+          "ticks(start, stop, count) returns approximately count + 1 ticks when start < stop": true,
+          "ticks(start, stop, count) returns the empty array if any argument is NaN": true,
+          "ticks(start, stop, count) returns the empty array if count is infinity": true,
+          "ticks(start, stop, count) returns the empty array if count is not positive": true,
+          "ticks(start, stop, count) returns the empty array if start === stop and count is non-positive": true,
+          "ticks(start, stop, count) returns the empty array if start === stop and count is positive": true,
+          "ticks(start, stop, count) returns the reverse of ticks(stop, start, count)": true,
+          "ticks(start, stop, count) tries to return at least one tick if count >= 0.5": false
+        }
+      }
+    },
+    "five": {
+      "direct/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 685,
+        "output_tokens": 831,
+        "selected": "first/llama",
+        "serial_ns": 166687742208,
+        "solved": false,
+        "upstream_passed": 9
+      },
+      "direct/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 698,
+        "output_tokens": 1174,
+        "selected": "first/qwen",
+        "serial_ns": 20432203917,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 685,
+        "output_tokens": 831,
+        "selected": "parent",
+        "serial_ns": 166687742208,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "llama/llama": {
+        "calls": [
+          "first/llama",
+          "second/llama"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 1370,
+        "output_tokens": 1471,
+        "selected": "parent",
+        "serial_ns": 278627541542,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "llama/qwen": {
+        "calls": [
+          "first/llama",
+          "second/qwen"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 1383,
+        "output_tokens": 1942,
+        "selected": "parent",
+        "serial_ns": 184795962916,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 698,
+        "output_tokens": 1174,
+        "selected": "parent",
+        "serial_ns": 20432203917,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "qwen/llama": {
+        "calls": [
+          "first/qwen",
+          "second/llama"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 1383,
+        "output_tokens": 1814,
+        "selected": "parent",
+        "serial_ns": 132372003251,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "qwen/qwen": {
+        "calls": [
+          "first/qwen",
+          "second/qwen"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 1396,
+        "output_tokens": 2285,
+        "selected": "parent",
+        "serial_ns": 38540424625,
+        "solved": false,
+        "upstream_passed": 10
+      }
+    },
+    "two": {
+      "direct/llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 685,
+        "output_tokens": 831,
+        "selected": "first/llama",
+        "serial_ns": 166687742208,
+        "solved": false,
+        "upstream_passed": 9
+      },
+      "direct/qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 698,
+        "output_tokens": 1174,
+        "selected": "first/qwen",
+        "serial_ns": 20432203917,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "llama": {
+        "calls": [
+          "first/llama"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 685,
+        "output_tokens": 831,
+        "selected": "parent",
+        "serial_ns": 166687742208,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "llama/llama": {
+        "calls": [
+          "first/llama",
+          "second/llama"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 1370,
+        "output_tokens": 1471,
+        "selected": "parent",
+        "serial_ns": 278627541542,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "llama/qwen": {
+        "calls": [
+          "first/llama",
+          "second/qwen"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 1383,
+        "output_tokens": 1942,
+        "selected": "parent",
+        "serial_ns": 184795962916,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "qwen": {
+        "calls": [
+          "first/qwen"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 698,
+        "output_tokens": 1174,
+        "selected": "parent",
+        "serial_ns": 20432203917,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "qwen/llama": {
+        "calls": [
+          "first/qwen",
+          "second/llama"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 1383,
+        "output_tokens": 1814,
+        "selected": "parent",
+        "serial_ns": 132372003251,
+        "solved": false,
+        "upstream_passed": 10
+      },
+      "qwen/qwen": {
+        "calls": [
+          "first/qwen",
+          "second/qwen"
+        ],
+        "candidates_contain_solve": false,
+        "input_tokens": 1396,
+        "output_tokens": 2285,
+        "selected": "parent",
+        "serial_ns": 38540424625,
+        "solved": false,
+        "upstream_passed": 10
+      }
+    }
+  }
+}
