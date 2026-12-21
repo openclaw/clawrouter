@@ -132,6 +132,7 @@ def grade(cache, data):
         "--network=none",
         "--platform=linux/arm64",
         "--read-only",
+        "--tmpfs=/tmp:rw,nosuid,nodev,noexec,size=32m",
         "--pids-limit=24",
         "--memory=384m",
         "--cpus=1",
