@@ -1,0 +1,12 @@
+{
+  "id": "59129",
+  "original": "02b3d19e947668448ce9d3c37192cecf1b80d404725ede36fdede0167dc3e70e",
+  "alternative": "b4a3de59ab237fb80082a3ea3edb8e9d07a47155b43e4af1d2e51a19ee441e7c",
+  "grader": "4ae77cee8df01d1f34684fceab972810d696886533d33be2e89373de6b4d3de3",
+  "selected": "original",
+  "pass": {
+    "original": false,
+    "alternative": true,
+    "selected": false
+  }
+}
