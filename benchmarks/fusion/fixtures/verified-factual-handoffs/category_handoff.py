@@ -196,7 +196,7 @@ def evaluate(data, journal, *, prior=None):
     }
 
 
-def evaluate_overlay(data, journal, *, prior, source_pin, binding):
+def bind_overlay(journal, source_pin, binding):
     # checked_run holds the supplement journal's lock throughout this callback.
     if binding.is_file():
         if binding.read_text(encoding="ascii").strip() != source_pin:
@@ -208,6 +208,10 @@ def evaluate_overlay(data, journal, *, prior, source_pin, binding):
             os.fsync(out.fileno())
     else:
         raise ValueError("supplement is missing its original journal binding")
+
+
+def evaluate_overlay(data, journal, *, prior, source_pin, binding):
+    bind_overlay(journal, source_pin, binding)
     return evaluate(data, journal, prior=prior)
 
 
