@@ -1,5 +1,7 @@
 # Changelog
 
+- Pool complete A–D label scores from Qwen, Mixtral and DBRX in a caller-side Fusion helper.
+
 - Read caller-supplied entity cards with a single Qwen request in the local resolver.
 
 - Let local entity batches allocate their dense reads by observed Qwen margins without a fitted policy.
