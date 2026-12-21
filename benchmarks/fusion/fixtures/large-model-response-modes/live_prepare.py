@@ -13,19 +13,21 @@ from replay import digest, question_key
 from strong_member import SHARDS
 
 
+def archive_ids(con, cache):
+    prior = set()
+    for _, name, checksum in SHARDS:
+        verify(cache / name, checksum)
+        rows = con.execute(
+            "SELECT DISTINCT query, ends_with(llm, '_think') FROM read_parquet(?)",
+            [str(cache / name)],
+        ).fetchall()
+        prior.update(question_key(q, "_think" if think else "") for q, think in rows)
+    return prior
+
+
 def prepare(cache):
     with duckdb.connect() as con:
-        prior = set()
-        for _, name, checksum in SHARDS:
-            verify(cache / name, checksum)
-            rows = con.execute(
-                """SELECT DISTINCT query, ends_with(llm, '_think') FROM read_parquet(?)
-                   WHERE task_name IN (SELECT unnest(?))""",
-                [str(cache / name), list(EVERYDAY)],
-            ).fetchall()
-            prior.update(
-                question_key(q, "_think" if think else "") for q, think in rows
-            )
+        prior = archive_ids(con, cache)
         official = list(everyday_rows(con, cache / "official"))
     counts = Counter(row[2] for row in official)
     inputs, keys = [], {}

@@ -1,0 +1,1267 @@
+{
+  "binding": {
+    "inventory": "89568cdf9865cbdd7d1cf79c88b06b4d308c0d84ed917c17c1c2e2e77873af16",
+    "inputs": "c395b9cad0a18e832f52f344d5c90f9f9fc61fcd4c1ac708a59da0e0731b70ab",
+    "receipts": "447a69a70adb0842afb78b689ee86f98a44ae9310ceb6df0e2f3971f25a5c195"
+  },
+  "acquired": {
+    "qwen": {
+      "calls": 96,
+      "invalid": 0,
+      "promptTokens": 16542,
+      "completionTokens": 3222,
+      "elapsedMs": 65055
+    },
+    "llama": {
+      "calls": 96,
+      "invalid": 0,
+      "promptTokens": 16610,
+      "completionTokens": 1481,
+      "elapsedMs": 427421
+    },
+    "budgeted": {
+      "calls": 96,
+      "invalid": 0,
+      "promptTokens": 16542,
+      "completionTokens": 3222,
+      "elapsedMs": 90218
+    },
+    "blind": {
+      "calls": 25,
+      "invalid": 0,
+      "promptTokens": 4500,
+      "completionTokens": 376,
+      "elapsedMs": 82928
+    },
+    "labels": {
+      "calls": 25,
+      "invalid": 0,
+      "promptTokens": 4886,
+      "completionTokens": 360,
+      "elapsedMs": 84915
+    },
+    "evidence": {
+      "calls": 25,
+      "invalid": 0,
+      "promptTokens": 5651,
+      "completionTokens": 379,
+      "elapsedMs": 93309
+    },
+    "labelsReverse": {
+      "calls": 25,
+      "invalid": 0,
+      "promptTokens": 4886,
+      "completionTokens": 354,
+      "elapsedMs": 79286
+    },
+    "evidenceReverse": {
+      "calls": 25,
+      "invalid": 0,
+      "promptTokens": 5648,
+      "completionTokens": 363,
+      "elapsedMs": 90705
+    }
+  },
+  "results": {
+    "all": {
+      "routes": {
+        "qwen": {
+          "cases": 96,
+          "correct": 78,
+          "wrong": 18,
+          "abstained": 0,
+          "calls": 96,
+          "tokens": 19764
+        },
+        "llama": {
+          "cases": 96,
+          "correct": 75,
+          "wrong": 21,
+          "abstained": 0,
+          "calls": 96,
+          "tokens": 18091
+        },
+        "budgeted": {
+          "cases": 96,
+          "correct": 78,
+          "wrong": 18,
+          "abstained": 0,
+          "calls": 96,
+          "tokens": 19764
+        },
+        "taskRouted": {
+          "cases": 96,
+          "correct": 80,
+          "wrong": 16,
+          "abstained": 0,
+          "calls": 96,
+          "tokens": 18751
+        },
+        "blind": {
+          "cases": 96,
+          "correct": 75,
+          "wrong": 21,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 41585
+        },
+        "labels": {
+          "cases": 96,
+          "correct": 75,
+          "wrong": 21,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 41865
+        },
+        "evidence": {
+          "cases": 96,
+          "correct": 79,
+          "wrong": 17,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 42461
+        },
+        "labelsReverse": {
+          "cases": 96,
+          "correct": 79,
+          "wrong": 17,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 41859
+        },
+        "evidenceReverse": {
+          "cases": 96,
+          "correct": 77,
+          "wrong": 19,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 42446
+        },
+        "labelsStable": {
+          "cases": 96,
+          "correct": 78,
+          "wrong": 18,
+          "abstained": 0,
+          "calls": 230,
+          "tokens": 45869
+        },
+        "evidenceStable": {
+          "cases": 96,
+          "correct": 78,
+          "wrong": 18,
+          "abstained": 0,
+          "calls": 230,
+          "tokens": 47052
+        }
+      },
+      "paired": {
+        "task_routed_vs_qwen": {
+          "cases": 96,
+          "changed": 11,
+          "rescued": 5,
+          "lost": 3
+        },
+        "stable_evidence_vs_labels": {
+          "cases": 96,
+          "changed": 4,
+          "rescued": 2,
+          "lost": 2
+        },
+        "stable_evidence_vs_qwen": {
+          "cases": 96,
+          "changed": 8,
+          "rescued": 3,
+          "lost": 3
+        },
+        "evidence_vs_labels": {
+          "cases": 96,
+          "changed": 5,
+          "rescued": 4,
+          "lost": 0
+        },
+        "evidence_vs_blind": {
+          "cases": 96,
+          "changed": 7,
+          "rescued": 5,
+          "lost": 1
+        },
+        "evidence_vs_qwen": {
+          "cases": 96,
+          "changed": 12,
+          "rescued": 5,
+          "lost": 4
+        },
+        "evidence_vs_llama": {
+          "cases": 96,
+          "changed": 7,
+          "rescued": 5,
+          "lost": 1
+        },
+        "evidence_vs_budgeted": {
+          "cases": 96,
+          "changed": 12,
+          "rescued": 5,
+          "lost": 4
+        },
+        "evidence_vs_taskRouted": {
+          "cases": 96,
+          "changed": 7,
+          "rescued": 2,
+          "lost": 3
+        },
+        "evidence_vs_evidenceReverse": {
+          "cases": 96,
+          "changed": 8,
+          "rescued": 4,
+          "lost": 2
+        },
+        "reverse_evidence_vs_labels": {
+          "cases": 96,
+          "changed": 7,
+          "rescued": 2,
+          "lost": 4
+        }
+      },
+      "reviewed": {
+        "agreementAudit": {
+          "reviewers": {
+            "llama": {
+              "cases": 6,
+              "correct": 6,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 6,
+              "tokens": 1146
+            },
+            "qwen": {
+              "cases": 6,
+              "correct": 6,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 6,
+              "tokens": 1263
+            },
+            "blind": {
+              "cases": 6,
+              "correct": 6,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 6,
+              "tokens": 1146
+            },
+            "labels": {
+              "cases": 6,
+              "correct": 6,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 6,
+              "tokens": 1236
+            },
+            "evidence": {
+              "cases": 6,
+              "correct": 6,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 6,
+              "tokens": 1424
+            },
+            "labelsReverse": {
+              "cases": 6,
+              "correct": 6,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 6,
+              "tokens": 1236
+            },
+            "evidenceReverse": {
+              "cases": 6,
+              "correct": 6,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 6,
+              "tokens": 1420
+            }
+          },
+          "paired": {
+            "evidence_vs_labels": {
+              "cases": 6,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "evidenceReverse_vs_labelsReverse": {
+              "cases": 6,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "evidence_vs_evidenceReverse": {
+              "cases": 6,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "labels_vs_labelsReverse": {
+              "cases": 6,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "blind_vs_llama": {
+              "cases": 6,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            }
+          },
+          "firstPosition": {
+            "qwen": 4,
+            "llama": 2
+          }
+        },
+        "disagreement": {
+          "reviewers": {
+            "llama": {
+              "cases": 19,
+              "correct": 6,
+              "wrong": 13,
+              "abstained": 0,
+              "calls": 19,
+              "tokens": 3730
+            },
+            "qwen": {
+              "cases": 19,
+              "correct": 9,
+              "wrong": 10,
+              "abstained": 0,
+              "calls": 19,
+              "tokens": 4080
+            },
+            "blind": {
+              "cases": 19,
+              "correct": 6,
+              "wrong": 13,
+              "abstained": 0,
+              "calls": 19,
+              "tokens": 3730
+            },
+            "labels": {
+              "cases": 19,
+              "correct": 6,
+              "wrong": 13,
+              "abstained": 0,
+              "calls": 19,
+              "tokens": 4010
+            },
+            "evidence": {
+              "cases": 19,
+              "correct": 10,
+              "wrong": 9,
+              "abstained": 0,
+              "calls": 19,
+              "tokens": 4606
+            },
+            "labelsReverse": {
+              "cases": 19,
+              "correct": 10,
+              "wrong": 9,
+              "abstained": 0,
+              "calls": 19,
+              "tokens": 4004
+            },
+            "evidenceReverse": {
+              "cases": 19,
+              "correct": 8,
+              "wrong": 11,
+              "abstained": 0,
+              "calls": 19,
+              "tokens": 4591
+            }
+          },
+          "paired": {
+            "evidence_vs_labels": {
+              "cases": 19,
+              "changed": 5,
+              "rescued": 4,
+              "lost": 0
+            },
+            "evidenceReverse_vs_labelsReverse": {
+              "cases": 19,
+              "changed": 7,
+              "rescued": 2,
+              "lost": 4
+            },
+            "evidence_vs_evidenceReverse": {
+              "cases": 19,
+              "changed": 8,
+              "rescued": 4,
+              "lost": 2
+            },
+            "labels_vs_labelsReverse": {
+              "cases": 19,
+              "changed": 6,
+              "rescued": 0,
+              "lost": 4
+            },
+            "blind_vs_llama": {
+              "cases": 19,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            }
+          },
+          "firstPosition": {
+            "qwen": 10,
+            "llama": 9
+          }
+        }
+      },
+      "agreement": {
+        "cases": 77,
+        "wrong": 8
+      },
+      "conflicts": {
+        "cases": 19,
+        "eitherDirectCorrect": 15,
+        "bothWrong": 4,
+        "byCorrectSource": {
+          "qwenOnly": {
+            "cases": 9,
+            "reviewerCorrect": {
+              "blind": 0,
+              "labels": 1,
+              "evidence": 5,
+              "labelsReverse": 4,
+              "evidenceReverse": 4
+            }
+          },
+          "llamaOnly": {
+            "cases": 6,
+            "reviewerCorrect": {
+              "blind": 6,
+              "labels": 5,
+              "evidence": 5,
+              "labelsReverse": 6,
+              "evidenceReverse": 4
+            }
+          },
+          "neither": {
+            "cases": 4,
+            "reviewerCorrect": {
+              "blind": 0,
+              "labels": 0,
+              "evidence": 0,
+              "labelsReverse": 0,
+              "evidenceReverse": 0
+            }
+          }
+        }
+      },
+      "singleBudget": {
+        "allowance": 42461,
+        "used": 19764,
+        "excess": 0
+      }
+    },
+    "commonsense_qa": {
+      "routes": {
+        "qwen": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 6076
+        },
+        "llama": {
+          "cases": 48,
+          "correct": 36,
+          "wrong": 12,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 5416
+        },
+        "budgeted": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 6076
+        },
+        "taskRouted": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 6076
+        },
+        "blind": {
+          "cases": 48,
+          "correct": 36,
+          "wrong": 12,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12404
+        },
+        "labels": {
+          "cases": 48,
+          "correct": 36,
+          "wrong": 12,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12528
+        },
+        "evidence": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12715
+        },
+        "labelsReverse": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12526
+        },
+        "evidenceReverse": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12708
+        },
+        "labelsStable": {
+          "cases": 48,
+          "correct": 37,
+          "wrong": 11,
+          "abstained": 0,
+          "calls": 112,
+          "tokens": 13562
+        },
+        "evidenceStable": {
+          "cases": 48,
+          "correct": 39,
+          "wrong": 9,
+          "abstained": 0,
+          "calls": 112,
+          "tokens": 13931
+        }
+      },
+      "paired": {
+        "task_routed_vs_qwen": {
+          "cases": 48,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "stable_evidence_vs_labels": {
+          "cases": 48,
+          "changed": 2,
+          "rescued": 2,
+          "lost": 0
+        },
+        "stable_evidence_vs_qwen": {
+          "cases": 48,
+          "changed": 3,
+          "rescued": 0,
+          "lost": 2
+        },
+        "evidence_vs_labels": {
+          "cases": 48,
+          "changed": 2,
+          "rescued": 2,
+          "lost": 0
+        },
+        "evidence_vs_blind": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 3,
+          "lost": 1
+        },
+        "evidence_vs_qwen": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 0,
+          "lost": 3
+        },
+        "evidence_vs_llama": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 3,
+          "lost": 1
+        },
+        "evidence_vs_budgeted": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 0,
+          "lost": 3
+        },
+        "evidence_vs_taskRouted": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 0,
+          "lost": 3
+        },
+        "evidence_vs_evidenceReverse": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 2,
+          "lost": 2
+        },
+        "reverse_evidence_vs_labels": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 2,
+          "lost": 2
+        }
+      },
+      "reviewed": {
+        "agreementAudit": {
+          "reviewers": {
+            "llama": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 340
+            },
+            "qwen": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 392
+            },
+            "blind": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 340
+            },
+            "labels": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 390
+            },
+            "evidence": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 467
+            },
+            "labelsReverse": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 390
+            },
+            "evidenceReverse": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 464
+            }
+          },
+          "paired": {
+            "evidence_vs_labels": {
+              "cases": 3,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "evidenceReverse_vs_labelsReverse": {
+              "cases": 3,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "evidence_vs_evidenceReverse": {
+              "cases": 3,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "labels_vs_labelsReverse": {
+              "cases": 3,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "blind_vs_llama": {
+              "cases": 3,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            }
+          },
+          "firstPosition": {
+            "qwen": 2,
+            "llama": 1
+          }
+        },
+        "disagreement": {
+          "reviewers": {
+            "llama": {
+              "cases": 8,
+              "correct": 1,
+              "wrong": 7,
+              "abstained": 0,
+              "calls": 8,
+              "tokens": 912
+            },
+            "qwen": {
+              "cases": 8,
+              "correct": 6,
+              "wrong": 2,
+              "abstained": 0,
+              "calls": 8,
+              "tokens": 1002
+            },
+            "blind": {
+              "cases": 8,
+              "correct": 1,
+              "wrong": 7,
+              "abstained": 0,
+              "calls": 8,
+              "tokens": 912
+            },
+            "labels": {
+              "cases": 8,
+              "correct": 1,
+              "wrong": 7,
+              "abstained": 0,
+              "calls": 8,
+              "tokens": 1036
+            },
+            "evidence": {
+              "cases": 8,
+              "correct": 3,
+              "wrong": 5,
+              "abstained": 0,
+              "calls": 8,
+              "tokens": 1223
+            },
+            "labelsReverse": {
+              "cases": 8,
+              "correct": 3,
+              "wrong": 5,
+              "abstained": 0,
+              "calls": 8,
+              "tokens": 1034
+            },
+            "evidenceReverse": {
+              "cases": 8,
+              "correct": 3,
+              "wrong": 5,
+              "abstained": 0,
+              "calls": 8,
+              "tokens": 1216
+            }
+          },
+          "paired": {
+            "evidence_vs_labels": {
+              "cases": 8,
+              "changed": 2,
+              "rescued": 2,
+              "lost": 0
+            },
+            "evidenceReverse_vs_labelsReverse": {
+              "cases": 8,
+              "changed": 4,
+              "rescued": 2,
+              "lost": 2
+            },
+            "evidence_vs_evidenceReverse": {
+              "cases": 8,
+              "changed": 4,
+              "rescued": 2,
+              "lost": 2
+            },
+            "labels_vs_labelsReverse": {
+              "cases": 8,
+              "changed": 2,
+              "rescued": 0,
+              "lost": 2
+            },
+            "blind_vs_llama": {
+              "cases": 8,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            }
+          },
+          "firstPosition": {
+            "qwen": 4,
+            "llama": 4
+          }
+        }
+      },
+      "agreement": {
+        "cases": 40,
+        "wrong": 5
+      },
+      "conflicts": {
+        "cases": 8,
+        "eitherDirectCorrect": 7,
+        "bothWrong": 1,
+        "byCorrectSource": {
+          "qwenOnly": {
+            "cases": 6,
+            "reviewerCorrect": {
+              "blind": 0,
+              "labels": 1,
+              "evidence": 3,
+              "labelsReverse": 2,
+              "evidenceReverse": 2
+            }
+          },
+          "llamaOnly": {
+            "cases": 1,
+            "reviewerCorrect": {
+              "blind": 1,
+              "labels": 0,
+              "evidence": 0,
+              "labelsReverse": 1,
+              "evidenceReverse": 1
+            }
+          },
+          "neither": {
+            "cases": 1,
+            "reviewerCorrect": {
+              "blind": 0,
+              "labels": 0,
+              "evidence": 0,
+              "labelsReverse": 0,
+              "evidenceReverse": 0
+            }
+          }
+        }
+      },
+      "singleBudget": {
+        "allowance": 12715,
+        "used": 6076,
+        "excess": 0
+      }
+    },
+    "hellaswag": {
+      "routes": {
+        "qwen": {
+          "cases": 48,
+          "correct": 37,
+          "wrong": 11,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 13688
+        },
+        "llama": {
+          "cases": 48,
+          "correct": 39,
+          "wrong": 9,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 12675
+        },
+        "budgeted": {
+          "cases": 48,
+          "correct": 37,
+          "wrong": 11,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 13688
+        },
+        "taskRouted": {
+          "cases": 48,
+          "correct": 39,
+          "wrong": 9,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 12675
+        },
+        "blind": {
+          "cases": 48,
+          "correct": 39,
+          "wrong": 9,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29181
+        },
+        "labels": {
+          "cases": 48,
+          "correct": 39,
+          "wrong": 9,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29337
+        },
+        "evidence": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29746
+        },
+        "labelsReverse": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29333
+        },
+        "evidenceReverse": {
+          "cases": 48,
+          "correct": 39,
+          "wrong": 9,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29738
+        },
+        "labelsStable": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 118,
+          "tokens": 32307
+        },
+        "evidenceStable": {
+          "cases": 48,
+          "correct": 39,
+          "wrong": 9,
+          "abstained": 0,
+          "calls": 118,
+          "tokens": 33121
+        }
+      },
+      "paired": {
+        "task_routed_vs_qwen": {
+          "cases": 48,
+          "changed": 11,
+          "rescued": 5,
+          "lost": 3
+        },
+        "stable_evidence_vs_labels": {
+          "cases": 48,
+          "changed": 2,
+          "rescued": 0,
+          "lost": 2
+        },
+        "stable_evidence_vs_qwen": {
+          "cases": 48,
+          "changed": 5,
+          "rescued": 3,
+          "lost": 1
+        },
+        "evidence_vs_labels": {
+          "cases": 48,
+          "changed": 3,
+          "rescued": 2,
+          "lost": 0
+        },
+        "evidence_vs_blind": {
+          "cases": 48,
+          "changed": 3,
+          "rescued": 2,
+          "lost": 0
+        },
+        "evidence_vs_qwen": {
+          "cases": 48,
+          "changed": 8,
+          "rescued": 5,
+          "lost": 1
+        },
+        "evidence_vs_llama": {
+          "cases": 48,
+          "changed": 3,
+          "rescued": 2,
+          "lost": 0
+        },
+        "evidence_vs_budgeted": {
+          "cases": 48,
+          "changed": 8,
+          "rescued": 5,
+          "lost": 1
+        },
+        "evidence_vs_taskRouted": {
+          "cases": 48,
+          "changed": 3,
+          "rescued": 2,
+          "lost": 0
+        },
+        "evidence_vs_evidenceReverse": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 2,
+          "lost": 0
+        },
+        "reverse_evidence_vs_labels": {
+          "cases": 48,
+          "changed": 3,
+          "rescued": 0,
+          "lost": 2
+        }
+      },
+      "reviewed": {
+        "agreementAudit": {
+          "reviewers": {
+            "llama": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 806
+            },
+            "qwen": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 871
+            },
+            "blind": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 806
+            },
+            "labels": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 846
+            },
+            "evidence": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 957
+            },
+            "labelsReverse": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 846
+            },
+            "evidenceReverse": {
+              "cases": 3,
+              "correct": 3,
+              "wrong": 0,
+              "abstained": 0,
+              "calls": 3,
+              "tokens": 956
+            }
+          },
+          "paired": {
+            "evidence_vs_labels": {
+              "cases": 3,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "evidenceReverse_vs_labelsReverse": {
+              "cases": 3,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "evidence_vs_evidenceReverse": {
+              "cases": 3,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "labels_vs_labelsReverse": {
+              "cases": 3,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            },
+            "blind_vs_llama": {
+              "cases": 3,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            }
+          },
+          "firstPosition": {
+            "qwen": 2,
+            "llama": 1
+          }
+        },
+        "disagreement": {
+          "reviewers": {
+            "llama": {
+              "cases": 11,
+              "correct": 5,
+              "wrong": 6,
+              "abstained": 0,
+              "calls": 11,
+              "tokens": 2818
+            },
+            "qwen": {
+              "cases": 11,
+              "correct": 3,
+              "wrong": 8,
+              "abstained": 0,
+              "calls": 11,
+              "tokens": 3078
+            },
+            "blind": {
+              "cases": 11,
+              "correct": 5,
+              "wrong": 6,
+              "abstained": 0,
+              "calls": 11,
+              "tokens": 2818
+            },
+            "labels": {
+              "cases": 11,
+              "correct": 5,
+              "wrong": 6,
+              "abstained": 0,
+              "calls": 11,
+              "tokens": 2974
+            },
+            "evidence": {
+              "cases": 11,
+              "correct": 7,
+              "wrong": 4,
+              "abstained": 0,
+              "calls": 11,
+              "tokens": 3383
+            },
+            "labelsReverse": {
+              "cases": 11,
+              "correct": 7,
+              "wrong": 4,
+              "abstained": 0,
+              "calls": 11,
+              "tokens": 2970
+            },
+            "evidenceReverse": {
+              "cases": 11,
+              "correct": 5,
+              "wrong": 6,
+              "abstained": 0,
+              "calls": 11,
+              "tokens": 3375
+            }
+          },
+          "paired": {
+            "evidence_vs_labels": {
+              "cases": 11,
+              "changed": 3,
+              "rescued": 2,
+              "lost": 0
+            },
+            "evidenceReverse_vs_labelsReverse": {
+              "cases": 11,
+              "changed": 3,
+              "rescued": 0,
+              "lost": 2
+            },
+            "evidence_vs_evidenceReverse": {
+              "cases": 11,
+              "changed": 4,
+              "rescued": 2,
+              "lost": 0
+            },
+            "labels_vs_labelsReverse": {
+              "cases": 11,
+              "changed": 4,
+              "rescued": 0,
+              "lost": 2
+            },
+            "blind_vs_llama": {
+              "cases": 11,
+              "changed": 0,
+              "rescued": 0,
+              "lost": 0
+            }
+          },
+          "firstPosition": {
+            "qwen": 6,
+            "llama": 5
+          }
+        }
+      },
+      "agreement": {
+        "cases": 37,
+        "wrong": 3
+      },
+      "conflicts": {
+        "cases": 11,
+        "eitherDirectCorrect": 8,
+        "bothWrong": 3,
+        "byCorrectSource": {
+          "neither": {
+            "cases": 3,
+            "reviewerCorrect": {
+              "blind": 0,
+              "labels": 0,
+              "evidence": 0,
+              "labelsReverse": 0,
+              "evidenceReverse": 0
+            }
+          },
+          "llamaOnly": {
+            "cases": 5,
+            "reviewerCorrect": {
+              "blind": 5,
+              "labels": 5,
+              "evidence": 5,
+              "labelsReverse": 5,
+              "evidenceReverse": 3
+            }
+          },
+          "qwenOnly": {
+            "cases": 3,
+            "reviewerCorrect": {
+              "blind": 0,
+              "labels": 0,
+              "evidence": 2,
+              "labelsReverse": 2,
+              "evidenceReverse": 2
+            }
+          }
+        }
+      },
+      "singleBudget": {
+        "allowance": 29746,
+        "used": 13688,
+        "excess": 0
+      }
+    }
+  }
+}

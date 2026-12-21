@@ -36,3 +36,5 @@ node live_score.mjs "$RUN"
 ```
 
 A completed receipt is reused. An exclusive attempt file without a matching receipt stops dispatch at that case so an interrupted call can be reconciled. Input and label digests are pinned separately, and the acquisition path reads only inputs. Scores on public benchmarks may reflect model pretraining exposure. This experiment qualifies an opt-in prompt on two workloads.
+
+The [peer-evidence follow-up](PEER.md) gives the deciding model anonymous labels and short supporting observations on a fresh cohort.
