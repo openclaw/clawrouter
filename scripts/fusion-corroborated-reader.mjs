@@ -43,7 +43,7 @@ export async function readCorroborated({ readers, keyOf, firstPeer = 1, scoreUnm
   let chosen = incumbent;
   let highest = -Infinity;
   for (const candidate of [incumbent, ...peers]) {
-    const score = scoreUnmatched(candidate.value);
+    const score = await scoreUnmatched(candidate.value);
     if (!Number.isFinite(score)) throw new TypeError('An unmatched proposal needs a finite numeric score.');
     if (score > highest) {
       chosen = candidate;

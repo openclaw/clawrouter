@@ -60,12 +60,20 @@ test('a complete pair outranks the evidence score in either call order', async (
   }
 });
 
-test('score contract is synchronous and malformed scores never select a candidate', async () => {
+test('malformed scores never select a candidate', async () => {
   const unused = () => assert.fail('unexpected reader call');
   await assert.rejects(readCorroborated({ readers: [unused, unused, unused], keyOf: x => x, scoreUnmatched: 0 }), TypeError);
-  for (const invalid of [NaN, Infinity, '1', null, Promise.resolve(1)]) {
+  for (const invalid of [NaN, Infinity, '1', null, Promise.resolve(NaN)]) {
     await assert.rejects(readCorroborated({
       readers: [() => 'a', () => 'b', () => 'c'], keyOf: x => x, scoreUnmatched: () => invalid,
     }), TypeError);
   }
+});
+
+test('awaits the evidence checks and propagates a rejected score', async () => {
+  const options = { readers: [() => 'a', () => 'b', () => 'c'], keyOf: x => x };
+  const result = await readCorroborated({ ...options, scoreUnmatched: async x => Number(x === 'b') });
+  assert.equal(result.value, 'b');
+  const error = new Error('evidence unavailable');
+  await assert.rejects(readCorroborated({ ...options, scoreUnmatched: async () => { throw error; } }), error);
 });

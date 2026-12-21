@@ -259,7 +259,7 @@ in the benchmark require a caller-side agent and are not deployed by selecting
 
 ## Choose between three independent results in a caller
 
-For a read-only task or three isolated simulations, `readCorroborated` accepts three callbacks in source-preference order. They can call different models or independently sample the same model. Return a nonempty string from `keyOf` for a complete proposal and `null` for an abstention. With `scoreUnmatched`, a matching pair wins. When no pair agrees, the highest score selects the original response. Equal scores prefer the earlier source. Scores must be finite numbers produced synchronously from evidence available to the caller.
+For a read-only task or three isolated simulations, `readCorroborated` accepts three callbacks in source-preference order. They can call different models or independently sample the same model. Return a nonempty string from `keyOf` for a complete proposal and `null` for an abstention. With `scoreUnmatched`, a matching pair wins. When no pair agrees, the highest score selects the original response. Equal scores prefer the earlier source. Scores must resolve to finite numbers from evidence available to the caller. A rejected score aborts selection.
 
 ```js
 import { readCorroborated } from './scripts/fusion-corroborated-reader.mjs';
