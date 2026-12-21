@@ -125,7 +125,9 @@ def evaluate(data, journal):
     }
 
 
-def score_batches(rows, fresh, policy, *, timed_blocks=None):
+def score_batches(
+    rows, fresh, policy, *, timed_blocks=None, extra_pairs=(), model_usage=False
+):
     if (
         not rows
         or len(rows) % 24
@@ -216,6 +218,13 @@ def score_batches(rows, fresh, policy, *, timed_blocks=None):
                 m["dense_packets"] += sum(
                     rec["model"] == FAMILIES["llama"] for rec in charged
                 )
+                if model_usage:
+                    for entry in charged:
+                        family = (
+                            "llama" if entry["model"] == FAMILIES["llama"] else "qwen"
+                        )
+                        for field in ("prompt_tokens", "output_tokens"):
+                            m[family + "_" + field] += entry[field]
                 m.update(cost(charged))
                 correct[name] += value == gold
             group = (
@@ -263,6 +272,7 @@ def score_batches(rows, fresh, policy, *, timed_blocks=None):
         ("reserve_wide", "tight_fitted"),
         ("reserve_wide", "tight_depth"),
         ("reserve_wide", "lexical_width"),
+        *extra_pairs,
     ):
         comparisons[arm + "_vs_" + base] = paired(cases, answers[base], answers[arm])
     return {

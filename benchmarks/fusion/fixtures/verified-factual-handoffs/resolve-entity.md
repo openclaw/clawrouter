@@ -111,3 +111,5 @@ The fit combines retrieval agreement with the difference between the generated l
 The [calibration report](choice-margin-calibration-results.json) fits a smoothed estimate of the change in correctness on 96 previously studied passages. Disclosing the top five alternatives changed none of their Qwen answers. Eight answers were invalid and all 88 valid labels had an observed alternative. Measured checkpoints and candidate menus determine how well the fitted priorities generalize.
 
 The [independent margin transfer](choice-margin-transfer.md) measures the caller on 96 other passages at matched and tighter budgets.
+
+Add `--margin-only` to run without a fitted policy. The caller prioritizes invalid choices and unscorable choices, then spends the remaining quota on the smallest label margins. The [six-slot replication](choice-margin-replication.md) reports held accuracy, measured completion time, token counts and the direct-reader comparison.

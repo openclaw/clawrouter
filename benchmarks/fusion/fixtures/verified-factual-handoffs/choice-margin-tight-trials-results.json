@@ -1,0 +1,288 @@
+{
+  "blocks": [
+    {
+      "arms": {
+        "direct": {
+          "after": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "arm": "direct",
+          "before": {
+            "other_count": 0,
+            "pinned": [
+              "qwen3-coder-next:q4_K_M"
+            ]
+          },
+          "calls": 24,
+          "campaign_sha256": "a2edb7c9cf52c066994d74430847c871a07ea0268c921f0274a10f46055b648c",
+          "correct": 19,
+          "dense_packets": 24,
+          "elapsed_ns": 70080914624,
+          "finished_unix_ns": 1797855927244785000,
+          "input_sha256": "a29e91b5460241b0655381cb4863802a020c5c6f7f6d2b18dcea9c0fdce018e5",
+          "journal_sha256": "e22730d1f494d188e005a602b98474ee33186847e9b3b776d03fe30ead1b370a",
+          "length_stops": 0,
+          "output_sha256": "b219ee431915026053f4eb5ec3707c2fba3a0c1ee286683bfb6c98000aacb9b1",
+          "output_tokens": 168,
+          "started_unix_ns": 1797855856973287000,
+          "tokens": 5350,
+          "trial": "1-direct",
+          "wall_ns": 70251522958
+        },
+        "margin": {
+          "after": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "arm": "margin",
+          "before": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "calls": 30,
+          "campaign_sha256": "a2edb7c9cf52c066994d74430847c871a07ea0268c921f0274a10f46055b648c",
+          "correct": 19,
+          "dense_packets": 6,
+          "elapsed_ns": 40757895084,
+          "finished_unix_ns": 1797855968221430000,
+          "input_sha256": "0340b64a6e33509ee3dba524f7252d13cf01fdee7ed60d397731effa7dc5a288",
+          "journal_sha256": "1ef627cc5b8f2ada7a0a8319bd5f849c510484e5f4791e253b776fba1a806932",
+          "length_stops": 0,
+          "output_sha256": "84f143ea40bcdc48ed00bbf16c87f1cba31df17ed55db3e6526cfd0e049db066",
+          "output_tokens": 243,
+          "started_unix_ns": 1797855927258963000,
+          "tokens": 6674,
+          "trial": "1-margin",
+          "wall_ns": 40950802750
+        }
+      },
+      "order": [
+        "direct",
+        "margin"
+      ]
+    },
+    {
+      "arms": {
+        "direct": {
+          "after": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "arm": "direct",
+          "before": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "calls": 24,
+          "campaign_sha256": "a2edb7c9cf52c066994d74430847c871a07ea0268c921f0274a10f46055b648c",
+          "correct": 19,
+          "dense_packets": 24,
+          "elapsed_ns": 62165657458,
+          "finished_unix_ns": 1797856072002247000,
+          "input_sha256": "7107cf9c14a88354a5c92334c9dbe8fd345cecb3a5632f2f25c8c024ebcadd07",
+          "journal_sha256": "bb04cd0dbc0f102fb0e39e337448536b471b47d587bc3e1a3d40552e35c67e08",
+          "length_stops": 0,
+          "output_sha256": "bc947b3f6c52d03992615e9a189e8121b39e76386fef8105fae9f5312ec80303",
+          "output_tokens": 168,
+          "started_unix_ns": 1797856009656614000,
+          "tokens": 5739,
+          "trial": "2-direct",
+          "wall_ns": 62333981500
+        },
+        "margin": {
+          "after": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "arm": "margin",
+          "before": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "calls": 30,
+          "campaign_sha256": "a2edb7c9cf52c066994d74430847c871a07ea0268c921f0274a10f46055b648c",
+          "correct": 19,
+          "dense_packets": 6,
+          "elapsed_ns": 41195948124,
+          "finished_unix_ns": 1797856009638693000,
+          "input_sha256": "17c41006d359d3cdc88cfe2380f31dc6f02cc25178b843172d7855fee79bdf4f",
+          "journal_sha256": "fc4e58a1a1506815f0bc1569183060dc2bc1d4d245225e484bac331dfd622544",
+          "length_stops": 0,
+          "output_sha256": "f674d53082e609c3c7b1696ab9b06e604f57ed74e9ff3fc04ba7111ceab0afad",
+          "output_tokens": 235,
+          "started_unix_ns": 1797855968235381000,
+          "tokens": 6984,
+          "trial": "2-margin",
+          "wall_ns": 41391695125
+        }
+      },
+      "order": [
+        "margin",
+        "direct"
+      ]
+    },
+    {
+      "arms": {
+        "direct": {
+          "after": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "arm": "direct",
+          "before": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "calls": 24,
+          "campaign_sha256": "a2edb7c9cf52c066994d74430847c871a07ea0268c921f0274a10f46055b648c",
+          "correct": 20,
+          "dense_packets": 24,
+          "elapsed_ns": 67715081377,
+          "finished_unix_ns": 1797856185419927000,
+          "input_sha256": "49816ffab5858ac86354f91eab089e7009f34ba3eefdf0350fe9ff3c87eab121",
+          "journal_sha256": "6d101096727c7dfc44ffdc36cb160a88b3718014ac36b190c90b6ddd93ba7c7f",
+          "length_stops": 0,
+          "output_sha256": "6a91e8a399eae790cd82a2b0ac75a4a64182d0a64b1c5e17973e361e34dbd8a7",
+          "output_tokens": 168,
+          "started_unix_ns": 1797856117585136000,
+          "tokens": 5328,
+          "trial": "3-direct",
+          "wall_ns": 67890487584
+        },
+        "margin": {
+          "after": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "arm": "margin",
+          "before": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "calls": 30,
+          "campaign_sha256": "a2edb7c9cf52c066994d74430847c871a07ea0268c921f0274a10f46055b648c",
+          "correct": 18,
+          "dense_packets": 6,
+          "elapsed_ns": 45350656296,
+          "finished_unix_ns": 1797856117565097000,
+          "input_sha256": "22e0ecde0f8b9c1bba96702005dff9fda7228b143002e2e0e8440c30f3d65cb5",
+          "journal_sha256": "4658357b0dc4d82367a9ea20acdd6a2072c61160da1ba6b280e77d34c25b6947",
+          "length_stops": 0,
+          "output_sha256": "804df179aa3abc7c62dcf965e0fa65dd019a6845ec0a377db5c92a791c7e4bdb",
+          "output_tokens": 243,
+          "started_unix_ns": 1797856072017650000,
+          "tokens": 6454,
+          "trial": "3-margin",
+          "wall_ns": 45532662833
+        }
+      },
+      "order": [
+        "margin",
+        "direct"
+      ]
+    },
+    {
+      "arms": {
+        "direct": {
+          "after": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "arm": "direct",
+          "before": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "calls": 24,
+          "campaign_sha256": "a2edb7c9cf52c066994d74430847c871a07ea0268c921f0274a10f46055b648c",
+          "correct": 21,
+          "dense_packets": 24,
+          "elapsed_ns": 77356697539,
+          "finished_unix_ns": 1797856262976157000,
+          "input_sha256": "8d0c3f63a6ec8b6956db4692e873df04989b712cf0e465e232cb8733e4136b4f",
+          "journal_sha256": "c5f3ea6568098d09ada0a18d93e43704a19a6893702fa6e745724d3986c3efe2",
+          "length_stops": 0,
+          "output_sha256": "1ea0e9c63ff88c879e1862df49aadcac428b529fca936788999df66d0ab77269",
+          "output_tokens": 168,
+          "started_unix_ns": 1797856185439088000,
+          "tokens": 5437,
+          "trial": "4-direct",
+          "wall_ns": 77523408125
+        },
+        "margin": {
+          "after": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "arm": "margin",
+          "before": {
+            "other_count": 0,
+            "pinned": [
+              "llama3.3:70b-instruct-q4_K_M"
+            ]
+          },
+          "calls": 30,
+          "campaign_sha256": "a2edb7c9cf52c066994d74430847c871a07ea0268c921f0274a10f46055b648c",
+          "correct": 18,
+          "dense_packets": 6,
+          "elapsed_ns": 49517672835,
+          "finished_unix_ns": 1797856312715327000,
+          "input_sha256": "4a8958adc52ce3e824bc57cea828c1bc7319a2d6d5e3f094620835b029a4b2ab",
+          "journal_sha256": "7c944df714e56b2426f4a1297b7ea3ed949725e490c1c0fc25d36c3129739943",
+          "length_stops": 0,
+          "output_sha256": "b9263759a058640c29ebb7f80f0a0ce919505162471840f37df9deeb62d6a80a",
+          "output_tokens": 236,
+          "started_unix_ns": 1797856262993619000,
+          "tokens": 6665,
+          "trial": "4-margin",
+          "wall_ns": 49711001541
+        }
+      },
+      "order": [
+        "direct",
+        "margin"
+      ]
+    }
+  ],
+  "campaign": {
+    "context": {
+      "protocol": "choice-margin-tight-v1",
+      "quota": 6
+    },
+    "platform": "Darwin-arm64",
+    "python": "3.14.10",
+    "session": "f4d8d2f9e09e41048788ca5b17ecd183",
+    "source_sha256": "50be7a940b13c83476a51c466074cd484100b94943d236a0627000dfcf91f680",
+    "started_unix_ns": 1797855856960741000
+  },
+  "measurement_sha256": "5d53b850ba7b4629fec473e38a9b06d41283cfca7eb40917954aa75be2349f28"
+}

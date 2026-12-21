@@ -1,0 +1,1072 @@
+{
+  "acquisition": {
+    "calls": 96,
+    "elapsed_ns": 66893636747,
+    "length_stops": 0,
+    "output_tokens": 789,
+    "tokens": 21574
+  },
+  "all_post_fit": {
+    "cases": 192,
+    "direct_misses": {
+      "absent": 15,
+      "available_unselected": 15,
+      "correct_alternate": 7
+    },
+    "names": 96,
+    "paired": {
+      "matched_depth_vs_agreement": {
+        "case_exact_p": 1.0,
+        "gained_correct": 0,
+        "lost_correct": 0,
+        "name_sign_p": 1.0,
+        "names_lost": 0,
+        "names_won": 0
+      },
+      "matched_fitted_vs_agreement": {
+        "case_exact_p": 1.0,
+        "gained_correct": 0,
+        "lost_correct": 0,
+        "name_sign_p": 1.0,
+        "names_lost": 0,
+        "names_won": 0
+      },
+      "matched_fitted_vs_lexical_width": {
+        "case_exact_p": 0.076812744140625,
+        "gained_correct": 4,
+        "lost_correct": 12,
+        "name_sign_p": 0.076812744140625,
+        "names_lost": 12,
+        "names_won": 4
+      },
+      "matched_margin_vs_agreement": {
+        "case_exact_p": 1.0,
+        "gained_correct": 4,
+        "lost_correct": 3,
+        "name_sign_p": 1.0,
+        "names_lost": 3,
+        "names_won": 4
+      },
+      "reserve_wide_vs_lexical_width": {
+        "case_exact_p": 0.006610751152038574,
+        "gained_correct": 5,
+        "lost_correct": 19,
+        "name_sign_p": 0.010622024536132812,
+        "names_lost": 18,
+        "names_won": 5
+      },
+      "reserve_wide_vs_reserve_narrow": {
+        "case_exact_p": 0.453125,
+        "gained_correct": 5,
+        "lost_correct": 2,
+        "name_sign_p": 0.453125,
+        "names_lost": 2,
+        "names_won": 5
+      },
+      "reserve_wide_vs_tight_depth": {
+        "case_exact_p": 1.0,
+        "gained_correct": 9,
+        "lost_correct": 10,
+        "name_sign_p": 1.0,
+        "names_lost": 10,
+        "names_won": 9
+      },
+      "reserve_wide_vs_tight_fitted": {
+        "case_exact_p": 0.26317596435546875,
+        "gained_correct": 7,
+        "lost_correct": 13,
+        "name_sign_p": 0.359283447265625,
+        "names_lost": 12,
+        "names_won": 7
+      },
+      "tight_fitted_vs_agreement": {
+        "case_exact_p": 1.0,
+        "gained_correct": 1,
+        "lost_correct": 1,
+        "name_sign_p": 1.0,
+        "names_lost": 1,
+        "names_won": 1
+      },
+      "tight_fitted_vs_lexical_width": {
+        "case_exact_p": 0.09625244140625,
+        "gained_correct": 5,
+        "lost_correct": 13,
+        "name_sign_p": 0.09625244140625,
+        "names_lost": 13,
+        "names_won": 5
+      },
+      "tight_fitted_vs_tight_depth": {
+        "case_exact_p": 0.125,
+        "gained_correct": 6,
+        "lost_correct": 1,
+        "name_sign_p": 0.21875,
+        "names_lost": 1,
+        "names_won": 5
+      },
+      "tight_fitted_vs_tight_margin": {
+        "case_exact_p": 1.0,
+        "gained_correct": 2,
+        "lost_correct": 2,
+        "name_sign_p": 1.0,
+        "names_lost": 2,
+        "names_won": 2
+      },
+      "tight_margin_vs_agreement": {
+        "case_exact_p": 1.0,
+        "gained_correct": 3,
+        "lost_correct": 3,
+        "name_sign_p": 1.0,
+        "names_lost": 3,
+        "names_won": 3
+      },
+      "tight_margin_vs_lexical_width": {
+        "case_exact_p": 0.11531829833984375,
+        "gained_correct": 6,
+        "lost_correct": 14,
+        "name_sign_p": 0.11531829833984375,
+        "names_lost": 14,
+        "names_won": 6
+      },
+      "tight_margin_vs_tight_depth": {
+        "case_exact_p": 0.1796875,
+        "gained_correct": 7,
+        "lost_correct": 2,
+        "name_sign_p": 0.2890625,
+        "names_lost": 2,
+        "names_won": 6
+      }
+    },
+    "routes": {
+      "agreement": {
+        "calls": 284,
+        "correct": 147,
+        "dense_packets": 92,
+        "invalid": 0,
+        "tokens": 63162,
+        "wrong": 45
+      },
+      "dense_eight": {
+        "calls": 192,
+        "correct": 152,
+        "dense_packets": 192,
+        "invalid": 0,
+        "tokens": 42244,
+        "wrong": 40
+      },
+      "lexical_width": {
+        "calls": 192,
+        "correct": 155,
+        "dense_packets": 192,
+        "invalid": 0,
+        "tokens": 43826,
+        "wrong": 37
+      },
+      "matched_margin": {
+        "calls": 284,
+        "correct": 148,
+        "dense_packets": 92,
+        "invalid": 0,
+        "tokens": 62738,
+        "wrong": 44
+      },
+      "qwen": {
+        "calls": 192,
+        "correct": 123,
+        "dense_packets": 0,
+        "invalid": 14,
+        "tokens": 42895,
+        "wrong": 55
+      },
+      "reserve_narrow": {
+        "calls": 206,
+        "correct": 138,
+        "dense_packets": 48,
+        "invalid": 5,
+        "tokens": 45759,
+        "wrong": 49
+      },
+      "reserve_wide": {
+        "calls": 206,
+        "correct": 141,
+        "dense_packets": 48,
+        "invalid": 5,
+        "tokens": 47341,
+        "wrong": 46
+      },
+      "tight_depth": {
+        "calls": 240,
+        "correct": 142,
+        "dense_packets": 48,
+        "invalid": 0,
+        "tokens": 53234,
+        "wrong": 50
+      },
+      "tight_fitted": {
+        "calls": 240,
+        "correct": 147,
+        "dense_packets": 48,
+        "invalid": 0,
+        "tokens": 53210,
+        "wrong": 45
+      },
+      "tight_margin": {
+        "calls": 240,
+        "correct": 147,
+        "dense_packets": 48,
+        "invalid": 0,
+        "tokens": 53169,
+        "wrong": 45
+      }
+    },
+    "signals": {
+      "exact": 178,
+      "invalid": 14
+    },
+    "tight_control": {
+      "dense_packets": 48,
+      "oracle_correct": 157,
+      "uniform_expected_correct": 130.25
+    },
+    "usage_by_reader": {
+      "agreement": {
+        "llama": {
+          "output_tokens": 644,
+          "prompt_tokens": 19623
+        },
+        "qwen": {
+          "output_tokens": 1570,
+          "prompt_tokens": 41325
+        }
+      },
+      "lexical_width": {
+        "llama": {
+          "output_tokens": 1344,
+          "prompt_tokens": 42482
+        },
+        "qwen": {
+          "output_tokens": 0,
+          "prompt_tokens": 0
+        }
+      },
+      "tight_fitted": {
+        "llama": {
+          "output_tokens": 336,
+          "prompt_tokens": 9979
+        },
+        "qwen": {
+          "output_tokens": 1570,
+          "prompt_tokens": 41325
+        }
+      },
+      "tight_margin": {
+        "llama": {
+          "output_tokens": 336,
+          "prompt_tokens": 9938
+        },
+        "qwen": {
+          "output_tokens": 1570,
+          "prompt_tokens": 41325
+        }
+      }
+    }
+  },
+  "different_from_ordinary": {
+    "confirmation_critique": 0,
+    "confirmation_serving": 0
+  },
+  "journal_sha256": "f8086f4483a709efd9c4a261a260a95ade3f1f7af1c22b2d796b738bbaecbae6",
+  "panels": {
+    "confirmation_critique": {
+      "cases": 48,
+      "direct_misses": {
+        "absent": 5,
+        "available_unselected": 2,
+        "correct_alternate": 3
+      },
+      "names": 24,
+      "paired": {
+        "matched_depth_vs_agreement": {
+          "case_exact_p": 1.0,
+          "gained_correct": 0,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 0
+        },
+        "matched_fitted_vs_agreement": {
+          "case_exact_p": 1.0,
+          "gained_correct": 0,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 0
+        },
+        "matched_fitted_vs_lexical_width": {
+          "case_exact_p": 1.0,
+          "gained_correct": 2,
+          "lost_correct": 3,
+          "name_sign_p": 1.0,
+          "names_lost": 3,
+          "names_won": 2
+        },
+        "matched_margin_vs_agreement": {
+          "case_exact_p": 1.0,
+          "gained_correct": 2,
+          "lost_correct": 3,
+          "name_sign_p": 1.0,
+          "names_lost": 3,
+          "names_won": 2
+        },
+        "reserve_wide_vs_lexical_width": {
+          "case_exact_p": 0.7265625,
+          "gained_correct": 3,
+          "lost_correct": 5,
+          "name_sign_p": 1.0,
+          "names_lost": 4,
+          "names_won": 3
+        },
+        "reserve_wide_vs_reserve_narrow": {
+          "case_exact_p": 1.0,
+          "gained_correct": 1,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 1
+        },
+        "reserve_wide_vs_tight_depth": {
+          "case_exact_p": 0.625,
+          "gained_correct": 3,
+          "lost_correct": 1,
+          "name_sign_p": 0.625,
+          "names_lost": 1,
+          "names_won": 3
+        },
+        "reserve_wide_vs_tight_fitted": {
+          "case_exact_p": 0.625,
+          "gained_correct": 1,
+          "lost_correct": 3,
+          "name_sign_p": 1.0,
+          "names_lost": 2,
+          "names_won": 1
+        },
+        "tight_fitted_vs_agreement": {
+          "case_exact_p": 1.0,
+          "gained_correct": 1,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 1
+        },
+        "tight_fitted_vs_lexical_width": {
+          "case_exact_p": 1.0,
+          "gained_correct": 3,
+          "lost_correct": 3,
+          "name_sign_p": 1.0,
+          "names_lost": 3,
+          "names_won": 3
+        },
+        "tight_fitted_vs_tight_depth": {
+          "case_exact_p": 0.125,
+          "gained_correct": 4,
+          "lost_correct": 0,
+          "name_sign_p": 0.25,
+          "names_lost": 0,
+          "names_won": 3
+        },
+        "tight_fitted_vs_tight_margin": {
+          "case_exact_p": 1.0,
+          "gained_correct": 1,
+          "lost_correct": 1,
+          "name_sign_p": 1.0,
+          "names_lost": 1,
+          "names_won": 1
+        },
+        "tight_margin_vs_agreement": {
+          "case_exact_p": 1.0,
+          "gained_correct": 2,
+          "lost_correct": 1,
+          "name_sign_p": 1.0,
+          "names_lost": 1,
+          "names_won": 2
+        },
+        "tight_margin_vs_lexical_width": {
+          "case_exact_p": 1.0,
+          "gained_correct": 3,
+          "lost_correct": 3,
+          "name_sign_p": 1.0,
+          "names_lost": 3,
+          "names_won": 3
+        },
+        "tight_margin_vs_tight_depth": {
+          "case_exact_p": 0.125,
+          "gained_correct": 4,
+          "lost_correct": 0,
+          "name_sign_p": 0.25,
+          "names_lost": 0,
+          "names_won": 3
+        }
+      },
+      "routes": {
+        "agreement": {
+          "calls": 72,
+          "correct": 37,
+          "dense_packets": 24,
+          "invalid": 0,
+          "tokens": 16323,
+          "wrong": 11
+        },
+        "dense_eight": {
+          "calls": 48,
+          "correct": 37,
+          "dense_packets": 48,
+          "invalid": 0,
+          "tokens": 10825,
+          "wrong": 11
+        },
+        "lexical_width": {
+          "calls": 48,
+          "correct": 38,
+          "dense_packets": 48,
+          "invalid": 0,
+          "tokens": 11089,
+          "wrong": 10
+        },
+        "matched_margin": {
+          "calls": 72,
+          "correct": 36,
+          "dense_packets": 24,
+          "invalid": 0,
+          "tokens": 16273,
+          "wrong": 12
+        },
+        "qwen": {
+          "calls": 48,
+          "correct": 30,
+          "dense_packets": 0,
+          "invalid": 4,
+          "tokens": 10976,
+          "wrong": 14
+        },
+        "reserve_narrow": {
+          "calls": 55,
+          "correct": 35,
+          "dense_packets": 12,
+          "invalid": 0,
+          "tokens": 12455,
+          "wrong": 13
+        },
+        "reserve_wide": {
+          "calls": 55,
+          "correct": 36,
+          "dense_packets": 12,
+          "invalid": 0,
+          "tokens": 12719,
+          "wrong": 12
+        },
+        "tight_depth": {
+          "calls": 60,
+          "correct": 34,
+          "dense_packets": 12,
+          "invalid": 0,
+          "tokens": 13694,
+          "wrong": 14
+        },
+        "tight_fitted": {
+          "calls": 60,
+          "correct": 38,
+          "dense_packets": 12,
+          "invalid": 0,
+          "tokens": 13696,
+          "wrong": 10
+        },
+        "tight_margin": {
+          "calls": 60,
+          "correct": 38,
+          "dense_packets": 12,
+          "invalid": 0,
+          "tokens": 13658,
+          "wrong": 10
+        }
+      },
+      "signals": {
+        "exact": 44,
+        "invalid": 4
+      },
+      "tight_control": {
+        "dense_packets": 12,
+        "oracle_correct": 40,
+        "uniform_expected_correct": 31.75
+      },
+      "usage_by_reader": {
+        "agreement": {
+          "llama": {
+            "output_tokens": 168,
+            "prompt_tokens": 5179
+          },
+          "qwen": {
+            "output_tokens": 394,
+            "prompt_tokens": 10582
+          }
+        },
+        "lexical_width": {
+          "llama": {
+            "output_tokens": 336,
+            "prompt_tokens": 10753
+          },
+          "qwen": {
+            "output_tokens": 0,
+            "prompt_tokens": 0
+          }
+        },
+        "tight_fitted": {
+          "llama": {
+            "output_tokens": 84,
+            "prompt_tokens": 2636
+          },
+          "qwen": {
+            "output_tokens": 394,
+            "prompt_tokens": 10582
+          }
+        },
+        "tight_margin": {
+          "llama": {
+            "output_tokens": 84,
+            "prompt_tokens": 2598
+          },
+          "qwen": {
+            "output_tokens": 394,
+            "prompt_tokens": 10582
+          }
+        }
+      }
+    },
+    "confirmation_serving": {
+      "cases": 48,
+      "direct_misses": {
+        "absent": 4,
+        "available_unselected": 3,
+        "correct_alternate": 0
+      },
+      "names": 24,
+      "paired": {
+        "matched_depth_vs_agreement": {
+          "case_exact_p": 1.0,
+          "gained_correct": 0,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 0
+        },
+        "matched_fitted_vs_agreement": {
+          "case_exact_p": 1.0,
+          "gained_correct": 0,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 0
+        },
+        "matched_fitted_vs_lexical_width": {
+          "case_exact_p": 0.125,
+          "gained_correct": 0,
+          "lost_correct": 4,
+          "name_sign_p": 0.125,
+          "names_lost": 4,
+          "names_won": 0
+        },
+        "matched_margin_vs_agreement": {
+          "case_exact_p": 1.0,
+          "gained_correct": 1,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 1
+        },
+        "reserve_wide_vs_lexical_width": {
+          "case_exact_p": 0.03125,
+          "gained_correct": 0,
+          "lost_correct": 6,
+          "name_sign_p": 0.03125,
+          "names_lost": 6,
+          "names_won": 0
+        },
+        "reserve_wide_vs_reserve_narrow": {
+          "case_exact_p": 1.0,
+          "gained_correct": 1,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 1
+        },
+        "reserve_wide_vs_tight_depth": {
+          "case_exact_p": 0.625,
+          "gained_correct": 1,
+          "lost_correct": 3,
+          "name_sign_p": 0.625,
+          "names_lost": 3,
+          "names_won": 1
+        },
+        "reserve_wide_vs_tight_fitted": {
+          "case_exact_p": 0.625,
+          "gained_correct": 1,
+          "lost_correct": 3,
+          "name_sign_p": 0.625,
+          "names_lost": 3,
+          "names_won": 1
+        },
+        "tight_fitted_vs_agreement": {
+          "case_exact_p": 1.0,
+          "gained_correct": 0,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 0
+        },
+        "tight_fitted_vs_lexical_width": {
+          "case_exact_p": 0.125,
+          "gained_correct": 0,
+          "lost_correct": 4,
+          "name_sign_p": 0.125,
+          "names_lost": 4,
+          "names_won": 0
+        },
+        "tight_fitted_vs_tight_depth": {
+          "case_exact_p": 1.0,
+          "gained_correct": 0,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 0
+        },
+        "tight_fitted_vs_tight_margin": {
+          "case_exact_p": 1.0,
+          "gained_correct": 1,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_won": 1
+        },
+        "tight_margin_vs_agreement": {
+          "case_exact_p": 1.0,
+          "gained_correct": 0,
+          "lost_correct": 1,
+          "name_sign_p": 1.0,
+          "names_lost": 1,
+          "names_won": 0
+        },
+        "tight_margin_vs_lexical_width": {
+          "case_exact_p": 0.0625,
+          "gained_correct": 0,
+          "lost_correct": 5,
+          "name_sign_p": 0.0625,
+          "names_lost": 5,
+          "names_won": 0
+        },
+        "tight_margin_vs_tight_depth": {
+          "case_exact_p": 1.0,
+          "gained_correct": 0,
+          "lost_correct": 1,
+          "name_sign_p": 1.0,
+          "names_lost": 1,
+          "names_won": 0
+        }
+      },
+      "routes": {
+        "agreement": {
+          "calls": 66,
+          "correct": 37,
+          "dense_packets": 18,
+          "invalid": 0,
+          "tokens": 14510,
+          "wrong": 11
+        },
+        "dense_eight": {
+          "calls": 48,
+          "correct": 40,
+          "dense_packets": 48,
+          "invalid": 0,
+          "tokens": 10457,
+          "wrong": 8
+        },
+        "lexical_width": {
+          "calls": 48,
+          "correct": 41,
+          "dense_packets": 48,
+          "invalid": 0,
+          "tokens": 10765,
+          "wrong": 7
+        },
+        "matched_margin": {
+          "calls": 66,
+          "correct": 38,
+          "dense_packets": 18,
+          "invalid": 0,
+          "tokens": 14437,
+          "wrong": 10
+        },
+        "qwen": {
+          "calls": 48,
+          "correct": 30,
+          "dense_packets": 0,
+          "invalid": 5,
+          "tokens": 10598,
+          "wrong": 13
+        },
+        "reserve_narrow": {
+          "calls": 53,
+          "correct": 34,
+          "dense_packets": 12,
+          "invalid": 2,
+          "tokens": 11634,
+          "wrong": 12
+        },
+        "reserve_wide": {
+          "calls": 53,
+          "correct": 35,
+          "dense_packets": 12,
+          "invalid": 2,
+          "tokens": 11942,
+          "wrong": 11
+        },
+        "tight_depth": {
+          "calls": 60,
+          "correct": 37,
+          "dense_packets": 12,
+          "invalid": 0,
+          "tokens": 13129,
+          "wrong": 11
+        },
+        "tight_fitted": {
+          "calls": 60,
+          "correct": 37,
+          "dense_packets": 12,
+          "invalid": 0,
+          "tokens": 13145,
+          "wrong": 11
+        },
+        "tight_margin": {
+          "calls": 60,
+          "correct": 36,
+          "dense_packets": 12,
+          "invalid": 0,
+          "tokens": 13119,
+          "wrong": 12
+        }
+      },
+      "signals": {
+        "exact": 43,
+        "invalid": 5
+      },
+      "tight_control": {
+        "dense_packets": 12,
+        "oracle_correct": 40,
+        "uniform_expected_correct": 32.5
+      },
+      "usage_by_reader": {
+        "agreement": {
+          "llama": {
+            "output_tokens": 126,
+            "prompt_tokens": 3786
+          },
+          "qwen": {
+            "output_tokens": 395,
+            "prompt_tokens": 10203
+          }
+        },
+        "lexical_width": {
+          "llama": {
+            "output_tokens": 336,
+            "prompt_tokens": 10429
+          },
+          "qwen": {
+            "output_tokens": 0,
+            "prompt_tokens": 0
+          }
+        },
+        "tight_fitted": {
+          "llama": {
+            "output_tokens": 84,
+            "prompt_tokens": 2463
+          },
+          "qwen": {
+            "output_tokens": 395,
+            "prompt_tokens": 10203
+          }
+        },
+        "tight_margin": {
+          "llama": {
+            "output_tokens": 84,
+            "prompt_tokens": 2437
+          },
+          "qwen": {
+            "output_tokens": 395,
+            "prompt_tokens": 10203
+          }
+        }
+      }
+    }
+  },
+  "replication": {
+    "cases": 96,
+    "direct_misses": {
+      "absent": 9,
+      "available_unselected": 5,
+      "correct_alternate": 3
+    },
+    "names": 48,
+    "paired": {
+      "matched_depth_vs_agreement": {
+        "case_exact_p": 1.0,
+        "gained_correct": 0,
+        "lost_correct": 0,
+        "name_sign_p": 1.0,
+        "names_lost": 0,
+        "names_won": 0
+      },
+      "matched_fitted_vs_agreement": {
+        "case_exact_p": 1.0,
+        "gained_correct": 0,
+        "lost_correct": 0,
+        "name_sign_p": 1.0,
+        "names_lost": 0,
+        "names_won": 0
+      },
+      "matched_fitted_vs_lexical_width": {
+        "case_exact_p": 0.1796875,
+        "gained_correct": 2,
+        "lost_correct": 7,
+        "name_sign_p": 0.1796875,
+        "names_lost": 7,
+        "names_won": 2
+      },
+      "matched_margin_vs_agreement": {
+        "case_exact_p": 1.0,
+        "gained_correct": 3,
+        "lost_correct": 3,
+        "name_sign_p": 1.0,
+        "names_lost": 3,
+        "names_won": 3
+      },
+      "reserve_wide_vs_lexical_width": {
+        "case_exact_p": 0.057373046875,
+        "gained_correct": 3,
+        "lost_correct": 11,
+        "name_sign_p": 0.09228515625,
+        "names_lost": 10,
+        "names_won": 3
+      },
+      "reserve_wide_vs_reserve_narrow": {
+        "case_exact_p": 0.5,
+        "gained_correct": 2,
+        "lost_correct": 0,
+        "name_sign_p": 0.5,
+        "names_lost": 0,
+        "names_won": 2
+      },
+      "reserve_wide_vs_tight_depth": {
+        "case_exact_p": 1.0,
+        "gained_correct": 4,
+        "lost_correct": 4,
+        "name_sign_p": 1.0,
+        "names_lost": 4,
+        "names_won": 4
+      },
+      "reserve_wide_vs_tight_fitted": {
+        "case_exact_p": 0.2890625,
+        "gained_correct": 2,
+        "lost_correct": 6,
+        "name_sign_p": 0.453125,
+        "names_lost": 5,
+        "names_won": 2
+      },
+      "tight_fitted_vs_agreement": {
+        "case_exact_p": 1.0,
+        "gained_correct": 1,
+        "lost_correct": 0,
+        "name_sign_p": 1.0,
+        "names_lost": 0,
+        "names_won": 1
+      },
+      "tight_fitted_vs_lexical_width": {
+        "case_exact_p": 0.34375,
+        "gained_correct": 3,
+        "lost_correct": 7,
+        "name_sign_p": 0.34375,
+        "names_lost": 7,
+        "names_won": 3
+      },
+      "tight_fitted_vs_tight_depth": {
+        "case_exact_p": 0.125,
+        "gained_correct": 4,
+        "lost_correct": 0,
+        "name_sign_p": 0.25,
+        "names_lost": 0,
+        "names_won": 3
+      },
+      "tight_fitted_vs_tight_margin": {
+        "case_exact_p": 1.0,
+        "gained_correct": 2,
+        "lost_correct": 1,
+        "name_sign_p": 1.0,
+        "names_lost": 1,
+        "names_won": 2
+      },
+      "tight_margin_vs_agreement": {
+        "case_exact_p": 1.0,
+        "gained_correct": 2,
+        "lost_correct": 2,
+        "name_sign_p": 1.0,
+        "names_lost": 2,
+        "names_won": 2
+      },
+      "tight_margin_vs_lexical_width": {
+        "case_exact_p": 0.2265625,
+        "gained_correct": 3,
+        "lost_correct": 8,
+        "name_sign_p": 0.2265625,
+        "names_lost": 8,
+        "names_won": 3
+      },
+      "tight_margin_vs_tight_depth": {
+        "case_exact_p": 0.375,
+        "gained_correct": 4,
+        "lost_correct": 1,
+        "name_sign_p": 0.625,
+        "names_lost": 1,
+        "names_won": 3
+      }
+    },
+    "routes": {
+      "agreement": {
+        "calls": 138,
+        "correct": 74,
+        "dense_packets": 42,
+        "invalid": 0,
+        "tokens": 30833,
+        "wrong": 22
+      },
+      "dense_eight": {
+        "calls": 96,
+        "correct": 77,
+        "dense_packets": 96,
+        "invalid": 0,
+        "tokens": 21282,
+        "wrong": 19
+      },
+      "lexical_width": {
+        "calls": 96,
+        "correct": 79,
+        "dense_packets": 96,
+        "invalid": 0,
+        "tokens": 21854,
+        "wrong": 17
+      },
+      "matched_margin": {
+        "calls": 138,
+        "correct": 74,
+        "dense_packets": 42,
+        "invalid": 0,
+        "tokens": 30710,
+        "wrong": 22
+      },
+      "qwen": {
+        "calls": 96,
+        "correct": 60,
+        "dense_packets": 0,
+        "invalid": 9,
+        "tokens": 21574,
+        "wrong": 27
+      },
+      "reserve_narrow": {
+        "calls": 108,
+        "correct": 69,
+        "dense_packets": 24,
+        "invalid": 2,
+        "tokens": 24089,
+        "wrong": 25
+      },
+      "reserve_wide": {
+        "calls": 108,
+        "correct": 71,
+        "dense_packets": 24,
+        "invalid": 2,
+        "tokens": 24661,
+        "wrong": 23
+      },
+      "tight_depth": {
+        "calls": 120,
+        "correct": 71,
+        "dense_packets": 24,
+        "invalid": 0,
+        "tokens": 26823,
+        "wrong": 25
+      },
+      "tight_fitted": {
+        "calls": 120,
+        "correct": 75,
+        "dense_packets": 24,
+        "invalid": 0,
+        "tokens": 26841,
+        "wrong": 21
+      },
+      "tight_margin": {
+        "calls": 120,
+        "correct": 74,
+        "dense_packets": 24,
+        "invalid": 0,
+        "tokens": 26777,
+        "wrong": 22
+      }
+    },
+    "signals": {
+      "exact": 87,
+      "invalid": 9
+    },
+    "tight_control": {
+      "dense_packets": 24,
+      "oracle_correct": 80,
+      "uniform_expected_correct": 64.25
+    },
+    "usage_by_reader": {
+      "agreement": {
+        "llama": {
+          "output_tokens": 294,
+          "prompt_tokens": 8965
+        },
+        "qwen": {
+          "output_tokens": 789,
+          "prompt_tokens": 20785
+        }
+      },
+      "lexical_width": {
+        "llama": {
+          "output_tokens": 672,
+          "prompt_tokens": 21182
+        },
+        "qwen": {
+          "output_tokens": 0,
+          "prompt_tokens": 0
+        }
+      },
+      "tight_fitted": {
+        "llama": {
+          "output_tokens": 168,
+          "prompt_tokens": 5099
+        },
+        "qwen": {
+          "output_tokens": 789,
+          "prompt_tokens": 20785
+        }
+      },
+      "tight_margin": {
+        "llama": {
+          "output_tokens": 168,
+          "prompt_tokens": 5035
+        },
+        "qwen": {
+          "output_tokens": 789,
+          "prompt_tokens": 20785
+        }
+      }
+    }
+  }
+}
