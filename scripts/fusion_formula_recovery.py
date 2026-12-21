@@ -298,13 +298,40 @@ if __name__ == "__main__":
         action="store_true",
         help="Recover a local formula from an examples-only file, allowing one fitted scale or offset",
     )
+    p.add_argument(
+        "--model",
+        help="Try this Chat Completions model after calibrated local search misses",
+    )
+    p.add_argument(
+        "--base-url", help="Chat Completions API base URL, including the version path"
+    )
+    p.add_argument(
+        "--api-key-env",
+        help="Environment variable containing the optional provider bearer key",
+    )
     args = p.parse_args()
+    if (args.model is None) != (args.base_url is None):
+        p.error("--model and --base-url must be supplied together")
+    if args.api_key_env is not None and args.model is None:
+        p.error("--api-key-env requires --model and --base-url")
     try:
         data = json.loads(args.input.read_bytes(), parse_float=Decimal)
-        if args.fit_constants:
+        if args.fit_constants or args.model is not None:
             if not isinstance(data, dict) or set(data) != {"examples"}:
-                raise ValueError("--fit-constants requires an examples-only input")
-            result = recover_with_model(data["examples"], fit_constants=True)
+                raise ValueError(
+                    "Local search and model fallback require an examples-only input"
+                )
+            if args.model is None:
+                result = recover_with_model(data["examples"], fit_constants=True)
+            else:
+                from fusion_formula_chat import recover_with_chat
+
+                result = recover_with_chat(
+                    data["examples"],
+                    model=args.model,
+                    base_url=args.base_url,
+                    api_key_env=args.api_key_env,
+                )
         else:
             if not isinstance(data, dict) or set(data) not in (
                 {"formula", "examples"},
