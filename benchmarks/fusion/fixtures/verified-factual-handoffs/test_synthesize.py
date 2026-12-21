@@ -26,6 +26,15 @@ def row(a, b):
 
 
 class SynthesisTests(unittest.TestCase):
+    def test_new_answer_receipts_are_private(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "user-run.jsonl"
+            journal = Journal(path, True)
+            try:
+                self.assertEqual(path.stat().st_mode & 0o077, 0)
+            finally:
+                journal.file.close()
+
     def test_blind_and_counterbalanced_writer_prompts(self):
         official, arms = row("Qwen draft", "GPT draft")
 

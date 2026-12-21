@@ -145,7 +145,11 @@ def validate_receipt(entry):
 
 class Journal:
     def __init__(self, path, live):
-        self.file = path.open("a+" if live else "r", encoding="utf-8")
+        if live:
+            fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_APPEND, 0o600)
+            self.file = os.fdopen(fd, "a+", encoding="utf-8")
+        else:
+            self.file = path.open("r", encoding="utf-8")
         try:
             fcntl.flock(
                 self.file, (fcntl.LOCK_EX if live else fcntl.LOCK_SH) | fcntl.LOCK_NB
@@ -426,7 +430,7 @@ def receipt_digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def checked_run(rows, path, mode, expected=None, *, evaluate=None):
+def checked_run(rows, path, mode, expected=None, *, evaluate=None, models=None):
     seal = path.with_name(path.name + ".sha256")
     if seal.exists() and not path.is_file():
         raise ValueError("sealed journal is missing")
@@ -445,10 +449,10 @@ def checked_run(rows, path, mode, expected=None, *, evaluate=None):
                 raise ValueError("journal checksum mismatch")
         j.live = mode == "acquire" and recorded is None and expected is None
         if j.live:
-            check_installed()
+            check_installed(models)
         result = (evaluate or run)(rows, j)
         if j.live:
-            check_installed()
+            check_installed(models)
         checksum = receipt_digest(path)
         if recorded is None and mode in ("acquire", "seal"):
             with seal.open("x", encoding="ascii") as f:
@@ -460,10 +464,10 @@ def checked_run(rows, path, mode, expected=None, *, evaluate=None):
         j.file.close()
 
 
-def check_installed():
+def check_installed(models=None):
     with urllib.request.urlopen(ENDPOINT + "/api/tags", timeout=5) as f:
         installed = {m["name"]: m["digest"] for m in json.load(f)["models"]}
-    if any(installed.get(m) != pin for m, pin in PINS.items()):
+    if any(installed.get(m) != PINS[m] for m in (PINS if models is None else models)):
         raise ValueError("installed model digest differs")
 
 

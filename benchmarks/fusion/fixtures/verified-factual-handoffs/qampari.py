@@ -5,16 +5,17 @@ import hashlib
 import json
 import re
 import subprocess
-import unicodedata
 from collections import Counter
 from functools import partial
 from pathlib import Path
 
+from source_maps import join_shards, mentions, norm, unique_object
 from synthesize import JUDGE as QWEN
 from synthesize import WRITER as LLAMA
 from synthesize import checked_run, key
 
 SOURCE_SHA = "2d15cb441017f0bd4cbc40086ed04a77604c2cad94388acdfb9f6141e69e6de3"
+TEST_SHA = "82bc76c6aa15139b3e996e3430785059afd86ade454e8bf942e0086bb8af3860"
 TOPIC = re.compile(
     r"\b(films?|movies?|albums?|songs?|singers?|actors?|actresses|novels?|books?|directed|recorded|"
     r"composed|musicians?|television|series|teams?|clubs?|football|olympics|tournaments?|cinema|"
@@ -33,17 +34,6 @@ FAMILIES = {"qwen": QWEN, "llama": LLAMA}
 
 def hashed(*parts):
     return hashlib.sha256("\0".join(parts).encode()).hexdigest()
-
-
-def norm(text):
-    return " ".join(
-        re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold())
-    )
-
-
-def mentions(text, names):
-    padded = f" {norm(text)} "
-    return any(n and f" {n} " in padded for n in names)
 
 
 def anchors(row):
@@ -83,13 +73,47 @@ def positive_docs(row):
     return gold
 
 
-def packets(path):
+def source_rows(path, digest):
     data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != SOURCE_SHA:
-        raise ValueError("incorrect QAMPARI development data")
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("incorrect QAMPARI source data")
     rows = [json.loads(line) for line in data.splitlines()]
     if len(rows) != 1000 or len({r["qid"] for r in rows}) != 1000:
-        raise ValueError("unexpected development roster")
+        raise ValueError("unexpected QAMPARI roster")
+    return rows
+
+
+def subjects(row):
+    return anchors(row) | {
+        e["entity_url"] for e in row["entities"] if e.get("entity_url")
+    }
+
+
+def packets(path, dev=None):
+    if dev is None:
+        return select_packets(source_rows(path, SOURCE_SHA))
+    original = source_rows(dev, SOURCE_SHA)
+    seen = select_packets(original)
+    published = json.loads(Path(__file__).with_name("qampari-results.json").read_text())
+    seen_ids = {r[0] for r in seen}
+    if seen_ids != {case["question_id"] for case in published["cases"]}:
+        raise ValueError("development selection does not match the published panel")
+    blocked_subjects = set.union(
+        *(subjects(r) for r in original if r["qid"] in seen_ids)
+    )
+    blocked_questions = {norm(q) for _, q, _, _ in seen}
+    blocked_passages = {norm(s) for _, _, docs, _ in seen for s in docs.values()}
+    rows = [
+        r
+        for r in source_rows(path, TEST_SHA)
+        if r["qid"] not in seen_ids
+        and norm(r["question_text"]) not in blocked_questions
+        and not subjects(r) & blocked_subjects
+    ]
+    return select_packets(rows, blocked_passages)
+
+
+def select_packets(rows, blocked_passages=frozenset()):
     topics = [
         r
         for r in rows
@@ -98,7 +122,7 @@ def packets(path):
     out = []
     for row in sorted(topics, key=lambda r: hashed("qampari-lists-v1", r["qid"])):
         gold = positive_docs(row)
-        if not gold:
+        if not gold or any(norm(s) in blocked_passages for s in gold):
             continue
         forbidden = anchors(row) | set.union(*gold.values())
         candidates = {
@@ -108,6 +132,7 @@ def packets(path):
             for a in other["answer_list"]
             for p in a["proof"]
             if 30 <= len(p["proof_text"]) <= 1300
+            and norm(p["proof_text"]) not in blocked_passages
             and p["proof_text"] not in gold
             and not mentions(p["proof_text"], forbidden)
         }
@@ -135,15 +160,6 @@ def packets(path):
     if not out:
         raise ValueError("empty panel")
     return out
-
-
-def unique_object(pairs):
-    value = {}
-    for k, v in pairs:
-        if k in value:
-            raise ValueError("duplicate output key")
-        value[k] = v
-    return value
 
 
 def grounded_fill(lead, candidate, docs):
@@ -311,7 +327,7 @@ def direct_opportunity(details):
     return counts
 
 
-def run(rows, journal, *, gap_fill=False):
+def run(rows, journal, *, gap_fill=False, joins=False):
     planned = []
     for family, model in FAMILIES.items():
         for i, (_, q, docs, _) in enumerate(rows):
@@ -369,6 +385,33 @@ def run(rows, journal, *, gap_fill=False):
                 record_arm(
                     totals, case, gold, arm.replace("_shards", "_union"), parts, notes
                 )
+                if joins:
+                    joined = join_shards(
+                        [
+                            (split_docs(docs, k[2]), e["answer"])
+                            for k, e in zip(indices, notes, strict=True)
+                        ]
+                    )
+                    fallback = reads[
+                        i, "llama" if arm == "llama_shards" else "qwen", "direct"
+                    ]
+                    label = arm.replace("_shards", "_join")
+                    answer = (
+                        fallback["answer"]
+                        if joined is None
+                        else json.dumps(joined, ensure_ascii=False)
+                    )
+                    charged = [*notes, fallback] if joined is None else notes
+                    record_arm(
+                        totals,
+                        case,
+                        gold,
+                        label,
+                        [evaluate(answer, docs, gold)],
+                        charged,
+                    )
+                    case[label]["fallback"] = joined is None
+                    totals[label]["fallbacks"] += int(joined is None)
         if gap_fill:
             lead = reads[i, "qwen", "direct"]
             for label, candidate in (
@@ -438,17 +481,29 @@ if __name__ == "__main__":
         action="store_true",
         help="report the separate sealed two-call gap-fill comparison",
     )
+    parser.add_argument(
+        "--exclude-dev",
+        type=Path,
+        help="evaluate the independent test file, excluding this pinned development file",
+    )
+    parser.add_argument(
+        "--joins",
+        action="store_true",
+        help="evaluate executable joins with direct fallback",
+    )
     args = parser.parse_args()
+    if args.joins and args.gap_fill:
+        parser.error("select one secondary comparison")
     if args.gap_fill and args.mode != "replay":
         parser.error("the gap-fill comparison uses offline replay")
     print(
         json.dumps(
             checked_run(
-                packets(args.source),
+                packets(args.source, args.exclude_dev),
                 args.journal,
                 args.mode,
                 args.expect_sha256,
-                evaluate=partial(run, gap_fill=args.gap_fill),
+                evaluate=partial(run, gap_fill=args.gap_fill, joins=args.joins),
             ),
             indent=2,
         )

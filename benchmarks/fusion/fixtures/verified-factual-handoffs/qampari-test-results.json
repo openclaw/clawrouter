@@ -1,0 +1,2272 @@
+{
+  "journal_sha256": "41cd5d37206cf066361182434cbddc13217bcb69fd90d8a710eba002c4b4f7e7",
+  "questions": 13,
+  "acquisition": {
+    "calls": 130,
+    "tokens": 90034,
+    "output_tokens": 6267,
+    "elapsed_ns": 1006472889630,
+    "length_stops": 0
+  },
+  "arms": {
+    "qwen_direct": {
+      "calls": 13,
+      "tokens": 9780,
+      "output_tokens": 748,
+      "elapsed_ns": 13569301875,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 72,
+      "wrong": 0,
+      "malformed": 0,
+      "complete": 9,
+      "precision": 1.0,
+      "recall": 0.80899,
+      "f1": 0.89441
+    },
+    "llama_direct": {
+      "calls": 13,
+      "tokens": 9522,
+      "output_tokens": 731,
+      "elapsed_ns": 188595845292,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 65,
+      "wrong": 6,
+      "malformed": 0,
+      "complete": 8,
+      "precision": 0.91549,
+      "recall": 0.73034,
+      "f1": 0.8125
+    },
+    "qwen_revision": {
+      "calls": 26,
+      "tokens": 21631,
+      "output_tokens": 1480,
+      "elapsed_ns": 49913506459,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 71,
+      "wrong": 1,
+      "malformed": 0,
+      "complete": 8,
+      "precision": 0.98611,
+      "recall": 0.79775,
+      "f1": 0.88199
+    },
+    "qwen_shards": {
+      "calls": 39,
+      "tokens": 23453,
+      "output_tokens": 1634,
+      "elapsed_ns": 44275153626,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 71,
+      "wrong": 4,
+      "malformed": 0,
+      "complete": 9,
+      "precision": 0.94667,
+      "recall": 0.79775,
+      "f1": 0.86585
+    },
+    "qwen_union": {
+      "calls": 26,
+      "tokens": 11071,
+      "output_tokens": 829,
+      "elapsed_ns": 15156201668,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 75,
+      "wrong": 2,
+      "malformed": 0,
+      "complete": 9,
+      "precision": 0.97403,
+      "recall": 0.8427,
+      "f1": 0.90361
+    },
+    "qwen_join": {
+      "calls": 27,
+      "tokens": 12280,
+      "output_tokens": 831,
+      "elapsed_ns": 15809985793,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 75,
+      "wrong": 0,
+      "malformed": 0,
+      "complete": 9,
+      "fallbacks": 1,
+      "precision": 1.0,
+      "recall": 0.8427,
+      "f1": 0.91463
+    },
+    "llama_shards": {
+      "calls": 39,
+      "tokens": 22985,
+      "output_tokens": 1613,
+      "elapsed_ns": 575649209834,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 75,
+      "wrong": 4,
+      "malformed": 0,
+      "complete": 7,
+      "precision": 0.94937,
+      "recall": 0.8427,
+      "f1": 0.89286
+    },
+    "llama_union": {
+      "calls": 26,
+      "tokens": 10839,
+      "output_tokens": 813,
+      "elapsed_ns": 189929019668,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 75,
+      "wrong": 4,
+      "malformed": 0,
+      "complete": 7,
+      "precision": 0.94937,
+      "recall": 0.8427,
+      "f1": 0.89286
+    },
+    "llama_join": {
+      "calls": 26,
+      "tokens": 10839,
+      "output_tokens": 813,
+      "elapsed_ns": 189929019668,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 75,
+      "wrong": 4,
+      "malformed": 0,
+      "complete": 7,
+      "fallbacks": 0,
+      "precision": 0.94937,
+      "recall": 0.8427,
+      "f1": 0.89286
+    },
+    "mixed_shards": {
+      "calls": 39,
+      "tokens": 23394,
+      "output_tokens": 1636,
+      "elapsed_ns": 251021560336,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 73,
+      "wrong": 4,
+      "malformed": 0,
+      "complete": 10,
+      "precision": 0.94805,
+      "recall": 0.82022,
+      "f1": 0.87952
+    },
+    "mixed_union": {
+      "calls": 26,
+      "tokens": 10951,
+      "output_tokens": 827,
+      "elapsed_ns": 102982385917,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 79,
+      "wrong": 1,
+      "malformed": 0,
+      "complete": 9,
+      "precision": 0.9875,
+      "recall": 0.88764,
+      "f1": 0.93491
+    },
+    "mixed_join": {
+      "calls": 27,
+      "tokens": 12160,
+      "output_tokens": 829,
+      "elapsed_ns": 103636170042,
+      "length_stops": 0,
+      "gold": 89,
+      "correct": 74,
+      "wrong": 0,
+      "malformed": 0,
+      "complete": 9,
+      "fallbacks": 1,
+      "precision": 1.0,
+      "recall": 0.83146,
+      "f1": 0.90798
+    }
+  },
+  "mixed_complete_vs": {
+    "qwen_direct": {
+      "gains": 1,
+      "losses": 0
+    },
+    "llama_direct": {
+      "gains": 2,
+      "losses": 0
+    },
+    "qwen_revision": {
+      "gains": 2,
+      "losses": 0
+    },
+    "qwen_shards": {
+      "gains": 1,
+      "losses": 0
+    },
+    "qwen_union": {
+      "gains": 1,
+      "losses": 0
+    },
+    "qwen_join": {
+      "gains": 1,
+      "losses": 0
+    },
+    "llama_shards": {
+      "gains": 4,
+      "losses": 1
+    },
+    "llama_union": {
+      "gains": 3,
+      "losses": 0
+    },
+    "llama_join": {
+      "gains": 3,
+      "losses": 0
+    },
+    "mixed_shards": {
+      "gains": 0,
+      "losses": 0
+    },
+    "mixed_union": {
+      "gains": 1,
+      "losses": 0
+    },
+    "mixed_join": {
+      "gains": 1,
+      "losses": 0
+    }
+  },
+  "cases": [
+    {
+      "question_id": "628__wikidata_simple__test",
+      "gold_sources": [
+        "S1",
+        "S3",
+        "S4",
+        "S6",
+        "S7"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S3"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S3",
+            "S4"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S3",
+            "S4"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S3",
+            "S4"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "603__wikidata_simple__test",
+      "gold_sources": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S7"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_shards": {
+          "correct_sources": [],
+          "wrong": 3,
+          "complete": false
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [],
+          "wrong": 3,
+          "complete": false
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "853__wikidata_simple__test",
+      "gold_sources": [
+        "S1",
+        "S3",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_direct": {
+          "correct_sources": [],
+          "wrong": 5,
+          "complete": false
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S6"
+          ],
+          "wrong": 4,
+          "complete": false
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S6"
+          ],
+          "wrong": 4,
+          "complete": false
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S6"
+          ],
+          "wrong": 4,
+          "complete": false,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "626__wikidata_simple__test",
+      "gold_sources": [
+        "S1",
+        "S10",
+        "S11",
+        "S2",
+        "S3",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_direct": {
+          "correct_sources": [],
+          "wrong": 1,
+          "complete": false
+        },
+        "qwen_revision": {
+          "correct_sources": [],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_shards": {
+          "correct_sources": [],
+          "wrong": 1,
+          "complete": false
+        },
+        "qwen_union": {
+          "correct_sources": [],
+          "wrong": 2,
+          "complete": false
+        },
+        "qwen_join": {
+          "correct_sources": [],
+          "wrong": 0,
+          "complete": false,
+          "fallback": true
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S11",
+            "S2",
+            "S3",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [],
+          "wrong": 1,
+          "complete": false
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S3",
+            "S7",
+            "S9"
+          ],
+          "wrong": 1,
+          "complete": false
+        },
+        "mixed_join": {
+          "correct_sources": [],
+          "wrong": 0,
+          "complete": false,
+          "fallback": true
+        }
+      }
+    },
+    {
+      "question_id": "770__wikidata_simple__test",
+      "gold_sources": [
+        "S10",
+        "S11",
+        "S12",
+        "S2",
+        "S3",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 1,
+          "complete": false
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "774__wikidata_simple__test",
+      "gold_sources": [
+        "S1",
+        "S11",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S1",
+            "S11",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "568__wikidata_simple__test",
+      "gold_sources": [
+        "S1",
+        "S3",
+        "S4",
+        "S5",
+        "S6"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S1",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "816__wikidata_simple__test",
+      "gold_sources": [
+        "S2",
+        "S3",
+        "S5",
+        "S6",
+        "S7",
+        "S8"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S3",
+            "S5",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S3",
+            "S5",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S3",
+            "S5",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S5",
+            "S6",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S5",
+            "S6",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S5",
+            "S6",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S5",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S5",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S5",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "869__wikidata_simple__test",
+      "gold_sources": [
+        "S2",
+        "S3",
+        "S4",
+        "S6",
+        "S7"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "894__wikidata_simple__test",
+      "gold_sources": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "1312__wikidata_simple__test",
+      "gold_sources": [
+        "S11",
+        "S12",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S11",
+            "S12",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "583__wikidata_simple__test",
+      "gold_sources": [
+        "S1",
+        "S10",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        }
+      }
+    },
+    {
+      "question_id": "753__wikidata_simple__test",
+      "gold_sources": [
+        "S1",
+        "S2",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_direct": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_shards": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_union": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_join": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "llama_shards": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_union": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "llama_join": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        },
+        "mixed_shards": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_union": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "mixed_join": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true,
+          "fallback": false
+        }
+      }
+    }
+  ]
+}
