@@ -7,7 +7,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from disagreement import tokens
+from disagreement import TOKEN, tokens
 from replay import normalize
 
 ASQA_SHA = "9e017bc3a4409902ec994e87c1d0407c06d4b09342bae982031b6c3ea4daaf5b"
@@ -32,12 +32,17 @@ def words(s):
 def copyable(span, passage):
     if not isinstance(span, str) or not span.strip() or not words(span):
         return False
-    # A case/whitespace-normalized contiguous span with complete word boundaries.
-    return (
-        re.search(
-            r"(?<!\w)" + re.escape(normalize(span)) + r"(?!\w)", normalize(passage)
-        )
-        is not None
+    text = normalize(passage).replace("−", "-")
+    proposed = normalize(span).replace("−", "-")
+    # Never extract an unsigned tail, a decimal component, or part of a percentage.
+    interiors = {
+        i
+        for token in TOKEN.finditer(text)
+        for i in range(token.start() + 1, token.end())
+    }
+    return any(
+        m.start() not in interiors and m.end() not in interiors
+        for m in re.finditer(r"(?<!\w)" + re.escape(proposed) + r"(?!\w)", text)
     )
 
 
@@ -145,6 +150,14 @@ def study(packets, journal):
             entry = journal.ask(req)
             seen.add(key(req))
             outputs[sid, m] = (parsed(entry["answer"], docs), entry)
+    retries = {}
+    for m in (QWEN, LLAMA):
+        for sid, q, docs, _ in packets:
+            if None in outputs[sid, m][0].values():
+                req = request(m, q, docs, review=True)
+                entry = journal.ask(req)
+                seen.add(key(req))
+                retries[sid, m] = (parsed(entry["answer"], docs), entry)
     stats = {}
     counts = Counter()
     position = 0
@@ -163,6 +176,15 @@ def study(packets, journal):
                 [la, qa] if None in peer.values() else [la],
             ),
         }
+        for name, model, initial, first_call in (
+            ("reread_qwen_gaps", QWEN, lead, qa),
+            ("reread_llama_gaps", LLAMA, peer, la),
+        ):
+            if (sid, model) in retries:
+                retry, retry_call = retries[sid, model]
+                plans[name] = (filled(initial, retry), [first_call, retry_call])
+            else:
+                plans[name] = (initial, [first_call])
         conflicts = {
             s: d
             for s, d in docs.items()
@@ -189,7 +211,14 @@ def study(packets, journal):
                         values[s] = answer
             plans[name] = values, calls
         baseline = {
-            name: score(plans[name][0], aliases) for name in ("qwen", "llama", "reread")
+            name: score(plans[name][0], aliases)
+            for name in (
+                "qwen",
+                "llama",
+                "reread",
+                "reread_qwen_gaps",
+                "reread_llama_gaps",
+            )
         }
         for name, (values, calls) in plans.items():
             metric = stats.setdefault(name, Counter())
@@ -211,6 +240,8 @@ def study(packets, journal):
                 metric["losses_vs_" + target] += sum(
                     not v and other[s] for s, v in outcomes.items()
                 )
+    for metric in stats.values():
+        metric["correct_minus_wrong"] = metric["correct"] - metric["incorrect_grounded"]
     if seen != set(journal.done):
         raise ValueError("unexpected requests in ASQA journal")
     return {

@@ -12,6 +12,17 @@ DOCS = {
 class GroundedSlotsTests(unittest.TestCase):
     def test_grounding_is_per_document_and_preserves_numeric_boundaries(self):
         self.assertFalse(copyable("200", DOCS["S1"]["passage"]))
+        for piece, source in (
+            ("5", "-5"),
+            ("5", "0.5%"),
+            ("10", "10,000"),
+            ("0.5", "0.5%"),
+            ("5", "−.5"),
+            ("5", "5mg"),
+        ):
+            self.assertFalse(copyable(piece, source))
+            self.assertTrue(copyable(source, source))
+        self.assertTrue(copyable("5", "0.5, then 5."))
         self.assertEqual(
             parsed('{"S1":"2001","S2":"2001"}', DOCS), {"S1": None, "S2": "2001"}
         )
