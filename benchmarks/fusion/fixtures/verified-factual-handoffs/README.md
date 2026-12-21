@@ -61,3 +61,5 @@ python3 -m unittest discover -p 'test*.py'
 [Resolve an ambiguous mention](resolve-entity.md) with a caller-supplied candidate list and a ranked large-model second opinion.
 
 [Selective entity linking](selective-entity.md) measures wrong links at matched answer rates and replicates ranked proposal selection on 192 fresh passages.
+
+[Candidate descriptions and transfer](entity-cards.md) compares full and empty descriptions with identical prompts and summarizes forced-choice accuracy on 274 fresh passages.
