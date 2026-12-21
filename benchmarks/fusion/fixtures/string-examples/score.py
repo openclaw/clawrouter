@@ -134,6 +134,15 @@ def summarize(rows):
     ]
     if "untitled_qwen" in totals:
         pairs_to_compare.extend(
+            (baseline, "qwen_then_llama_all_labels")
+            for baseline in (
+                "qwen",
+                "qwen_all_labels",
+                "untitled_llama",
+                "qwen_then_all_labels",
+            )
+        )
+        pairs_to_compare.extend(
             ("untitled_" + r, r)
             for r in ("qwen", "llama", "qwen_witness", "qwen_then_llama")
         )

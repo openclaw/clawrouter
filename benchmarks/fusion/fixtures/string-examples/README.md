@@ -56,3 +56,19 @@ python3 intent_prepare.py "$CACHE" "$INTENT"
 node infer.mjs acquire "$INTENT" intent
 python3 score.py "$INTENT" --intent
 ```
+
+| Route on 20 operations | Correct | Wrong | Unresolved | Staged calls | Tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen, title omitted | 13 | 7 | 0 | 20 | 3,038 |
+| Qwen, title supplied | 15 | 5 | 0 | 20 | 3,197 |
+| Llama, title omitted | 16 | 4 | 0 | 20 | 2,816 |
+| Llama, title supplied | 13 | 7 | 0 | 20 | 2,975 |
+| Qwen, all labels and title | 16 | 4 | 0 | 20 | 3,236 |
+| Qwen, then checked Qwen retry | 14 | 2 | 4 | 24 | 3,807 |
+| Qwen, then checked Llama | 15 | 2 | 3 | 24 | 3,778 |
+| Qwen, then Qwen with all labels | 15 | 5 | 0 | 24 | 3,818 |
+| Qwen, then Llama with all labels | 17 | 3 | 0 | 24 | 3,795 |
+
+At identical examples and query positions, the title rescued three tasks and lost one for Qwen. It rescued one and lost four for Llama. Qwen failed the witness on four tasks. Giving Llama the witness answer on those four rescued two tasks over the same four escalations to Qwen, with zero lost successes and 23 fewer tokens. Compared with giving Qwen all labels on every task, the cascade gained three tasks and lost two at four extra calls and 559 extra tokens. Compared with the equally strong untitled Llama single, it gained two and lost one. The small net advantage comes from different individual outcomes in each comparison.
+
+Picking the correct titled limited response in hindsight could solve 18 tasks with Qwen and Llama, or 15 with two Qwen attempts. The checked two-family route actually solved 15. The 17-task result uses a different fallback that sees additional labels. The author-supplied title and the concentration of one-demo tasks limit transfer to real user requests. All seven arms together used 140 local calls and 21,508 tokens. All responses were complete and parseable. [Paired results and subgroup counts](intent-observations.json)
