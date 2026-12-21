@@ -39,7 +39,7 @@ The 192 post-fit passages include 96 Top and 96 Shadow mentions. For each direct
 | Shadow (96) | 29 | 12 | 17 | 13 | 0 | 4 | 7.57 |
 | All (192) | 37 | 15 | 22 | 16 | 0 | 6 | 8.95 |
 
-This distinguishes missing candidates from a reader choosing a more familiar entity despite seeing the correct candidate. The archive supplies a popularity score for each candidate. Semantic fit can correlate with that score. The table establishes an association within errors. A practical next test would give one reader more context about candidate roles, preserving a second reader's name-based evidence. A recent study examines the distinct contributions of prior knowledge and context in pointwise entity rerankers. [How Does Context Reach the Decision?](https://arxiv.org/abs/2612.18440)
+This distinguishes missing candidates from a reader choosing an entity with a higher archived in-link score despite seeing the correct candidate. The archive uses capped, log-scaled DBpedia in-link counts as its popularity score. Semantic fit can correlate with that score. The table establishes an association within errors. A practical next test would give one reader more context about candidate roles, preserving a second reader's name-based evidence. A recent study examines the distinct contributions of prior knowledge and context in pointwise entity rerankers. [How Does Context Reach the Decision?](https://arxiv.org/abs/2612.18440)
 
 Run `python3 -B reader_popularity.py /path/to/source-cache` with the same sealed inputs as the replication. It makes zero model calls. [Per-panel counts and exact uniform expectations](reader-popularity-results.json)
 
