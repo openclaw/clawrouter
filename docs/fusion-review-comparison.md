@@ -78,3 +78,5 @@ Set `reportCheckChanges: true` to include `checkChanges` on each dispatched step
 In the [binary-search replay](../benchmarks/fusion/fixtures/quixbugs-public-checks/README.md), Llama fixed one public input and regressed another. Qwen then gained the missing pass against the retained original. The per-step report distinguishes that trade from an unchanged result.
 
 On the [three-repository replay](../benchmarks/fusion/fixtures/prospective-writer-critic/VERIFIED-RETRY.md), this rule preserved 32/36 upstream cases with one Llama draft per repository. Returning the same drafts unconditionally preserved 18/36. Thirteen of the fourteen additional passes came from retaining the original after a missing draft. Both policies solved parse-ms.
+
+For a runnable caller with catalog pricing, durable reservations and a trusted local verifier, see [Check an existing text answer](fusion-checked-text-cli.md).

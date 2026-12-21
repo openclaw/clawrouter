@@ -174,6 +174,8 @@
 
 ## Unreleased
 
+- Check an existing text answer against a local verifier and spend up to a configured amount on one gateway fallback when a check fails.
+
 - Compare ranked evidence, full history and glossary extraction on the same 53 finance translations.
 
 - Replay a two-reviewer translation policy while skipping challengers that cannot reach its score margin.
