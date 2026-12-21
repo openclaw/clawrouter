@@ -1,5 +1,7 @@
 # Changelog
 
+- Skip the model request when local formula search already matches all three example rows.
+
 - Check a proposed numeric formula against known example rows and try a peer formula or local search when it fails.
 
 - Compare two returned Excel workbooks locally and list the first cells that need review.

@@ -392,3 +392,13 @@ Save an input file such as the following and run `python3 scripts/fusion_formula
 Use one to six matching Excel column letters per row. Supply finite numeric values or decimal strings. A null formula starts with the fixed search. Expressions use field letters, literals, arithmetic, parentheses and the functions SUM, AVERAGE, MIN, MAX, ABS and ROUND. To compare two model proposals, include an optional `peer_formula` string in the same JSON object. The caller keeps the primary if it fits all three examples, uses the peer only if it fits all three and the primary fails, and returns `unresolved` otherwise. A null peer represents an unavailable second answer. Omit the key to use local search as the alternative. Neither mode assigns a confidence score.
 
 The result is a scalar expression over named fields. In Python, apply it to another row with `compute(parse(result["formula"]), fields)` from the same module. This caller does not edit a workbook or dispatch a model request. [Benchmark and limits](../benchmarks/fusion/fixtures/formula-recovery/README.md)
+
+To defer a live model request, call `recover_with_model(examples, propose)` in Python. Supply a zero-argument function that requests one primary formula for those examples and returns a string or `None`. The helper validates the examples and tries the fixed library before calling the function. A local match returns `model_called: false`. On a miss it calls the function once, checks its proposal against all three rows, and reports `model` or `unresolved`. Provider exceptions propagate to the caller. Pass the function itself so the request remains deferred.
+
+```python
+from fusion_formula_recovery import recover_with_model
+
+result = recover_with_model(examples, lambda: request_formula(examples))
+```
+
+This order prioritizes the first matching library expression. Three rows can support several different expressions, so a model-first policy and a local-first policy may choose different answers. [Call savings and external-workbook test](../benchmarks/fusion/fixtures/formula-recovery/README.md#try-the-local-library-before-a-model-call)
