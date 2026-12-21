@@ -176,12 +176,25 @@ for (const [name, answer] of [['matching peer','AB:first'],['peer fails a check'
 }
 
 test('a missing probe export or malformed original vector stops before paid calls', async t => {
-  for (const probeSource of ['', 'export const probe = () => Array(2);', 'export const probe = () => ["one"];']) {
+  for (const probeSource of ['', 'export const probe = () => Array(2);', 'export const probe = () => ["one"];',
+    'export const probe = () => [1,2,3].map(async () => {throw new Error("private");});']) {
     const f = await peerFixture(t,{probeSource});
     let calls=0;
     await assert.rejects(runCheckedText({...f,fetcher:async () => {calls++;}}),/invalid_checked_text_(verifier|probe)/);
     assert.equal(calls,0);
   }
+});
+
+test('corroboration compares indexed probe outputs even with an empty custom iterator', async t => {
+  const probeSource = 'export function probe(t) { const out=[t,"constant"]; out[Symbol.iterator]=function*() {}; return out; }';
+  const f = await peerFixture(t,{probeSource});
+  let calls = 0;
+  await runCheckedText({...f,fetcher:async () => {
+    const model = calls++ === 0 ? 'peer' : 'alternate';
+    return Response.json({...completion('AB:second'),model},{headers:{'x-clawrouter-upstream-provider':'example'}});
+  }});
+  assert.equal(calls,2);
+  assert.equal(await readFile(join(f.outputDirectory,'answer.txt'),'utf8'),'AB:second');
 });
 
 test('an unknown peer charge blocks further calls and preserves the reservation',async t => {

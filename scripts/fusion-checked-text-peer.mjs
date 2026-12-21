@@ -1,5 +1,24 @@
+import {isPromise} from 'node:util/types';
 import {runAgreementCascade} from './fusion-agreement-cascade.mjs';
 import {snapshotPublicChecks} from './fusion-verified-workflow.mjs';
+
+function snapshotProbe(values, count) {
+  if (values === null) return null;
+  if (!Array.isArray(values)) throw new Error('invalid_checked_text_probe');
+  const snapshot = [];
+  let valid = values.length === count;
+  for (const key of Object.getOwnPropertyNames(values)) {
+    const index = Number(key);
+    if (!Number.isInteger(index) || index < 0 || index >= values.length || String(index) !== key) continue;
+    const value = Object.getOwnPropertyDescriptor(values, key).value;
+    // A synchronous vector is required. Consume accidental async failures before rejecting it.
+    if (isPromise(value)) Promise.prototype.then.call(value, undefined, () => {});
+    if (typeof value !== 'string') valid = false;
+    else snapshot[index] = value;
+  }
+  if (!valid || Object.keys(snapshot).length !== count) throw new Error('invalid_checked_text_probe');
+  return snapshot;
+}
 
 export async function runCheckedPeer({original, job, verify, probe, generate, signal}) {
   const {peerModel, probeCount} = job.corroboration;
@@ -21,12 +40,7 @@ export async function runCheckedPeer({original, job, verify, probe, generate, si
       let vector = null;
       if (checks && Object.values(checks).every(Boolean)) {
         signal.throwIfAborted();
-        const values = await probe(artifact,{signal});
-        if (values !== null) {
-          if (!Array.isArray(values) || values.length !== probeCount) throw new Error('invalid_checked_text_probe');
-          vector = Array.from(values);
-          if (vector.some(v => typeof v !== 'string')) throw new Error('invalid_checked_text_probe');
-        }
+        vector = snapshotProbe(await probe(artifact,{signal}), probeCount);
       }
       candidates.set(phase,{text:artifact, checks, vector});
       return {artifact:phase, tests:{valid:true, assertions:1, passed:vector !== null}, costMicros};
