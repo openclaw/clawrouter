@@ -1,0 +1,439 @@
+{
+  "cutoff": {
+    "valid": 400,
+    "numerator": 3,
+    "denominator": 20
+  },
+  "disjoint": {
+    "tasks": 40,
+    "anchors": 400,
+    "sent": 93,
+    "failures": 14,
+    "flaggedFailures": 6,
+    "missingTraces": 0,
+    "results": {
+      "r1": {
+        "direct": {
+          "full": 0.965,
+          "rescued": 0,
+          "regressed": 0,
+          "scheduledCalls": 1,
+          "earlyCalls": 1
+        },
+        "coverage": {
+          "full": 0.9684028,
+          "rescued": 0.0034028,
+          "regressed": 0,
+          "scheduledCalls": 1.465,
+          "earlyCalls": 1.2461111
+        },
+        "random": {
+          "full": 0.9665556,
+          "rescued": 0.0015764,
+          "regressed": 0.0000208,
+          "scheduledCalls": 1.465,
+          "earlyCalls": 1.2444444
+        },
+        "always": {
+          "full": 0.9696528,
+          "rescued": 0.0048611,
+          "regressed": 0.0002083,
+          "scheduledCalls": 3,
+          "earlyCalls": 2.0366667
+        }
+      },
+      "claude": {
+        "direct": {
+          "full": 0.965,
+          "rescued": 0,
+          "regressed": 0,
+          "scheduledCalls": 1,
+          "earlyCalls": 1
+        },
+        "coverage": {
+          "full": 0.9688889,
+          "rescued": 0.0038889,
+          "regressed": 0,
+          "scheduledCalls": 1.465,
+          "earlyCalls": 1.24575
+        },
+        "random": {
+          "full": 0.9665611,
+          "rescued": 0.0015611,
+          "regressed": 0,
+          "scheduledCalls": 1.465,
+          "earlyCalls": 1.2421
+        },
+        "always": {
+          "full": 0.9692222,
+          "rescued": 0.0042222,
+          "regressed": 0,
+          "scheduledCalls": 3,
+          "earlyCalls": 2.029
+        }
+      }
+    },
+    "perTask": {
+      "2791": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2808": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2810": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2844": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2845": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2849": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2850": {
+        "r1": 0.05,
+        "claude": 0.05
+      },
+      "2857": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2867": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2876": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2878": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2879": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2891": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2893": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2915": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2916": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2919": {
+        "r1": 0.0288889,
+        "claude": 0.0444444
+      },
+      "2952": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2955": {
+        "r1": 0,
+        "claude": 0
+      },
+      "2979": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3151": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3154": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3163": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3164": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3166": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3171": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3176": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3195": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3207": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3209": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3211": {
+        "r1": -0.005,
+        "claude": -0.0013333
+      },
+      "3213": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3219": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3220": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3221": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3223": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3225": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3227": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3242": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3262": {
+        "r1": 0,
+        "claude": 0
+      }
+    }
+  },
+  "confirmation": {
+    "tasks": 32,
+    "anchors": 320,
+    "sent": 77,
+    "failures": 22,
+    "flaggedFailures": 8,
+    "missingTraces": 0,
+    "results": {
+      "r1": {
+        "direct": {
+          "full": 0.93125,
+          "rescued": 0,
+          "regressed": 0,
+          "scheduledCalls": 1,
+          "earlyCalls": 1
+        },
+        "coverage": {
+          "full": 0.9361111,
+          "rescued": 0.0053819,
+          "regressed": 0.0005208,
+          "scheduledCalls": 1.48125,
+          "earlyCalls": 1.2607639
+        },
+        "random": {
+          "full": 0.9349653,
+          "rescued": 0.0045486,
+          "regressed": 0.0008333,
+          "scheduledCalls": 1.48125,
+          "earlyCalls": 1.2548264
+        },
+        "always": {
+          "full": 0.9366319,
+          "rescued": 0.0074653,
+          "regressed": 0.0020833,
+          "scheduledCalls": 3,
+          "earlyCalls": 2.0315972
+        }
+      },
+      "claude": {
+        "direct": {
+          "full": 0.93125,
+          "rescued": 0,
+          "regressed": 0,
+          "scheduledCalls": 1,
+          "earlyCalls": 1
+        },
+        "coverage": {
+          "full": 0.9374306,
+          "rescued": 0.0061806,
+          "regressed": 0,
+          "scheduledCalls": 1.48125,
+          "earlyCalls": 1.2525
+        },
+        "random": {
+          "full": 0.9369514,
+          "rescued": 0.0057014,
+          "regressed": 0,
+          "scheduledCalls": 1.48125,
+          "earlyCalls": 1.2506875
+        },
+        "always": {
+          "full": 0.9415972,
+          "rescued": 0.0103472,
+          "regressed": 0,
+          "scheduledCalls": 3,
+          "earlyCalls": 2.024375
+        }
+      }
+    },
+    "perTask": {
+      "2999": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3000": {
+        "r1": 0.01,
+        "claude": 0
+      },
+      "3018": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3019": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3032": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3034": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3044": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3045": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3046": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3055": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3081": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3226": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3228": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3230": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3231": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3233": {
+        "r1": 0.0166667,
+        "claude": 0.0053333
+      },
+      "3235": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3236": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3245": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3251": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3252": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3263": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3265": {
+        "r1": 0.01,
+        "claude": 0.01
+      },
+      "3267": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3269": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3292": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3297": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3298": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3306": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3309": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3311": {
+        "r1": 0,
+        "claude": 0
+      },
+      "3312": {
+        "r1": 0,
+        "claude": 0
+      }
+    }
+  }
+}
