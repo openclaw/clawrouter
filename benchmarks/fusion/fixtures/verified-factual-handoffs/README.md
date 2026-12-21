@@ -67,3 +67,5 @@ python3 -m unittest discover -p 'test*.py'
 [Confirmation after top-eight retrieval](shortlist-confirmation.md) compares model call orders, includes retrieval misses and measures when a second reading changes a link.
 
 [Budgeted entity resolution](budgeted-shortlist.md) tests which passages benefit from a fixed batch of heavyweight reads.
+
+[Eight versus twelve candidates](retrieval-width.md) tests whether expanding the retrieval shortlist changes large-model answers on fresh passages.
