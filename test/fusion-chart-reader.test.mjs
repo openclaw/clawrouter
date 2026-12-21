@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { text } from 'node:stream/consumers';
 import test from 'node:test';
-import { chartQuestionRequest, createChartReader } from '../scripts/fusion-chart-reader.mjs';
+import { chartPanelRequest, chartQuestionRequest, createChartReader } from '../scripts/fusion-chart-reader.mjs';
 
 const imageUrl = 'data:image/png;base64,iVBORw0KGgo=';
 const answer = content => ({ choices: [{ finish_reason: 'stop', message: { role: 'assistant', content } }] });
@@ -76,4 +76,74 @@ test('supports image alone, an archived table and an external extractor scoped t
   }
   assert.deepEqual(images, ['https://example.org/a.png', 'https://example.org/b.png']);
   assert.throws(() => createChartReader({ ...common, table: 't', extractorModel: 'extract' }), /one table source/);
+});
+
+test('concurrent scouts finish out of order without mixing notes or duplicating the shared table', async () => {
+  const { promise: firstStarted, resolve: startFirst } = Promise.withResolvers();
+  const { promise: releaseFirst, resolve: finishFirst } = Promise.withResolvers();
+  const scoutRequests = [];
+  const finalRequests = [];
+  let tables = 0;
+  const ask = createChartReader({
+    imageUrl, model: 'reader', scoutModel: 'scout',
+    extractTable: () => { tables++; return 'shared table'; },
+    complete: async body => {
+      const parts = body.messages[1].content;
+      const question = parts.at(-1).text;
+      if (body.model === 'scout') {
+        scoutRequests.push(body);
+        if (question === 'Where is revenue?') {
+          startFirst();
+          await releaseFirst;
+        }
+        return answer(question === 'Where is revenue?' ? 'top left' : 'bottom right');
+      }
+      finalRequests.push(body);
+      return answer(question);
+    },
+  });
+  const first = ask('Where is revenue?');
+  await firstStarted;
+  const second = await ask('Where are margins?');
+  finishFirst();
+  assert.deepEqual(await first, answer('Where is revenue?'));
+  assert.deepEqual(second, answer('Where are margins?'));
+  assert.equal(tables, 1);
+  const inputs = [['Where is revenue?', 'top left'], ['Where are margins?', 'bottom right']];
+  for (const [i, [question, notes]] of inputs.entries()) {
+    const expectedScout = chartPanelRequest({ model: 'scout', imageUrl, question });
+    assert.deepEqual(scoutRequests[i], expectedScout);
+    assert.deepEqual(expectedScout.messages[1].content, [
+      { type: 'image_url', image_url: { url: imageUrl } }, { type: 'text', text: question },
+    ]);
+    const final = finalRequests[1 - i];
+    assert.equal(final.model, 'reader');
+    assert.deepEqual(final.messages[1].content, [
+      { type: 'text', text: 'Machine-extracted chart table:\nshared table' },
+      { type: 'text', text: 'Suggested panel evidence:\n' + notes },
+      { type: 'image_url', image_url: { url: imageUrl } }, { type: 'text', text: question },
+    ]);
+  }
+});
+
+test('incomplete scouts stop the answer call and can be retried with the same question', async () => {
+  const incomplete = [
+    answer('  '),
+    { choices: [{ finish_reason: 'stop', message: { refusal: 'no' } }] },
+    { choices: [{ finish_reason: 'length', message: { content: 'partial' } }] },
+    { choices: [{ finish_reason: 'stop', message: { tool_calls: [{}] } }] },
+  ];
+  let answers = 0;
+  const ask = createChartReader({ imageUrl, model: 'reader', scoutModel: 'scout', complete: async body => {
+    if (body.model === 'scout') return incomplete.shift() ?? answer('left');
+    answers++;
+    return answer('done');
+  } });
+  await assert.rejects(ask(' '), /question/);
+  assert.equal(incomplete.length, 4);
+  while (incomplete.length) await assert.rejects(ask('Q'), /panel notes|did not finish/);
+  assert.equal(answers, 0);
+  assert.deepEqual(await ask('Q'), answer('done'));
+  assert.equal(answers, 1);
+  assert.throws(() => createChartReader({ imageUrl, model: 'reader', scoutModel: ' ', complete() {} }), /scout model/);
 });
