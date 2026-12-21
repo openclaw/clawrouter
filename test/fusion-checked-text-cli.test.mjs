@@ -225,3 +225,96 @@ test('a settled peer consumes budget before the tiebreaker can reserve',async t 
   assert.equal(ledger.attempts.length,1);
   assert.equal(ledger.attempts[0].costMicros,8);
 });
+
+const publicFeedback = {input: 'public input', expected: 'public expected', actual: 'public observed'};
+async function repairFixture(t, {answer = 'original private text', escalate = true, source, budget = 100000} = {}) {
+  const f = await fixture(t,{answer,budget});
+  const job = {...f.job,repairModel:'example/editor',repairInstruction:'Return JSON.'};
+  if (!escalate) delete job.fallbackModel;
+  const copy = structuredClone(catalog), provider = copy.providers[0];
+  provider.models.push({...provider.models[0],id:job.repairModel,upstream:'editor'});
+  provider.offers.push({...provider.offers[0],modelId:job.repairModel});
+  const verifier = 'export function verify(t) {return {a:t.includes("A"),b:t.includes("B"),c:t.includes("C")};}\n'
+    + (source ?? 'export function repairFeedback() {return '+JSON.stringify(publicFeedback)+';}');
+  await Promise.all([writeFile(f.configPath,JSON.stringify(job)),writeFile(f.catalogPath,JSON.stringify(copy)),
+    writeFile(join(f.configPath,'..','verify.mjs'),verifier)]);
+  return {...f,job};
+}
+
+test('repair sends bounded feedback only to the editor and retains verified progress on final regression',async t => {
+  const f = await repairFixture(t), calls = [];
+  const result = await runCheckedText({...f,fetcher:async (_url,init) => {
+    const body = JSON.parse(init.body);
+    const ledger = await json(join(f.outputDirectory,'ledger.json'));
+    calls.push(body);
+    assert.equal(ledger.attempts.length,calls.length);
+    assert.equal(ledger.attempts.at(-1).costMicros,null);
+    const [model,answer] = calls.length === 1 ? ['editor','A'] : ['alternate','BC'];
+    return Response.json({...completion(answer),model},{headers:{'x-clawrouter-upstream-provider':'example'}});
+  }});
+  assert.equal(result.selectedAttempt,1);
+  assert.equal(result.passed,false);
+  assert.equal(calls.length,2);
+  for (const s of ['original private text',...Object.values(publicFeedback),'Return JSON.'])
+    assert.ok(calls[0].messages.at(-1).content.includes(s));
+  assert.deepEqual(calls[1].messages,f.job.messages);
+  assert.equal(await readFile(join(f.outputDirectory,'answer.txt'),'utf8'),'A');
+  const ledger = await json(join(f.outputDirectory,'ledger.json'));
+  assert.deepEqual(ledger.attempts.map(a => a.gateway.workerId),['repair','fallback']);
+  const stored = JSON.stringify([ledger,await json(join(f.outputDirectory,'result.json'))]);
+  for (const s of ['original private text',...Object.values(publicFeedback)]) assert.ok(!stored.includes(s));
+});
+
+test('a repair-only job charges one attempt and a passing original never invokes feedback',async t => {
+  const f = await repairFixture(t,{escalate:false});
+  const result = await runCheckedText({...f,fetcher:async () => Response.json({...completion('ABC'),model:'editor'},
+    {headers:{'x-clawrouter-upstream-provider':'example'}})});
+  assert.deepEqual(result,{passed:true,selectedAttempt:1,fallbackCalls:1,estimatedFallbackCostMicros:8});
+  const passed = await repairFixture(t,{answer:'ABC',source:'export function repairFeedback(){throw Error("unexpected");}'});
+  const kept = await runCheckedText({...passed,catalogPath:undefined,apiKey:undefined,fetcher:assert.fail});
+  assert.equal(kept.fallbackCalls,0);
+});
+
+test('invalid or missing public feedback fails before dispatch',async t => {
+  for (const source of ['', 'export const repairFeedback=()=>({input:"",expected:"",actual:"x".repeat(801)});',
+    'export const repairFeedback=()=>({input:"",expected:"",actual:Promise.reject(Error("private"))});',
+    'export const repairFeedback=()=>({input:"",expected:"",actual:"",additional:"private"});']) {
+    const f=await repairFixture(t,{source});
+    await assert.rejects(runCheckedText({...f,fetcher:assert.fail}),/invalid_checked_text_(verifier|feedback)/);
+  }
+});
+
+test('expanded repair prompt is priced before dispatch',async t => {
+  const control = await fixture(t);
+  let blindMaximum;
+  await runCheckedText({...control,fetcher:async () => {
+    blindMaximum=(await json(join(control.outputDirectory,'ledger.json'))).spentOrReservedMicros;
+    return Response.json(completion('AB'),{headers:{'x-clawrouter-upstream-provider':'example'}});
+  }});
+  assert.ok(blindMaximum>8);
+  const f=await repairFixture(t,{budget:blindMaximum,source:'export const repairFeedback=()=>({input:"x".repeat(800),expected:"y".repeat(800),actual:"z".repeat(800)});'});
+  await assert.rejects(runCheckedText({...f,fetcher:assert.fail}),/gateway_group_reservation_failed/);
+  assert.equal((await json(join(f.outputDirectory,'ledger.json'))).attempts.length,0);
+});
+
+test('repair requires a configured editor and is incompatible with corroboration',async t => {
+  for (const patch of [{repairModel:undefined},{repairModel:'clawrouter/auto'},
+    {corroboration:{peerModel:'example/alternate',probeCount:1}}]) {
+    const f=await repairFixture(t);
+    await writeFile(f.configPath,JSON.stringify({...f.job,...patch}));
+    await assert.rejects(runCheckedText({...f,fetcher:assert.fail}),/invalid_checked_text_job/);
+  }
+});
+
+test('aborting during feedback prevents dispatch after the verifier finishes',async t => {
+  const source = 'export async function repairFeedback(_text,{signal}) { await new Promise(resolve => '
+    + 'signal.aborted ? resolve() : signal.addEventListener("abort",resolve,{once:true})); return {input:"",expected:"",actual:""}; }';
+  const f=await repairFixture(t,{source});
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),40);
+  t.after(()=>clearTimeout(timer));
+  let calls=0;
+  await assert.rejects(runCheckedText({...f,signal:controller.signal,fetcher:async () => { calls++; }}));
+  assert.equal(calls,0);
+  assert.equal((await json(join(f.outputDirectory,'ledger.json'))).attempts.length,0);
+});
