@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import whole_file as w
+from bounded_advice import NOTE, editor_request
 
 
 class WholeFileTest(unittest.TestCase):
@@ -25,6 +26,19 @@ class WholeFileTest(unittest.TestCase):
         }
         self.assertEqual(w.module_text(r), "export default 1;\n")
         self.assertIsNone(w.module_text({**r, "stop": "length"}))
+
+    def test_bounded_advice_is_labelled_without_changing_editor_budget(self):
+        ctx = {"parent": "export default 1;", "checks": {"public": {"expected": [1]}}}
+        req = editor_request("indent-string", ctx, "Use the correct line ending.")
+        self.assertEqual(req["model"], w.run.JUDGE)
+        self.assertIn(
+            NOTE + "Use the correct line ending.", req["messages"][0]["content"]
+        )
+        self.assertEqual(
+            req["options"], w.make_request("indent-string", ctx, "qwen")["options"]
+        )
+        with self.assertRaises(ValueError):
+            editor_request("indent-string", ctx, " ")
 
     def test_timeout_continuation_skips_every_started_request(self):
         requests = {
