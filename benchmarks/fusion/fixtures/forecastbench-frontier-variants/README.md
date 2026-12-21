@@ -44,3 +44,5 @@ Omit `--fetch` when reusing the release cache. The output contains the exact sys
 [December confirmation with observed base rates](base-rates.md) compares two published medium-effort systems with a zero-call historical baseline on a third forecast origin.
 
 [Threshold decisions and reader order](threshold.md) measures how often two published probabilities already settle the three-reader decision at 0.5, including missed positives and a single-reader baseline.
+
+[Bounded December probabilities](bounded.md) adds Gemini 4 Neon and tests how many system forecasts a declared maximum deviation from the full numeric panel saves.
