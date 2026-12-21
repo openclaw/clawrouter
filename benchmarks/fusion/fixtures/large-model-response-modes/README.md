@@ -43,3 +43,5 @@ uv run --no-project --with duckdb==2.0.1 python -m unittest discover -p test_rep
 ```
 
 The [disagreement handoff study](CHOICES.md) tests actual staged voting on two additional workloads using independently sourced answer keys.
+
+[Routing after a 671B lead answers](OPPORTUNITY.md) measures where an independent family can rescue an answer, the cost of asking for confirmation, and the ceiling when only one family can supply the final choice.
