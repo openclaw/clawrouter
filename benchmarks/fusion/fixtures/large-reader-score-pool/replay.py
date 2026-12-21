@@ -237,11 +237,12 @@ TRANSFER = (
 
 def fit(rows):
     # Expand the Brier objective into a quadratic once for the entire weight grid.
-    linear = [0.0] * 4
-    gram = [[0.0] * 4 for _ in MODELS]
+    # Exact sums of the represented probabilities preserve ties across grid points.
+    linear = [Fraction(0)] * 4
+    gram = [[Fraction(0)] * 4 for _ in MODELS]
     counts = [0] * 4
     for gold, vectors, _ in rows:
-        probs = [probabilities(v) for v in vectors]
+        probs = [list(map(Fraction, probabilities(v))) for v in vectors]
         for i, a in enumerate(probs):
             counts[i] += winner(vectors[i]) == gold
             linear[i] += a[gold]

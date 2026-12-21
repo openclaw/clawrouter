@@ -25,6 +25,10 @@ class ScorePoolTests(unittest.TestCase):
         self.assertEqual(fit([row])["weighted"], (10, 0, 0, 0))
         self.assertEqual(fit([row]), fit([(row[0], row[1], 77)]))
 
+    def test_equal_brier_prefers_one_reader_then_fixed_family_order(self):
+        same = [-1, -2, -3, -4]
+        self.assertEqual(fit([(0, [same] * 4, 1)])["weighted"], (10, 0, 0, 0))
+
     def test_source_join_checks_native_decision_duplicate_scores_and_multiplicity(self):
         ref = {
             "question": "Example?",
