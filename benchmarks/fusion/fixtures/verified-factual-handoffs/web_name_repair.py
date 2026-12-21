@@ -26,12 +26,15 @@ from synthesize import checked_run, key
 ARCHIVE_SHA = "95cb9cd2f6b4e1116ba4bec348f08a7f5ca2a5df4f223ea5af3f9b25a971b0ee"
 
 
-def release_rows(path):
+def release_rows(path, *, split="test"):
+    sizes = {"test": 1639, "train": 3098}
+    if split not in sizes:
+        raise ValueError("unknown WebQuestionsSP split")
     if hashlib.sha256(path.read_bytes()).hexdigest() != ARCHIVE_SHA:
         raise ValueError("unrecognized WebQuestionsSP archive")
     with zipfile.ZipFile(path) as z:
-        rows = json.loads(z.read("WebQSP/data/WebQSP.test.json"))["Questions"]
-    if len(rows) != 1639 or len({r["QuestionId"] for r in rows}) != len(rows):
+        rows = json.loads(z.read(f"WebQSP/data/WebQSP.{split}.json"))["Questions"]
+    if len(rows) != sizes[split] or len({r["QuestionId"] for r in rows}) != len(rows):
         raise ValueError("unexpected test roster")
     return rows
 
