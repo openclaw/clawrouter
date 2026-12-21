@@ -81,3 +81,40 @@ test('keeps distinct large integers and their original wire spelling', async () 
   } });
   assert.equal(review.index, 0);
 });
+
+test('maps swapped decisions to the original candidates and consults the peer on conflict or two abstentions', async () => {
+  for (const first of ['A', 'B', 'insufficient']) for (const reversed of ['A', 'B', 'insufficient']) {
+    for (const peer of ['A', 'B', 'insufficient']) {
+      const requests = [];
+      const votes = [first, reversed, peer];
+      const review = await reviewPendingChoices({ ...base, checkOrder: true, complete(body) {
+        requests.push(body);
+        return response(votes[requests.length - 1]);
+      } });
+      const index = { A: 0, B: 1, insufficient: null };
+      const a = index[first], b = reversed === 'insufficient' ? null : 1 - index[reversed];
+      const tie = (a === null && b === null) || (a !== null && b !== null && a !== b);
+      assert.equal(review.index, tie ? (index[peer] ?? a) : (a ?? b));
+      assert.equal(review.calls, tie ? 3 : 2);
+      assert.equal(review.status, review.index === null ? 'insufficient' : 'selected');
+      assert.equal(review.model, review.index === null ? null : tie && peer !== 'insufficient' ? 'peer' : 'primary');
+      assert.deepEqual(requests.map(r => r.model), tie ? ['primary', 'primary', 'peer'] : ['primary', 'primary']);
+      const [original, swapped] = requests.map(r => JSON.parse(r.messages[1].content));
+      assert.deepEqual(swapped, { ...original, A: original.B, B: original.A });
+      if (tie) assert.deepEqual(requests[2].messages, requests[0].messages);
+    }
+  }
+});
+
+test('an unavailable decision at any stage stops the order check', async () => {
+  for (const stop of [0, 1, 2]) {
+    let calls = 0;
+    const review = await reviewPendingChoices({ ...base, checkOrder: true, complete() {
+      return calls++ === stop ? { choices: [{ ...answer(''), finish_reason: 'content_filter' }] } : response('A');
+    } });
+    assert.equal(calls, stop + 1);
+    assert.equal(review.status, 'unavailable');
+    assert.equal(review.index, null);
+  }
+  await assert.rejects(reviewPendingChoices({ ...base, checkOrder: true, reviewers: ['primary'], complete: () => assert.fail() }), TypeError);
+});

@@ -316,6 +316,10 @@ The result contains a zero-based candidate index for a selection. Each reviewer 
 
 The optional second reviewer is consulted only for an explicit `{"choice":"insufficient"}`. A filtered, refused, incomplete or unparseable response returns `unavailable`; provider exceptions propagate. If every reviewer explicitly abstains, the status is `insufficient`. Both statuses carry a null index. The caller owns the final decision and any tool execution.
 
+Set `checkOrder: true` with two reviewers to ask the primary to compare the proposals in both orders. The returned index always refers to the original array. Agreement or a single decisive preference finishes in two calls. A conflict or two explicit abstentions sends the original order to the peer. If the peer explicitly abstains, the first primary decision stands when available. An unavailable review stops selection at any stage.
+
+Budget for two to three calls per comparison. On held-out knowledge subjects the Claude-first panel scored 30/44, versus 26/44 for original-order Claude and 31/44 for reversed-order Claude. Test both single-model orders on your own workload before enabling the extra calls. [Paired results and release inputs](../benchmarks/fusion/fixtures/judgebench-knowledge-order/README.md)
+
 ## Evaluation is separate
 
 [Read a chart with an extracted table](fusion-chart-reader.md) shows how a caller can share image evidence across several questions.
