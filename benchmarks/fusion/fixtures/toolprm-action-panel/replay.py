@@ -127,9 +127,9 @@ def evaluate(root):
                     "correct_without_rank": rank is None and decision == gold,
                 })
         for name in totals:
-            totals[name]["mean_accuracy_per_distinct_input"] = sum(
+            totals[name]["mean_accuracy_per_history_catalog_action_pair"] = sum(
                 g["scores"][name] / g["rows"] for g in groups.values()) / len(groups)
-        evidence["distinct_inputs"] = len(groups)
+        evidence["distinct_history_catalog_action_pairs"] = len(groups)
         evidence["conflicting_gold_inputs"] = sum(len(g["labels"]) > 1 for g in groups.values())
         results[dataset] = {"cases": len(cases), "evidence": evidence, "policies": totals}
     return results
