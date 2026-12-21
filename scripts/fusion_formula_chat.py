@@ -81,6 +81,8 @@ def _post(endpoint, key_env, body):
 def _decode(reply):
     if not isinstance(reply, dict):
         raise TypeError("Invalid Chat Completions response")
+    if reply.get("error") is not None:
+        raise ValueError("Formula provider reported a completion error")
     choices = reply.get("choices")
     if (
         not isinstance(choices, list)
@@ -89,6 +91,8 @@ def _decode(reply):
     ):
         raise ValueError("Expected one Chat Completions choice")
     choice = choices[0]
+    if choice.get("error") is not None:
+        raise ValueError("Formula provider reported a completion error")
     message = choice.get("message")
     if not isinstance(message, dict) or message.get("role") != "assistant":
         raise ValueError("Expected an assistant message")

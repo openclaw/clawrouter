@@ -138,6 +138,20 @@ class FormulaChat(unittest.TestCase):
                 ("unresolved", None, True),
             )
 
+    def test_provider_error_envelope_invalidates_any_formula(self):
+        rows = [{"fields": {"A": x}, "value": x * x + 7} for x in (1, 4, 8)]
+        for level in ("response", "choice"):
+            reply = completion("A*A+7")
+            container = reply if level == "response" else reply["choices"][0]
+            container["error"] = {"message": "fixture-private-response"}
+            self.replies.append((200, reply))
+            proc = self.invoke(rows, key="fixture-only")
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("completion error", proc.stderr)
+            self.assertNotIn("fixture-private-response", proc.stderr)
+            self.assertEqual(proc.stdout, "")
+        self.assertEqual(len(self.seen), 2)
+
     def test_failure_is_reported_once_without_provider_body(self):
         rows = [{"fields": {"A": x}, "value": x * x + 7} for x in (1, 4, 8)]
         self.replies.append((503, {"detail": "fixture-private-response"}))
