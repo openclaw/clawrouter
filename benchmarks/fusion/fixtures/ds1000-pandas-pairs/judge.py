@@ -57,7 +57,7 @@ def verdict(context, code, seed):
         os._exit(0)
     _, status = os.waitpid(pid, 0)
     if not os.WIFEXITED(status) or os.WEXITSTATUS(status) not in (0, 1):
-        raise RuntimeError("graded child timed out or terminated abnormally")
+        raise RuntimeError(f"graded child terminated with status {os.waitstatus_to_exitcode(status)}")
     return os.WEXITSTATUS(status) == 0
 
 
@@ -95,7 +95,10 @@ def evaluate(payload):
             code = text if name == "reference" else namespace["postprocess"](text)
             if not isinstance(code, str) or not code.strip():
                 raise ValueError("empty candidate")
-            full, *cases = [verdict(ctx, code, 42) for ctx in contexts]
+            try:
+                full, *cases = [verdict(ctx, code, 42) for ctx in contexts]
+            except RuntimeError as exc:
+                raise RuntimeError(f"problem {item['id']} {name}: {exc}") from exc
             if full != all(cases):
                 raise ValueError(
                     f"isolated cases do not reconstruct full verdict: {item['id']} {name}"
