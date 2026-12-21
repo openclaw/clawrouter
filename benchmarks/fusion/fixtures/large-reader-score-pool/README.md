@@ -51,3 +51,5 @@ uv run --no-project --with pyarrow==26.0.0 python -B verify_label_helper.py "$CA
 ```
 
 [Two live large readers at equal call count](local-labels.md) scored 77/96, tied with repeating Qwen on the opposite order.
+
+[A confidence-triggered 405B handoff](dense-transfer.md) sent 25 of those 96 items to a historical peer. It scored 77 with 405B versus 71 with the same-gate 70B. Direct Claude scored 79.
