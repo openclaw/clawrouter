@@ -8,6 +8,7 @@ import os
 import re
 import time
 import urllib.request
+from functools import partial
 
 WRITER = "llama3.3:70b-instruct-q4_K_M"
 JUDGE = "qwen3-coder-next:q4_K_M"
@@ -168,8 +169,6 @@ def checked_run(
     if mode == "seal" and not path.is_file():
         raise ValueError("missing acquisition journal")
     if verify_models is None:
-        from functools import partial
-
         verify_models = partial(check_installed, pins=pins)
     j = Journal(path, mode in ("acquire", "seal"), pins=pins)
     try:
