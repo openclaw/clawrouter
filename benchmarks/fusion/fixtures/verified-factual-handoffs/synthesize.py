@@ -1,30 +1,24 @@
 """Acquire or replay a controlled factual synthesis experiment using two installed models."""
 
 import argparse
-import fcntl
-import hashlib
 import json
-import math
-import os
 import re
-import time
-import urllib.request
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
+import local_receipts
 from calibrated import MODELS, digest, group, keys_from_csv
 from disagreement import grade, paired
+from local_receipts import JUDGE, PINS, WRITER, check_installed, discordant_p, key
 from replay import aligned, archive_rows, normalize, usable
 
+ENDPOINT = local_receipts.ENDPOINT
+Journal = local_receipts.Journal
+receipt_digest = local_receipts.receipt_digest
+validate_receipt = local_receipts.validate_receipt
+
 QWEN, GPT = MODELS[0], "gpt-5"
-WRITER = "llama3.3:70b-instruct-q4_K_M"
-JUDGE = "qwen3-coder-next:q4_K_M"
-PINS = {
-    WRITER: "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
-    JUDGE: "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074",
-}
-ENDPOINT = "http://127.0.0.1:11434"
 ARMS = ("blind", "qwen", "gpt", "both")
 DRAFTS = {"blind": (), "qwen": (QWEN,), "gpt": (GPT,), "both": (QWEN, GPT)}
 WRITE = (
@@ -114,118 +108,11 @@ def judge_request(question, reference, answer):
     )
 
 
-def key(req):
-    return hashlib.sha256(
-        json.dumps(req, sort_keys=True, ensure_ascii=False).encode()
-    ).hexdigest()
-
-
 def exact(text, reference):
     def cleaned(s):
         return normalize(s).strip(' *"`“”').rstrip(".!").strip()
 
     return bool(cleaned(reference)) and cleaned(text) == cleaned(reference)
-
-
-def validate_receipt(entry):
-    if (
-        entry["model"] not in PINS
-        or not isinstance(entry["answer"], str)
-        or (
-            "elapsed_ns" in entry
-            and (type(entry["elapsed_ns"]) is not int or entry["elapsed_ns"] < 0)
-        )
-        or any(
-            type(entry[k]) is not int or entry[k] < 0
-            for k in ("prompt_tokens", "output_tokens")
-        )
-    ):
-        raise ValueError("invalid local response receipt")
-
-
-class Journal:
-    def __init__(self, path, live):
-        if live:
-            fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_APPEND, 0o600)
-            self.file = os.fdopen(fd, "a+", encoding="utf-8")
-        else:
-            self.file = path.open("r", encoding="utf-8")
-        try:
-            fcntl.flock(
-                self.file, (fcntl.LOCK_EX if live else fcntl.LOCK_SH) | fcntl.LOCK_NB
-            )
-            self.file.seek(0)
-            self.pending = {}
-            self.done = {}
-            for line in self.file:
-                entry = json.loads(line)
-                k = entry["key"]
-                if (
-                    entry["event"] == "start"
-                    and k not in self.done
-                    and k not in self.pending
-                ):
-                    self.pending[k] = entry["model"]
-                elif entry["event"] == "finish" and k in self.pending:
-                    if self.pending.pop(k) != entry["model"]:
-                        raise ValueError("start and finish model differ")
-                    validate_receipt(entry)
-                    self.done[k] = entry
-                else:
-                    raise ValueError("invalid acquisition journal")
-            if self.pending:
-                raise ValueError(
-                    "unreconciled local request; inspect before continuing"
-                )
-            self.live = live
-        except BaseException:
-            self.file.close()
-            raise
-
-    def append(self, entry):
-        self.file.write(json.dumps(entry, ensure_ascii=False) + "\n")
-        self.file.flush()
-        os.fsync(self.file.fileno())
-
-    def ask(self, req):
-        k = key(req)
-        if k not in self.done:
-            if not self.live:
-                raise ValueError("missing sealed request")
-            self.append({"event": "start", "key": k, "model": req["model"]})
-            request = urllib.request.Request(
-                ENDPOINT + "/api/chat",
-                data=json.dumps(req).encode(),
-                headers={"Content-Type": "application/json"},
-            )
-            started = time.monotonic_ns()
-            with urllib.request.urlopen(request, timeout=180) as response:
-                data = json.load(response)
-            if data.get("done") is not True or data["model"] != req["model"]:
-                raise ValueError("unexpected local response")
-            entry = {
-                "event": "finish",
-                "elapsed_ns": time.monotonic_ns() - started,
-                "key": k,
-                "model": data["model"],
-                "answer": data["message"]["content"],
-                "prompt_tokens": data["prompt_eval_count"],
-                "output_tokens": data["eval_count"],
-                "stop": data.get("done_reason"),
-            }
-            validate_receipt(entry)
-            self.append(entry)
-            self.done[k] = entry
-        if self.done[k]["model"] != req["model"]:
-            raise ValueError("receipt belongs to a different requested model")
-        return self.done[k]
-
-
-def discordant_p(gains, losses):
-    n = gains + losses
-    return min(
-        1.0, 2 * sum(math.comb(n, k) for k in range(min(gains, losses) + 1)) / 2**n
-    )
 
 
 def joint_counts(results):
@@ -425,50 +312,16 @@ def run(rows, journal):
     }
 
 
-def receipt_digest(path):
-    with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
-
-
 def checked_run(rows, path, mode, expected=None, *, evaluate=None, models=None):
-    seal = path.with_name(path.name + ".sha256")
-    if seal.exists() and not path.is_file():
-        raise ValueError("sealed journal is missing")
-    # Acquire and seal both require an exclusive lock. A sealed acquire becomes an offline replay.
-    if mode == "seal" and not path.is_file():
-        raise ValueError("missing acquisition journal")
-    j = Journal(path, mode in ("acquire", "seal"))
-    try:
-        recorded = seal.read_text().strip() if seal.exists() else None
-        if mode == "replay" and recorded is None and expected is None:
-            raise ValueError("replay requires a seal or expected journal digest")
-        for pin in (recorded, expected):
-            if pin is not None and (
-                not re.fullmatch("[0-9a-f]{64}", pin) or receipt_digest(path) != pin
-            ):
-                raise ValueError("journal checksum mismatch")
-        j.live = mode == "acquire" and recorded is None and expected is None
-        if j.live:
-            check_installed(models)
-        result = (evaluate or run)(rows, j)
-        if j.live:
-            check_installed(models)
-        checksum = receipt_digest(path)
-        if recorded is None and mode in ("acquire", "seal"):
-            with seal.open("x", encoding="ascii") as f:
-                f.write(checksum + "\n")
-                f.flush()
-                os.fsync(f.fileno())
-        return {"journal_sha256": checksum, **result}
-    finally:
-        j.file.close()
-
-
-def check_installed(models=None):
-    with urllib.request.urlopen(ENDPOINT + "/api/tags", timeout=5) as f:
-        installed = {m["name"]: m["digest"] for m in json.load(f)["models"]}
-    if any(installed.get(m) != PINS[m] for m in (PINS if models is None else models)):
-        raise ValueError("installed model digest differs")
+    return local_receipts.checked_run(
+        rows,
+        path,
+        mode,
+        expected,
+        evaluate=evaluate or run,
+        models=models,
+        verify_models=check_installed,
+    )
 
 
 def extract_short_answer(text):
