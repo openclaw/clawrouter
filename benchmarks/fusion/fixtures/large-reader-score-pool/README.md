@@ -39,3 +39,13 @@ python3 -B -m unittest -q
 ```
 
 [Unchanged weights on ARC-Challenge](arc-transfer.md) scored 820/1,172 when the readers scored whole answer strings. A length-normalized single reader scored 852.
+
+### Replay selective callback execution
+
+The first two readers have weights 3 and 5. The third reader can add between zero and two units of support to any label. If the partial lead exceeds two, even allocating the entire remaining weight to the runner-up cannot change the winner. The caller includes a floating-point rounding allowance and asks the third reader at the boundary.
+
+The callback replay compares the actual dispatched models and selected label with the full caller for every packet. On the 955 development questions both callers scored 774; the selective caller used 2,030 reader vectors against 2,865. On the 1,166 held questions both scored 995; DBRX was called 151 times and skipped 1,015 times. The selective caller used 2,483 vectors against 3,498. These measurements count archived reader invocations, without assuming equivalent prices or latency per reader. [Per-reader counts](early-reads.json)
+
+```sh
+uv run --no-project --with pyarrow==26.0.0 python -B verify_label_helper.py "$CACHE" --early | diff - early-reads.json
+```

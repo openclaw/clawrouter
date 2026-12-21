@@ -1,0 +1,26 @@
+{
+  "development": {
+    "correct": 774,
+    "full_reader_vectors": 2865,
+    "matched": 955,
+    "per_reader": {
+      "Qwen/Qwen1.5-110B-Chat": 955,
+      "databricks/dbrx-instruct": 120,
+      "mistralai/Mixtral-8x22B-Instruct-v0.1": 955
+    },
+    "reader_vectors": 2030,
+    "skipped_third": 835
+  },
+  "held": {
+    "correct": 995,
+    "full_reader_vectors": 3498,
+    "matched": 1166,
+    "per_reader": {
+      "Qwen/Qwen1.5-110B-Chat": 1166,
+      "databricks/dbrx-instruct": 151,
+      "mistralai/Mixtral-8x22B-Instruct-v0.1": 1166
+    },
+    "reader_vectors": 2483,
+    "skipped_third": 1015
+  }
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { poolFusionLabelScores } from '../scripts/fusion-label-scores.mjs';
+import { poolFusionLabelScores, selectFusionLabel } from '../scripts/fusion-label-scores.mjs';
 
 const models = ['Qwen/Qwen1.5-110B-Chat', 'mistralai/Mixtral-8x22B-Instruct-v0.1', 'databricks/dbrx-instruct'];
 
@@ -65,4 +65,56 @@ test('batch stops at the first bad record without including input in the error',
   assert.equal(result.stdout.trim().split('\n').length, 1);
   assert.equal(JSON.parse(result.stdout).choice, 'A');
   assert.equal(result.stderr.trim(), 'invalid fusion score record at line 2');
+});
+
+test('dispatches the first pair together and leaves the last callback unused on a decisive gap', async () => {
+  const lean = [-1, -8, -8, -8];
+  const rows = readings([lean, lean, [-8, -1, -8, -8]]);
+  const { prompt } = rows[0];
+  const calls = [];
+  const firstPair = Promise.withResolvers();
+  const decision = selectFusionLabel({ prompt, read: async request => {
+    calls.push(request.model);
+    assert.equal(request.prompt, prompt);
+    assert.notEqual(request.model, models[2]);
+    await firstPair.promise;
+    return rows.find(r => r.model === request.model);
+  } });
+  assert.deepEqual(calls, models.slice(0, 2));
+  firstPair.resolve();
+  assert.deepEqual(await decision, { choice: poolFusionLabelScores(rows).choice, modelsUsed: calls });
+});
+
+test('reads DBRX at and near the bound, including when DBRX changes the winner', async () => {
+  for (const delta of [0, 1e-16, -1e-16, -.03]) {
+    const first = [Math.log(.375 - delta), Math.log(.625 + delta), -1000, -1000];
+    const rows = readings([first, first, [0, -1000, -1000, -1000]]);
+    const calls = [];
+    const result = await selectFusionLabel({ prompt: rows[0].prompt, read: ({ model }) => {
+      calls.push(model);
+      return rows.find(r => r.model === model);
+    } });
+    assert.deepEqual(calls, models);
+    assert.deepEqual(result, { choice: poolFusionLabelScores(rows).choice, modelsUsed: calls });
+    if (delta === -.03) assert.equal(result.choice, 'A');
+  }
+});
+
+test('propagates provider failures and refuses a response from a different reader or prompt', async () => {
+  const neutral = [-2,-2,-2,-2];
+  const rows = readings([neutral,neutral,neutral]);
+  const { prompt } = rows[0];
+  for (const field of ['model','prompt','scores']) {
+    const calls = [];
+    await assert.rejects(selectFusionLabel({ prompt, read: ({ model }) => {
+      calls.push(model);
+      return model === models[0] ? { ...rows[0], [field]: null } : rows[1];
+    } }), TypeError);
+    assert.deepEqual(calls, models.slice(0, 2));
+  }
+  const error = new Error('reader unavailable');
+  await assert.rejects(selectFusionLabel({ prompt, read: ({ model }) => {
+    if (model === models[2]) throw error;
+    return rows.find(r => r.model === model);
+  } }), e => e === error);
 });
