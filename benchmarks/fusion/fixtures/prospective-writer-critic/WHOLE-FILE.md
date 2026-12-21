@@ -39,3 +39,15 @@ Before inspecting planned-editor scores, register a separate six-request correct
 All six planners reached the cap. On each task both planner families give a particular editor byte-identical missing-plan requests. Those rows therefore contain identical edits, while their logical token and timing totals differ because the planner calls differ. The six policies total 30 logical calls across the three tasks. Reusing planner calls gives a schedule of six plans, six independent drafts and twelve planned edits. Deduplicating the identical missing-plan editor requests reduces this to eighteen distinct attempts. Seventeen returned native usage. Serial request seconds sum individual local runtimes, including model loading, for each policy across all three repairs.
 
 Direct Llama solved parse-ms, passing all five upstream cases and the 24 supplemental BigInt probes. It is the same task solved by both Llama missing-plan arms. Direct Qwen solved zero. The edit-format/cap change produced a valid candidate on a panel where the earlier 24 patch submissions contained none. The earlier and later trials change representation, output allowance and prompt together. The single-model repair does not establish an advantage from model fusion.
+
+## Reproduce
+
+Use the public [source deltas and request records](whole-file-results.json) and the same nine checksum-pinned sources as the primary experiment. Run from this directory.
+
+```sh
+python3 -B whole_file.py verify "$cache" | diff - whole-file-scores.json
+python3 -B whole_file.py supplemental "$cache" | diff - whole-file-supplemental.json
+python3 -B -m unittest -q test_whole_file
+```
+
+The private acquisition journals also support byte-for-byte native replay with `python3 -B whole_file.py replay "$cache"`. The bounded-advice correction is registered separately above; its paired outcomes follow the separate acquisition.
