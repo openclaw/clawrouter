@@ -121,6 +121,7 @@ def transfer(cases, batch, tags, method):
     metrics = {arm: Counter() for arm in ("lead", "same", "cross", "archive")}
     paired = {arm: Counter(wins=0, losses=0) for arm in ("lead", "same", "archive")}
     groups = {arm: Counter() for arm in metrics}
+    failures = {arm: Counter() for arm in ("same", "cross")}
     for i, c in enumerate(cases):
         order, _ = rank(c, method)
         first, r = batch[tags[0], i]
@@ -134,6 +135,13 @@ def transfer(cases, batch, tags, method):
             else:
                 choices[arm] = fallback_to_archive(first, second, order)
                 metrics[arm].update(cost([r, read]))
+            if choices[arm] != c.gold:
+                if first == order[0]:
+                    failures[arm]["lead_and_archive_agreed_wrong"] += 1
+                elif c.gold in (first, second):
+                    failures[arm]["ranked_the_correct_proposal_lower"] += 1
+                else:
+                    failures[arm]["neither_reader_proposed_gold"] += 1
         correct = {arm: x == c.gold for arm, x in choices.items()}
         for arm, ok in correct.items():
             metrics[arm]["correct"] += ok
@@ -148,7 +156,12 @@ def transfer(cases, batch, tags, method):
             names_lost=sum(d < 0 for d in ds),
             names_tied=ds.count(0),
         )
-    return {"cases": len(cases), "metrics": metrics, "cross_vs": paired}
+    return {
+        "cases": len(cases),
+        "metrics": metrics,
+        "cross_vs": paired,
+        "failure_counts": failures,
+    }
 
 
 def evaluate(data, journal):
