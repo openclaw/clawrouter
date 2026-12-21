@@ -63,3 +63,5 @@ python3 -m unittest discover -p 'test*.py'
 [Selective entity linking](selective-entity.md) measures wrong links at matched answer rates and replicates ranked proposal selection on 192 fresh passages.
 
 [Candidate descriptions and transfer](entity-cards.md) compares full and empty descriptions with identical prompts and summarizes forced-choice accuracy on 274 fresh passages.
+
+[Confirmation after top-eight retrieval](shortlist-confirmation.md) compares model call orders, includes retrieval misses and measures when a second reading changes a link.
