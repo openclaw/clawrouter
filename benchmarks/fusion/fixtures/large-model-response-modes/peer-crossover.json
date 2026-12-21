@@ -1,0 +1,1431 @@
+{
+  "binding": {
+    "inventory": "89568cdf9865cbdd7d1cf79c88b06b4d308c0d84ed917c17c1c2e2e77873af16",
+    "primary": {
+      "inventory": "89568cdf9865cbdd7d1cf79c88b06b4d308c0d84ed917c17c1c2e2e77873af16",
+      "inputs": "c395b9cad0a18e832f52f344d5c90f9f9fc61fcd4c1ac708a59da0e0731b70ab",
+      "receipts": "447a69a70adb0842afb78b689ee86f98a44ae9310ceb6df0e2f3971f25a5c195"
+    },
+    "receipts": "99e610ff245ac92ae897deb1dc082055d9fc602e410ad041a5a62be28cfa8009"
+  },
+  "acquired": {
+    "blind": {
+      "calls": 25,
+      "tokens": 5343,
+      "elapsedMs": 16943,
+      "invalid": 0
+    },
+    "labels": {
+      "calls": 25,
+      "tokens": 5614,
+      "elapsedMs": 18758,
+      "invalid": 0
+    },
+    "evidence": {
+      "calls": 25,
+      "tokens": 6397,
+      "elapsedMs": 20188,
+      "invalid": 0
+    },
+    "labelsReverse": {
+      "calls": 25,
+      "tokens": 5542,
+      "elapsedMs": 18034,
+      "invalid": 0
+    },
+    "evidenceReverse": {
+      "calls": 25,
+      "tokens": 6381,
+      "elapsedMs": 19540,
+      "invalid": 0
+    }
+  },
+  "results": {
+    "all": {
+      "routes": {
+        "qwen": {
+          "cases": 96,
+          "correct": 78,
+          "wrong": 18,
+          "abstained": 0,
+          "calls": 96,
+          "tokens": 19764
+        },
+        "budgeted": {
+          "cases": 96,
+          "correct": 78,
+          "wrong": 18,
+          "abstained": 0,
+          "calls": 96,
+          "tokens": 19764
+        },
+        "qwenJudge_blind": {
+          "cases": 96,
+          "correct": 78,
+          "wrong": 18,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 41935
+        },
+        "llamaJudge_blind": {
+          "cases": 96,
+          "correct": 75,
+          "wrong": 21,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 41585
+        },
+        "confirmed_blind": {
+          "cases": 96,
+          "correct": 78,
+          "wrong": 18,
+          "abstained": 0,
+          "calls": 230,
+          "tokens": 45665
+        },
+        "qwenJudge_labels": {
+          "cases": 96,
+          "correct": 79,
+          "wrong": 17,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 42150
+        },
+        "llamaJudge_labels": {
+          "cases": 96,
+          "correct": 75,
+          "wrong": 21,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 41865
+        },
+        "confirmed_labels": {
+          "cases": 96,
+          "correct": 78,
+          "wrong": 18,
+          "abstained": 0,
+          "calls": 228,
+          "tokens": 45895
+        },
+        "qwenJudge_evidence": {
+          "cases": 96,
+          "correct": 79,
+          "wrong": 17,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 42729
+        },
+        "llamaJudge_evidence": {
+          "cases": 96,
+          "correct": 79,
+          "wrong": 17,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 42461
+        },
+        "confirmed_evidence": {
+          "cases": 96,
+          "correct": 79,
+          "wrong": 17,
+          "abstained": 0,
+          "calls": 223,
+          "tokens": 45658
+        },
+        "qwenJudge_labelsReverse": {
+          "cases": 96,
+          "correct": 80,
+          "wrong": 16,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 42078
+        },
+        "llamaJudge_labelsReverse": {
+          "cases": 96,
+          "correct": 79,
+          "wrong": 17,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 41859
+        },
+        "confirmed_labelsReverse": {
+          "cases": 96,
+          "correct": 82,
+          "wrong": 14,
+          "abstained": 0,
+          "calls": 224,
+          "tokens": 44699
+        },
+        "qwenJudge_evidenceReverse": {
+          "cases": 96,
+          "correct": 77,
+          "wrong": 19,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 42732
+        },
+        "llamaJudge_evidenceReverse": {
+          "cases": 96,
+          "correct": 77,
+          "wrong": 19,
+          "abstained": 0,
+          "calls": 211,
+          "tokens": 42446
+        },
+        "confirmed_evidenceReverse": {
+          "cases": 96,
+          "correct": 78,
+          "wrong": 18,
+          "abstained": 0,
+          "calls": 223,
+          "tokens": 45579
+        }
+      },
+      "paired": {
+        "qwenJudge_evidence_vs_qwenJudge_labels": {
+          "cases": 96,
+          "changed": 4,
+          "rescued": 1,
+          "lost": 1
+        },
+        "llamaJudge_evidence_vs_llamaJudge_labels": {
+          "cases": 96,
+          "changed": 5,
+          "rescued": 4,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_confirmed_labels": {
+          "cases": 96,
+          "changed": 3,
+          "rescued": 1,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_qwen": {
+          "cases": 96,
+          "changed": 1,
+          "rescued": 1,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_budgeted": {
+          "cases": 96,
+          "changed": 1,
+          "rescued": 1,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_qwenJudge_evidence": {
+          "cases": 96,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_llamaJudge_evidence": {
+          "cases": 96,
+          "changed": 11,
+          "rescued": 4,
+          "lost": 4
+        },
+        "qwenJudge_evidenceReverse_vs_qwenJudge_labelsReverse": {
+          "cases": 96,
+          "changed": 6,
+          "rescued": 1,
+          "lost": 4
+        },
+        "llamaJudge_evidenceReverse_vs_llamaJudge_labelsReverse": {
+          "cases": 96,
+          "changed": 7,
+          "rescued": 2,
+          "lost": 4
+        },
+        "confirmed_evidenceReverse_vs_confirmed_labelsReverse": {
+          "cases": 96,
+          "changed": 5,
+          "rescued": 0,
+          "lost": 4
+        },
+        "confirmed_evidenceReverse_vs_qwen": {
+          "cases": 96,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidenceReverse_vs_budgeted": {
+          "cases": 96,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidenceReverse_vs_qwenJudge_evidenceReverse": {
+          "cases": 96,
+          "changed": 1,
+          "rescued": 1,
+          "lost": 0
+        },
+        "confirmed_evidenceReverse_vs_llamaJudge_evidenceReverse": {
+          "cases": 96,
+          "changed": 12,
+          "rescued": 5,
+          "lost": 4
+        }
+      },
+      "reviewers": {
+        "agreementAudit": {
+          "blind": {
+            "cases": 6,
+            "sameFinal": 6,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 6,
+            "llamaCorrect": 6,
+            "qwenRetainsOwn": 6,
+            "llamaRetainsOwn": 6
+          },
+          "labels": {
+            "cases": 6,
+            "sameFinal": 6,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 6,
+            "llamaCorrect": 6,
+            "qwenRetainsOwn": 6,
+            "llamaRetainsOwn": 6
+          },
+          "evidence": {
+            "cases": 6,
+            "sameFinal": 6,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 6,
+            "llamaCorrect": 6,
+            "qwenRetainsOwn": 6,
+            "llamaRetainsOwn": 6
+          },
+          "labelsReverse": {
+            "cases": 6,
+            "sameFinal": 6,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 6,
+            "llamaCorrect": 6,
+            "qwenRetainsOwn": 6,
+            "llamaRetainsOwn": 6
+          },
+          "evidenceReverse": {
+            "cases": 6,
+            "sameFinal": 6,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 6,
+            "llamaCorrect": 6,
+            "qwenRetainsOwn": 6,
+            "llamaRetainsOwn": 6
+          }
+        },
+        "disagreement": {
+          "blind": {
+            "cases": 19,
+            "sameFinal": 0,
+            "bothRetainOwn": 19,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 9,
+            "llamaCorrect": 6,
+            "qwenRetainsOwn": 19,
+            "llamaRetainsOwn": 19,
+            "byInitial": {
+              "qwen": {
+                "correct": {
+                  "cases": 9,
+                  "retained": 9,
+                  "finalCorrect": 9
+                },
+                "wrong": {
+                  "cases": 10,
+                  "retained": 10,
+                  "finalCorrect": 0
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 13,
+                  "retained": 13,
+                  "finalCorrect": 0
+                },
+                "correct": {
+                  "cases": 6,
+                  "retained": 6,
+                  "finalCorrect": 6
+                }
+              }
+            }
+          },
+          "labels": {
+            "cases": 19,
+            "sameFinal": 5,
+            "bothRetainOwn": 13,
+            "bothSwitchToPeer": 1,
+            "qwenCorrect": 10,
+            "llamaCorrect": 6,
+            "qwenRetainsOwn": 14,
+            "llamaRetainsOwn": 17,
+            "byInitial": {
+              "qwen": {
+                "correct": {
+                  "cases": 9,
+                  "retained": 8,
+                  "finalCorrect": 8
+                },
+                "wrong": {
+                  "cases": 10,
+                  "retained": 6,
+                  "finalCorrect": 2
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 13,
+                  "retained": 12,
+                  "finalCorrect": 1
+                },
+                "correct": {
+                  "cases": 6,
+                  "retained": 5,
+                  "finalCorrect": 5
+                }
+              }
+            }
+          },
+          "evidence": {
+            "cases": 19,
+            "sameFinal": 8,
+            "bothRetainOwn": 11,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 10,
+            "llamaCorrect": 10,
+            "qwenRetainsOwn": 18,
+            "llamaRetainsOwn": 12,
+            "byInitial": {
+              "qwen": {
+                "correct": {
+                  "cases": 9,
+                  "retained": 9,
+                  "finalCorrect": 9
+                },
+                "wrong": {
+                  "cases": 10,
+                  "retained": 9,
+                  "finalCorrect": 1
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 13,
+                  "retained": 7,
+                  "finalCorrect": 5
+                },
+                "correct": {
+                  "cases": 6,
+                  "retained": 5,
+                  "finalCorrect": 5
+                }
+              }
+            }
+          },
+          "labelsReverse": {
+            "cases": 19,
+            "sameFinal": 9,
+            "bothRetainOwn": 8,
+            "bothSwitchToPeer": 2,
+            "qwenCorrect": 11,
+            "llamaCorrect": 10,
+            "qwenRetainsOwn": 12,
+            "llamaRetainsOwn": 13,
+            "byInitial": {
+              "qwen": {
+                "correct": {
+                  "cases": 9,
+                  "retained": 7,
+                  "finalCorrect": 7
+                },
+                "wrong": {
+                  "cases": 10,
+                  "retained": 5,
+                  "finalCorrect": 4
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 13,
+                  "retained": 7,
+                  "finalCorrect": 4
+                },
+                "correct": {
+                  "cases": 6,
+                  "retained": 6,
+                  "finalCorrect": 6
+                }
+              }
+            }
+          },
+          "evidenceReverse": {
+            "cases": 19,
+            "sameFinal": 6,
+            "bothRetainOwn": 12,
+            "bothSwitchToPeer": 1,
+            "qwenCorrect": 8,
+            "llamaCorrect": 8,
+            "qwenRetainsOwn": 18,
+            "llamaRetainsOwn": 12,
+            "byInitial": {
+              "qwen": {
+                "correct": {
+                  "cases": 9,
+                  "retained": 8,
+                  "finalCorrect": 8
+                },
+                "wrong": {
+                  "cases": 10,
+                  "retained": 10,
+                  "finalCorrect": 0
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 13,
+                  "retained": 8,
+                  "finalCorrect": 4
+                },
+                "correct": {
+                  "cases": 6,
+                  "retained": 4,
+                  "finalCorrect": 4
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "commonsense_qa": {
+      "routes": {
+        "qwen": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 6076
+        },
+        "budgeted": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 6076
+        },
+        "qwenJudge_blind": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12494
+        },
+        "llamaJudge_blind": {
+          "cases": 48,
+          "correct": 36,
+          "wrong": 12,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12404
+        },
+        "confirmed_blind": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 112,
+          "tokens": 13406
+        },
+        "qwenJudge_labels": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12594
+        },
+        "llamaJudge_labels": {
+          "cases": 48,
+          "correct": 36,
+          "wrong": 12,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12528
+        },
+        "confirmed_labels": {
+          "cases": 48,
+          "correct": 40,
+          "wrong": 8,
+          "abstained": 0,
+          "calls": 110,
+          "tokens": 13365
+        },
+        "qwenJudge_evidence": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12764
+        },
+        "llamaJudge_evidence": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12715
+        },
+        "confirmed_evidence": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 108,
+          "tokens": 13372
+        },
+        "qwenJudge_labelsReverse": {
+          "cases": 48,
+          "correct": 42,
+          "wrong": 6,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12582
+        },
+        "llamaJudge_labelsReverse": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12526
+        },
+        "confirmed_labelsReverse": {
+          "cases": 48,
+          "correct": 42,
+          "wrong": 6,
+          "abstained": 0,
+          "calls": 110,
+          "tokens": 13352
+        },
+        "qwenJudge_evidenceReverse": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12765
+        },
+        "llamaJudge_evidenceReverse": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 104,
+          "tokens": 12708
+        },
+        "confirmed_evidenceReverse": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 110,
+          "tokens": 13666
+        }
+      },
+      "paired": {
+        "qwenJudge_evidence_vs_qwenJudge_labels": {
+          "cases": 48,
+          "changed": 3,
+          "rescued": 1,
+          "lost": 1
+        },
+        "llamaJudge_evidence_vs_llamaJudge_labels": {
+          "cases": 48,
+          "changed": 2,
+          "rescued": 2,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_confirmed_labels": {
+          "cases": 48,
+          "changed": 2,
+          "rescued": 1,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_qwen": {
+          "cases": 48,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_budgeted": {
+          "cases": 48,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_qwenJudge_evidence": {
+          "cases": 48,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_llamaJudge_evidence": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 3,
+          "lost": 0
+        },
+        "qwenJudge_evidenceReverse_vs_qwenJudge_labelsReverse": {
+          "cases": 48,
+          "changed": 1,
+          "rescued": 0,
+          "lost": 1
+        },
+        "llamaJudge_evidenceReverse_vs_llamaJudge_labelsReverse": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 2,
+          "lost": 2
+        },
+        "confirmed_evidenceReverse_vs_confirmed_labelsReverse": {
+          "cases": 48,
+          "changed": 1,
+          "rescued": 0,
+          "lost": 1
+        },
+        "confirmed_evidenceReverse_vs_qwen": {
+          "cases": 48,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidenceReverse_vs_budgeted": {
+          "cases": 48,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidenceReverse_vs_qwenJudge_evidenceReverse": {
+          "cases": 48,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidenceReverse_vs_llamaJudge_evidenceReverse": {
+          "cases": 48,
+          "changed": 6,
+          "rescued": 4,
+          "lost": 1
+        }
+      },
+      "reviewers": {
+        "agreementAudit": {
+          "blind": {
+            "cases": 3,
+            "sameFinal": 3,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 3,
+            "llamaRetainsOwn": 3
+          },
+          "labels": {
+            "cases": 3,
+            "sameFinal": 3,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 3,
+            "llamaRetainsOwn": 3
+          },
+          "evidence": {
+            "cases": 3,
+            "sameFinal": 3,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 3,
+            "llamaRetainsOwn": 3
+          },
+          "labelsReverse": {
+            "cases": 3,
+            "sameFinal": 3,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 3,
+            "llamaRetainsOwn": 3
+          },
+          "evidenceReverse": {
+            "cases": 3,
+            "sameFinal": 3,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 3,
+            "llamaRetainsOwn": 3
+          }
+        },
+        "disagreement": {
+          "blind": {
+            "cases": 8,
+            "sameFinal": 0,
+            "bothRetainOwn": 8,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 6,
+            "llamaCorrect": 1,
+            "qwenRetainsOwn": 8,
+            "llamaRetainsOwn": 8,
+            "byInitial": {
+              "qwen": {
+                "correct": {
+                  "cases": 6,
+                  "retained": 6,
+                  "finalCorrect": 6
+                },
+                "wrong": {
+                  "cases": 2,
+                  "retained": 2,
+                  "finalCorrect": 0
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 7,
+                  "retained": 7,
+                  "finalCorrect": 0
+                },
+                "correct": {
+                  "cases": 1,
+                  "retained": 1,
+                  "finalCorrect": 1
+                }
+              }
+            }
+          },
+          "labels": {
+            "cases": 8,
+            "sameFinal": 3,
+            "bothRetainOwn": 4,
+            "bothSwitchToPeer": 1,
+            "qwenCorrect": 6,
+            "llamaCorrect": 1,
+            "qwenRetainsOwn": 5,
+            "llamaRetainsOwn": 6,
+            "byInitial": {
+              "qwen": {
+                "correct": {
+                  "cases": 6,
+                  "retained": 5,
+                  "finalCorrect": 5
+                },
+                "wrong": {
+                  "cases": 2,
+                  "retained": 0,
+                  "finalCorrect": 1
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 7,
+                  "retained": 6,
+                  "finalCorrect": 1
+                },
+                "correct": {
+                  "cases": 1,
+                  "retained": 0,
+                  "finalCorrect": 0
+                }
+              }
+            }
+          },
+          "evidence": {
+            "cases": 8,
+            "sameFinal": 4,
+            "bothRetainOwn": 4,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 6,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 8,
+            "llamaRetainsOwn": 4,
+            "byInitial": {
+              "qwen": {
+                "correct": {
+                  "cases": 6,
+                  "retained": 6,
+                  "finalCorrect": 6
+                },
+                "wrong": {
+                  "cases": 2,
+                  "retained": 2,
+                  "finalCorrect": 0
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 7,
+                  "retained": 4,
+                  "finalCorrect": 3
+                },
+                "correct": {
+                  "cases": 1,
+                  "retained": 0,
+                  "finalCorrect": 0
+                }
+              }
+            }
+          },
+          "labelsReverse": {
+            "cases": 8,
+            "sameFinal": 3,
+            "bothRetainOwn": 5,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 7,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 7,
+            "llamaRetainsOwn": 6,
+            "byInitial": {
+              "qwen": {
+                "correct": {
+                  "cases": 6,
+                  "retained": 6,
+                  "finalCorrect": 6
+                },
+                "wrong": {
+                  "cases": 2,
+                  "retained": 1,
+                  "finalCorrect": 1
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 7,
+                  "retained": 5,
+                  "finalCorrect": 2
+                },
+                "correct": {
+                  "cases": 1,
+                  "retained": 1,
+                  "finalCorrect": 1
+                }
+              }
+            }
+          },
+          "evidenceReverse": {
+            "cases": 8,
+            "sameFinal": 2,
+            "bothRetainOwn": 6,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 6,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 8,
+            "llamaRetainsOwn": 6,
+            "byInitial": {
+              "qwen": {
+                "correct": {
+                  "cases": 6,
+                  "retained": 6,
+                  "finalCorrect": 6
+                },
+                "wrong": {
+                  "cases": 2,
+                  "retained": 2,
+                  "finalCorrect": 0
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 7,
+                  "retained": 5,
+                  "finalCorrect": 2
+                },
+                "correct": {
+                  "cases": 1,
+                  "retained": 1,
+                  "finalCorrect": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "hellaswag": {
+      "routes": {
+        "qwen": {
+          "cases": 48,
+          "correct": 37,
+          "wrong": 11,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 13688
+        },
+        "budgeted": {
+          "cases": 48,
+          "correct": 37,
+          "wrong": 11,
+          "abstained": 0,
+          "calls": 48,
+          "tokens": 13688
+        },
+        "qwenJudge_blind": {
+          "cases": 48,
+          "correct": 37,
+          "wrong": 11,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29441
+        },
+        "llamaJudge_blind": {
+          "cases": 48,
+          "correct": 39,
+          "wrong": 9,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29181
+        },
+        "confirmed_blind": {
+          "cases": 48,
+          "correct": 37,
+          "wrong": 11,
+          "abstained": 0,
+          "calls": 118,
+          "tokens": 32259
+        },
+        "qwenJudge_labels": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29556
+        },
+        "llamaJudge_labels": {
+          "cases": 48,
+          "correct": 39,
+          "wrong": 9,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29337
+        },
+        "confirmed_labels": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 118,
+          "tokens": 32530
+        },
+        "qwenJudge_evidence": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29965
+        },
+        "llamaJudge_evidence": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29746
+        },
+        "confirmed_evidence": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 115,
+          "tokens": 32286
+        },
+        "qwenJudge_labelsReverse": {
+          "cases": 48,
+          "correct": 38,
+          "wrong": 10,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29496
+        },
+        "llamaJudge_labelsReverse": {
+          "cases": 48,
+          "correct": 41,
+          "wrong": 7,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29333
+        },
+        "confirmed_labelsReverse": {
+          "cases": 48,
+          "correct": 40,
+          "wrong": 8,
+          "abstained": 0,
+          "calls": 114,
+          "tokens": 31347
+        },
+        "qwenJudge_evidenceReverse": {
+          "cases": 48,
+          "correct": 36,
+          "wrong": 12,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29967
+        },
+        "llamaJudge_evidenceReverse": {
+          "cases": 48,
+          "correct": 39,
+          "wrong": 9,
+          "abstained": 0,
+          "calls": 107,
+          "tokens": 29738
+        },
+        "confirmed_evidenceReverse": {
+          "cases": 48,
+          "correct": 37,
+          "wrong": 11,
+          "abstained": 0,
+          "calls": 113,
+          "tokens": 31913
+        }
+      },
+      "paired": {
+        "qwenJudge_evidence_vs_qwenJudge_labels": {
+          "cases": 48,
+          "changed": 1,
+          "rescued": 0,
+          "lost": 0
+        },
+        "llamaJudge_evidence_vs_llamaJudge_labels": {
+          "cases": 48,
+          "changed": 3,
+          "rescued": 2,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_confirmed_labels": {
+          "cases": 48,
+          "changed": 1,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_qwen": {
+          "cases": 48,
+          "changed": 1,
+          "rescued": 1,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_budgeted": {
+          "cases": 48,
+          "changed": 1,
+          "rescued": 1,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_qwenJudge_evidence": {
+          "cases": 48,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidence_vs_llamaJudge_evidence": {
+          "cases": 48,
+          "changed": 7,
+          "rescued": 1,
+          "lost": 4
+        },
+        "qwenJudge_evidenceReverse_vs_qwenJudge_labelsReverse": {
+          "cases": 48,
+          "changed": 5,
+          "rescued": 1,
+          "lost": 3
+        },
+        "llamaJudge_evidenceReverse_vs_llamaJudge_labelsReverse": {
+          "cases": 48,
+          "changed": 3,
+          "rescued": 0,
+          "lost": 2
+        },
+        "confirmed_evidenceReverse_vs_confirmed_labelsReverse": {
+          "cases": 48,
+          "changed": 4,
+          "rescued": 0,
+          "lost": 3
+        },
+        "confirmed_evidenceReverse_vs_qwen": {
+          "cases": 48,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidenceReverse_vs_budgeted": {
+          "cases": 48,
+          "changed": 0,
+          "rescued": 0,
+          "lost": 0
+        },
+        "confirmed_evidenceReverse_vs_qwenJudge_evidenceReverse": {
+          "cases": 48,
+          "changed": 1,
+          "rescued": 1,
+          "lost": 0
+        },
+        "confirmed_evidenceReverse_vs_llamaJudge_evidenceReverse": {
+          "cases": 48,
+          "changed": 6,
+          "rescued": 1,
+          "lost": 3
+        }
+      },
+      "reviewers": {
+        "agreementAudit": {
+          "blind": {
+            "cases": 3,
+            "sameFinal": 3,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 3,
+            "llamaRetainsOwn": 3
+          },
+          "labels": {
+            "cases": 3,
+            "sameFinal": 3,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 3,
+            "llamaRetainsOwn": 3
+          },
+          "evidence": {
+            "cases": 3,
+            "sameFinal": 3,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 3,
+            "llamaRetainsOwn": 3
+          },
+          "labelsReverse": {
+            "cases": 3,
+            "sameFinal": 3,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 3,
+            "llamaRetainsOwn": 3
+          },
+          "evidenceReverse": {
+            "cases": 3,
+            "sameFinal": 3,
+            "bothRetainOwn": 0,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 3,
+            "qwenRetainsOwn": 3,
+            "llamaRetainsOwn": 3
+          }
+        },
+        "disagreement": {
+          "blind": {
+            "cases": 11,
+            "sameFinal": 0,
+            "bothRetainOwn": 11,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 3,
+            "llamaCorrect": 5,
+            "qwenRetainsOwn": 11,
+            "llamaRetainsOwn": 11,
+            "byInitial": {
+              "qwen": {
+                "wrong": {
+                  "cases": 8,
+                  "retained": 8,
+                  "finalCorrect": 0
+                },
+                "correct": {
+                  "cases": 3,
+                  "retained": 3,
+                  "finalCorrect": 3
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 6,
+                  "retained": 6,
+                  "finalCorrect": 0
+                },
+                "correct": {
+                  "cases": 5,
+                  "retained": 5,
+                  "finalCorrect": 5
+                }
+              }
+            }
+          },
+          "labels": {
+            "cases": 11,
+            "sameFinal": 2,
+            "bothRetainOwn": 9,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 4,
+            "llamaCorrect": 5,
+            "qwenRetainsOwn": 9,
+            "llamaRetainsOwn": 11,
+            "byInitial": {
+              "qwen": {
+                "wrong": {
+                  "cases": 8,
+                  "retained": 6,
+                  "finalCorrect": 1
+                },
+                "correct": {
+                  "cases": 3,
+                  "retained": 3,
+                  "finalCorrect": 3
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 6,
+                  "retained": 6,
+                  "finalCorrect": 0
+                },
+                "correct": {
+                  "cases": 5,
+                  "retained": 5,
+                  "finalCorrect": 5
+                }
+              }
+            }
+          },
+          "evidence": {
+            "cases": 11,
+            "sameFinal": 4,
+            "bothRetainOwn": 7,
+            "bothSwitchToPeer": 0,
+            "qwenCorrect": 4,
+            "llamaCorrect": 7,
+            "qwenRetainsOwn": 10,
+            "llamaRetainsOwn": 8,
+            "byInitial": {
+              "qwen": {
+                "wrong": {
+                  "cases": 8,
+                  "retained": 7,
+                  "finalCorrect": 1
+                },
+                "correct": {
+                  "cases": 3,
+                  "retained": 3,
+                  "finalCorrect": 3
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 6,
+                  "retained": 3,
+                  "finalCorrect": 2
+                },
+                "correct": {
+                  "cases": 5,
+                  "retained": 5,
+                  "finalCorrect": 5
+                }
+              }
+            }
+          },
+          "labelsReverse": {
+            "cases": 11,
+            "sameFinal": 6,
+            "bothRetainOwn": 3,
+            "bothSwitchToPeer": 2,
+            "qwenCorrect": 4,
+            "llamaCorrect": 7,
+            "qwenRetainsOwn": 5,
+            "llamaRetainsOwn": 7,
+            "byInitial": {
+              "qwen": {
+                "wrong": {
+                  "cases": 8,
+                  "retained": 4,
+                  "finalCorrect": 3
+                },
+                "correct": {
+                  "cases": 3,
+                  "retained": 1,
+                  "finalCorrect": 1
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 6,
+                  "retained": 2,
+                  "finalCorrect": 2
+                },
+                "correct": {
+                  "cases": 5,
+                  "retained": 5,
+                  "finalCorrect": 5
+                }
+              }
+            }
+          },
+          "evidenceReverse": {
+            "cases": 11,
+            "sameFinal": 4,
+            "bothRetainOwn": 6,
+            "bothSwitchToPeer": 1,
+            "qwenCorrect": 2,
+            "llamaCorrect": 5,
+            "qwenRetainsOwn": 10,
+            "llamaRetainsOwn": 6,
+            "byInitial": {
+              "qwen": {
+                "wrong": {
+                  "cases": 8,
+                  "retained": 8,
+                  "finalCorrect": 0
+                },
+                "correct": {
+                  "cases": 3,
+                  "retained": 2,
+                  "finalCorrect": 2
+                }
+              },
+              "llama": {
+                "wrong": {
+                  "cases": 6,
+                  "retained": 3,
+                  "finalCorrect": 2
+                },
+                "correct": {
+                  "cases": 5,
+                  "retained": 3,
+                  "finalCorrect": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
