@@ -89,7 +89,7 @@ def evaluate(payload):
         raise ValueError("expected scipy 1.12.0")
     warnings.simplefilter("ignore")
     support = {}
-    if payload.get("panel") == "origin-transfer":
+    if payload.get("panel") in ("origin-transfer", "matched-draws"):
         import dask
         import dask.dataframe
         import yaml
@@ -107,7 +107,19 @@ def evaluate(payload):
         ]
         scores = {}
         for name, text in item["codes"].items():
-            code = text if name == "reference" else namespace["postprocess"](text)
+            local = payload.get("panel") == "matched-draws" and name != "reference"
+            if local and text is None:
+                code = None
+            else:
+                code = text if name == "reference" else namespace["postprocess"](text)
+            if local and (code is None or (isinstance(code, str) and not code.strip())):
+                scores[name] = {
+                    "available": False,
+                    "full": False,
+                    "public": False,
+                    "held": [False] * (count - 1),
+                }
+                continue
             if not isinstance(code, str) or not code.strip():
                 raise ValueError("empty candidate")
             try:
@@ -121,6 +133,8 @@ def evaluate(payload):
                     f"isolated cases do not reconstruct full verdict: {item['id']} {name}"
                 )
             scores[name] = {"full": full, "public": cases[0], "held": cases[1:]}
+            if local:
+                scores[name]["available"] = True
             if "timeout" in outcomes:
                 labels = ["full", *[f"case-{i + 1}" for i in range(count)]]
                 scores[name]["timeouts"] = [
