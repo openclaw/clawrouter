@@ -1,0 +1,87 @@
+{
+  "acquisition": {
+    "calls": 105,
+    "elapsed_ns": 280115172167,
+    "length_stops": 0,
+    "output_tokens": 735,
+    "tokens": 28216
+  },
+  "journal_sha256": "08c85b93b21b9a1a843df036af8daba73899536c9a31d5877bf19325e8f936c1",
+  "metrics": {
+    "cards": {
+      "blank": {
+        "calls": 82,
+        "cases": 82,
+        "correct": 62,
+        "elapsed_ns": 259290754083,
+        "length_stops": 0,
+        "output_tokens": 574,
+        "tokens": 21778
+      },
+      "full": {
+        "calls": 82,
+        "cases": 82,
+        "correct": 62,
+        "elapsed_ns": 291559416090,
+        "length_stops": 0,
+        "output_tokens": 574,
+        "tokens": 25520
+      }
+    },
+    "cross_cards": {
+      "blank": {
+        "calls": 105,
+        "cases": 82,
+        "correct": 62,
+        "elapsed_ns": 318880642250,
+        "length_stops": 0,
+        "output_tokens": 735,
+        "tokens": 23996
+      },
+      "full": {
+        "calls": 105,
+        "cases": 82,
+        "correct": 63,
+        "elapsed_ns": 309409732584,
+        "length_stops": 0,
+        "output_tokens": 736,
+        "tokens": 25189
+      }
+    },
+    "same_cards": {
+      "blank": {
+        "calls": 105,
+        "cases": 82,
+        "correct": 62,
+        "elapsed_ns": 370315630958,
+        "length_stops": 0,
+        "output_tokens": 735,
+        "tokens": 23915
+      },
+      "full": {
+        "calls": 105,
+        "cases": 82,
+        "correct": 63,
+        "elapsed_ns": 383607928959,
+        "length_stops": 0,
+        "output_tokens": 735,
+        "tokens": 24975
+      }
+    }
+  },
+  "paired": {
+    "cards": {
+      "full_losses": 3,
+      "full_wins": 3
+    },
+    "cross_cards": {
+      "full_losses": 1,
+      "full_wins": 2
+    },
+    "same_cards": {
+      "full_losses": 1,
+      "full_wins": 2
+    }
+  },
+  "primary_journal_sha256": "8632b59fb82a5d80a45559ab1657b49d025485f9d3979f2e4496cc77e8c17fa3"
+}

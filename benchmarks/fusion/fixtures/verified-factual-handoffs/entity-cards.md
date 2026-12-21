@@ -31,3 +31,22 @@ The one-reader description route reverses the options relative to the title-only
 python3 -B blank_entity_cards.py acquire DATA_DIR card-study.jsonl empty-cards.jsonl --primary-sha256 CARD_DIGEST
 python3 -B blank_entity_cards.py replay DATA_DIR card-study.jsonl empty-cards.jsonl --primary-sha256 CARD_DIGEST --expect-sha256 EMPTY_DIGEST
 ```
+
+## Matched empty descriptions
+
+For the unconditional Llama reader, real and empty descriptions both produced **62/82** correct links. Supplying the descriptions fixed three and broke three. Tokens increased from 21,778 to 25,520. On the 23 escalations, each family fixed two and broke one relative to its own empty-description control. Both full-description policies finished at 63/82 versus 62/82 for their empty controls. This ablation used another 105 local calls and 28,216 tokens. [Matched results](entity-blank-card-results.json)
+
+## Transfer of the ranked policy
+
+The first 64-passage test motivated two fresh comparisons. Their 192 and 82 passages share zero names, candidate URIs or normalized passages with each other or the first test. The same Llama lead, semantic/popularity ranker, option ordering and decision rule apply in both fresh cohorts. [First held-out test](contextual-entity.md) · [192-passage replication](selective-entity.md)
+
+| Ranked-proposal comparison | First 64 | Fresh 192 | Fresh 82 | Fresh total / 274 | Fresh calls | Fresh tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Archive alone | 44 | 113 | 56 | 169 | 0 | 0 |
+| Direct Llama | 49 | 144 | 63 | 207 | 274 | 60,999 |
+| Llama with a Llama reread | 52 | 147 | 62 | 209 | 366 | 81,249 |
+| Llama with Qwen review | 53 | 141 | 65 | 206 | 366 | 81,425 |
+
+The mixed-family route won 15 passages and lost 16 against direct Llama on the fresh cohorts. Against a matched Llama reread it won five and lost eight. The cross-minus-same difference was −1.09 accuracy points, with a descriptive 95% name-cluster bootstrap interval of −3.65 to +1.46 points. The interval uses 10,000 resamples of whole name pairs within each cohort (seed 71). The first 64 are excluded from this estimate. All three studies and the matched description control used 1,298 new local calls and 302,946 tokens.
+
+For workflows that must always select an ID, the direct reader gives comparable accuracy here at lower token cost. For workflows that can defer, agreement and answer coverage have a different trade-off. These panels contain two contrasting uses per name and require the intended entity among the retrieved candidates. [Run the resolver](resolve-entity.md)
