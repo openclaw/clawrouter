@@ -76,6 +76,10 @@ def supplement(cache, packages):
         "request": rid,
         "llamaRequest": lid,
         "archiveAnswers": digests,
+        "localAnswers": {
+            model: hashlib.sha256(draw["answer"].encode()).hexdigest()
+            for model, draw in (("qwen", original), ("llama", other))
+        },
         "row": row,
     }
 

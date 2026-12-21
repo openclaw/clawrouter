@@ -38,6 +38,20 @@ def stream(cache):
         ):
             raise ValueError("saved GPT-4o answer differs from graded answer")
         supplemental = ident == extra["row"]["id"]
+        if supplemental:
+            for model, digest in extra["archiveAnswers"].items():
+                if archive["scores"][model]["answer_sha256"] != digest:
+                    raise ValueError("archived answer differs from supplemental grade")
+            for model, request_id in (
+                ("qwen", extra["request"]),
+                ("llama", extra["llamaRequest"]),
+            ):
+                source = row["scores"][model]
+                if (source["request"], source["answer_sha256"]) != (
+                    request_id,
+                    extra["localAnswers"][model],
+                ):
+                    raise ValueError("local answer differs from supplemental grade")
         scores = extra["row"]["scores"] if supplemental else archive["scores"]
         anchor = scores["4o"]
         if (

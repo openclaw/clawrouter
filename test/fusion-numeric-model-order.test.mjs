@@ -72,6 +72,11 @@ test('the optional SymPy result belongs to the same archived answers and selecte
   const study = read('grades.json').rows.find((r) => r.id === extra.row.id);
   assert.equal(study.category, 'pass');
   assert.equal(extra.request, study.scores.anchor.request);
+  const pair = read('direct-pair-grades.json').rows.find((r) => r.id === extra.row.id);
+  assert.equal(extra.llamaRequest, pair.scores.llama.request);
+  for (const model of ['qwen', 'llama']) {
+    assert.equal(extra.localAnswers[model], pair.scores[model].answer_sha256);
+  }
   for (const model of ['4o', 'turbo']) {
     assert.equal(extra.archiveAnswers[model], archive.scores[model].answer_sha256);
   }

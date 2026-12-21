@@ -124,6 +124,9 @@ export async function scoreArchivedLead(local, archived, supplement) {
       assert.equal(row.id, supplement.row.id);
       assert.equal(row.scores.qwen.request, supplement.request);
       assert.equal(row.scores.llama.request, supplement.llamaRequest);
+      for (const model of ['qwen', 'llama']) {
+        assert.equal(row.scores[model].answer_sha256, supplement.localAnswers[model]);
+      }
       for (const model of ['4o', 'turbo']) {
         assert.equal(historical[model].answer_sha256, supplement.archiveAnswers[model]);
       }
