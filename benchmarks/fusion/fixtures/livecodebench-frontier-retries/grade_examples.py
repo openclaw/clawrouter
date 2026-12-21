@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from archive import LARGER, MODELS, TRANSFER, method_examples, source
+from confirmation_inputs import CONFIRM
 from grade import run_checks
 
 HOLDOUT = [
@@ -53,9 +54,9 @@ HOLDOUT = [
 
 
 def grade_examples(cache, *, models=MODELS, panel=None):
-    panels = {"original": TRANSFER, "disjoint": HOLDOUT}
+    panels = {"original": TRANSFER, "disjoint": HOLDOUT, "confirmation": CONFIRM}
     ids = panels[panel] if panel else TRANSFER + HOLDOUT
-    if len(set(TRANSFER + HOLDOUT)) != 80:
+    if len(set(TRANSFER + HOLDOUT + CONFIRM)) != 112:
         raise ValueError("panels overlap")
     sources = {m: source(cache, m, False, ids) for m in models}
     baseline = sources.get("gpt4o") or source(cache, "gpt4o", False, ids)
@@ -75,7 +76,7 @@ def grade_examples(cache, *, models=MODELS, panel=None):
             ):
                 raise ValueError("provider tasks differ")
         examples = method_examples(g)
-        if len(examples) < 2:
+        if len(examples) < (1 if panel == "confirmation" else 2):
             raise ValueError(f"expected multiple public examples: {ident}")
         positions = {}
         results = {}
@@ -92,7 +93,7 @@ def grade_examples(cache, *, models=MODELS, panel=None):
         rows.append(
             {
                 "id": ident,
-                "panel": "original" if ident in TRANSFER else "disjoint",
+                "panel": panel or ("original" if ident in TRANSFER else "disjoint"),
                 "examples": len(examples),
                 "models": results,
             }
@@ -109,9 +110,17 @@ def grade_examples(cache, *, models=MODELS, panel=None):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("cache", type=Path)
-    p.add_argument("--larger", choices=("original", "disjoint"))
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--larger", choices=("original", "disjoint"))
+    group.add_argument("--confirmation", action="store_true")
     args = p.parse_args()
-    for row in grade_examples(
-        args.cache, models=LARGER if args.larger else MODELS, panel=args.larger
-    ):
+    if args.confirmation:
+        rows = grade_examples(
+            args.cache, models=("gpt4o", "claude", "r1"), panel="confirmation"
+        )
+    else:
+        rows = grade_examples(
+            args.cache, models=LARGER if args.larger else MODELS, panel=args.larger
+        )
+    for row in rows:
         print(json.dumps(row, separators=(",", ":")))

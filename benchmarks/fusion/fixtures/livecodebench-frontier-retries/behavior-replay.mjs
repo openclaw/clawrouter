@@ -98,10 +98,17 @@ function read(name) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const base = read('./example-observations.jsonl').filter(row => row.panel === 'disjoint');
-  const larger = read('./large-transfer.jsonl'), signatures = read('./signatures.jsonl');
+  const confirmation = process.argv[2] === '--confirmation';
+  assert.equal(process.argv.length, confirmation ? 3 : 2);
+  const base = confirmation ? read('./confirmation-grades.jsonl') : read('./example-observations.jsonl').filter(row => row.panel === 'disjoint');
+  const larger = confirmation ? base : read('./large-transfer.jsonl');
+  const signatures = read(confirmation ? './confirmation-signatures.jsonl' : './signatures.jsonl');
+  if (confirmation) {
+    const previous = new Set(read('./example-observations.jsonl').map(row => row.id));
+    assert.ok(base.every(row => row.panel === 'confirmation' && !previous.has(row.id)));
+  }
   const meta = {};
-  assert.deepEqual([base.length, larger.length, signatures.length], [40,40,40]);
+  assert.deepEqual([base.length, larger.length, signatures.length], Array(3).fill(confirmation ? 32 : 40));
   const rows = base.map((row,i) => {
     assert.equal(larger[i].id,row.id);
     assert.equal(signatures[i].id,row.id);

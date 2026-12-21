@@ -21,7 +21,7 @@ try:
                     raise ValueError("bad list")
                 if unordered:
                     value = sorted(value)
-            elif type(value) is not {"bool":bool,"int":int}[kind]:
+            elif type(value) is not {"bool":bool,"int":int,"str":str}[kind]:
                 raise ValueError("bad scalar")
             outputs.append(value)
     print(hashlib.sha256(json.dumps(outputs,separators=(",",":")).encode()).hexdigest())

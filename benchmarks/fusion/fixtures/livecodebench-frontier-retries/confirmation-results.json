@@ -1,0 +1,125 @@
+{
+  "coverage": {
+    "gpt4o": {
+      "draws": 320,
+      "complete": 316,
+      "eligible": 233
+    },
+    "claude": {
+      "draws": 320,
+      "complete": 319,
+      "eligible": 284
+    },
+    "r1": {
+      "draws": 320,
+      "complete": 319,
+      "eligible": 315
+    }
+  },
+  "tasks": 32,
+  "policies": {
+    "r1/r1/r1": {
+      "solved": 0.936632,
+      "direct": 0.93125,
+      "third": 0.93125,
+      "shippedSolved": 0.936632,
+      "shippedCalls": 2.031597,
+      "ceiling": 0.967708,
+      "earlyCalls": 2.031597,
+      "switched": 0.015799,
+      "rescued": 0.007465,
+      "regressed": 0.002083,
+      "wins": [],
+      "losses": []
+    },
+    "r1/claude/r1": {
+      "solved": 0.941597,
+      "direct": 0.93125,
+      "third": 0.93125,
+      "shippedSolved": 0.941597,
+      "shippedCalls": 2.12125,
+      "ceiling": 0.964583,
+      "earlyCalls": 2.024375,
+      "switched": 0.013472,
+      "rescued": 0.010347,
+      "regressed": 0,
+      "wins": [
+        "3000"
+      ],
+      "losses": [
+        "3233"
+      ]
+    },
+    "gpt4o/gpt4o/gpt4o": {
+      "solved": 0.644358,
+      "direct": 0.625,
+      "third": 0.625,
+      "shippedSolved": 0.644358,
+      "shippedCalls": 2.041319,
+      "ceiling": 0.673177,
+      "earlyCalls": 2.041319,
+      "switched": 0.019618,
+      "rescued": 0.019358,
+      "regressed": 0,
+      "wins": [],
+      "losses": []
+    },
+    "gpt4o/claude/r1": {
+      "solved": 0.850312,
+      "direct": 0.625,
+      "third": 0.93125,
+      "shippedSolved": 0.896875,
+      "shippedCalls": 2.080938,
+      "ceiling": 0.965,
+      "earlyCalls": 2.240312,
+      "switched": 0.230937,
+      "rescued": 0.225312,
+      "regressed": 0,
+      "wins": [
+        "3044",
+        "3046",
+        "3081",
+        "3228",
+        "3252",
+        "3265",
+        "3267",
+        "3292",
+        "3297",
+        "3298"
+      ],
+      "losses": [
+        "3000",
+        "3019",
+        "3230"
+      ]
+    },
+    "gpt4o/r1/r1": {
+      "solved": 0.886528,
+      "direct": 0.625,
+      "third": 0.93125,
+      "shippedSolved": 0.888819,
+      "shippedCalls": 2.034375,
+      "ceiling": 0.971875,
+      "earlyCalls": 2.290625,
+      "switched": 0.274306,
+      "rescued": 0.264861,
+      "regressed": 0.003333,
+      "wins": [
+        "3044",
+        "3046",
+        "3081",
+        "3228",
+        "3252",
+        "3265",
+        "3267",
+        "3292",
+        "3297",
+        "3298"
+      ],
+      "losses": [
+        "3000",
+        "3230"
+      ]
+    }
+  }
+}
