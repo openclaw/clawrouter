@@ -48,3 +48,5 @@ Omit `--fetch` when reusing the release cache. The output contains the exact sys
 [Bounded December probabilities](bounded.md) adds Gemini 4 Neon and tests how many system forecasts a declared maximum deviation from the full numeric panel saves.
 
 [Calibrated frontier forecasts on economic series](fred-calibration.md) measures how much combining GPT and Claude adds beyond calibrating either system individually.
+
+[Same-family and cross-family peers on market forecasts](matched-peers.md) compares an additional low-effort forecast from either provider across two forward evaluations.
