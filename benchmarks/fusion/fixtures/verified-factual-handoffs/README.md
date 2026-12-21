@@ -72,6 +72,8 @@ python3 -m unittest discover -p 'test*.py'
 
 [Two-order adjudication](entity-runoff.md) measures whether a blinded judge can settle competing entity proposals and how often its decision changes with the presentation order.
 
+[Grounded critique and revision](evidence-critique.md) compares two critic families and a wider unaided reading on previously unused passages.
+
 [Example labels in a judge prompt](label-example.md) isolates the effect of showing C1 or C2 in the output-format example.
 
 [Reader prompt transfer](reader-transfer.md) measures the same intervention on complete eight-title menus and charges both families when a fusion route consults them.
