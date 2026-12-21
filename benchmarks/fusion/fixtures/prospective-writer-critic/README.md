@@ -62,3 +62,5 @@ Reproduce the public-only decision against the same final attempts with Node:
 ```sh
 node review-retention.mjs | diff - review-retention.json
 ```
+
+The [second-draft comparison](DRAFT-SELECTION.md) replays all nine paths to test a different use of the fourth call on the same tasks.

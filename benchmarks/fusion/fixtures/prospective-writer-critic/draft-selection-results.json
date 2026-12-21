@@ -1,0 +1,738 @@
+{
+  "cases": {
+    "indent-string": {
+      "arms": {
+        "llama_four": {
+          "input_tokens": 2484,
+          "output_tokens": 374,
+          "requests": [
+            "903c16968aa939f6f925864c86a30d9fc8bfe41b0b6362731d81449affe769eb",
+            "aeefd6fd569eb677a2abab53e287895359af3de82b913e9ec14d4707ef90f075",
+            "b897a27b3ae0844d92ecb3a6236597aaccbf26d6ccd7470a126ef4727ef876a0",
+            "7e85e9e64fb63fd53dcc30f26e382e8fd6757be056ebe1890f64c6a85e129259"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 16,
+              "total": 48
+            },
+            "public": {
+              "executable": true,
+              "passed": 2,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 16,
+              "total": 48
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 6,
+              "total": 15
+            }
+          },
+          "solved": false
+        },
+        "mixed_four": {
+          "input_tokens": 2743,
+          "output_tokens": 600,
+          "requests": [
+            "903c16968aa939f6f925864c86a30d9fc8bfe41b0b6362731d81449affe769eb",
+            "28a18a5bc4524095ce5c4e49c88db25cc4dacc57e15b394864dc6f513921341a",
+            "d0f9e9835a6bfae6371b392c78d7d84bfee5bd8443f0cba942a6d64947d6d890",
+            "c474986693583a52bfae02cc1892823942d4323a54f09cde83a385647d1664ff"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 26,
+              "total": 48
+            },
+            "public": {
+              "executable": true,
+              "passed": 2,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 26,
+              "total": 48
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 6,
+              "total": 15
+            }
+          },
+          "solved": false
+        },
+        "mixed_three": {
+          "input_tokens": 2064,
+          "output_tokens": 372,
+          "requests": [
+            "903c16968aa939f6f925864c86a30d9fc8bfe41b0b6362731d81449affe769eb",
+            "28a18a5bc4524095ce5c4e49c88db25cc4dacc57e15b394864dc6f513921341a",
+            "d0f9e9835a6bfae6371b392c78d7d84bfee5bd8443f0cba942a6d64947d6d890"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 26,
+              "total": 48
+            },
+            "public": {
+              "executable": true,
+              "passed": 2,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 26,
+              "total": 48
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 6,
+              "total": 15
+            }
+          },
+          "solved": false
+        },
+        "qwen_four": {
+          "input_tokens": 2675,
+          "output_tokens": 284,
+          "requests": [
+            "f8cf6638890d2ffd82d9142c2811d7d6c102eb4294b982cd9aa36b63bf0bdef1",
+            "31d1f5fa0e666911ae154f3a113543c2cfb54372bf6bbcf80972e01ba6fbeb1c",
+            "919fa2dc91c54fc3160d09f96f111c31ae5870d843bf43f5aa34ce6f43d33fec",
+            "b0634afa8d241d2cc6f06e4135c72247b0de6a745df4174744d8cbc4ca43f1c0"
+          ],
+          "score": {
+            "feedback": {
+              "executable": false,
+              "passed": 0,
+              "total": 48
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": false,
+              "passed": 0,
+              "total": 48
+            },
+            "upstream": {
+              "complete": false,
+              "passed": 0,
+              "total": 15
+            }
+          },
+          "solved": false
+        },
+        "qwen_three": {
+          "input_tokens": 2101,
+          "output_tokens": 228,
+          "requests": [
+            "f8cf6638890d2ffd82d9142c2811d7d6c102eb4294b982cd9aa36b63bf0bdef1",
+            "31d1f5fa0e666911ae154f3a113543c2cfb54372bf6bbcf80972e01ba6fbeb1c",
+            "919fa2dc91c54fc3160d09f96f111c31ae5870d843bf43f5aa34ce6f43d33fec"
+          ],
+          "score": {
+            "feedback": {
+              "executable": false,
+              "passed": 0,
+              "total": 48
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": false,
+              "passed": 0,
+              "total": 48
+            },
+            "upstream": {
+              "complete": false,
+              "passed": 0,
+              "total": 15
+            }
+          },
+          "solved": false
+        },
+        "selected_four": {
+          "input_tokens": 2636,
+          "output_tokens": 431,
+          "requests": [
+            "f8cf6638890d2ffd82d9142c2811d7d6c102eb4294b982cd9aa36b63bf0bdef1",
+            "903c16968aa939f6f925864c86a30d9fc8bfe41b0b6362731d81449affe769eb",
+            "28a18a5bc4524095ce5c4e49c88db25cc4dacc57e15b394864dc6f513921341a",
+            "d0f9e9835a6bfae6371b392c78d7d84bfee5bd8443f0cba942a6d64947d6d890"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 26,
+              "total": 48
+            },
+            "public": {
+              "executable": true,
+              "passed": 2,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 26,
+              "total": 48
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 6,
+              "total": 15
+            }
+          },
+          "solved": false
+        },
+        "two_drafts": {
+          "input_tokens": 1114,
+          "output_tokens": 66,
+          "requests": [
+            "f8cf6638890d2ffd82d9142c2811d7d6c102eb4294b982cd9aa36b63bf0bdef1",
+            "903c16968aa939f6f925864c86a30d9fc8bfe41b0b6362731d81449affe769eb"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 36,
+              "total": 48
+            },
+            "public": {
+              "executable": true,
+              "passed": 2,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 36,
+              "total": 48
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 14,
+              "total": 15
+            }
+          },
+          "solved": false
+        }
+      },
+      "public": {
+        "llama": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "qwen": {
+          "executable": false,
+          "passed": 0,
+          "total": 3
+        }
+      },
+      "selected": "llama"
+    },
+    "parse-ms": {
+      "arms": {
+        "llama_four": {
+          "input_tokens": 4607,
+          "output_tokens": 1148,
+          "requests": [
+            "b172d2e808b0ab49b0723ceae3d3f815fc502f6c5e17b33eed0488c903f991e1",
+            "9ac1ea6fb358b13db2c2a245e4e5a80fb5655c38c1586cb30fd032bf01979bbc",
+            "f4db3a4b87eca974886962c38cc42b4b18a1e7119c18b4cc533a3b92602f63b6",
+            "fc95ed809c24e4fbc09c083f53ebc6298d5b3a9b4ed0234f0c90d303857e2cc7"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 0,
+              "total": 48
+            },
+            "public": {
+              "executable": true,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 0,
+              "total": 48
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 1,
+              "total": 5
+            }
+          },
+          "solved": false
+        },
+        "mixed_four": {
+          "input_tokens": 5214,
+          "output_tokens": 1674,
+          "requests": [
+            "b172d2e808b0ab49b0723ceae3d3f815fc502f6c5e17b33eed0488c903f991e1",
+            "f589abb38f9249c3e11c292bacd3230af83febc37c03cfb22f044d8ce8857fed",
+            "6148d5467e5973b5a81391e7739bc625f0fddcc2bea1c6d142a03afbf785e0d1",
+            "906f08b26d6577a6c22a37fa31fcb13831512a46de58706647dac7c90448f668"
+          ],
+          "score": {
+            "feedback": {
+              "executable": false,
+              "passed": 0,
+              "total": 48
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": false,
+              "passed": 0,
+              "total": 48
+            },
+            "upstream": {
+              "complete": false,
+              "passed": 0,
+              "total": 5
+            }
+          },
+          "solved": false
+        },
+        "mixed_three": {
+          "input_tokens": 4192,
+          "output_tokens": 906,
+          "requests": [
+            "b172d2e808b0ab49b0723ceae3d3f815fc502f6c5e17b33eed0488c903f991e1",
+            "f589abb38f9249c3e11c292bacd3230af83febc37c03cfb22f044d8ce8857fed",
+            "6148d5467e5973b5a81391e7739bc625f0fddcc2bea1c6d142a03afbf785e0d1"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 30,
+              "total": 48
+            },
+            "public": {
+              "executable": true,
+              "passed": 2,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 30,
+              "total": 48
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 2,
+              "total": 5
+            }
+          },
+          "solved": false
+        },
+        "qwen_four": {
+          "input_tokens": 5828,
+          "output_tokens": 2503,
+          "requests": [
+            "8ae077d604991011e6c13f9a46cc9a3aa2c60d2f10dceda5e91e8c6b6b3864ac",
+            "60beacf8e49748894335af82b90ac362b3c70047447023f3edbca0bd25eccf21",
+            "30b5de84873ad2a1fbc48de4266acd9f6dea047db7699891b50f77209bab6f6c",
+            "56484c6aa3579cfa38294af4ae4b968b8f76eb5a8da9e1d6692da897dab23789"
+          ],
+          "score": {
+            "feedback": {
+              "executable": false,
+              "passed": 0,
+              "total": 48
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": false,
+              "passed": 0,
+              "total": 48
+            },
+            "upstream": {
+              "complete": false,
+              "passed": 0,
+              "total": 5
+            }
+          },
+          "solved": false
+        },
+        "qwen_three": {
+          "input_tokens": 4873,
+          "output_tokens": 1735,
+          "requests": [
+            "8ae077d604991011e6c13f9a46cc9a3aa2c60d2f10dceda5e91e8c6b6b3864ac",
+            "60beacf8e49748894335af82b90ac362b3c70047447023f3edbca0bd25eccf21",
+            "30b5de84873ad2a1fbc48de4266acd9f6dea047db7699891b50f77209bab6f6c"
+          ],
+          "score": {
+            "feedback": {
+              "executable": false,
+              "passed": 0,
+              "total": 48
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": false,
+              "passed": 0,
+              "total": 48
+            },
+            "upstream": {
+              "complete": false,
+              "passed": 0,
+              "total": 5
+            }
+          },
+          "solved": false
+        },
+        "selected_four": {
+          "input_tokens": 5182,
+          "output_tokens": 1674,
+          "requests": [
+            "8ae077d604991011e6c13f9a46cc9a3aa2c60d2f10dceda5e91e8c6b6b3864ac",
+            "b172d2e808b0ab49b0723ceae3d3f815fc502f6c5e17b33eed0488c903f991e1",
+            "f589abb38f9249c3e11c292bacd3230af83febc37c03cfb22f044d8ce8857fed",
+            "6148d5467e5973b5a81391e7739bc625f0fddcc2bea1c6d142a03afbf785e0d1"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 30,
+              "total": 48
+            },
+            "public": {
+              "executable": true,
+              "passed": 2,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 30,
+              "total": 48
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 2,
+              "total": 5
+            }
+          },
+          "solved": false
+        },
+        "two_drafts": {
+          "input_tokens": 1867,
+          "output_tokens": 1126,
+          "requests": [
+            "8ae077d604991011e6c13f9a46cc9a3aa2c60d2f10dceda5e91e8c6b6b3864ac",
+            "b172d2e808b0ab49b0723ceae3d3f815fc502f6c5e17b33eed0488c903f991e1"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 30,
+              "total": 48
+            },
+            "public": {
+              "executable": true,
+              "passed": 2,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 30,
+              "total": 48
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 2,
+              "total": 5
+            }
+          },
+          "solved": false
+        }
+      },
+      "public": {
+        "llama": {
+          "executable": true,
+          "passed": 2,
+          "total": 3
+        },
+        "qwen": {
+          "executable": false,
+          "passed": 0,
+          "total": 3
+        }
+      },
+      "selected": "llama"
+    },
+    "round-to": {
+      "arms": {
+        "llama_four": {
+          "input_tokens": 6289,
+          "output_tokens": 1167,
+          "requests": [
+            "cdb7eaad51d46cdf85eb2a1669842a5b40be3f154ccb4657b2ac2a8c8485e695",
+            "e7b1b84f04ee465ef2dac5fbc1b87943c7f4e5d94d2e1d1080bc2060f22b4084",
+            "c1bda81812ffc961f3cbbdaf9b0ad73ad8eb191b83b0816adefb2408863313b8",
+            "4459bf7771ab378e7f862593f5a02322b654685f5f4b427a23af6d9e5d441a2d"
+          ],
+          "score": {
+            "feedback": {
+              "executable": false,
+              "passed": 0,
+              "total": 78
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": false,
+              "passed": 0,
+              "total": 78
+            },
+            "upstream": {
+              "complete": false,
+              "passed": 0,
+              "total": 16
+            }
+          },
+          "solved": false
+        },
+        "mixed_four": {
+          "input_tokens": 6716,
+          "output_tokens": 1635,
+          "requests": [
+            "cdb7eaad51d46cdf85eb2a1669842a5b40be3f154ccb4657b2ac2a8c8485e695",
+            "c3ba8ca589b6b1f6f950bd87742274c30f8e2e8217e885017f9128682e384230",
+            "28ca84dbd070e3bba8b9d4a04def0e0ce62ad24d8bd6a77ee6bd5876a27dcf0e",
+            "8903f6b89817b27353752f57117fe21ccecf682084f9021fc9a90aa8f83c5ffb"
+          ],
+          "score": {
+            "feedback": {
+              "executable": false,
+              "passed": 0,
+              "total": 78
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": false,
+              "passed": 0,
+              "total": 78
+            },
+            "upstream": {
+              "complete": false,
+              "passed": 0,
+              "total": 16
+            }
+          },
+          "solved": false
+        },
+        "mixed_three": {
+          "input_tokens": 5280,
+          "output_tokens": 867,
+          "requests": [
+            "cdb7eaad51d46cdf85eb2a1669842a5b40be3f154ccb4657b2ac2a8c8485e695",
+            "c3ba8ca589b6b1f6f950bd87742274c30f8e2e8217e885017f9128682e384230",
+            "28ca84dbd070e3bba8b9d4a04def0e0ce62ad24d8bd6a77ee6bd5876a27dcf0e"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 72,
+              "total": 78
+            },
+            "public": {
+              "executable": true,
+              "passed": 2,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 66,
+              "total": 78
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 9,
+              "total": 16
+            }
+          },
+          "solved": false
+        },
+        "qwen_four": {
+          "input_tokens": 7580,
+          "output_tokens": 2438,
+          "requests": [
+            "2eba2281c50ec98d9fa2d9b1cc0fc503ce040981bce643fd6f3798ffa250a8f3",
+            "13512238a5b8ef500ae9942d8c9ab17ca493a93a390b1867bad491353623a054",
+            "9eb5bcbef14a75cda41ee30116dabce033018ca97648821bd629e97de65c4a48",
+            "ab04cd70848a7f44b59e828953fd84325eae92de6e89cd51b8dc04937ba0f61b"
+          ],
+          "score": {
+            "feedback": {
+              "executable": false,
+              "passed": 0,
+              "total": 78
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": false,
+              "passed": 0,
+              "total": 78
+            },
+            "upstream": {
+              "complete": false,
+              "passed": 0,
+              "total": 16
+            }
+          },
+          "solved": false
+        },
+        "qwen_three": {
+          "input_tokens": 6146,
+          "output_tokens": 1670,
+          "requests": [
+            "2eba2281c50ec98d9fa2d9b1cc0fc503ce040981bce643fd6f3798ffa250a8f3",
+            "13512238a5b8ef500ae9942d8c9ab17ca493a93a390b1867bad491353623a054",
+            "9eb5bcbef14a75cda41ee30116dabce033018ca97648821bd629e97de65c4a48"
+          ],
+          "score": {
+            "feedback": {
+              "executable": false,
+              "passed": 0,
+              "total": 78
+            },
+            "public": {
+              "executable": false,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": false,
+              "passed": 0,
+              "total": 78
+            },
+            "upstream": {
+              "complete": false,
+              "passed": 0,
+              "total": 16
+            }
+          },
+          "solved": false
+        },
+        "selected_four": {
+          "input_tokens": 6716,
+          "output_tokens": 1635,
+          "requests": [
+            "2eba2281c50ec98d9fa2d9b1cc0fc503ce040981bce643fd6f3798ffa250a8f3",
+            "cdb7eaad51d46cdf85eb2a1669842a5b40be3f154ccb4657b2ac2a8c8485e695",
+            "c3ba8ca589b6b1f6f950bd87742274c30f8e2e8217e885017f9128682e384230",
+            "28ca84dbd070e3bba8b9d4a04def0e0ce62ad24d8bd6a77ee6bd5876a27dcf0e"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 72,
+              "total": 78
+            },
+            "public": {
+              "executable": true,
+              "passed": 2,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 66,
+              "total": 78
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 9,
+              "total": 16
+            }
+          },
+          "solved": false
+        },
+        "two_drafts": {
+          "input_tokens": 2759,
+          "output_tokens": 1115,
+          "requests": [
+            "2eba2281c50ec98d9fa2d9b1cc0fc503ce040981bce643fd6f3798ffa250a8f3",
+            "cdb7eaad51d46cdf85eb2a1669842a5b40be3f154ccb4657b2ac2a8c8485e695"
+          ],
+          "score": {
+            "feedback": {
+              "executable": true,
+              "passed": 0,
+              "total": 78
+            },
+            "public": {
+              "executable": true,
+              "passed": 0,
+              "total": 3
+            },
+            "transfer": {
+              "executable": true,
+              "passed": 0,
+              "total": 78
+            },
+            "upstream": {
+              "complete": true,
+              "passed": 4,
+              "total": 16
+            }
+          },
+          "solved": false
+        }
+      },
+      "public": {
+        "llama": {
+          "executable": true,
+          "passed": 0,
+          "total": 3
+        },
+        "qwen": {
+          "executable": false,
+          "passed": 0,
+          "total": 3
+        }
+      },
+      "selected": "llama"
+    }
+  },
+  "new_native_calls": 0,
+  "primary_sha256": "0b2d27176c1d5b92429ffc0a7b01703070b3991094ebec300bf2255a63c59df0"
+}
