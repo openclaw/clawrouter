@@ -1,0 +1,30 @@
+{
+  "commit": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "files": {
+    "correct_python_programs/bucketsort.py": "a83473634c9a9bf43d589e183201ae9d00006b028c2eec403a1e74abe1927ab9",
+    "correct_python_programs/find_first_in_sorted.py": "815d382f87c7ccc215305b5c28429c96cd605755d44f466bae3448be298bc17d",
+    "correct_python_programs/is_valid_parenthesization.py": "77d7131ce9cadd9876621835bbf18f8299ee52882a1860593409260e41cbb559",
+    "correct_python_programs/kth.py": "1a744253b219bf9fee54fbe5f612ac3c6d186cd38f442b57c41736d102524252",
+    "correct_python_programs/lcs_length.py": "c0c66a9a499e75814743654a7a5403dc9d826ebdd0a151859047f66ddfa0fc27",
+    "correct_python_programs/lis.py": "f2f14efdb6b419591d565882734ce05c40cdd3b203b45b5727d2838338063a61",
+    "correct_python_programs/max_sublist_sum.py": "2f2b119d49fbbe641707020b6e7cbb637affeffe9ae3ca653cccd5a3bee8d798",
+    "correct_python_programs/next_permutation.py": "93bbb04ed299c44c202ab2eca2aa68318b5ee94fdcb6ce5a3977f24c7ed67957",
+    "json_testcases/bucketsort.json": "ea543b63392bfc6ccb19c5358a99f87e5b5be4217e8f731f5296b5027b87e96f",
+    "json_testcases/find_first_in_sorted.json": "4cfba9e31bc0b81dbf0f20861ad79a06d48365aa8710c2f57da965fba4982d89",
+    "json_testcases/is_valid_parenthesization.json": "f1a1baef1f3c7709b7326abc5949eb73e1442756fb68e06b48a360151a13b771",
+    "json_testcases/kth.json": "8454303f54c665c1e907f2be2fb219056eca9cae59d176536301be95a68b2707",
+    "json_testcases/lcs_length.json": "8ba0cd7ff227281d8435c3b37f0222e13c571b309e1965a33a4ff25684f2e9fc",
+    "json_testcases/lis.json": "f611c35d10ec78f9a6e9d7f5ac7c6a9074c652f142b3a2302588c912b8617974",
+    "json_testcases/max_sublist_sum.json": "87970bc353d75cdc34f25d96715f4c4859dca57becd96cf398dd0a475dd819bf",
+    "json_testcases/next_permutation.json": "1c2b6c46b6f9620eb41d1eabb02dd21e8d3d30541951ca51aa1d648404ffb68d",
+    "python_programs/bucketsort.py": "1cc4197c2ee524ec8dd3a45c0e943acf31fa429cb8b179195334f51ff939b9fd",
+    "python_programs/find_first_in_sorted.py": "59bdf7033f9b0f0f63aed032d18e89f30e333eee8689354b666d12ef4d7e3fda",
+    "python_programs/is_valid_parenthesization.py": "2340cddfce49b055a5a7a70c3341351bf130702512278bafaed5d5b345d0ba60",
+    "python_programs/kth.py": "505b7d8079de35173a8371dc40e6064d12f597441e1e7c49b782ed3892c37e7b",
+    "python_programs/lcs_length.py": "ab35b03aa24601348e41e39b70514c9837d5d029009862c0b1d9c90e09b9f532",
+    "python_programs/lis.py": "fe9e751f62674299be95f5026c30c778ec331eb449caaa9a13f6b2908e44a016",
+    "python_programs/max_sublist_sum.py": "aab26d9f3984f177adcff110fe72de97e54c5f85ad476c38e49c949a873d85b5",
+    "python_programs/next_permutation.py": "14ffc36c80bf3bba8db91b7e0fa6be14a8011130ddeaccf33ed62638eac1b25b"
+  },
+  "repository": "jkoppel/QuixBugs"
+}

@@ -1,0 +1,331 @@
+{
+  "models": {
+    "llama3.3:70b-instruct-q4_K_M": "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
+    "qwen3-coder-next:q4_K_M": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"
+  },
+  "records": {
+    "0018d69964fc8c84870b20934cb73fe3d083c0c9755945386bb31e8c5dc98884": {
+      "elapsed_ns": 13833886709,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 190,
+      "prompt_tokens": 149,
+      "source": "def lis(arr):\n    if not arr:\n        return 0\n    \n    ends = {}  # maps length -> index of smallest tail element for that length\n    longest = 0\n\n    for i, val in enumerate(arr):\n        # Find the longest subsequence we can extend\n        # We want the largest length L such that arr[ends[L]] < val\n        prefix_lengths = []\n        for j in range(1, longest + 1):\n            if arr[ends[j]] < val:\n                prefix_lengths.append(j)\n        \n        length = max(prefix_lengths) if prefix_lengths else 0\n        \n        # Update the ends dictionary and longest length\n        new_length = length + 1\n        if new_length not in ends or val < arr[ends[new_length]]:\n            ends[new_length] = i\n            if new_length > longest:\n                longest = new_length\n\n    return longest\n",
+      "source_sha256": "c51d82acf9bdfa03e88ee22222f3d06b51286bcd4ecc2b70ba1d825870a04dbe",
+      "stop": "stop"
+    },
+    "0773fece548effb2c1978c0c60221d2ad1f6068e7ff3b69e3dd74e70a5a256aa": {
+      "elapsed_ns": 1376319375,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 114,
+      "prompt_tokens": 151,
+      "source": "def find_first_in_sorted(arr, x):\n    lo = 0\n    hi = len(arr) - 1\n    result = -1\n\n    while lo <= hi:\n        mid = (lo + hi) // 2\n\n        if arr[mid] == x:\n            result = mid\n            hi = mid - 1  # Continue searching in the left half\n        elif arr[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n\n    return result\n",
+      "source_sha256": "14b7c06b8b5cee8cbc44d1150b1b8d12dc1520e40dc82fabea7059b833eff564",
+      "stop": "stop"
+    },
+    "08a68e00db2749a90e8e0f48674bedba238c1c31fb010ede6aaa8e162bea4f4e": {
+      "elapsed_ns": 35157943291,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 241,
+      "prompt_tokens": 122,
+      "source": "def lcs_length(s, t):\n    \"\"\"\n    Returns the length of the longest common contiguous substring of two strings.\n\n    Args:\n        s (str): The first string.\n        t (str): The second string.\n\n    Returns:\n        int: The length of the longest common contiguous substring.\n    \"\"\"\n    if not s or not t:\n        return 0\n\n    dp = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]\n\n    max_length = 0\n\n    for i in range(1, len(s) + 1):\n        for j in range(1, len(t) + 1):\n            if s[i - 1] == t[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n                max_length = max(max_length, dp[i][j])\n\n    return max_length\n\n\n# Example usage:\nif __name__ == \"__main__\":\n    s = \"abcdef\"\n    t = \"zbcdfg\"\n    print(lcs_length(s, t))  # Output: 4\n",
+      "source_sha256": "b419d4d1b2e25a4dd360818de523d8f59918ec041297f07184eb0fb67bd5c542",
+      "stop": "stop"
+    },
+    "0dffd7dc43c7c5518f5212e9f8b59fa37dc63ab52d758bcde00691f1f42270bc": {
+      "elapsed_ns": 31861759583,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 293,
+      "prompt_tokens": 165,
+      "source": "def kth(arr, k):\n    \"\"\"\n    Return the zero-indexed kth smallest integer in a nonempty list, \n    using a partition-based selection algorithm. Values may repeat.\n\n    Args:\n        arr (list): A nonempty list of integers.\n        k (int): The index of the desired integer (0-indexed).\n\n    Returns:\n        int: The kth smallest integer in the list.\n    \"\"\"\n    if not arr:\n        raise ValueError(\"Input list is empty\")\n    if k < 0 or k >= len(arr):\n        raise ValueError(\"k is out of range\")\n\n    pivot = arr[0]\n    below = [x for x in arr[1:] if x < pivot]\n    above = [x for x in arr[1:] if x > pivot]\n    equal = [x for x in arr[1:] if x == pivot]\n\n    num_less = len(below)\n    if k < num_less:\n        return kth(below, k)\n    elif k < num_less + len(equal):\n        return pivot\n    else:\n        return kth(above, k - num_less - len(equal))\n\n# Example usage:\narr = [5, 2, 8, 1, 9, 3, 7, 6, 4]\nk = 3\nprint(kth(arr, k))  # Output: 4\n",
+      "source_sha256": "61f26d77cf1ae67afb5408a038975d4dee79a56b44cdbb2be9a02029c21180d4",
+      "stop": "stop"
+    },
+    "0e8017e4d2db6a34da0cf0726aa9a3ae7c955a7eee7e6221fff7fc95ff76c41e": {
+      "elapsed_ns": 924225292,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 73,
+      "prompt_tokens": 115,
+      "source": "def max_sublist_sum(arr):\n    max_ending_here = 0\n    max_so_far = 0\n\n    for x in arr:\n        max_ending_here = max(0, max_ending_here + x)\n        max_so_far = max(max_so_far, max_ending_here)\n\n    return max_so_far\n",
+      "source_sha256": "5a210b397502f63cd5f6d4cc15c327051f27556efcc54b510efc6aacf4fe601d",
+      "stop": "stop"
+    },
+    "111c3fdc07aef63771b1cc3be2a7737f30292dafba570e53addb801349c94b2b": {
+      "elapsed_ns": 26718630292,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 241,
+      "prompt_tokens": 122,
+      "source": "def lcs_length(s, t):\n    \"\"\"\n    Returns the length of the longest common contiguous substring of two strings.\n\n    Args:\n        s (str): The first string.\n        t (str): The second string.\n\n    Returns:\n        int: The length of the longest common contiguous substring.\n    \"\"\"\n    if not s or not t:\n        return 0\n\n    dp = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]\n\n    max_length = 0\n\n    for i in range(1, len(s) + 1):\n        for j in range(1, len(t) + 1):\n            if s[i - 1] == t[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n                max_length = max(max_length, dp[i][j])\n\n    return max_length\n\n\n# Example usage:\nif __name__ == \"__main__\":\n    s = \"abcdef\"\n    t = \"zbcdfg\"\n    print(lcs_length(s, t))  # Output: 4\n",
+      "source_sha256": "b419d4d1b2e25a4dd360818de523d8f59918ec041297f07184eb0fb67bd5c542",
+      "stop": "stop"
+    },
+    "1eccd10b6a7a435a3cefa650bd0d7c86e3e0c7bebb3802a9f5a7b5fe411a0cac": {
+      "elapsed_ns": 1680437208,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 144,
+      "prompt_tokens": 120,
+      "source": "def lcs_length(s, t):\n    if not s or not t:\n        return 0\n    \n    m, n = len(s), len(t)\n    dp = [[0] * (n + 1) for _ in range(m + 1)]\n    max_length = 0\n    \n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if s[i-1] == t[j-1]:\n                dp[i][j] = dp[i-1][j-1] + 1\n                max_length = max(max_length, dp[i][j])\n    \n    return max_length\n",
+      "source_sha256": "885e0cad11ba5685e02854f2eb5207cd0ec1e73c2f55f457edbdbe71beb4a03a",
+      "stop": "stop"
+    },
+    "31a627f928545139d9eff801dd3139c90bac5a004fe4247fa29d675e101fd1d8": {
+      "elapsed_ns": 842671500,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 65,
+      "prompt_tokens": 120,
+      "source": "def bucketsort(arr, k):\n    counts = [0] * k\n    for x in arr:\n        counts[x] += 1\n\n    sorted_arr = []\n    for i, count in enumerate(counts):\n        sorted_arr.extend([i] * count)\n\n    return sorted_arr\n",
+      "source_sha256": "9ab45461d6e5991fe828b7ae209d1a0ffc8c485dc005e7f55a2dd939e3a3e303",
+      "stop": "stop"
+    },
+    "3510cb50062b2a0910fa9fd6c5152c605e7c5e47ce72beb8af3ec90b4d2503cb": {
+      "elapsed_ns": 24146043125,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 212,
+      "prompt_tokens": 107,
+      "source": "def is_valid_parenthesization(parens):\n    \"\"\"\n    Checks if the input string of opening and closing parentheses is balanced.\n\n    Args:\n        parens (str): A string containing only '(' and ')'.\n\n    Returns:\n        bool: True if the string is balanced, False otherwise.\n    \"\"\"\n    depth = 0\n    for paren in parens:\n        if paren == '(':\n            depth += 1\n        elif paren == ')':\n            depth -= 1\n            if depth < 0:\n                return False\n        else:\n            raise ValueError(\"Input string should only contain '(' and ')'.\")\n    return depth == 0\n\n# Example usage:\nif __name__ == \"__main__\":\n    print(is_valid_parenthesization(\"()\"))  # True\n    print(is_valid_parenthesization(\")(\"))  # False\n    print(is_valid_parenthesization(\"((()))\"))  # True\n    print(is_valid_parenthesization(\"(()\"))  # False\n",
+      "source_sha256": "6adde3d473042cb9977247f738dbbaf477d7607f1a31b1e4c6ee6cb7b67a755b",
+      "stop": "stop"
+    },
+    "45723b3445fd14118781e3dc2f8d8f1b49f74b9f0c5a66dba37e36534bbcfb78": {
+      "elapsed_ns": 39612167834,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 309,
+      "prompt_tokens": 153,
+      "source": "def find_first_in_sorted(arr, x):\n    \"\"\"\n    Find the first index of x in the nondecreasing input list, or -1 when it is absent.\n    \n    Args:\n        arr (list): A nondecreasing list of elements.\n        x: The element to be searched.\n    \n    Returns:\n        int: The first index of x if found, -1 otherwise.\n    \"\"\"\n    lo = 0\n    hi = len(arr) - 1  # Changed to len(arr) - 1 to avoid index out of range error\n\n    while lo <= hi:\n        mid = (lo + hi) // 2\n\n        if x == arr[mid] and (mid == 0 or x != arr[mid - 1]):\n            return mid\n\n        elif x < arr[mid]:  # Changed to x < arr[mid] for correct binary search\n            hi = mid - 1  # Changed to mid - 1 to continue the search in the left half\n\n        else:\n            lo = mid + 1\n\n    return -1\n\n\n# Example usage:\nif __name__ == \"__main__\":\n    arr = [1, 2, 2, 3, 4, 5, 5, 6]\n    x = 2\n    print(find_first_in_sorted(arr, x))  # Output: 1\n\n    x = 7\n    print(find_first_in_sorted(arr, x))  # Output: -1\n",
+      "source_sha256": "e6f9321bd62ca3f0db18f7f386c6dd5b9c7d546c25761cb997359081113a6b93",
+      "stop": "stop"
+    },
+    "48401d8eb7e0466f7424285d0deaa9539aac02cd2e6147d4e0255d9002b0abdd": {
+      "elapsed_ns": 41525468542,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 275,
+      "prompt_tokens": 165,
+      "source": "def kth(arr, k):\n    \"\"\"\n    Return the zero-indexed kth smallest integer in a nonempty list, \n    using a partition-based selection algorithm. Values may repeat.\n\n    Args:\n        arr (list): A list of integers.\n        k (int): The index of the desired integer.\n\n    Returns:\n        int: The kth smallest integer in the list.\n    \"\"\"\n    if k < 0 or k >= len(arr):\n        raise ValueError(\"k is out of range\")\n\n    pivot = arr[0]\n    below = [x for x in arr[1:] if x < pivot]\n    above = [x for x in arr[1:] if x > pivot]\n    equal = [x for x in arr[1:] if x == pivot]\n\n    num_less = len(below)\n    num_lessoreq = num_less + len(equal) + 1\n\n    if k < num_less:\n        return kth(below, k)\n    elif k >= num_lessoreq:\n        return kth(above, k - num_lessoreq)\n    else:\n        return pivot\n\n# Example usage:\narr = [5, 2, 8, 12, 3]\nk = 2\nprint(kth(arr, k))  # Output: 5\n",
+      "source_sha256": "11fecbb0761c0b7629b651bb653c39abc6ebad8ec3fd20fde18da313d40158d5",
+      "stop": "stop"
+    },
+    "4926cdb72163b2dd1e1e1e4b7b597bdadb8c4a544eea01dbcbefb6a8ff77e359": {
+      "elapsed_ns": 36023362292,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 200,
+      "prompt_tokens": 117,
+      "source": "def max_sublist_sum(arr):\n    \"\"\"\n    Returns the maximum sum of a contiguous sublist of the input integers.\n    The empty sublist is allowed, in which case the function returns 0.\n    \"\"\"\n    max_ending_here = 0\n    max_so_far = 0\n\n    for x in arr:\n        max_ending_here = max(x, max_ending_here + x)\n        max_so_far = max(max_so_far, max_ending_here)\n\n    return max_so_far\n\n# Example usage:\nprint(max_sublist_sum([-2, -3, 4, -1, -2, 1, 5, -3]))  # Output: 7\nprint(max_sublist_sum([-1, -2, -3, -4, -5]))  # Output: 0\nprint(max_sublist_sum([1, 2, 3, 4, 5]))  # Output: 15\n",
+      "source_sha256": "3ab98a529cd502d0ffc4d739267fef32cc1a2a8719b5fd35a496959c0c514797",
+      "stop": "stop"
+    },
+    "5c402784e51b83004a8c48e48828204a63a3fe474d32c22a86c191591815eb07": {
+      "elapsed_ns": 48982070834,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 270,
+      "prompt_tokens": 151,
+      "source": "def lis(arr):\n    \"\"\"\n    Return the length of the longest strictly increasing subsequence of the input integers.\n\n    Args:\n        arr (list): A list of integers.\n\n    Returns:\n        int: The length of the longest strictly increasing subsequence.\n    \"\"\"\n    if not arr:\n        return 0\n\n    ends = {1: 0}\n    longest = 1\n\n    for i, val in enumerate(arr[1:], start=1):\n        prefix_lengths = [j for j in ends if arr[ends[j]] < val]\n\n        length = max(prefix_lengths) if prefix_lengths else 0\n\n        new_length = length + 1\n        if new_length not in ends or arr[ends[new_length]] > val:\n            ends[new_length] = i\n            longest = max(longest, new_length)\n\n    return longest\n\n# Example usage:\nprint(lis([10, 22, 9, 33, 21, 50, 41, 60, 80]))  # Output: 6\nprint(lis([1, 2, 3, 4, 5]))  # Output: 5\nprint(lis([5, 4, 3, 2, 1]))  # Output: 1\n",
+      "source_sha256": "73a84baae1493840a2b4f93ca15257c5e3d3fdad8ca9ed13c581355f3aa9d229",
+      "stop": "stop"
+    },
+    "5caefcf8d297ba1ff09e4c2c7e69e5dbe168bb907585e59e6df202cb4a0f4f6a": {
+      "elapsed_ns": 794274750,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 73,
+      "prompt_tokens": 115,
+      "source": "def max_sublist_sum(arr):\n    max_ending_here = 0\n    max_so_far = 0\n\n    for x in arr:\n        max_ending_here = max(0, max_ending_here + x)\n        max_so_far = max(max_so_far, max_ending_here)\n\n    return max_so_far\n",
+      "source_sha256": "5a210b397502f63cd5f6d4cc15c327051f27556efcc54b510efc6aacf4fe601d",
+      "stop": "stop"
+    },
+    "663634683f5e1140f094779c90dfffc2dbf0c98ddc50d9f39517ab0497c0a534": {
+      "elapsed_ns": 874299875,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 68,
+      "prompt_tokens": 105,
+      "source": "def is_valid_parenthesization(parens):\n    depth = 0\n    for paren in parens:\n        if paren == '(':\n            depth += 1\n        else:\n            depth -= 1\n            if depth < 0:\n                return False\n\n    return depth == 0\n",
+      "source_sha256": "c73a2486000fad046c34a6ce7bc8d12ff916bcad0f6f0976d529548650c0db01",
+      "stop": "stop"
+    },
+    "9fe638b9b53cdf3a643acd49bf8ddf001aec01dc8213bdc5a1080d88521c1884": {
+      "elapsed_ns": 2226088334,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 193,
+      "prompt_tokens": 165,
+      "source": "def next_permutation(perm):\n    # Find the largest index i such that perm[i] < perm[i + 1]\n    for i in range(len(perm) - 2, -1, -1):\n        if perm[i] < perm[i + 1]:\n            # Find the largest index j such that perm[j] > perm[i]\n            for j in range(len(perm) - 1, i, -1):\n                if perm[j] > perm[i]:\n                    # Swap perm[i] and perm[j]\n                    next_perm = list(perm)\n                    next_perm[i], next_perm[j] = next_perm[j], next_perm[i]\n                    # Reverse the suffix starting at i+1\n                    next_perm[i + 1:] = reversed(next_perm[i + 1:])\n                    return next_perm\n    # If no such index exists, the permutation is the last permutation\n    return None\n",
+      "source_sha256": "4aadc54be23542adafa791979663f4dd9fbdedfe4b69f2f0f6573fbea09d2891",
+      "stop": "stop"
+    },
+    "a566759e38304b0ad8843b89235b15d300f37e046e3b20be649ec28495e61653": {
+      "elapsed_ns": 1238184750,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 114,
+      "prompt_tokens": 151,
+      "source": "def find_first_in_sorted(arr, x):\n    lo = 0\n    hi = len(arr) - 1\n    result = -1\n\n    while lo <= hi:\n        mid = (lo + hi) // 2\n\n        if arr[mid] == x:\n            result = mid\n            hi = mid - 1  # Continue searching in the left half\n        elif arr[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n\n    return result\n",
+      "source_sha256": "14b7c06b8b5cee8cbc44d1150b1b8d12dc1520e40dc82fabea7059b833eff564",
+      "stop": "stop"
+    },
+    "ac542b767b0c76c0b8e3e5569c2dc9b40e70ce4bdc7338d063d26585216c974f": {
+      "elapsed_ns": 38095875917,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 205,
+      "prompt_tokens": 107,
+      "source": "def is_valid_parenthesization(parens):\n    \"\"\"\n    Checks whether the input string of opening and closing parentheses is balanced.\n\n    Args:\n        parens (str): The input string containing parentheses.\n\n    Returns:\n        bool: True if the parentheses are balanced, False otherwise.\n    \"\"\"\n    depth = 0\n    for paren in parens:\n        if paren == '(':\n            depth += 1\n        elif paren == ')':\n            depth -= 1\n            if depth < 0:\n                return False\n\n    return depth == 0\n\n\n# Example usage\nif __name__ == \"__main__\":\n    print(is_valid_parenthesization(\"()\"))  # Expected output: True\n    print(is_valid_parenthesization(\")(\"))  # Expected output: False\n    print(is_valid_parenthesization(\"((()))\"))  # Expected output: True\n    print(is_valid_parenthesization(\"(()\"))  # Expected output: False\n",
+      "source_sha256": "c5d80e8062465f696eedbe3d02cfa85c7f75aa2d4334429423311be0ca360f69",
+      "stop": "stop"
+    },
+    "aec3a890e108945223e76e4e3b45c8c9743712607382c04c2c5891bf0761f490": {
+      "elapsed_ns": 49409213625,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 283,
+      "prompt_tokens": 151,
+      "source": "def lis(arr):\n    \"\"\"\n    Return the length of the longest strictly increasing subsequence of the input integers.\n\n    Args:\n        arr (list): A list of integers.\n\n    Returns:\n        int: The length of the longest strictly increasing subsequence.\n    \"\"\"\n    if not arr:\n        return 0\n\n    ends = {1: 0}\n    longest = 1\n\n    for i, val in enumerate(arr[1:], start=1):\n        prefix_lengths = [j for j in ends if arr[ends[j]] < val]\n\n        length = max(prefix_lengths, default=0)\n\n        if length == longest or (length + 1 not in ends or val < arr[ends[length + 1]]):\n            ends[length + 1] = i\n            longest = max(longest, length + 1)\n\n    return longest\n\n# Example usage:\nprint(lis([10, 22, 9, 33, 21, 50, 41, 60, 80]))  # Output: 6\nprint(lis([1, 2, 3, 4, 5]))  # Output: 5\nprint(lis([5, 4, 3, 2, 1]))  # Output: 1\nprint(lis([]))  # Output: 0\n",
+      "source_sha256": "6d1ec44e98120d8386bba6be75cd466f45f18a3276801b012e783a20361d249b",
+      "stop": "stop"
+    },
+    "b29950a0a6c134ae2ab7a6897dd26c975dd21dd0859d089ba4bc507f36aeeabb": {
+      "elapsed_ns": 1992909791,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 170,
+      "prompt_tokens": 163,
+      "source": "def kth(arr, k):\n    if len(arr) == 1:\n        return arr[0]\n    \n    # Choose pivot (using middle element for better average performance)\n    pivot = arr[len(arr) // 2]\n    \n    below = []\n    equal = []\n    above = []\n    \n    for x in arr:\n        if x < pivot:\n            below.append(x)\n        elif x > pivot:\n            above.append(x)\n        else:\n            equal.append(x)\n    \n    num_less = len(below)\n    num_lessoreq = num_less + len(equal)\n    \n    if k < num_less:\n        return kth(below, k)\n    elif k >= num_lessoreq:\n        return kth(above, k - num_lessoreq)\n    else:\n        return pivot\n",
+      "source_sha256": "05f7278abee8d97a411f474eea2e42e0391d432e1d0d8b56d4e8a273359dd83d",
+      "stop": "stop"
+    },
+    "c199702663b3fdc31a01844e5b64291ea69976a1c6fcc1c65f24426f564a7e17": {
+      "elapsed_ns": 35070277458,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 209,
+      "prompt_tokens": 122,
+      "source": "def bucketsort(arr, k):\n    \"\"\"\n    Sorts the input integers using a count for each of the k possible values 0 through k-1.\n    \n    Args:\n    arr (list): A list of integers to be sorted.\n    k (int): The number of possible values in the input list.\n    \n    Returns:\n    list: The sorted list with all occurrences.\n    \"\"\"\n    counts = [0] * k\n    for x in arr:\n        counts[x] += 1\n\n    sorted_arr = []\n    for i, count in enumerate(counts):  # Iterate over counts, not arr\n        sorted_arr.extend([i] * count)\n\n    return sorted_arr\n\n\n# Example usage:\nif __name__ == \"__main__\":\n    arr = [2, 0, 1, 2, 0, 1, 0]\n    k = 3\n    print(\"Original array:\", arr)\n    print(\"Sorted array:\", bucketsort(arr, k))\n",
+      "source_sha256": "b743545c1f8f76734901cb1aa41a695fdb03c9dbdab1f515294bd963cdf19c53",
+      "stop": "stop"
+    },
+    "c3d89eea66a9353ee914a01aba5860f6a553730f38d74b5e3bb124c03cc9e4ad": {
+      "elapsed_ns": 51345977959,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 315,
+      "prompt_tokens": 153,
+      "source": "def find_first_in_sorted(arr, x):\n    \"\"\"\n    Find the first index of x in the nondecreasing input list, or -1 when it is absent.\n    \n    This function uses binary search to achieve the result in O(log n) time complexity.\n    \n    Parameters:\n    arr (list): A nondecreasing list of elements.\n    x: The target element to be found.\n    \n    Returns:\n    int: The first index of x if found, -1 otherwise.\n    \"\"\"\n    lo = 0\n    hi = len(arr) - 1  # Fix: hi should be the last index of the array\n\n    while lo <= hi:\n        mid = (lo + hi) // 2\n\n        if x == arr[mid] and (mid == 0 or x != arr[mid - 1]):\n            return mid\n\n        elif x < arr[mid]:  # Fix: changed x <= arr[mid] to x < arr[mid]\n            hi = mid - 1  # Fix: changed hi = mid to hi = mid - 1\n\n        else:\n            lo = mid + 1\n\n    return -1\n\n# Example usage\nif __name__ == \"__main__\":\n    arr = [1, 2, 2, 3, 4, 5, 5, 5, 6]\n    x = 5\n    result = find_first_in_sorted(arr, x)\n    print(f\"The first index of {x} is: {result}\")\n",
+      "source_sha256": "1611adce0d794ed185570f5164a3ffeb384028da52df2fabe1fc7bc8ca7f8b7d",
+      "stop": "stop"
+    },
+    "ced34fd83d1985f020cd8c6de3b717daee24e0d80230e81cc4099b5cf22f43a4": {
+      "elapsed_ns": 1820903458,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 167,
+      "prompt_tokens": 149,
+      "source": "def lis(arr):\n    if not arr:\n        return 0\n    \n    # tails[i] stores the smallest tail element for all increasing subsequences of length i+1\n    tails = []\n    \n    for val in arr:\n        # Binary search for the first element >= val\n        left, right = 0, len(tails)\n        while left < right:\n            mid = (left + right) // 2\n            if tails[mid] < val:\n                left = mid + 1\n            else:\n                right = mid\n        \n        # If val is larger than all tails, append it\n        if left == len(tails):\n            tails.append(val)\n        else:\n            # Replace the first element >= val\n            tails[left] = val\n    \n    return len(tails)\n",
+      "source_sha256": "e7b1c25d88de345a6a6fd1a9a360d975ea249d1e8de2e4ca908431c68c5ba382",
+      "stop": "stop"
+    },
+    "d21a3d6781624062c828f8d641b951eaa9c8f65d778737fd8443d0aadfaea0ed": {
+      "elapsed_ns": 49861658500,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 299,
+      "prompt_tokens": 167,
+      "source": "def next_permutation(perm):\n    \"\"\"\n    Returns the lexicographically next permutation of the distinct input integers.\n    If the input is already the last permutation, returns None.\n\n    Args:\n        perm (list): A list of distinct integers.\n\n    Returns:\n        list or None: The next permutation or None if the input is the last permutation.\n    \"\"\"\n    # Find non-increasing suffix\n    i = len(perm) - 1\n    while i > 0 and perm[i - 1] >= perm[i]:\n        i -= 1\n\n    if i <= 0:\n        return None\n\n    # Find successor to pivot\n    j = len(perm) - 1\n    while perm[j] <= perm[i - 1]:\n        j -= 1\n    perm[i - 1], perm[j] = perm[j], perm[i - 1]\n\n    # Reverse suffix\n    perm[i : ] = perm[len(perm) - 1 : i - 1 : -1]\n    return perm\n\n\n# Example usage:\nif __name__ == \"__main__\":\n    print(next_permutation([1, 2, 3]))  # [1, 3, 2]\n    print(next_permutation([3, 2, 1]))  # None\n    print(next_permutation([1, 1, 5]))  # Error: Input list must contain distinct integers\n",
+      "source_sha256": "399891490673b304de0d3a0aede01d390daa4216c568fcc60bd84fb0cf21c6dc",
+      "stop": "stop"
+    },
+    "d92f7c5cadba421300a8429a9c6e401a51abd3307ac5a66f3ab09ddb7b2499a4": {
+      "elapsed_ns": 2141546167,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 193,
+      "prompt_tokens": 165,
+      "source": "def next_permutation(perm):\n    # Find the largest index i such that perm[i] < perm[i + 1]\n    for i in range(len(perm) - 2, -1, -1):\n        if perm[i] < perm[i + 1]:\n            # Find the largest index j such that perm[j] > perm[i]\n            for j in range(len(perm) - 1, i, -1):\n                if perm[j] > perm[i]:\n                    # Swap perm[i] and perm[j]\n                    next_perm = list(perm)\n                    next_perm[i], next_perm[j] = next_perm[j], next_perm[i]\n                    # Reverse the suffix starting at i+1\n                    next_perm[i + 1:] = reversed(next_perm[i + 1:])\n                    return next_perm\n    # If no such index exists, the permutation is the last permutation\n    return None\n",
+      "source_sha256": "4aadc54be23542adafa791979663f4dd9fbdedfe4b69f2f0f6573fbea09d2891",
+      "stop": "stop"
+    },
+    "d9876da61674e8ea329a1d35aa756e3fdb13f0fa1c0bc2cd249d9fdecf1bf8b1": {
+      "elapsed_ns": 1623191917,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 144,
+      "prompt_tokens": 120,
+      "source": "def lcs_length(s, t):\n    if not s or not t:\n        return 0\n    \n    m, n = len(s), len(t)\n    dp = [[0] * (n + 1) for _ in range(m + 1)]\n    max_length = 0\n    \n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if s[i-1] == t[j-1]:\n                dp[i][j] = dp[i-1][j-1] + 1\n                max_length = max(max_length, dp[i][j])\n    \n    return max_length\n",
+      "source_sha256": "885e0cad11ba5685e02854f2eb5207cd0ec1e73c2f55f457edbdbe71beb4a03a",
+      "stop": "stop"
+    },
+    "db0510757f1afbbdaa0bf505a65156f3438b44f9ec3980ad351fb5f5650f68ab": {
+      "elapsed_ns": 30874853541,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 194,
+      "prompt_tokens": 117,
+      "source": "def max_sublist_sum(arr):\n    \"\"\"\n    Returns the maximum sum of a contiguous sublist of the input integers.\n    The empty sublist is allowed, in which case the function returns 0.\n    \"\"\"\n    max_ending_here = 0\n    max_so_far = 0\n\n    for x in arr:\n        max_ending_here = max(x, max_ending_here + x)\n        max_so_far = max(max_so_far, max_ending_here)\n\n    return max_so_far\n\n# Example usage:\nprint(max_sublist_sum([-2, -3, 4, -1, -2, 1, 5, -3]))  # Output: 7\nprint(max_sublist_sum([-1, -2, -3, -4]))  # Output: 0\nprint(max_sublist_sum([1, 2, 3, 4]))  # Output: 10\n",
+      "source_sha256": "6755a597ab02222b238400b4b3fbdddc76d76a75373ccd304b1787149495bd57",
+      "stop": "stop"
+    },
+    "dbfe0be81cd7b94b8429036d190c0c799b2ce4a32dbcef607646bac965cf2730": {
+      "elapsed_ns": 755226292,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 65,
+      "prompt_tokens": 120,
+      "source": "def bucketsort(arr, k):\n    counts = [0] * k\n    for x in arr:\n        counts[x] += 1\n\n    sorted_arr = []\n    for i, count in enumerate(counts):\n        sorted_arr.extend([i] * count)\n\n    return sorted_arr\n",
+      "source_sha256": "9ab45461d6e5991fe828b7ae209d1a0ffc8c485dc005e7f55a2dd939e3a3e303",
+      "stop": "stop"
+    },
+    "e6de80d96e867809f057158c564cb0e7e8e2646a5658c07915b4dfcc3e31c751": {
+      "elapsed_ns": 47256872417,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 300,
+      "prompt_tokens": 167,
+      "source": "def next_permutation(perm):\n    \"\"\"\n    Returns the lexicographically next permutation of the distinct input integers.\n    If the input is already the last permutation, returns None.\n\n    Args:\n        perm (list): A list of distinct integers.\n\n    Returns:\n        list or None: The next permutation or None if the input is already the last permutation.\n    \"\"\"\n    # Find non-increasing suffix\n    i = len(perm) - 1\n    while i > 0 and perm[i - 1] >= perm[i]:\n        i -= 1\n\n    if i <= 0:\n        return None\n\n    # Find successor to pivot\n    j = len(perm) - 1\n    while perm[j] <= perm[i - 1]:\n        j -= 1\n    perm[i - 1], perm[j] = perm[j], perm[i - 1]\n\n    # Reverse suffix\n    perm[i : ] = perm[len(perm) - 1 : i - 1 : -1]\n    return perm\n\n\n# Example usage:\nif __name__ == \"__main__\":\n    print(next_permutation([1, 2, 3]))  # [1, 3, 2]\n    print(next_permutation([3, 2, 1]))  # None\n    print(next_permutation([1, 1, 5]))  # Error: Input list must contain distinct integers\n",
+      "source_sha256": "95fcacfdc363e8a88667172aab6dbf71556469ee956085beb3dc615f50c0724c",
+      "stop": "stop"
+    },
+    "ed28e35d200c7a67a55881d85e117051a39d110fac4993954f57111335017e33": {
+      "elapsed_ns": 1923165125,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 169,
+      "prompt_tokens": 163,
+      "source": "def kth(arr, k):\n    if len(arr) == 1:\n        return arr[0]\n    \n    # Use middle element as pivot for better average performance\n    pivot = arr[len(arr) // 2]\n    \n    below = []\n    equal = []\n    above = []\n    \n    for x in arr:\n        if x < pivot:\n            below.append(x)\n        elif x > pivot:\n            above.append(x)\n        else:\n            equal.append(x)\n    \n    num_less = len(below)\n    num_lessoreq = num_less + len(equal)\n    \n    if k < num_less:\n        return kth(below, k)\n    elif k >= num_lessoreq:\n        return kth(above, k - num_lessoreq)\n    else:\n        return pivot\n",
+      "source_sha256": "80cebc299fba300aded9840ee61bb1ca278f58e217ab1b70f5371d88435a734f",
+      "stop": "stop"
+    },
+    "ede6fc96f9100aca65640635a874fd1f0a13e2fa1678d5c53ecf754669141f10": {
+      "elapsed_ns": 787646500,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 68,
+      "prompt_tokens": 105,
+      "source": "def is_valid_parenthesization(parens):\n    depth = 0\n    for paren in parens:\n        if paren == '(':\n            depth += 1\n        else:\n            depth -= 1\n            if depth < 0:\n                return False\n\n    return depth == 0\n",
+      "source_sha256": "c73a2486000fad046c34a6ce7bc8d12ff916bcad0f6f0976d529548650c0db01",
+      "stop": "stop"
+    },
+    "f6e88cc65d89dca7ec7035f57a92f4c33be0fd971b42067fa0db63d1558dbde8": {
+      "elapsed_ns": 34522256042,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 221,
+      "prompt_tokens": 122,
+      "source": "def bucketsort(arr, k):\n    \"\"\"\n    Sorts the input integers using a count for each of the k possible values 0 through k-1.\n    \n    Args:\n        arr (list): The input list of integers.\n        k (int): The number of possible values in the input list.\n    \n    Returns:\n        list: The sorted list with all occurrences.\n    \"\"\"\n    counts = [0] * k\n    for x in arr:\n        counts[x] += 1\n\n    sorted_arr = []\n    for i, count in enumerate(counts):  # Iterate over counts, not arr\n        sorted_arr.extend([i] * count)\n\n    return sorted_arr\n\n# Example usage:\nif __name__ == \"__main__\":\n    arr = [2, 0, 1, 2, 0, 1, 0]\n    k = 3\n    print(bucketsort(arr, k))  # Output: [0, 0, 0, 1, 1, 2, 2]\n",
+      "source_sha256": "bc65ab415057db0951ee81977e68d3c99a5f8e87b9d577b5b0ec86f37645a6c9",
+      "stop": "stop"
+    }
+  },
+  "rows": {
+    "bucketsort/first/llama": "f6e88cc65d89dca7ec7035f57a92f4c33be0fd971b42067fa0db63d1558dbde8",
+    "bucketsort/first/qwen": "31a627f928545139d9eff801dd3139c90bac5a004fe4247fa29d675e101fd1d8",
+    "bucketsort/second/llama": "c199702663b3fdc31a01844e5b64291ea69976a1c6fcc1c65f24426f564a7e17",
+    "bucketsort/second/qwen": "dbfe0be81cd7b94b8429036d190c0c799b2ce4a32dbcef607646bac965cf2730",
+    "find_first_in_sorted/first/llama": "45723b3445fd14118781e3dc2f8d8f1b49f74b9f0c5a66dba37e36534bbcfb78",
+    "find_first_in_sorted/first/qwen": "a566759e38304b0ad8843b89235b15d300f37e046e3b20be649ec28495e61653",
+    "find_first_in_sorted/second/llama": "c3d89eea66a9353ee914a01aba5860f6a553730f38d74b5e3bb124c03cc9e4ad",
+    "find_first_in_sorted/second/qwen": "0773fece548effb2c1978c0c60221d2ad1f6068e7ff3b69e3dd74e70a5a256aa",
+    "is_valid_parenthesization/first/llama": "3510cb50062b2a0910fa9fd6c5152c605e7c5e47ce72beb8af3ec90b4d2503cb",
+    "is_valid_parenthesization/first/qwen": "ede6fc96f9100aca65640635a874fd1f0a13e2fa1678d5c53ecf754669141f10",
+    "is_valid_parenthesization/second/llama": "ac542b767b0c76c0b8e3e5569c2dc9b40e70ce4bdc7338d063d26585216c974f",
+    "is_valid_parenthesization/second/qwen": "663634683f5e1140f094779c90dfffc2dbf0c98ddc50d9f39517ab0497c0a534",
+    "kth/first/llama": "48401d8eb7e0466f7424285d0deaa9539aac02cd2e6147d4e0255d9002b0abdd",
+    "kth/first/qwen": "b29950a0a6c134ae2ab7a6897dd26c975dd21dd0859d089ba4bc507f36aeeabb",
+    "kth/second/llama": "0dffd7dc43c7c5518f5212e9f8b59fa37dc63ab52d758bcde00691f1f42270bc",
+    "kth/second/qwen": "ed28e35d200c7a67a55881d85e117051a39d110fac4993954f57111335017e33",
+    "lcs_length/first/llama": "08a68e00db2749a90e8e0f48674bedba238c1c31fb010ede6aaa8e162bea4f4e",
+    "lcs_length/first/qwen": "d9876da61674e8ea329a1d35aa756e3fdb13f0fa1c0bc2cd249d9fdecf1bf8b1",
+    "lcs_length/second/llama": "111c3fdc07aef63771b1cc3be2a7737f30292dafba570e53addb801349c94b2b",
+    "lcs_length/second/qwen": "1eccd10b6a7a435a3cefa650bd0d7c86e3e0c7bebb3802a9f5a7b5fe411a0cac",
+    "lis/first/llama": "5c402784e51b83004a8c48e48828204a63a3fe474d32c22a86c191591815eb07",
+    "lis/first/qwen": "0018d69964fc8c84870b20934cb73fe3d083c0c9755945386bb31e8c5dc98884",
+    "lis/second/llama": "aec3a890e108945223e76e4e3b45c8c9743712607382c04c2c5891bf0761f490",
+    "lis/second/qwen": "ced34fd83d1985f020cd8c6de3b717daee24e0d80230e81cc4099b5cf22f43a4",
+    "max_sublist_sum/first/llama": "4926cdb72163b2dd1e1e1e4b7b597bdadb8c4a544eea01dbcbefb6a8ff77e359",
+    "max_sublist_sum/first/qwen": "0e8017e4d2db6a34da0cf0726aa9a3ae7c955a7eee7e6221fff7fc95ff76c41e",
+    "max_sublist_sum/second/llama": "db0510757f1afbbdaa0bf505a65156f3438b44f9ec3980ad351fb5f5650f68ab",
+    "max_sublist_sum/second/qwen": "5caefcf8d297ba1ff09e4c2c7e69e5dbe168bb907585e59e6df202cb4a0f4f6a",
+    "next_permutation/first/llama": "e6de80d96e867809f057158c564cb0e7e8e2646a5658c07915b4dfcc3e31c751",
+    "next_permutation/first/qwen": "9fe638b9b53cdf3a643acd49bf8ddf001aec01dc8213bdc5a1080d88521c1884",
+    "next_permutation/second/llama": "d21a3d6781624062c828f8d641b951eaa9c8f65d778737fd8443d0aadfaea0ed",
+    "next_permutation/second/qwen": "d92f7c5cadba421300a8429a9c6e401a51abd3307ac5a66f3ab09ddb7b2499a4"
+  },
+  "seal": "05f82bbb6c10f7963365312c83c6e7b94833eb7bba9461ed6e3d4cdd13925f1d"
+}

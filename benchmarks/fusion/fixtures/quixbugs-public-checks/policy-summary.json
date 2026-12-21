@@ -1,0 +1,446 @@
+{
+  "direct/llama": {
+    "calls": 8,
+    "held_upstream": 43,
+    "input_tokens": 1104,
+    "oracle": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 2028,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 508
+  },
+  "direct/qwen": {
+    "calls": 8,
+    "held_upstream": 43,
+    "input_tokens": 1088,
+    "oracle": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 1017,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 512
+  },
+  "llama": {
+    "calls": 8,
+    "held_upstream": 41,
+    "input_tokens": 1104,
+    "oracle": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 2028,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 460
+  },
+  "llama/blind/llama": {
+    "calls": 9,
+    "held_upstream": 41,
+    "input_tokens": 1257,
+    "oracle": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 2343,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 460
+  },
+  "llama/blind/qwen": {
+    "calls": 9,
+    "held_upstream": 43,
+    "input_tokens": 1255,
+    "oracle": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 2142,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 512
+  },
+  "llama/feedback/llama": {
+    "calls": 9,
+    "held_upstream": 41,
+    "input_tokens": 1683,
+    "oracle": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 2335,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 460
+  },
+  "llama/feedback/qwen": {
+    "calls": 9,
+    "held_upstream": 43,
+    "input_tokens": 1681,
+    "oracle": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 2133,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 512
+  },
+  "qwen": {
+    "calls": 8,
+    "held_upstream": 43,
+    "input_tokens": 1088,
+    "oracle": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 1017,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 512
+  },
+  "qwen/blind/llama": {
+    "calls": 8,
+    "held_upstream": 43,
+    "input_tokens": 1088,
+    "oracle": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 1017,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 512
+  },
+  "qwen/blind/qwen": {
+    "calls": 8,
+    "held_upstream": 43,
+    "input_tokens": 1088,
+    "oracle": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 1017,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 512
+  },
+  "qwen/feedback/llama": {
+    "calls": 8,
+    "held_upstream": 43,
+    "input_tokens": 1088,
+    "oracle": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 1017,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 512
+  },
+  "qwen/feedback/qwen": {
+    "calls": 8,
+    "held_upstream": 43,
+    "input_tokens": 1088,
+    "oracle": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "output_tokens": 1017,
+    "public_false_accepts": [],
+    "solves": [
+      "bucketsort",
+      "find_first_in_sorted",
+      "is_valid_parenthesization",
+      "kth",
+      "lcs_length",
+      "lis",
+      "max_sublist_sum",
+      "next_permutation"
+    ],
+    "transfer": 512
+  }
+}
