@@ -4,6 +4,7 @@ import argparse
 import json
 from collections import defaultdict
 from dataclasses import dataclass
+from math import comb
 from pathlib import Path
 
 from contextual_entity import parse, rank, request
@@ -94,6 +95,18 @@ def schedule(features, priority, quota):
     return set(order[:quota])
 
 
+def random_tail(gains, quota, observed):
+    wins, losses = gains.count(1), gains.count(-1)
+    neutral = len(gains) - wins - losses
+    count = 0
+    for w in range(min(wins, quota) + 1):
+        for l in range(min(losses, quota - w) + 1):
+            unchanged = quota - w - l
+            if unchanged <= neutral and w - l >= observed:
+                count += comb(wins, w) * comb(losses, l) * comb(neutral, unchanged)
+    return count / comb(len(gains), quota)
+
+
 def evaluate(data, journal):
     cases, policy = data
     reads = readings(cases, journal)
@@ -125,7 +138,10 @@ def evaluate(data, journal):
         for arm, score in priorities.items():
             selected = schedule(features, score, quota)
             heavy = [reads[i]["llama"][1] for i in sorted(selected)]
+            selected_gain = [gain[i] for i in selected]
             quality[percent][arm] = {
+                "fixes_vs_qwen": selected_gain.count(1),
+                "losses_vs_qwen": selected_gain.count(-1),
                 "correct": cheap_baseline + sum(gain[i] for i in selected),
                 "heavy": len(selected),
                 **cost([*cheap, *heavy]),
@@ -150,6 +166,9 @@ def evaluate(data, journal):
                     "heavy": len(selected),
                     **cost(heavy),
                 }
+        quality[percent]["learned"]["uniform_tail_probability"] = random_tail(
+            gain, quota, quality[percent]["learned"]["correct"] - cheap_baseline
+        )
         f = quota / len(cases)
         quality[percent]["uniform_expectation"] = {
             "correct": baselines["qwen"]["correct"] + f * sum(gain),
