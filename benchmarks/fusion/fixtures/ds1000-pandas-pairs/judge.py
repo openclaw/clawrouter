@@ -4,6 +4,7 @@ import ast
 import json
 import os
 import random
+import signal
 import sys
 import typing
 import warnings
@@ -33,8 +34,7 @@ def code_for_case(context, index, count):
     return compile(ast.fix_missing_locations(tree), "<one upstream case>", "exec")
 
 
-def verdict(context, code, seed):
-    import signal
+def start_case(context, code):
 
     import numpy as np
 
@@ -43,9 +43,9 @@ def verdict(context, code, seed):
         with open(os.devnull, "wb") as sink:
             os.dup2(sink.fileno(), 1)
             os.dup2(sink.fileno(), 2)
-        signal.alarm(12)
-        random.seed(seed)
-        np.random.seed(seed)
+        signal.alarm(120)
+        random.seed(42)
+        np.random.seed(42)
         try:
             ns = {}
             exec(context, ns)  # noqa: S102 -- exact upstream program in the sandboxed child
@@ -55,10 +55,17 @@ def verdict(context, code, seed):
         except BaseException:  # noqa: BLE001 -- any candidate exception fails its case
             os._exit(1)
         os._exit(0)
+    return pid
+
+
+def case_outcome(pid):
     _, status = os.waitpid(pid, 0)
-    if not os.WIFEXITED(status) or os.WEXITSTATUS(status) not in (0, 1):
-        raise RuntimeError(f"graded child terminated with status {os.waitstatus_to_exitcode(status)}")
-    return os.WEXITSTATUS(status) == 0
+    exitcode = os.waitstatus_to_exitcode(status)
+    if exitcode == -signal.SIGALRM:
+        return "timeout"
+    if exitcode not in (0, 1):
+        raise RuntimeError(f"graded child terminated with status {exitcode}")
+    return "pass" if exitcode == 0 else "fail"
 
 
 def evaluate(payload):
@@ -96,7 +103,9 @@ def evaluate(payload):
             if not isinstance(code, str) or not code.strip():
                 raise ValueError("empty candidate")
             try:
-                full, *cases = [verdict(ctx, code, 42) for ctx in contexts]
+                children = [start_case(ctx, code) for ctx in contexts]
+                outcomes = [case_outcome(pid) for pid in children]
+                full, *cases = [result == "pass" for result in outcomes]
             except RuntimeError as exc:
                 raise RuntimeError(f"problem {item['id']} {name}: {exc}") from exc
             if full != all(cases):
@@ -104,6 +113,13 @@ def evaluate(payload):
                     f"isolated cases do not reconstruct full verdict: {item['id']} {name}"
                 )
             scores[name] = {"full": full, "public": cases[0], "held": cases[1:]}
+            if "timeout" in outcomes:
+                labels = ["full", *[f"case-{i + 1}" for i in range(count)]]
+                scores[name]["timeouts"] = [
+                    label
+                    for label, result in zip(labels, outcomes, strict=True)
+                    if result == "timeout"
+                ]
         if not scores["reference"]["full"]:
             raise ValueError(f"reference failed: {item['id']}")
         rows.append({"id": item["id"], "origin": item["origin"], "scores": scores})

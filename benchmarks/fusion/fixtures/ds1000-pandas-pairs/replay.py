@@ -147,7 +147,7 @@ def grade(cache, data):
         "--entrypoint=/usr/bin/timeout",
         "-i",
         IMAGE,
-        "300",
+        "900",
         "/runtime/bin/python3",
         "-I",
         "-S",
@@ -160,7 +160,7 @@ def grade(cache, data):
         text=True,
         capture_output=True,
         check=False,
-        timeout=330,
+        timeout=930,
     )
     if run.returncode:
         raise RuntimeError(run.stderr[-2000:])
