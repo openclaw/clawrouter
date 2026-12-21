@@ -129,7 +129,7 @@ def compare(control, arm):
             "unconditional": contrast(pairs), "matching_openings": len(opening), "matching_observations": len(matched),
             "with_both_notes": contrast(notes), "both_next_actions": len(acted),
             "different_notes": sum(a.note != b.note for a, b in notes),
-            "different_next_actions": sum(a.next_action != b.next_action for a, b in acted),
+            "different_next_assistant_texts": sum(a.next_action != b.next_action for a, b in acted),
             "next_success": contrast(notes, "next_success"), "following_wrong_proposal": contrast(wrong, "next_success")}
 
 
