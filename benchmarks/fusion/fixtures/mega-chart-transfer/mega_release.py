@@ -23,7 +23,7 @@ TASKS = {
 }
 
 
-def chart_tasks(cache, model, fetch=False, *, files=FILES):
+def release_tasks(cache, model, task_names, fetch=False, *, files=FILES):
     name, size, digest = files[model]
     path = cache / name / "data_with_scores_core.json"
     missing = not path.exists()
@@ -44,7 +44,11 @@ def chart_tasks(cache, model, fetch=False, *, files=FILES):
             tmp.replace(path)
         finally:
             tmp.unlink(missing_ok=True)
-    selected = [task for task in json.loads(raw)["data"] if task["task_name"] in TASKS]
-    if len(selected) != len(TASKS) or {t["task_name"] for t in selected} != TASKS.keys():
-        raise ValueError("missing or repeated chart task")
+    selected = [task for task in json.loads(raw)["data"] if task["task_name"] in task_names]
+    if len(selected) != len(task_names) or {t["task_name"] for t in selected} != set(task_names):
+        raise ValueError("missing or repeated MEGA-Bench task")
     return {t["task_name"]: t for t in selected}
+
+
+def chart_tasks(cache, model, fetch=False, *, files=FILES):
+    return release_tasks(cache, model, TASKS, fetch, files=files)
