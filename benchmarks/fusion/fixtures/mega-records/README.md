@@ -32,3 +32,5 @@ Pass the schema and candidate objects in descending tie preference. The result r
 echo '{"fields":["title","year"],"records":[{"title":"Arrival","year":2015},{"title":"Arrival","year":2016},{"year":2016}]}' |
   python3 -B benchmarks/fusion/fixtures/mega-records/consensus.py
 ```
+
+The [mixed-panel transfer](transfer.md) applies the strongest development readers to nine additional tasks and separates value corrections from missing-field recovery.

@@ -17,7 +17,7 @@ def images_key(path):
     return hashlib.sha256(path.encode()).hexdigest()
 
 
-def aligned_queries(tasks, names):
+def aligned_queries(tasks, names, *, allow_global_images=False):
     seen_ids = set()
     for name in names:
         samples = {m: entries[name] for m, entries in tasks.items()}
@@ -36,7 +36,10 @@ def aligned_queries(tasks, names):
         for idx in sorted(by_model[first]):
             row = by_model[first][idx]
             paths = row["images"]
-            if not isinstance(paths, list) or not paths or any(not isinstance(p, str) or not p for p in paths):
+            global_paths = source["global_images"] if allow_global_images else []
+            if (not isinstance(paths, list) or not isinstance(global_paths, list)
+                    or not (paths or global_paths)
+                    or any(not isinstance(p, str) or not p for p in [*paths, *global_paths])):
                 raise ValueError(f"invalid image references for {name}/{idx}")
             if not isinstance(row["global_idx"], str) or not row["global_idx"] or row["global_idx"] in seen_ids:
                 raise ValueError(f"invalid or duplicate query identity for {name}/{idx}")
