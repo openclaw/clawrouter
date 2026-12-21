@@ -25,6 +25,7 @@ ROUTES = {
     "qwen_then_retry": "retry",
     "qwen_then_llama": "peer",
     "qwen_then_all_labels": "qwen_full",
+    "qwen_then_llama_all_labels": "llama_full",
 }
 
 
@@ -67,7 +68,7 @@ def select(arms, route):
         return arms["primary"]["outcome"], ["primary"]
     if alternate is None:
         return "unresolved", ["primary"]
-    if alternate == "qwen_full" or arms[alternate]["witness"]:
+    if alternate in ("qwen_full", "llama_full") or arms[alternate]["witness"]:
         return arms[alternate]["outcome"], ["primary", alternate]
     return "unresolved", ["primary", alternate]
 
@@ -115,6 +116,8 @@ def summarize(rows):
         ("qwen", "qwen_all_labels"),
         ("llama", "llama_all_labels"),
         ("qwen", "qwen_then_all_labels"),
+        ("qwen_then_llama", "qwen_then_all_labels"),
+        ("qwen_then_llama", "qwen_then_llama_all_labels"),
     ):
         pairs = [
             tuple(r["routes"][a]["outcome"] == "correct" for a in (first, second))
@@ -123,6 +126,8 @@ def summarize(rows):
         comparisons[first + "_to_" + second] = {
             "rescues": sum(b and not a for a, b in pairs),
             "harms": sum(a and not b for a, b in pairs),
+            "call_delta": totals[second]["calls"] - totals[first]["calls"],
+            "token_delta": totals[second]["tokens"] - totals[first]["tokens"],
         }
     by_category = {}
     for group in sorted({r["category"] for r in rows}):
@@ -175,6 +180,24 @@ def measure(folder):
         "seal": native["seal"],
         "actual_calls": len(native["rows"]),
         "actual_tokens": sum(r["input"] + r["output"] for r in native["rows"]),
+        "final_order_changes": sum(
+            r["final_indexes"] != sorted(r["final_indexes"]) for r in labels
+        ),
+        "by_stage_response_quality": {
+            stage: {
+                "truncated": sum(
+                    r["finish"] == "length"
+                    for r in native["rows"]
+                    if r["stage"] == stage
+                ),
+                "malformed_complete": sum(
+                    r["finish"] == "stop" and r["values"] is None
+                    for r in native["rows"]
+                    if r["stage"] == stage
+                ),
+            }
+            for stage in STAGES
+        },
         "truncated": sum(r["finish"] == "length" for r in native["rows"]),
         "unusable_responses": sum(r["values"] is None for r in native["rows"]),
         "rows_digest": sha256(

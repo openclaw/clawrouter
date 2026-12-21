@@ -112,6 +112,7 @@ def split(stem, rows):
 
 
 def prepare(cache, destination):
+    cache.mkdir(parents=True, exist_ok=True, mode=0o700)
     sources = json.loads((HERE / "sources.json").read_bytes())
     seen, packets, labels = set(), [], []
     exclusions = Counter()
@@ -131,7 +132,7 @@ def prepare(cache, destination):
         packets.append(packet)
         labels.append(truth)
     assert len({r["id"] for r in labels}) == len(packets)
-    destination.mkdir(mode=0o700, exist_ok=True)
+    destination.mkdir(parents=True, mode=0o700, exist_ok=True)
     pins = {
         "sources": len(sources),
         "cases": len(packets),
