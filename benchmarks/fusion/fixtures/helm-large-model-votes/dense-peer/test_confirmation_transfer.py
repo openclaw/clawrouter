@@ -148,6 +148,8 @@ class ChallengerConfirmationTests(unittest.TestCase):
             return {"model": body["model"], "done": False}
 
         self.assertEqual(len(confirm_challenger(c, send=send)["calls"]), 1)
+        c["options"][-1] = "The b and d coefficients are significant"
+        self.assertEqual(len(confirm_challenger(c, send=send)["calls"]), 1)
         c["options"][-1] = "Neither A nor B"
         self.assertTrue(confirm_challenger(c, send=send)["position_dependent"])
 
