@@ -113,3 +113,5 @@ python3 -B category_serving.py replay SOURCE_CACHE published-timing-directory --
 ```
 
 [Sealed wall times, residency and native token counts](category-serving-results.json)
+
+[A masked context reader](masked-context.md) tests whether passage evidence can corroborate a link when the second reader cannot see the candidate titles.
