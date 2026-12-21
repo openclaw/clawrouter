@@ -1,5 +1,7 @@
 # Changelog
 
+- Resolve ambiguous mentions locally from supplied candidate titles and descriptions, with optional second-model review.
+
 - Let an independent query rewrite confirm or veto a proposed local search-name correction.
 
 - Search local source lists with corpus-backed name repair, preserving the original question and source IDs for the reader.
