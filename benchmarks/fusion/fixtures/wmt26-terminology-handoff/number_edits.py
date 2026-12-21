@@ -61,15 +61,17 @@ def local_edit(wanted, incumbent, peer):
     for key in first.keys() & second.keys():
         if len(first[key]) != 1 or len(second[key]) != 1:
             continue
-        start, end, old, _ = first[key][0]
+        start, end, old, gap = first[key][0]
         _, _, new, peer_gap = second[key][0]
         if new is None or old == new or old in wanted:
             continue
         if old is not None:
             span = NUMBER.search(incumbent, start, end)
             candidate = incumbent[:span.start()] + new + incumbent[span.end():]
+        elif gap == " " and peer_gap == f" {new} ":
+            candidate = incumbent[:end] + new + " " + incumbent[end:]
         else:
-            candidate = incumbent[:start] + peer_gap + incumbent[end:]
+            continue
         if NUMBER.findall(candidate) == wanted:
             candidates.add(candidate)
     return candidates.pop() if len(candidates) == 1 else incumbent

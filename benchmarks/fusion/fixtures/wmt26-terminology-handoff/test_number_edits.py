@@ -22,6 +22,8 @@ class NumberEditsTest(unittest.TestCase):
             ("within days", "within 17 days after 3"),
             ("within -20 days", "within 17 days"),
             ("within days", "within 18 days"),
+            ("within\ndays", "within 17 days"),
+            ("within days", "within\n17 days"),
         ]:
             self.assertEqual(predictions("17", first, second)["local_peer"], first)
         self.assertEqual(predictions("1 2", "1", "2 1")["swap"], "1")
