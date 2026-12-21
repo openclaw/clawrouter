@@ -69,6 +69,10 @@ def load_cases(connection, path, checksum, index, prior):
         """,
         [str(path), list(ARMS)],
     ).fetchall()
+    return aligned_cases(rows, index, prior, {"arc_challenge", "openbook_qa"})
+
+
+def aligned_cases(rows, index, prior, required_tasks):
     groups = defaultdict(dict)
     for task, arm, query, key, response, credit, inputs, outputs in rows:
         k = (task, question_key(query, arm))
@@ -124,7 +128,7 @@ def load_cases(connection, path, checksum, index, prior):
     ids = {qid for _, qid in groups}
     if len(ids) != len(groups):
         raise ValueError("same content served by two workload names")
-    if {c["task"] for c in cases} != {"arc_challenge", "openbook_qa"}:
+    if not required_tasks.issubset({c["task"] for c in cases}):
         raise ValueError("a workload has no independently matched complete panels")
     return (
         cases,
