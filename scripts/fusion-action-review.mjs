@@ -50,7 +50,7 @@ function verdict(response) {
 
 /** Review the caller-authorized text view of one shared history. Return an advisory index. */
 export async function reviewPendingChoices({
-  conversation, functions = [], candidates, reviewers, complete, maxInputChars = 24000,
+  conversation, functions = [], candidates, reviewers, complete, maxInputChars = 24000, checkOrder = false,
 }) {
   if (!nonblank(conversation) || !Array.isArray(candidates) || candidates.length !== 2) {
     throw new TypeError('Supply one shared conversation and exactly two choices.');
@@ -68,17 +68,39 @@ export async function reviewPendingChoices({
   });
   const [A, B] = Array.from(candidates, proposal);
   if (isDeepStrictEqual(comparable(A), comparable(B))) throw new TypeError('Provide two distinct proposals.');
+  if (typeof checkOrder !== 'boolean' || (checkOrder && reviewers.length !== 2)) {
+    throw new TypeError('Checking both orders requires two reviewer models.');
+  }
+  const [primary, peer] = reviewers;
   const content = JSON.stringify({ conversation, functions: catalog, A, B });
   if (instruction.length + content.length > maxInputChars) throw new RangeError('Complete review exceeds the input character budget.');
+  const reversed = checkOrder ? JSON.stringify({ conversation, functions: catalog, A: B, B: A }) : null;
   let calls = 0;
-  for (const model of reviewers) {
+  async function ask(model, reverse = false) {
     calls++;
     const choice = verdict(await complete({ model, stream: false, messages: [
-      { role: 'system', content: instruction }, { role: 'user', content },
+      { role: 'system', content: instruction }, { role: 'user', content: reverse ? reversed : content },
     ] }));
-    if (choice === 'insufficient') continue;
-    if (choice === 'unavailable') return { status: 'unavailable', index: null, model, calls };
-    return { status: 'selected', index: choice === 'A' ? 0 : 1, model, calls };
+    if (choice === 'A' || choice === 'B') {
+      const originalFirst = reverse ? 'B' : 'A';
+      const index = choice === originalFirst ? 0 : 1;
+      return { status: 'selected', index, model };
+    }
+    return { status: choice, index: null, model: choice === 'unavailable' ? model : null };
   }
-  return { status: 'insufficient', index: null, model: null, calls };
+
+  const finish = result => ({ ...result, calls });
+  const first = await ask(primary);
+  if (first.status === 'unavailable') return finish(first);
+  if (!checkOrder) {
+    if (first.status === 'insufficient' && peer) return finish(await ask(peer));
+    return finish(first);
+  }
+
+  const second = await ask(primary, true);
+  if (second.status === 'unavailable') return finish(second);
+  if (first.index !== null && (first.index === second.index || second.index === null)) return finish(first);
+  if (first.index === null && second.index !== null) return finish(second);
+  const deciding = await ask(peer);
+  return finish(deciding.status === 'insufficient' ? first : deciding);
 }

@@ -1,5 +1,7 @@
 # Changelog
 
+- Let callers review two alternatives in both presentation orders and consult a peer when the primary decisions conflict.
+
 - Review two pending responses against the same conversation before choosing what to show the user.
 
 - Give Fusion draft reviewers the visible chat and caller-supplied references while keeping earlier tool observations available to the final writer.

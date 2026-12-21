@@ -1,0 +1,26 @@
+{
+  "data/dataset=judgebench,response_model=gpt-4o-2024-05-13.jsonl": {
+    "size": 1960188,
+    "sha": "82996321b4ffaf7db818c88314d37fa28f109910"
+  },
+  "outputs/dataset=judgebench,response_model=gpt-4o-2024-05-13,judge_name=arena_hard,judge_model=gpt-4o-2024-05-13.jsonl": {
+    "size": 8198919,
+    "sha": "6846366f41315ed70ca3c12ee181ff47b7cb829c"
+  },
+  "outputs/dataset=judgebench,response_model=gpt-4o-2024-05-13,judge_name=arena_hard,judge_model=claude-3-5-sonnet-20240620.jsonl": {
+    "size": 7783771,
+    "sha": "d63a81d6850f7f4bc808c553b275377f4720ece9"
+  },
+  "data/dataset=judgebench,response_model=claude-3-5-sonnet-20240620.jsonl": {
+    "size": 920039,
+    "sha": "fcad289313db1b7106342eb31f1914ab773b4125"
+  },
+  "outputs/dataset=judgebench,response_model=claude-3-5-sonnet-20240620,judge_name=arena_hard,judge_model=gpt-4o-2024-05-13.jsonl": {
+    "size": 4233790,
+    "sha": "426eda91e4fc2b991d6a528d52f01e35e604d062"
+  },
+  "outputs/dataset=judgebench,response_model=claude-3-5-sonnet-20240620,judge_name=arena_hard,judge_model=claude-3-5-sonnet-20240620.jsonl": {
+    "size": 4199916,
+    "sha": "75705116841651b1e3f738eeaf8deae572e8a3b8"
+  }
+}
