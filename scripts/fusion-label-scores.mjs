@@ -10,6 +10,18 @@ const readers = [
   ['databricks/dbrx-instruct', 2],
 ];
 
+// Preserve contributions lost when a smaller positive term is added to a larger one.
+function compensatedSum(values) {
+  let sum = 0;
+  let correction = 0;
+  for (const value of values) {
+    const next = sum + value;
+    correction += sum >= value ? (sum - next) + value : (value - next) + sum;
+    sum = next;
+  }
+  return sum + correction;
+}
+
 function labelProbabilities(scores) {
   if (!Array.isArray(scores) || scores.length !== labels.length) {
     throw new TypeError('each reader must supply all four label scores');
@@ -28,7 +40,7 @@ function labelProbabilities(scores) {
   }
   const max = Math.max(...values.values());
   const exp = labels.map(label => Math.exp(values.get(label) - max));
-  const sum = exp.reduce((a, b) => a + b, 0);
+  const sum = compensatedSum(exp);
   return exp.map(value => value / sum);
 }
 
@@ -42,15 +54,16 @@ export function poolFusionLabelScores(readings) {
   if (typeof prompt !== 'string' || prompt.trim().length === 0) {
     throw new TypeError('expected a nonempty scored prompt');
   }
-  const support = [0, 0, 0, 0];
+  const contributions = labels.map(() => []);
   for (const [model, weight] of readers) {
     const reading = byModel.get(model);
     if (!reading || reading.prompt !== prompt) {
       throw new TypeError('the three calibrated readers must score the same prompt');
     }
     const probabilities = labelProbabilities(reading.scores);
-    for (let i = 0; i < labels.length; i++) support[i] += weight * probabilities[i];
+    for (let i = 0; i < labels.length; i++) contributions[i].push(weight * probabilities[i]);
   }
+  const support = contributions.map(compensatedSum);
   const choice = labels[support.indexOf(Math.max(...support))];
   return { choice, support: Object.fromEntries(labels.map((label, i) => [label, support[i] / 10])) };
 }

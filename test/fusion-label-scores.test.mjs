@@ -30,6 +30,14 @@ test('keeps very negative log scores finite and breaks equal support in label or
   });
 });
 
+test('preserves the frozen label tie when two readers counterbalance Mixtral', () => {
+  const a = [-1, -2, -2, -2];
+  const b = [-2, -1, -2, -2];
+  const out = poolFusionLabelScores(readings([a, b, a]));
+  assert.equal(out.support.A, out.support.B);
+  assert.equal(out.choice, 'A');
+});
+
 test('rejects incomplete scores, ambiguous identities and different prompts', () => {
   const same = [-1, -2, -3, -4];
   const mutations = [
