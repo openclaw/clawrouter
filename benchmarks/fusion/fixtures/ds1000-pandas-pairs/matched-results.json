@@ -1,0 +1,235 @@
+{
+  "initial": {
+    "paired": {
+      "llama": {
+        "held_pair_ceilings": {
+          "llama": 9,
+          "qwen": 15
+        },
+        "mixed_losses": [],
+        "mixed_wins": [
+          237,
+          4,
+          116
+        ]
+      },
+      "qwen": {
+        "held_pair_ceilings": {
+          "llama": 18,
+          "qwen": 16
+        },
+        "mixed_losses": [],
+        "mixed_wins": [
+          233
+        ]
+      }
+    },
+    "policies": {
+      "llama/first": {
+        "calls": 24,
+        "elapsed_ns": 597362562832,
+        "full_tasks": 9,
+        "held_cases": 10,
+        "held_tasks": 9,
+        "output_tokens": 2549,
+        "prompt_tokens": 11664,
+        "public_pass_held_fail": 6,
+        "switches": 0
+      },
+      "llama/llama": {
+        "calls": 33,
+        "elapsed_ns": 850289635291,
+        "full_tasks": 9,
+        "held_cases": 10,
+        "held_tasks": 9,
+        "output_tokens": 3591,
+        "prompt_tokens": 16378,
+        "public_pass_held_fail": 6,
+        "switches": 0
+      },
+      "llama/qwen": {
+        "calls": 33,
+        "elapsed_ns": 617277566916,
+        "full_tasks": 12,
+        "held_cases": 13,
+        "held_tasks": 12,
+        "output_tokens": 4111,
+        "prompt_tokens": 16721,
+        "public_pass_held_fail": 6,
+        "switches": 3
+      },
+      "llama/second": {
+        "calls": 24,
+        "elapsed_ns": 648026303208,
+        "full_tasks": 9,
+        "held_cases": 10,
+        "held_tasks": 9,
+        "output_tokens": 2577,
+        "prompt_tokens": 11664,
+        "public_pass_held_fail": 6,
+        "switches": 0
+      },
+      "qwen/first": {
+        "calls": 24,
+        "elapsed_ns": 47297948207,
+        "full_tasks": 15,
+        "held_cases": 16,
+        "held_tasks": 15,
+        "output_tokens": 2569,
+        "prompt_tokens": 12819,
+        "public_pass_held_fail": 3,
+        "switches": 0
+      },
+      "qwen/llama": {
+        "calls": 30,
+        "elapsed_ns": 226481759957,
+        "full_tasks": 16,
+        "held_cases": 17,
+        "held_tasks": 16,
+        "output_tokens": 3204,
+        "prompt_tokens": 15211,
+        "public_pass_held_fail": 4,
+        "switches": 2
+      },
+      "qwen/qwen": {
+        "calls": 30,
+        "elapsed_ns": 56223642581,
+        "full_tasks": 15,
+        "held_cases": 16,
+        "held_tasks": 15,
+        "output_tokens": 3228,
+        "prompt_tokens": 15610,
+        "public_pass_held_fail": 3,
+        "switches": 0
+      },
+      "qwen/second": {
+        "calls": 24,
+        "elapsed_ns": 37546238000,
+        "full_tasks": 12,
+        "held_cases": 13,
+        "held_tasks": 12,
+        "output_tokens": 2840,
+        "prompt_tokens": 12819,
+        "public_pass_held_fail": 2,
+        "switches": 0
+      }
+    }
+  },
+  "transfer": {
+    "paired": {
+      "llama": {
+        "held_pair_ceilings": {
+          "llama": 17,
+          "qwen": 17
+        },
+        "mixed_losses": [
+          85
+        ],
+        "mixed_wins": [
+          174
+        ]
+      },
+      "qwen": {
+        "held_pair_ceilings": {
+          "llama": 20,
+          "qwen": 18
+        },
+        "mixed_losses": [],
+        "mixed_wins": [
+          85,
+          198
+        ]
+      }
+    },
+    "policies": {
+      "llama/first": {
+        "calls": 40,
+        "elapsed_ns": 1128678484037,
+        "full_tasks": 13,
+        "held_cases": 13,
+        "held_tasks": 13,
+        "output_tokens": 4095,
+        "prompt_tokens": 22017,
+        "public_pass_held_fail": 2,
+        "switches": 0
+      },
+      "llama/llama": {
+        "calls": 65,
+        "elapsed_ns": 1789845312414,
+        "full_tasks": 16,
+        "held_cases": 16,
+        "held_tasks": 16,
+        "output_tokens": 6562,
+        "prompt_tokens": 36629,
+        "public_pass_held_fail": 3,
+        "switches": 4
+      },
+      "llama/qwen": {
+        "calls": 65,
+        "elapsed_ns": 1218756615494,
+        "full_tasks": 16,
+        "held_cases": 16,
+        "held_tasks": 16,
+        "output_tokens": 7877,
+        "prompt_tokens": 39297,
+        "public_pass_held_fail": 4,
+        "switches": 5
+      },
+      "llama/second": {
+        "calls": 40,
+        "elapsed_ns": 939390619712,
+        "full_tasks": 17,
+        "held_cases": 17,
+        "held_tasks": 17,
+        "output_tokens": 3349,
+        "prompt_tokens": 22017,
+        "public_pass_held_fail": 2,
+        "switches": 0
+      },
+      "qwen/first": {
+        "calls": 40,
+        "elapsed_ns": 113759830418,
+        "full_tasks": 18,
+        "held_cases": 18,
+        "held_tasks": 18,
+        "output_tokens": 5264,
+        "prompt_tokens": 25227,
+        "public_pass_held_fail": 2,
+        "switches": 0
+      },
+      "qwen/llama": {
+        "calls": 60,
+        "elapsed_ns": 569746230461,
+        "full_tasks": 20,
+        "held_cases": 20,
+        "held_tasks": 20,
+        "output_tokens": 6951,
+        "prompt_tokens": 37221,
+        "public_pass_held_fail": 2,
+        "switches": 2
+      },
+      "qwen/qwen": {
+        "calls": 60,
+        "elapsed_ns": 185537779083,
+        "full_tasks": 18,
+        "held_cases": 18,
+        "held_tasks": 18,
+        "output_tokens": 8137,
+        "prompt_tokens": 39435,
+        "public_pass_held_fail": 2,
+        "switches": 0
+      },
+      "qwen/second": {
+        "calls": 40,
+        "elapsed_ns": 108415046331,
+        "full_tasks": 16,
+        "held_cases": 16,
+        "held_tasks": 16,
+        "output_tokens": 4583,
+        "prompt_tokens": 25227,
+        "public_pass_held_fail": 2,
+        "switches": 0
+      }
+    }
+  }
+}

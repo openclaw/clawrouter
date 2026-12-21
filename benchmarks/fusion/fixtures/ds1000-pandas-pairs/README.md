@@ -1,5 +1,7 @@
 # Does one executable example justify switching a frontier data-analysis answer?
 
+[Matched local large-model retries](matched-draws.md) compares two independent samples each from Qwen3-Coder-Next and Llama 3.3 70B on 64 distinct problem origins, with token and call-time receipts.
+
 Use the original [DS-1000 release](https://github.com/xlang-ai/DS-1000/tree/cddd24520f374c6cdf3497adf058467394f3cf0b/data). Both stored systems are OpenAI versions, GPT-4o 2024-08-06 and GPT-4 Turbo 2024-04-09. This tests escalation between model versions on data-frame programming. It uses actual historical submissions and exact upstream test code.
 
 ## Registered comparison
