@@ -41,3 +41,5 @@ python3 -m unittest discover -p 'test*.py'
 [Disagreement with Qwen as the lead](disagreement.md) tests when a 1T peer should trigger GPT-5 and whether agreement improves selection at matched coverage.
 
 [Calibrated second-call routing](calibrated.md) fits an accuracy signal on disjoint original SimpleQA questions and compares three large open-model families on an untouched split.
+
+[Live two-draft synthesis](synthesis.md) compares Qwen and GPT-5 drafts under one 70B writer and a separate blinded 79.7B grader, with fixed and sparse draft allocations.
