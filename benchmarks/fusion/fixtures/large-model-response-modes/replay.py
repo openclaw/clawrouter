@@ -1,0 +1,236 @@
+"""Replay pre-answer task routing against archived direct and reasoning-prompted responses."""
+
+import argparse
+import hashlib
+import json
+import math
+import random
+import re
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+import duckdb
+
+SOURCE_HASH = "bdea01c02d48a077f78c369ab0b1f17b12e1fb28fdd3bc1cfa5271a652054f96"
+TASKS = ("boolq", "commonsense_qa", "hellaswag", "natural_qa", "squad", "trivia_qa")
+FAMILIES = ("deepseek-r1", "mixtral-8x22b-instruct-v0.1", "palmyra-creative-122b")
+ARMS = tuple(arm for family in FAMILIES for arm in (family, family + "_think"))
+SPLIT_SALT = "fusionfactory-large-views-v1/"
+
+
+@dataclass(frozen=True)
+class Result:
+    correct: int
+    tokens: int
+    ambiguous: bool
+
+
+def digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def question_key(query, arm):
+    text = " ".join(query.split())
+    if arm.endswith("_think"):
+        text, n = re.subn(r" Let's think step by step\.?$", "", text)
+        if n != 1:
+            raise ValueError("unexpected reasoning prompt template")
+    return digest(text)
+
+
+def multiple_answers(task, response):
+    if task == "boolq":
+        labels = re.findall(r"\b(true|false)\b", response.lower())
+    elif task in ("commonsense_qa", "hellaswag"):
+        pattern = r"\(([a-e])\)" if task == "commonsense_qa" else r"\(([a-d])\)"
+        labels = re.findall(pattern, response.lower())
+    else:
+        return False
+    return len(set(labels)) > 1
+
+
+def read_archive(path):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != SOURCE_HASH:
+        raise ValueError("release checksum mismatch")
+    with duckdb.connect() as connection:
+        records = connection.execute(
+            """
+            SELECT task_name, llm, query, ground_truth, performance,
+                   input_tokens_num, output_tokens_num, response
+            FROM read_parquet(?) WHERE task_name IN (SELECT unnest(?))
+                                   AND llm IN (SELECT unnest(?))
+            """,
+            [str(path), list(TASKS), list(ARMS)],
+        ).fetchall()
+    groups = defaultdict(dict)
+    references, owners = {}, {}
+    for task, arm, query, gold, score, inputs, outputs, response in records:
+        qid = question_key(query, arm)
+        if owners.setdefault(qid, task) != task:
+            raise ValueError("same question across workloads")
+        key = (task, qid)
+        if arm in groups[key] or references.setdefault(key, gold) != gold:
+            raise ValueError("duplicate arm or mismatched reference")
+        if any(
+            x is None or not math.isfinite(x) or x < 0 or int(x) != x
+            for x in (inputs, outputs)
+        ):
+            raise ValueError("missing or invalid source token estimate")
+        groups[key][arm] = (
+            Result(int(score), int(inputs + outputs), multiple_answers(task, response))
+            if score in (0, 1) and isinstance(response, str) and response.strip()
+            else None
+        )
+    tasks = {task: {} for task in TASKS}
+    excluded = Counter()
+    for (task, qid), arms in groups.items():
+        if set(arms) != set(ARMS):
+            excluded["incomplete_panel"] += 1
+        elif None in arms.values():
+            excluded["invalid_score_or_response"] += 1
+        else:
+            tasks[task][qid] = arms
+    return tasks, dict(excluded), len(records)
+
+
+def split(tasks):
+    calibration, held = {}, {}
+    for task, rows in tasks.items():
+        keys = sorted(rows, key=lambda qid: digest(SPLIT_SALT + qid))
+        midpoint = len(keys) // 2
+        if not midpoint:
+            raise ValueError("workload has insufficient complete panels")
+        calibration[task] = [rows[qid] for qid in keys[:midpoint]]
+        held[task] = [rows[qid] for qid in keys[midpoint:]]
+    return calibration, held
+
+
+def totals(results):
+    return sum(x.correct for x in results), sum(x.tokens for x in results)
+
+
+def choose(rows, candidates):
+    def rank(arm):
+        correct, tokens = totals([row[arm] for row in rows])
+        return -correct, tokens, ARMS.index(arm)
+
+    return min(candidates, key=rank)
+
+
+def fit(calibration):
+    def per_task(candidates):
+        return {task: choose(rows, candidates) for task, rows in calibration.items()}
+
+    def constant(arm):
+        return dict.fromkeys(calibration, arm)
+
+    family_routes = {name: per_task((name, name + "_think")) for name in FAMILIES}
+
+    def family_rank(name):
+        choices = family_routes[name]
+        correct, tokens = totals(
+            [row[choices[t]] for t, rows in calibration.items() for row in rows]
+        )
+        return -correct, tokens, FAMILIES.index(name)
+
+    pooled = [row for rows in calibration.values() for row in rows]
+    best_family = min(FAMILIES, key=family_rank)
+    return {
+        **{arm: constant(arm) for arm in ARMS},
+        "global_fixed": constant(choose(pooled, ARMS)),
+        "r1_mode": family_routes[FAMILIES[0]],
+        "single_family_mode": family_routes[best_family],
+        "family_direct_only": per_task(FAMILIES),
+        "family_and_mode": per_task(ARMS),
+    }
+
+
+def evaluate(held, choices):
+    per_task = {}
+    for task, rows in held.items():
+        answers = [r[choices[task]] for r in rows]
+        correct, tokens = totals(answers)
+        per_task[task] = {"correct": correct, "of": len(rows), "tokens": tokens}
+    return {
+        "correct": sum(r["correct"] for r in per_task.values()),
+        "tokens": sum(r["tokens"] for r in per_task.values()),
+        "macro_accuracy": round(
+            sum(r["correct"] / r["of"] for r in per_task.values()) / len(per_task), 6
+        ),
+        "arms": choices,
+        "per_task": per_task,
+    }
+
+
+def compare(held, first, second):
+    by_task = {
+        t: [r[second[t]].correct - r[first[t]].correct for r in rows]
+        for t, rows in held.items()
+    }
+    deltas = [d for group in by_task.values() for d in group]
+    # Paired resampling within each workload. The fitted policy and six workloads stay fixed.
+    rng = random.Random(20261221)
+    draws = sorted(
+        sum(sum(rng.choices(ds, k=len(ds))) / len(ds) for ds in by_task.values())
+        / len(by_task)
+        for _ in range(4000)
+    )
+    return {
+        "wins": deltas.count(1),
+        "losses": deltas.count(-1),
+        "ties": deltas.count(0),
+        "macro_delta": round(
+            sum(sum(ds) / len(ds) for ds in by_task.values()) / len(by_task), 6
+        ),
+        "bootstrap_95": [round(draws[99], 6), round(draws[3899], 6)],
+        "net_by_task": {t: sum(ds) for t, ds in by_task.items()},
+    }
+
+
+def report(path):
+    tasks, excluded, records = read_archive(path)
+    calibration, held = split(tasks)
+    policies = fit(calibration)
+    routes = {name: evaluate(held, choices) for name, choices in policies.items()}
+    flags = {}
+    for task in ("boolq", "commonsense_qa", "hellaswag"):
+        flags[task] = {}
+        for arm in ARMS:
+            answers = [row[arm] for row in held[task]]
+            flags[task][arm] = {
+                "credited": sum(a.correct for a in answers),
+                "credited_with_multiple_labels": sum(
+                    a.correct and a.ambiguous for a in answers
+                ),
+            }
+    return {
+        "source_sha256": SOURCE_HASH,
+        "archive_rows_in_scope": records,
+        "excluded_questions": excluded,
+        "calibration_questions": sum(map(len, calibration.values())),
+        "test_questions": sum(map(len, held.values())),
+        "routes": routes,
+        "hindsight_solved_by_any": sum(
+            any(x.correct for x in row.values())
+            for rows in held.values()
+            for row in rows
+        ),
+        "family_and_mode_vs_baseline": {
+            name: compare(held, policies[name], policies["family_and_mode"])
+            for name in (
+                "global_fixed",
+                "single_family_mode",
+                "r1_mode",
+                "family_direct_only",
+            )
+        },
+        "source_metric_audit": flags,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("parquet", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(report(args.parquet), indent=2))
