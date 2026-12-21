@@ -8,6 +8,7 @@ import os
 import re
 import time
 import urllib.request
+from functools import partial
 
 WRITER = "llama3.3:70b-instruct-q4_K_M"
 JUDGE = "qwen3-coder-next:q4_K_M"
@@ -25,14 +26,14 @@ def key(req):
     ).hexdigest()
 
 
-def validate_receipt(entry):
+def validate_receipt(entry, pins=PINS):
     timings = entry.get("native_ns", {})
     if not isinstance(timings, dict) or any(
         k not in DURATIONS or type(v) is not int or v < 0 for k, v in timings.items()
     ):
         raise ValueError("invalid native timings")
     if (
-        entry["model"] not in PINS
+        entry["model"] not in pins
         or not isinstance(entry["answer"], str)
         or (
             "elapsed_ns" in entry
@@ -47,7 +48,8 @@ def validate_receipt(entry):
 
 
 class Journal:
-    def __init__(self, path, live):
+    def __init__(self, path, live, pins=PINS):
+        self.pins = pins
         if live:
             fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_APPEND, 0o600)
             self.file = os.fdopen(fd, "a+", encoding="utf-8")
@@ -72,7 +74,7 @@ class Journal:
                 elif entry["event"] == "finish" and k in self.pending:
                     if self.pending.pop(k) != entry["model"]:
                         raise ValueError("start and finish model differ")
-                    validate_receipt(entry)
+                    validate_receipt(entry, self.pins)
                     self.done[k] = entry
                 else:
                     raise ValueError("invalid acquisition journal")
@@ -123,7 +125,7 @@ class Journal:
                 entry["native_ns"] = timings
             if project is not None:
                 entry["projection"] = project(data)
-            validate_receipt(entry)
+            validate_receipt(entry, self.pins)
             self.append(entry)
             self.done[k] = entry
         if self.done[k]["model"] != req["model"]:
@@ -138,10 +140,10 @@ def discordant_p(gains, losses):
     )
 
 
-def check_installed(models=None):
+def check_installed(models=None, *, pins=PINS):
     with urllib.request.urlopen(ENDPOINT + "/api/tags", timeout=5) as f:
         installed = {m["name"]: m["digest"] for m in json.load(f)["models"]}
-    if any(installed.get(m) != PINS[m] for m in (PINS if models is None else models)):
+    if any(installed.get(m) != pins[m] for m in (pins if models is None else models)):
         raise ValueError("installed model digest differs")
 
 
@@ -158,14 +160,17 @@ def checked_run(
     *,
     evaluate,
     models=None,
-    verify_models=check_installed,
+    verify_models=None,
+    pins=PINS,
 ):
     seal = path.with_name(path.name + ".sha256")
     if seal.exists() and not path.is_file():
         raise ValueError("sealed journal is missing")
     if mode == "seal" and not path.is_file():
         raise ValueError("missing acquisition journal")
-    j = Journal(path, mode in ("acquire", "seal"))
+    if verify_models is None:
+        verify_models = partial(check_installed, pins=pins)
+    j = Journal(path, mode in ("acquire", "seal"), pins=pins)
     try:
         recorded = seal.read_text().strip() if seal.exists() else None
         if mode == "replay" and recorded is None and expected is None:
