@@ -1,22 +1,24 @@
 # Do three frontier forecasters beat three settings of the same model?
 
-On 74 resolved seven-day questions about retail prices and airline delays, the mean of the first published configurations of GPT‑6.1 Sol, Claude Opus 5.5 and Gemini 4 Argon scored **0.15451 Brier loss**. Three settings of Gemini averaged **0.15169**. A single Gemini high-effort run scored **0.14757**. Lower is better.
+On 74 resolved seven-day questions about retail prices and airline delays, the mean of the first published configurations of GPT‑6.1 Sol, Claude Opus 5.5 and Gemini 4 Argon scored **0.15451 Brier loss**. Three settings of Gemini averaged **0.15169**. Using high effort for all three families improved the mix to **0.14961**. A single Gemini high-effort run scored **0.14757**. Lower is better.
 
 | October 25 forecast | 7 days · 74 items | 30 days · 74 items |
 | --- | ---: | ---: |
 | Mean of the three families, variant 01 | 0.15451 | 0.13822 |
-| Median of the same three | 0.15792 | 0.13714 |
+| Mean of the three families, all high effort | 0.14961 | 0.13586 |
+| Mean with one low, one medium and one high effort, range of six assignments | 0.15227–0.15871 | 0.13675–0.13951 |
+| Median of variant 01 across families | 0.15792 | 0.13714 |
 | GPT low, medium and high mean | 0.15908 | 0.14353 |
 | Claude low, medium and high mean | 0.15619 | 0.13888 |
 | Gemini low, medium and high mean | 0.15169 | 0.13651 |
 | Best fixed setting among nine | 0.14757 · Gemini high | 0.13693 · Gemini medium |
 | Constant 0.5 | 0.25000 | 0.25000 |
 
-All nine configurations used the organizer's zero-shot prompts with freeze values and web search. Ordinal variant 01 means high effort for GPT and Claude and low effort for Gemini. The code verifies the model labels and also reports the high/high/high mix, six permutations of variants 01/02/03, and every singleton. The three settings per family differ in effort. They measure a same-family strategy at equal numbers of published forecasts. The release supplies no matched token budgets, prices or wall times for this replay. A benchmark forecast may involve more than one underlying API or search call.
+All nine configurations used the organizer's zero-shot prompts with freeze values and web search. Ordinal variant 01 means high effort for GPT and Claude and low effort for Gemini. The all-high mix beat the best same-family panel at both horizons and every singleton at 30 days. The six effort-balanced assignments each use one low, one medium and one high setting. The code verifies the labels and also reports the six distinct permutations of variant numbers, whose effort allocations differ. The three settings per family differ in effort. They measure a same-family strategy at equal numbers of published forecasts. The release supplies no matched token budgets, prices or wall times for this replay. A benchmark forecast may involve more than one underlying API or search call.
 
 ## Chronological transfer
 
-A second comparison fits the choice of one high-effort reader on the October seven-day outcomes, which were available on November 1. It freezes that choice before forecasting the eligible November 22 questions. Every calibration label matches a resolution snapshot published November 17, before the holdout origin. The 30-day October outcomes would have been unavailable then and are excluded from training. The system predictions come from a later immutable archive bearing the original forecast dates. [Pre-holdout resolution snapshot](https://github.com/forecastingresearch/forecastbench-datasets/blob/b5e875dbad31cd81b7ec53ceb70e5eb0a465e558/datasets/resolution_sets/2026-10-25_resolution_set.json)
+A second comparison fits the choice of one high-effort reader on the October outcomes targeting November 1. The organizer published those labels by November 6. [November 6 release](https://github.com/forecastingresearch/forecastbench-datasets/blob/4dc13e7affe8df03352afce8906e140b1226c525/datasets/resolution_sets/2026-10-25_resolution_set.json) It freezes that choice before forecasting the eligible November 22 questions. Every calibration label matches a resolution snapshot published November 17, before the holdout origin. The 30-day October outcomes would have been unavailable then and are excluded from training. The system predictions come from a later immutable archive bearing the original forecast dates. [Pre-holdout resolution snapshot](https://github.com/forecastingresearch/forecastbench-datasets/blob/b5e875dbad31cd81b7ec53ceb70e5eb0a465e558/datasets/resolution_sets/2026-10-25_resolution_set.json)
 
 | Seven-day forecast from November 22 | Items | Fixed GPT high | Fixed Claude high | Fixed Gemini high | Mean of three | Calibrated choice by stratum |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

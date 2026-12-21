@@ -35,6 +35,8 @@ class ForecastPanelTests(unittest.TestCase):
         self.assertAlmostEqual(arms["mixed-high"], (0.1 + 0.2 + 0.5) / 3)
         self.assertAlmostEqual(arms["gemini-three"], 0.4)
         self.assertAlmostEqual(arms["mixed-123"], (0.1 + 0.3 + 0.5) / 3)
+        self.assertEqual(sum(k.startswith("balanced-") for k in arms), 6)
+        self.assertAlmostEqual(arms["balanced-low-medium-high"], (0.2 + 0.4 + 0.5) / 3)
 
     def test_chronological_selection_uses_previous_outcomes_and_reports_unseen_items(self):
         p = {(m, v): i / 2 for i, (m, v) in enumerate(HIGH.items())}

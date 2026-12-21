@@ -43,7 +43,12 @@ MODELS = {
     "gemini": ("Google.Google DeepMind", "gemini-4-argon"),
 }
 VARIANTS = (1, 2, 3)
-HIGH = {"gpt": 1, "claude": 1, "gemini": 3}
+EFFORT = {
+    "gpt": {"high": 1, "low": 2, "medium": 3},
+    "claude": {"high": 1, "low": 2, "medium": 3},
+    "gemini": {"low": 1, "medium": 2, "high": 3},
+}
+HIGH = {m: config["high"] for m, config in EFFORT.items()}
 
 
 def pinned(cache, name, fetch):
@@ -139,8 +144,9 @@ def read_systems(path, selected, day):
                     or release["forecast_due_date"] != day or release["question_set"] != f"{day}-llm.json"
                     or release["leaderboard_eligible"] is not True):
                 raise ValueError("misaligned system or forecast origin")
-            if key[1] == HIGH[key[0]] and "-high-web-search-" not in release["model"]:
-                raise ValueError("expected high-effort web-search configuration")
+            effort = next(name for name, number in EFFORT[key[0]].items() if number == key[1])
+            if f"-{effort}-web-search-" not in release["model"]:
+                raise ValueError("unexpected web-search effort configuration")
             systems[key] = unique_rows(release["forecasts"], selected)
             labels[f"{key[0]}-{key[1]}"] = release["model"]
     if set(systems) != set(wanted.values()):
@@ -187,7 +193,11 @@ def estimates(p):
         triplet = [p[m, v] for m in MODELS]
         predictions[f"mixed-{v}"] = mean(triplet)
         predictions[f"median-{v}"] = median(triplet)
-    predictions["mixed-high"] = mean(p[m, v] for m, v in HIGH.items())
+    for effort in ("low", "medium", "high"):
+        predictions[f"mixed-{effort}"] = mean(p[m, EFFORT[m][effort]] for m in MODELS)
+    for levels in permutations(("low", "medium", "high")):
+        label = "-".join(levels)
+        predictions[f"balanced-{label}"] = mean(p[m, EFFORT[m][level]] for m, level in zip(MODELS, levels))
     for a, b, c in permutations(VARIANTS):
         predictions[f"mixed-{a}{b}{c}"] = mean([p["gpt", a], p["claude", b], p["gemini", c]])
     return predictions
