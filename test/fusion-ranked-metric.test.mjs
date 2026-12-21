@@ -38,3 +38,28 @@ test('rejects invalid rows including inherited operands, zero divisors and dupli
   }
   assert.throws(()=>rankMetricRows(plan,rows,0));
 });
+
+test('request-side schema and catalog mutation cannot change validation or later calls',async()=>{
+  const columns={...opts.columns};
+  const complete = body => {
+    const shape=body.response_format.json_schema.schema.properties.plan.anyOf[0];
+    shape.required.splice(0);
+    shape.properties.direction.enum.splice(0);
+    shape.properties.numerator.anyOf[0].enum.push('missing');
+    columns.missing='added during request';
+    return reply(JSON.stringify({plan:{...plan,numerator:'missing'}}));
+  };
+  assert.equal((await requestMetricPlan({...opts,columns,complete})).status,'unavailable');
+  assert.deepEqual(rankMetricRows(plan,rows,1),[{id:'B',score:150}]);
+  assert.throws(()=>rankMetricRows(plan,new Array(1),1));
+  const single=reply(JSON.stringify({plan}));
+  assert.equal((await requestMetricPlan({...opts,complete:()=>({choices:[...single.choices,...single.choices]})})).status,'unavailable');
+});
+
+test('computes representable results across intermediate overflow and underflow',()=>{
+  const evaluate = (scale,power,weight) => rankMetricRows({...plan,scale},[{id:'A',values:{power,weight}}],1)[0].score;
+  assert.equal(evaluate(2,1e308,1e308),2);
+  assert.equal(evaluate(1e-50,1e-300,1e-300),1e-50);
+  assert.equal(evaluate(1e-50,0,1e-300),0);
+  assert.throws(()=>evaluate(1e-300,1e-300,1));
+});
