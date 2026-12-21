@@ -203,9 +203,9 @@ def trial_record(directory, tag, arm, packets, campaign):
     return record
 
 
-def audit(directory, tag, arm, cases, packets, campaign):
+def audit(directory, tag, arm, cases, packets, campaign, *, route=None):
     record = trial_record(directory, tag, arm, packets, campaign)
-    strategy, order = ARMS[arm]
+    strategy, order = ARMS[arm] if route is None else route
     plans = prepare_batch(packets, strategy, False)
     diagnostics = Counter()
 

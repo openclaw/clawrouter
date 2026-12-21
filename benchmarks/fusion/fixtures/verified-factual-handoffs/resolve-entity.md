@@ -39,7 +39,7 @@ To run the sparse card reader on a JSON array of supplied packets:
 python3 -B resolve_entity.py acquire packets.json reads.jsonl --strategy qwen_cards --batch-order packet
 ```
 
-On 66 ambiguous passages, Qwen scored 53 correct links using short Wikipedia category descriptions, 48 with blank card fields and 44 with neutral titles. Direct category Llama scored 55. These figures use the default unconstrained labels. The caller supplies descriptions in its request. [Matched card comparison](category-handoff.md)
+On 66 ambiguous passages, Qwen scored 53 correct links using short Wikipedia category descriptions, 48 with blank card fields and 44 with neutral titles. Direct category Llama scored 55. These figures use the default unconstrained labels. The caller supplies descriptions in its request. [Matched card comparison and batch timings](category-handoff.md#direct-card-reader-batch-times)
 
 ## Held-out CLI replay
 
