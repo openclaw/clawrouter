@@ -56,11 +56,44 @@ function evidenceText(response, stage, name) {
   return nonblank(choice.message?.content, name);
 }
 
+/** Fit on jointly scored examples. Model order sets the fallback and breaks ties. */
+export function fitChartFieldProfile(models, examples) {
+  if (!Array.isArray(models) || !models.length || new Set(models).size !== models.length) {
+    throw new TypeError('Provide distinct answer models in preference order.');
+  }
+  for (const model of models) nonblank(model, 'answer model');
+  const fields = new Map();
+  for (const { field, scores } of examples) {
+    nonblank(field, 'chart field');
+    const counts = fields.get(field) ?? models.map(() => 0);
+    for (const [i, model] of models.entries()) {
+      const score = scores?.[model];
+      if (!Object.hasOwn(scores ?? {}, model) || ![0, 1, false, true].includes(score)) {
+        throw new TypeError('Each calibration example needs a binary score for every answer model.');
+      }
+      counts[i] += Number(score);
+    }
+    fields.set(field, counts);
+  }
+  const modelByField = Object.fromEntries(Array.from(fields, ([field, counts]) => [
+    field, models[counts.indexOf(Math.max(...counts))],
+  ]));
+  return { model: models[0], modelByField };
+}
+
 /** One reader per source image. complete accepts a non-streaming Chat Completions request. */
-export function createChartReader({ model, imageUrl, complete, table, extractTable, extractorModel, scoutModel }) {
+export function createChartReader({ model, modelByField = {}, imageUrl, complete, table, extractTable, extractorModel, scoutModel }) {
   nonblank(model, 'answer model');
   nonblank(imageUrl, 'image URL');
   if (typeof complete !== 'function') throw new TypeError('Provide a chat completion function.');
+  if (!modelByField || ![Object.prototype, null].includes(Object.getPrototypeOf(modelByField))) {
+    throw new TypeError('Provide chart field models as a plain object.');
+  }
+  const fieldModels = new Map(Object.entries(modelByField));
+  for (const [field, answerModel] of fieldModels) {
+    nonblank(field, 'chart field');
+    nonblank(answerModel, 'answer model');
+  }
   if ([table, extractTable, extractorModel].filter(x => x !== undefined).length > 1) {
     throw new TypeError('Choose one table source.');
   }
@@ -76,8 +109,9 @@ export function createChartReader({ model, imageUrl, complete, table, extractTab
   }
 
   let extraction;
-  return async function ask(question) {
+  return async function ask(question, options) {
     nonblank(question, 'question');
+    const answerModel = fieldModels.get(options?.field) ?? model;
     let evidence = table;
     if (extractTable || extractorModel !== undefined) {
       extraction ??= extract().catch(error => {
@@ -91,6 +125,6 @@ export function createChartReader({ model, imageUrl, complete, table, extractTab
       const response = await complete(chartPanelRequest({ model: scoutModel, imageUrl, question }));
       panelNotes = evidenceText(response, 'Chart panel scout', 'panel notes');
     }
-    return complete(chartQuestionRequest({ model, imageUrl, question, table: evidence, panelNotes }));
+    return complete(chartQuestionRequest({ model: answerModel, imageUrl, question, table: evidence, panelNotes }));
   };
 }

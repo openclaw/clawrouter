@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { text } from 'node:stream/consumers';
 import test from 'node:test';
-import { chartPanelRequest, chartQuestionRequest, createChartReader } from '../scripts/fusion-chart-reader.mjs';
+import { chartPanelRequest, chartQuestionRequest, createChartReader, fitChartFieldProfile } from '../scripts/fusion-chart-reader.mjs';
 
 const imageUrl = 'data:image/png;base64,iVBORw0KGgo=';
 const answer = content => ({ choices: [{ finish_reason: 'stop', message: { role: 'assistant', content } }] });
@@ -146,4 +146,42 @@ test('incomplete scouts stop the answer call and can be retried with the same qu
   assert.deepEqual(await ask('Q'), answer('done'));
   assert.equal(answers, 1);
   assert.throws(() => createChartReader({ imageUrl, model: 'reader', scoutModel: ' ', complete() {} }), /scout model/);
+});
+
+test('a calibrated field selects one answer model and unseen fields fall back', async () => {
+  const models = ['reader-version-a', 'reader-version-b'];
+  const examples = [
+    { field: 'legend', scores: { [models[0]]: false, [models[1]]: true } },
+    { field: 'title', scores: { [models[0]]: 1, [models[1]]: 1 } },
+    { field: '__proto__', scores: { [models[0]]: 0, [models[1]]: 1 } },
+  ];
+  const profile = fitChartFieldProfile(models, examples);
+  const calls = [];
+  const ask = createChartReader({ ...profile, imageUrl, complete: async body => {
+    calls.push(body);
+    return answer(body.model);
+  } });
+  profile.modelByField.legend = 'later-edit';
+  const names = ['legend', 'title', 'new field', '__proto__', 'toString'];
+  for (const field of names) await ask('Read this chart.', { field });
+  await ask('Read this chart.');
+  assert.deepEqual(calls.map(c => c.model), [models[1], models[0], models[0], models[1], models[0], models[0]]);
+  const expected = chartQuestionRequest({ model: models[0], imageUrl, question: 'Read this chart.' });
+  for (const body of calls) assert.deepEqual(body.messages, expected.messages);
+  assert.throws(() => fitChartFieldProfile(models, [{ field: 'x', scores: {} }]), /binary score/);
+  assert.throws(() => fitChartFieldProfile([models[0], models[0]], []), /distinct/);
+  assert.deepEqual(fitChartFieldProfile(models, []), { model: models[0], modelByField: {} });
+});
+
+test('field selection changes only the final model and preserves extraction sharing', async () => {
+  const calls = [];
+  const ask = createChartReader({ imageUrl, model: 'fallback', extractorModel: 'table', scoutModel: 'scout',
+    modelByField: { legend: 'legend-reader' }, complete: async body => {
+      calls.push(body.model);
+      return answer('evidence');
+    } });
+  await ask('Which series are present?', { field: 'legend' });
+  await ask('Which panel shows the peak?');
+  assert.deepEqual(calls, ['table', 'scout', 'legend-reader', 'scout', 'fallback']);
+  assert.throws(() => createChartReader({ imageUrl, model: 'fallback', complete() {}, modelByField: new Map() }), /plain object/);
 });

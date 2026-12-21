@@ -1,5 +1,7 @@
 # Changelog
 
+- Choose a chart reader from a caller-supplied field and per-model calibration examples, using one answer call for a direct read.
+
 - Let a second vision model locate the relevant panels for each chart question and pass its notes to the answer model alongside the original figure.
 
 - Reuse an extracted chart table across questions while giving the answer model the original image.
