@@ -28,6 +28,34 @@ def outcomes(ctx, observed):
     }
 
 
+def candidate_rows(task, ctx, blind, advised):
+    cached = {}
+    rows = {}
+    candidates = {"parent": (ctx["parent"], None, None)}
+    for prefix, study in (("", blind), ("feedback/", advised)):
+        for label, ident in study["rows"].items():
+            task_name, name = label.split("/", 1)
+            if task_name == task:
+                record = study["records"][ident]
+                candidates[prefix + name] = (record["source"], record, ident)
+    for label, (source, receipt, ident) in candidates.items():
+        if source not in cached:
+            cached[source] = outcomes(ctx, execute(task, source, ctx["inputs"]))
+        rows[label] = {
+            **cached[source],
+            "available": source is not None,
+            "request": ident,
+        }
+        if receipt is not None:
+            rows[label].update(
+                {
+                    k: receipt[k]
+                    for k in ("prompt_tokens", "output_tokens", "elapsed_ns")
+                }
+            )
+    return rows
+
+
 def evaluate(cache, blind, advised):
     trial.validate(blind, trial.blind_requests(cache))
     trial.validate(advised, feedback.requests_for(cache, blind))
@@ -37,30 +65,7 @@ def evaluate(cache, blind, advised):
         ctx = context(cache, task)
         if qualification(ctx) != declared[task]:
             raise ValueError("source controls changed: " + task)
-        cached = {}
-        rows = {}
-
-        def add(label, source, receipt=None, ident=None):
-            if source not in cached:
-                cached[source] = outcomes(ctx, execute(task, source, ctx["inputs"]))
-            rows[label] = {
-                **cached[source],
-                "available": source is not None,
-                "request": ident,
-                **{
-                    k: receipt[k]
-                    for k in ("prompt_tokens", "output_tokens", "elapsed_ns")
-                    if receipt is not None
-                },
-            }
-
-        add("parent", ctx["parent"])
-        for prefix, study in (("", blind), ("feedback/", advised)):
-            for label, ident in study["rows"].items():
-                task_name, name = label.split("/", 1)
-                if task_name == task:
-                    record = study["records"][ident]
-                    add(prefix + name, record["source"], record, ident)
+        rows = candidate_rows(task, ctx, blind, advised)
         public = {
             label: {k: row[k] for k in ("available", "checks")}
             for label, row in rows.items()
