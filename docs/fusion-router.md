@@ -379,6 +379,21 @@ Use the model IDs `Qwen/Qwen1.5-110B-Chat`, `mistralai/Mixtral-8x22B-Instruct-v0
 
 The helper normalizes within each reader, then weights Qwen at 0.3, Mixtral at 0.5 and DBRX at 0.2. `support` sums to one across the four options. It measures relative support on that menu. The helper makes no provider calls. On 1,166 held-out MMLU questions the rule scored 995 correct versus 973 for the strongest single reader. Its two-answer edge over equal pooling was uncertain. A full replay through this helper reproduced all 1,166 choices and support vectors. Run `verify_label_helper.py "$CACHE"` from the linked fixture with Python and PyArrow. Whole-answer strings use different scoring semantics. [Source data and evaluation](../benchmarks/fusion/fixtures/large-reader-score-pool/README.md)
 
+### Select a label before requesting the last reader
+
+When the caller only needs the winning label, pass a callback that scores the requested model on demand. The callback receives `{ model, prompt }` and returns the same complete score record described above. Qwen and Mixtral start concurrently. If their leading label is ahead of the runner-up by more than DBRX's entire remaining weight, the helper returns immediately. Borderline scores, including ties, trigger the DBRX callback.
+
+```js
+import { selectFusionLabel } from '../scripts/fusion-label-scores.mjs';
+
+const { choice, modelsUsed } = await selectFusionLabel({
+  prompt,
+  read: ({ model, prompt }) => scoreFourLabels(model, prompt),
+});
+```
+
+The result records the readers actually invoked. Reader failures propagate. With complete valid scores this selects the same label as calling `poolFusionLabelScores` on all three records. Obtaining the final support distribution still requires all three. The staged reader reduced held-out callbacks from 3,498 to 2,483, with identical choices on all 1,166 questions. An unresolved item waits for a second round. [Measured reader counts](../benchmarks/fusion/fixtures/large-reader-score-pool/early-reads.json)
+
 ## Evaluation is separate
 
 [Read a chart with an extracted table](fusion-chart-reader.md) shows how a caller can share image evidence across several questions.

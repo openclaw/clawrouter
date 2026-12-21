@@ -1,5 +1,7 @@
 # Changelog
 
+- Skip the last four-label Fusion reader when its score cannot change the selected answer.
+
 - Pool complete A–D label scores from Qwen, Mixtral and DBRX in a caller-side Fusion helper.
 
 - Read caller-supplied entity cards with a single Qwen request in the local resolver.
