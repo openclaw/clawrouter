@@ -1,0 +1,185 @@
+{
+  "journal_sha256": "19f2265ba535f2a90fcf07658df96159b66efcfe07769cf68bd5ef804ccbde58",
+  "new_native_calls": 2,
+  "new_paid_cost_usd": 0,
+  "paths": {
+    "llama3.3:70b-instruct-q4_K_M": {
+      "last": {
+        "edit": {
+          "edits": [
+            {
+              "first": 161,
+              "last": 161,
+              "replacement": "exponent = Math.min(Math.floor(options.binary ? log(number) / Math.log(1024) : log10(number) / 3), UNITS.length - 1); let nextExponent = Math.min(Math.floor(options.binary ? log(number * (options.binary ? 1024 : 1000)) / Math.log(options.binary ? 1024 : 1000)), UNITS.length - 1); if (nextExponent > exponent && Math.abs(number - Math.round(number)) < Number.EPSILON) { exponent = nextExponent; } else if (nextExponent > exponent && Math.abs(number - Math.round(number)) < 1e-6) { exponent = nextExponent; }"
+            }
+          ]
+        },
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "output_tokens": 179,
+        "prompt_tokens": 1804,
+        "request": "32316a66dc115223a5308b321a68c3eb66668bba5797cc98152447a212c5defa",
+        "stop": "stop"
+      },
+      "logical_output_tokens": 551,
+      "logical_prompt_tokens": 7502,
+      "raw": {
+        "hidden": {
+          "executable": false,
+          "passed": 0,
+          "total": 47
+        },
+        "public": {
+          "executable": false,
+          "passed": 0,
+          "total": 3
+        },
+        "transfer": {
+          "executable": false,
+          "passed": 0,
+          "total": 96
+        },
+        "upstream": {
+          "complete": false,
+          "failed_cases": null,
+          "passed": 0,
+          "total": 19
+        }
+      },
+      "reads": [
+        "f22622b772366b970bd35ca97c8968b966034edb098d13dfcd72ece19a8f1830",
+        "3ba6ac4a773268303d367481c810dad4b92488ddc6332d7d2e0240979950591f",
+        "24911f8919c59b153523164ee15ad63fc4ec448b2b6f31dd3361cc60bf92e090",
+        "32316a66dc115223a5308b321a68c3eb66668bba5797cc98152447a212c5defa"
+      ],
+      "starting_edit": "4efd5a6ca9998ae62e716668c50c083858bd152741c4e1e7c64070ffdeeb98b3"
+    },
+    "llama_draft_qwen_review_and_revisions": {
+      "last": {
+        "edit": {
+          "edits": [
+            {
+              "first": 159,
+              "last": 164,
+              "replacement": "let exponent = 0;\nif (number >= 1) {\n\texponent = Math.min(Math.floor(options.binary ? log(number) / Math.log(1024) : log10(number) / 3), UNITS.length - 1);\n}\n\nnumber = divide(number, (options.binary ? 1024 : 1000) ** exponent);\n\n// Round to appropriate precision before checking overflow\nif (!localeOptions) {\n\tconst minPrecision = Math.max(3, Math.floor(number).toString().length);\n\tnumber = Number(number.toPrecision(minPrecision));\n}\n\n// Check if rounding caused overflow to next unit\nconst roundedValue = parseFloat(number.toFixed(15));\nconst base = options.binary ? 1024 : 1000;\nif (roundedValue >= base && exponent < UNITS.length - 1) {\n\texponent++;\n\tnumber = divide(number, base);\n\tconst newLocaleOptions = buildLocaleOptions(options);\n\tconst newNumberString = toLocaleString(number, options.locale, newLocaleOptions);\n\tconst result = prefix + newNumberString + separator + UNITS[exponent];\n\treturn applyFixedWidth(result, options.fixedWidth);\n}\n\n// If no overflow, format the current value\nconst numberString = toLocaleString(number, options.locale, localeOptions);"
+            },
+            {
+              "first": 165,
+              "last": 171,
+              "replacement": ""
+            },
+            {
+              "first": 172,
+              "last": 183,
+              "replacement": ""
+            },
+            {
+              "first": 184,
+              "last": 186,
+              "replacement": "const result = prefix + numberString + separator + UNITS[exponent];\nreturn applyFixedWidth(result, options.fixedWidth);"
+            }
+          ]
+        },
+        "model": "qwen3-coder-next:q4_K_M",
+        "output_tokens": 453,
+        "prompt_tokens": 2169,
+        "request": "3c0986920bfc1315b4c11e659be97965f72114b5745d7c5f4f20b5f6473495fa",
+        "stop": "stop"
+      },
+      "logical_output_tokens": 1135,
+      "logical_prompt_tokens": 8484,
+      "raw": {
+        "hidden": {
+          "executable": true,
+          "passed": 47,
+          "total": 47
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 96,
+          "total": 96
+        },
+        "upstream": {
+          "complete": true,
+          "failed_cases": [],
+          "passed": 19,
+          "total": 19
+        }
+      },
+      "reads": [
+        "f22622b772366b970bd35ca97c8968b966034edb098d13dfcd72ece19a8f1830",
+        "7b194361c584fde884122f8fab85ef71a9495d31875effaaccf9fa46a32ce956",
+        "f1b3c867250bbcc9cede0f98646ea391c69cf90e5a6fde38328671d7cab25df3",
+        "3c0986920bfc1315b4c11e659be97965f72114b5745d7c5f4f20b5f6473495fa"
+      ],
+      "starting_edit": "6fbbc260ef83e9410174c70e6ae0b5d75f8fbbe38fb794db739b4f494c87f4d7"
+    },
+    "qwen3-coder-next:q4_K_M": {
+      "last": {
+        "edit": {
+          "edits": [
+            {
+              "first": 159,
+              "last": 186,
+              "replacement": "  let exponent = 0;\n  if (number >= 1) {\n    exponent = Math.min(Math.floor(options.binary ? log(number) / Math.log(1024) : log10(number) / 3), UNITS.length - 1);\n    // Check if rounding would push us to the next unit\n    const scaled = divide(number, (options.binary ? 1024 : 1000) ** exponent);\n    const nextExponent = exponent + 1;\n    if (nextExponent < UNITS.length) {\n      const nextScaled = divide(number, (options.binary ? 1024 : 1000) ** nextExponent);\n      // Compute rounded value for current exponent\n      let roundedScaled = scaled;\n      if (!localeOptions) {\n        const minPrecision = Math.max(3, Math.floor(scaled).toString().length);\n        roundedScaled = Number(scaled.toPrecision(minPrecision));\n      } else {\n        roundedScaled = Number(toLocaleString(scaled, options.locale, localeOptions));\n      }\n      // If rounded value reaches threshold, use next unit\n      const threshold = options.binary ? 1024 : 1000;\n      if (roundedScaled >= threshold) {\n        exponent = nextExponent;\n        number = nextScaled;\n      } else {\n        number = scaled;\n      }\n    } else {\n      number = scaled;\n    }\n  }"
+            },
+            {
+              "first": 187,
+              "last": 190,
+              "replacement": "  // Apply precision after unit selection to avoid double rounding\n  if (!localeOptions) {\n    const minPrecision = Math.max(3, Math.floor(number).toString().length);\n    number = Number(number.toPrecision(minPrecision));\n  }"
+            }
+          ]
+        },
+        "model": "qwen3-coder-next:q4_K_M",
+        "output_tokens": 446,
+        "prompt_tokens": 2282,
+        "request": "0d07e493c606130d6086d70cebcbfe6a4c0614e7eb9a3e94491baa542e065deb",
+        "stop": "stop"
+      },
+      "logical_output_tokens": 1425,
+      "logical_prompt_tokens": 9345,
+      "raw": {
+        "hidden": {
+          "executable": true,
+          "passed": 46,
+          "total": 47
+        },
+        "public": {
+          "executable": true,
+          "passed": 3,
+          "total": 3
+        },
+        "transfer": {
+          "executable": true,
+          "passed": 96,
+          "total": 96
+        },
+        "upstream": {
+          "complete": true,
+          "failed_cases": [
+            "converts bytes to human readable strings",
+            "rounding carries across every decimal unit boundary",
+            "rounding carries BigInt values across unit boundaries",
+            "bits option",
+            "binary option",
+            "bits and binary option",
+            "space option"
+          ],
+          "passed": 12,
+          "total": 19
+        }
+      },
+      "reads": [
+        "ef84e910198017ae599af17f2c180ab2c6907b30aee0c08e9f144bdb2ae566d5",
+        "52a6c0c28da47877f577bd6d314f84f235a912ac2a3087666378517ab6b365d3",
+        "2305760d9f194d9b21746b2445f0af18efb6aca5553c8b05077e16b07864ba60",
+        "0d07e493c606130d6086d70cebcbfe6a4c0614e7eb9a3e94491baa542e065deb"
+      ],
+      "starting_edit": "53eee3573f46d31461c643797145d00811976e216b095a9ef5c9e95b26853809"
+    }
+  }
+}

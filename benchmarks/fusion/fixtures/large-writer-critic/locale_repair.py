@@ -91,15 +91,13 @@ def score(code, data):
     }
 
 
-def request(model, treatment, current):
+def request(model, treatment, current, *, public_passed=3, differential_passed=47):
     if treatment not in TREATMENTS:
         raise ValueError("unexpected treatment")
     numbered = "\n".join(
         f"{i}: {line}" for i, line in enumerate(current.splitlines(), 1)
     )
-    evidence = (
-        "This candidate passed 3/3 public examples and 47/47 differential checks."
-    )
+    evidence = f"This candidate passed {public_passed}/3 public examples and {differential_passed}/47 differential checks."
     if treatment == "counterexample":
         evidence += ' One additional upstream call prettyBytes(999500, {locale: "de"}) returned "1.000 kB"; it should return "1 MB".'
     content = f"Review and revise this current JavaScript module. {BRIEFS['bytes']}\n{evidence}\nReturn edits against THIS numbered file. {EDIT_FORMAT}\n\n{numbered}"

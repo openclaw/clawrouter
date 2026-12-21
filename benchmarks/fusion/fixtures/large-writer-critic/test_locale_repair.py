@@ -17,6 +17,20 @@ class LocaleRepairTests(unittest.TestCase):
         self.assertEqual(len(set(map(encode, transfer()))), 96)
         self.assertNotIn(encode(WITNESS), set(map(encode, transfer())))
 
+    def test_counts_only_control_reports_actual_counts_and_keeps_caps(self):
+        source = "export default x => x;"
+        standard = request(MODELS[0], "counts_only", source)
+        lower = request(
+            MODELS[0], "counts_only", source, public_passed=0, differential_passed=29
+        )
+        self.assertEqual(lower["options"], standard["options"])
+        self.assertEqual(
+            standard["messages"][0]["content"]
+            .replace("3/3 public", "0/3 public")
+            .replace("47/47 differential", "29/47 differential"),
+            lower["messages"][0]["content"],
+        )
+
     def test_only_the_ava_import_changes(self):
         rest = "import prettyBytes from './index.js';\ntest('x', t => t.is(prettyBytes(7), '7 B'));\n"
         self.assertTrue(adapt(AVA_IMPORT + "\n" + rest).endswith("\n" + rest))
