@@ -41,18 +41,49 @@ class ResolveEntityTest(unittest.TestCase):
             return {"answer": '{"choice":"C1"}', "stop": "stop"}
 
         preferred = stages[0][1]["C1"]
-        result, charged = resolve(preferred, stages, ask)
+        result, charged = resolve(
+            {**self.p, "preferred": preferred}, "cross_cards", stages, ask
+        )
         self.assertEqual((result, len(charged)), (preferred, 1))
         alternative = stages[0][1]["C2"]
-        result, charged = resolve(alternative, stages, ask)
-        self.assertEqual((result, len(charged)), (alternative, 2))
-        answers = iter([ask(None), {"answer": "", "stop": "length"}])
-        result, _ = resolve(alternative, stages, lambda _: next(answers))
-        self.assertEqual(result, preferred)
         result, charged = resolve(
-            alternative, stages, lambda _: {"answer": "invalid", "stop": "stop"}
+            {**self.p, "preferred": alternative}, "cross_cards", stages, ask
         )
         self.assertEqual((result, len(charged)), (alternative, 2))
+        answers = iter([ask(None), {"answer": "", "stop": "length"}])
+        result, _ = resolve(
+            {**self.p, "preferred": alternative},
+            "cross_cards",
+            stages,
+            lambda _: next(answers),
+        )
+        self.assertEqual(result, preferred)
+        result, charged = resolve(
+            {**self.p, "preferred": alternative},
+            "cross_cards",
+            stages,
+            lambda _: {"answer": "invalid", "stop": "stop"},
+        )
+        self.assertEqual((result, len(charged)), (alternative, 2))
+
+    def test_ranked_review_chooses_the_better_supported_valid_answer(self):
+        p = {
+            **self.p,
+            "preferred": "a",
+            "ranking": ["a", "b", "c"],
+            "candidates": [{"id": x, "title": x} for x in ("a", "b", "c")],
+        }
+        stages = planned(p, "cross_ranked")
+        replies = iter(
+            [
+                {"answer": '{"choice":"C2"}', "stop": "stop"},
+                {"answer": '{"choice":"C1"}', "stop": "stop"},
+            ]
+        )
+        candidate, used = resolve(p, "cross_ranked", stages, lambda _: next(replies))
+        self.assertEqual((candidate, len(used)), ("b", 2))
+        with self.assertRaisesRegex(ValueError, "ranking"):
+            planned({**p, "ranking": ["a", "a", "c"]}, "cross_ranked")
 
     def test_shared_titles_require_distinguishing_descriptions(self):
         options = [

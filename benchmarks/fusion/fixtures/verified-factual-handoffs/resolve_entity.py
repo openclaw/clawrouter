@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from contextual_entity import choice_request, parse
+from contextual_entity import choice_request, fallback_to_archive, parse
 from qampari import FAMILIES, cost
 from shadowlink import norm
 from source_maps import unique_object
@@ -15,6 +15,8 @@ STRATEGIES = (
     "cards",
     "same_titles",
     "cross_titles",
+    "same_ranked",
+    "cross_ranked",
     "same_cards",
     "cross_cards",
 )
@@ -71,6 +73,19 @@ def planned(packet, strategy):
     validate(packet)
     if strategy not in STRATEGIES:
         raise ValueError("unknown strategy")
+    if strategy.endswith("_ranked"):
+        order = packet.get("ranking")
+        ids = {c["id"] for c in packet["candidates"]}
+        if (
+            not isinstance(order, list)
+            or not all(isinstance(x, str) for x in order)
+            or len(order) != len(ids)
+            or set(order) != ids
+            or order[0] != packet["preferred"]
+        ):
+            raise ValueError(
+                "ranking must list every candidate ID once, preferred first"
+            )
     if strategy == "cards":
         return [make_request(packet, "llama", reverse=True, cards=True)]
     first = make_request(packet, "llama")
@@ -88,7 +103,8 @@ def planned(packet, strategy):
     ]
 
 
-def resolve(preferred, stages, ask):
+def resolve(packet, strategy, stages, ask):
+    preferred = packet["preferred"]
     req, labels = stages[0]
     receipts = [ask(req)]
     first = parse(receipts[0], labels)
@@ -99,6 +115,8 @@ def resolve(preferred, stages, ask):
     req, labels = stages[1]
     receipts.append(ask(req))
     second = parse(receipts[1], labels)
+    if strategy.endswith("_ranked"):
+        return fallback_to_archive(first, second, packet["ranking"]), receipts
     return second or first or preferred, receipts
 
 
@@ -114,7 +132,7 @@ def run(data, journal):
         raise ValueError("journal is missing the first reading")
     if len(journal.done) > 1 and parse(prior, labels) == packet["preferred"]:
         raise ValueError("journal contains an unused escalation")
-    chosen, receipts = resolve(packet["preferred"], stages, journal.ask)
+    chosen, receipts = resolve(packet, strategy, stages, journal.ask)
     if set(journal.done) != {r["key"] for r in receipts}:
         raise ValueError("journal contains an unused escalation")
     return {"candidate_id": chosen, "strategy": strategy, "usage": cost(receipts)}

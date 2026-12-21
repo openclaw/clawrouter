@@ -15,11 +15,13 @@ CARDS_SHA = "e2aec8b98bbf6f13c4f941150c305da2d794b4059d97139fe608782079bdfdda"
 
 
 def packet(case, cards):
+    order, _ = rank(case, "semantic_pop")
     return {
         "before": case.before,
         "mention": case.mention,
         "after": case.after,
-        "preferred": rank(case, "semantic_pop")[0][0],
+        "preferred": order[0],
+        "ranking": order,
         "candidates": [
             {
                 "id": uri,
@@ -63,7 +65,7 @@ def evaluate(data, journal):
         answers = {"archive": inputs[i]["preferred"]}
         for arm in STRATEGIES:
             answers[arm], charged = resolve(
-                inputs[i]["preferred"], stages[i, arm], lambda r: journal.done[key(r)]
+                inputs[i], arm, stages[i, arm], lambda r: journal.done[key(r)]
             )
             metrics[arm].update(cost(charged))
         correct = {a: pred == c.gold for a, pred in answers.items()}
@@ -75,7 +77,14 @@ def evaluate(data, journal):
             m["invalid"] += pred is None
             groups[arm][c.name] += correct[arm]
         for arm, bases in {
-            "cross_cards": ("same_cards", "cards", "lead", "cross_titles"),
+            "cross_cards": (
+                "same_cards",
+                "cards",
+                "lead",
+                "cross_titles",
+                "cross_ranked",
+            ),
+            "cross_ranked": ("same_ranked", "lead", "archive"),
             "same_cards": ("same_titles", "lead", "cards"),
             "cards": ("lead", "archive"),
         }.items():
