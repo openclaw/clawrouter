@@ -296,6 +296,26 @@ const result = await readCorroborated({
 
 Here each reader supplies its own proposal identity and check count. Two matching complete proposals from the first two calls finish immediately. Opting into scoring can require a third call after an abstention. Set `keepOnProbeAbstention: true` to preserve the ordinary agreement call sequence for either `firstPeer` setting. An abstaining first peer then returns the incumbent immediately. The scorer still breaks ties when the ordinary reader would consult all three. [Same-call Sonnet retail benchmark](../benchmarks/fusion/fixtures/tau2-service-trials/same-calls.md) Omit the scorer to preserve the incumbent whenever its two peers fail to corroborate an alternative. The returned `value` is the original selected result and `observations` records only calls actually made. A rejected reader aborts the operation. This caller helper does not configure the gateway. [Large-model retail replay and limitations](../benchmarks/fusion/fixtures/tau2-service-trials/gemini.md)
 
+## Review two proposed responses before taking action
+
+A caller with two finished Chat Completions choices for the **same history** can ask a model to compare them. Supply the visible conversation as text, the authorized function definitions, and the two original choices. Each option can be a reply (including a clarification) or a complete batch of proposed function calls.
+
+```js
+import { reviewPendingChoices } from '../scripts/fusion-action-review.mjs';
+
+const review = await reviewPendingChoices({
+  conversation: visibleConversation,
+  functions: tools.map(tool => tool.function),
+  candidates: [first.choices[0], second.choices[0]],
+  reviewers: [primaryModel, backupModel],
+  complete: body => client.chat.completions.create(body),
+});
+```
+
+The result contains a zero-based candidate index for a selection. Each reviewer receives the same quoted conversation, catalog, arguments and alternatives in a text-only request. Authorize those inputs for both models. The 24,000-character default includes the instruction and serialized evidence. Oversized inputs fail before a request is sent.
+
+The optional second reviewer is consulted only for an explicit `{"choice":"insufficient"}`. A filtered, refused, incomplete or unparseable response returns `unavailable`; provider exceptions propagate. If every reviewer explicitly abstains, the status is `insufficient`. Both statuses carry a null index. The caller owns the final decision and any tool execution.
+
 ## Evaluation is separate
 
 [Read a chart with an extracted table](fusion-chart-reader.md) shows how a caller can share image evidence across several questions.
