@@ -145,7 +145,11 @@ def validate_receipt(entry):
 
 class Journal:
     def __init__(self, path, live):
-        self.file = path.open("a+" if live else "r", encoding="utf-8")
+        if live:
+            fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_APPEND, 0o600)
+            self.file = os.fdopen(fd, "a+", encoding="utf-8")
+        else:
+            self.file = path.open("r", encoding="utf-8")
         try:
             fcntl.flock(
                 self.file, (fcntl.LOCK_EX if live else fcntl.LOCK_SH) | fcntl.LOCK_NB
