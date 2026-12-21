@@ -1,0 +1,5 @@
+# Does the group-by fallback transfer to independent Pandas problems?
+
+The earlier group-by study found five held-task gains in five source problems. Keep its anchor, alternate, first-case trigger and grader fixed. Include every other multi-case Pandas task in the pinned DS-1000 release whose original problem ID does not occur anywhere in the 40-task group-by panel. Include every eligible perturbation, with no keyword filter on the replication prompts. Freeze this before executing any of the new candidates. The inventory has 159 tasks from 55 independent origin IDs, each with one exposed example and one held case. These are disjoint source problems in the same benchmark and library.
+
+Report both fixed models, both directions, full upstream parity, calls, actual switches, rescues and harms, origin-balanced differences, and achievable coverage of the same archived pair. Keep the rule exactly as deployed in the original replay. A transfer gain requires the 4o-first policy to beat both fixed models on held tasks. Report the result separately from the initial 40 tasks regardless of direction. There are no repeated draws of either checkpoint in this release.
