@@ -1,0 +1,1360 @@
+{
+  "binding": {
+    "inventory": "89568cdf9865cbdd7d1cf79c88b06b4d308c0d84ed917c17c1c2e2e77873af16",
+    "inputs": "c88215fd60153176b7739d9f2c49b54d0ab1b617a396122683ed27bd2ad08ec6",
+    "receipts": "eb9650bfe2dae915266fab4e6f8779e077e520e273bc4b16856da97177b2bed9"
+  },
+  "keys": "ff723db4deff6b6a187a0a4f76fe9e379a61d5f2443e2ee37aaeb282d2493d7d",
+  "acquisition": {
+    "calls": 768,
+    "tokens": 149896,
+    "invalid": 2,
+    "abstentions": 2
+  },
+  "cohorts": {
+    "all": {
+      "original": {
+        "routes": {
+          "qwen": {
+            "cases": 256,
+            "correct": 210,
+            "wrong": 44,
+            "abstained": 2,
+            "calls": 256,
+            "tokens": 52576,
+            "p50CallMs": 651,
+            "p95CallMs": 1573
+          },
+          "llama": {
+            "cases": 256,
+            "correct": 218,
+            "wrong": 38,
+            "abstained": 0,
+            "calls": 256,
+            "tokens": 47638,
+            "p50CallMs": 4486,
+            "p95CallMs": 6229
+          },
+          "declared": {
+            "cases": 256,
+            "correct": 212,
+            "wrong": 42,
+            "abstained": 2,
+            "calls": 256,
+            "tokens": 49537,
+            "p50CallMs": 1278,
+            "p95CallMs": 6198
+          },
+          "neutral": {
+            "cases": 256,
+            "correct": 212,
+            "wrong": 42,
+            "abstained": 2,
+            "calls": 256,
+            "tokens": 51574,
+            "p50CallMs": 691,
+            "p95CallMs": 4747
+          },
+          "native": {
+            "cases": 256,
+            "correct": 212,
+            "wrong": 42,
+            "abstained": 2,
+            "calls": 256,
+            "tokens": 49537,
+            "p50CallMs": 1278,
+            "p95CallMs": 6198
+          }
+        },
+        "coverage": {
+          "neutral": {
+            "qwen": 128,
+            "llama": 47,
+            "fallbackQwen": 81,
+            "fallbackTokens": 26056
+          },
+          "native": {
+            "qwen": 128,
+            "llama": 128,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          }
+        },
+        "pairs": {
+          "declared_vs_qwen": {
+            "cases": 256,
+            "changed": 13,
+            "rescued": 6,
+            "lost": 4,
+            "exactP": 0.75391
+          },
+          "declared_vs_llama": {
+            "cases": 256,
+            "changed": 21,
+            "rescued": 7,
+            "lost": 13,
+            "exactP": 0.26318
+          },
+          "native_vs_qwen": {
+            "cases": 256,
+            "changed": 13,
+            "rescued": 6,
+            "lost": 4,
+            "exactP": 0.75391
+          },
+          "native_vs_llama": {
+            "cases": 256,
+            "changed": 21,
+            "rescued": 7,
+            "lost": 13,
+            "exactP": 0.26318
+          },
+          "neutral_vs_qwen": {
+            "cases": 256,
+            "changed": 8,
+            "rescued": 4,
+            "lost": 2,
+            "exactP": 0.6875
+          },
+          "neutral_vs_llama": {
+            "cases": 256,
+            "changed": 26,
+            "rescued": 9,
+            "lost": 15,
+            "exactP": 0.30746
+          }
+        },
+        "oracleCorrect": 229
+      },
+      "pairedOriginal": {
+        "routes": {
+          "qwen": {
+            "cases": 128,
+            "correct": 105,
+            "wrong": 22,
+            "abstained": 1,
+            "calls": 128,
+            "tokens": 26070,
+            "p50CallMs": 691,
+            "p95CallMs": 1562
+          },
+          "llama": {
+            "cases": 128,
+            "correct": 109,
+            "wrong": 19,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 23654,
+            "p50CallMs": 4413,
+            "p95CallMs": 6373
+          },
+          "declared": {
+            "cases": 128,
+            "correct": 108,
+            "wrong": 19,
+            "abstained": 1,
+            "calls": 128,
+            "tokens": 24589,
+            "p50CallMs": 1219,
+            "p95CallMs": 6361
+          },
+          "neutral": {
+            "cases": 128,
+            "correct": 107,
+            "wrong": 20,
+            "abstained": 1,
+            "calls": 128,
+            "tokens": 25592,
+            "p50CallMs": 763,
+            "p95CallMs": 4517
+          },
+          "native": {
+            "cases": 128,
+            "correct": 108,
+            "wrong": 19,
+            "abstained": 1,
+            "calls": 128,
+            "tokens": 24589,
+            "p50CallMs": 1219,
+            "p95CallMs": 6361
+          }
+        },
+        "coverage": {
+          "neutral": {
+            "qwen": 64,
+            "llama": 23,
+            "fallbackQwen": 41,
+            "fallbackTokens": 13120
+          },
+          "native": {
+            "qwen": 64,
+            "llama": 64,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          }
+        },
+        "pairs": {
+          "declared_vs_qwen": {
+            "cases": 128,
+            "changed": 6,
+            "rescued": 4,
+            "lost": 1,
+            "exactP": 0.375
+          },
+          "declared_vs_llama": {
+            "cases": 128,
+            "changed": 10,
+            "rescued": 4,
+            "lost": 5,
+            "exactP": 1
+          },
+          "native_vs_qwen": {
+            "cases": 128,
+            "changed": 6,
+            "rescued": 4,
+            "lost": 1,
+            "exactP": 0.375
+          },
+          "native_vs_llama": {
+            "cases": 128,
+            "changed": 10,
+            "rescued": 4,
+            "lost": 5,
+            "exactP": 1
+          },
+          "neutral_vs_qwen": {
+            "cases": 128,
+            "changed": 5,
+            "rescued": 3,
+            "lost": 1,
+            "exactP": 0.625
+          },
+          "neutral_vs_llama": {
+            "cases": 128,
+            "changed": 11,
+            "rescued": 4,
+            "lost": 6,
+            "exactP": 0.75391
+          }
+        },
+        "oracleCorrect": 114
+      },
+      "pairedRotated": {
+        "routes": {
+          "qwen": {
+            "cases": 128,
+            "correct": 103,
+            "wrong": 25,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 26039,
+            "p50CallMs": 652,
+            "p95CallMs": 1584
+          },
+          "llama": {
+            "cases": 128,
+            "correct": 107,
+            "wrong": 21,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 23643,
+            "p50CallMs": 4326,
+            "p95CallMs": 6611
+          },
+          "declared": {
+            "cases": 128,
+            "correct": 108,
+            "wrong": 20,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 24506,
+            "p50CallMs": 1017,
+            "p95CallMs": 6611
+          },
+          "neutral": {
+            "cases": 128,
+            "correct": 104,
+            "wrong": 24,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 25512,
+            "p50CallMs": 702,
+            "p95CallMs": 4459
+          },
+          "native": {
+            "cases": 128,
+            "correct": 108,
+            "wrong": 20,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 24506,
+            "p50CallMs": 1017,
+            "p95CallMs": 6611
+          }
+        },
+        "coverage": {
+          "neutral": {
+            "qwen": 64,
+            "llama": 23,
+            "fallbackQwen": 41,
+            "fallbackTokens": 13119
+          },
+          "native": {
+            "qwen": 64,
+            "llama": 64,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          }
+        },
+        "pairs": {
+          "declared_vs_qwen": {
+            "cases": 128,
+            "changed": 12,
+            "rescued": 7,
+            "lost": 2,
+            "exactP": 0.17969
+          },
+          "declared_vs_llama": {
+            "cases": 128,
+            "changed": 10,
+            "rescued": 5,
+            "lost": 4,
+            "exactP": 1
+          },
+          "native_vs_qwen": {
+            "cases": 128,
+            "changed": 12,
+            "rescued": 7,
+            "lost": 2,
+            "exactP": 0.17969
+          },
+          "native_vs_llama": {
+            "cases": 128,
+            "changed": 10,
+            "rescued": 5,
+            "lost": 4,
+            "exactP": 1
+          },
+          "neutral_vs_qwen": {
+            "cases": 128,
+            "changed": 4,
+            "rescued": 2,
+            "lost": 1,
+            "exactP": 1
+          },
+          "neutral_vs_llama": {
+            "cases": 128,
+            "changed": 18,
+            "rescued": 6,
+            "lost": 9,
+            "exactP": 0.60724
+          }
+        },
+        "oracleCorrect": 114
+      },
+      "stability": {
+        "routes": {
+          "witnessConfirmed": {
+            "cases": 128,
+            "correct": 107,
+            "wrong": 20,
+            "abstained": 1,
+            "calls": 266,
+            "tokens": 51229
+          }
+        },
+        "pairs": {
+          "qwen_rotated_vs_original": {
+            "cases": 128,
+            "changed": 13,
+            "rescued": 5,
+            "lost": 7,
+            "exactP": 0.77441
+          },
+          "llama_rotated_vs_original": {
+            "cases": 128,
+            "changed": 15,
+            "rescued": 6,
+            "lost": 8,
+            "exactP": 0.79053
+          },
+          "declared_rotated_vs_original": {
+            "cases": 128,
+            "changed": 10,
+            "rescued": 4,
+            "lost": 4,
+            "exactP": 1
+          },
+          "neutral_rotated_vs_original": {
+            "cases": 128,
+            "changed": 12,
+            "rescued": 4,
+            "lost": 7,
+            "exactP": 0.54883
+          },
+          "native_rotated_vs_original": {
+            "cases": 128,
+            "changed": 10,
+            "rescued": 4,
+            "lost": 4,
+            "exactP": 1
+          },
+          "witness_vs_original": {
+            "cases": 128,
+            "changed": 1,
+            "rescued": 0,
+            "lost": 1,
+            "exactP": 1
+          }
+        }
+      },
+      "missingOutputSupplement": {
+        "routes": {
+          "qwen": {
+            "cases": 256,
+            "correct": 212,
+            "wrong": 44,
+            "abstained": 0,
+            "calls": 258,
+            "tokens": 52833
+          },
+          "llama": {
+            "cases": 256,
+            "correct": 218,
+            "wrong": 38,
+            "abstained": 0,
+            "calls": 256,
+            "tokens": 47638
+          },
+          "declared": {
+            "cases": 256,
+            "correct": 214,
+            "wrong": 42,
+            "abstained": 0,
+            "calls": 258,
+            "tokens": 49794
+          }
+        },
+        "pairs": {
+          "qwen": {
+            "cases": 256,
+            "changed": 2,
+            "rescued": 2,
+            "lost": 0,
+            "exactP": 0.5
+          },
+          "llama": {
+            "cases": 256,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "declared": {
+            "cases": 256,
+            "changed": 2,
+            "rescued": 2,
+            "lost": 0,
+            "exactP": 0.5
+          }
+        }
+      }
+    },
+    "commonsense_qa": {
+      "original": {
+        "routes": {
+          "qwen": {
+            "cases": 128,
+            "correct": 100,
+            "wrong": 26,
+            "abstained": 2,
+            "calls": 128,
+            "tokens": 17306,
+            "p50CallMs": 494,
+            "p95CallMs": 691
+          },
+          "llama": {
+            "cases": 128,
+            "correct": 106,
+            "wrong": 22,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 15407,
+            "p50CallMs": 4207,
+            "p95CallMs": 5341
+          },
+          "declared": {
+            "cases": 128,
+            "correct": 100,
+            "wrong": 26,
+            "abstained": 2,
+            "calls": 128,
+            "tokens": 17306,
+            "p50CallMs": 494,
+            "p95CallMs": 691
+          },
+          "neutral": {
+            "cases": 128,
+            "correct": 100,
+            "wrong": 26,
+            "abstained": 2,
+            "calls": 128,
+            "tokens": 17306,
+            "p50CallMs": 494,
+            "p95CallMs": 691
+          },
+          "native": {
+            "cases": 128,
+            "correct": 100,
+            "wrong": 26,
+            "abstained": 2,
+            "calls": 128,
+            "tokens": 17306,
+            "p50CallMs": 494,
+            "p95CallMs": 691
+          }
+        },
+        "coverage": {
+          "neutral": {
+            "qwen": 128,
+            "llama": 0,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          },
+          "native": {
+            "qwen": 128,
+            "llama": 0,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          }
+        },
+        "pairs": {
+          "declared_vs_qwen": {
+            "cases": 128,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "declared_vs_llama": {
+            "cases": 128,
+            "changed": 21,
+            "rescued": 7,
+            "lost": 13,
+            "exactP": 0.26318
+          },
+          "native_vs_qwen": {
+            "cases": 128,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "native_vs_llama": {
+            "cases": 128,
+            "changed": 21,
+            "rescued": 7,
+            "lost": 13,
+            "exactP": 0.26318
+          },
+          "neutral_vs_qwen": {
+            "cases": 128,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "neutral_vs_llama": {
+            "cases": 128,
+            "changed": 21,
+            "rescued": 7,
+            "lost": 13,
+            "exactP": 0.26318
+          }
+        },
+        "oracleCorrect": 113
+      },
+      "pairedOriginal": {
+        "routes": {
+          "qwen": {
+            "cases": 64,
+            "correct": 52,
+            "wrong": 11,
+            "abstained": 1,
+            "calls": 64,
+            "tokens": 8545,
+            "p50CallMs": 483,
+            "p95CallMs": 691
+          },
+          "llama": {
+            "cases": 64,
+            "correct": 53,
+            "wrong": 11,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 7610,
+            "p50CallMs": 4005,
+            "p95CallMs": 5445
+          },
+          "declared": {
+            "cases": 64,
+            "correct": 52,
+            "wrong": 11,
+            "abstained": 1,
+            "calls": 64,
+            "tokens": 8545,
+            "p50CallMs": 483,
+            "p95CallMs": 691
+          },
+          "neutral": {
+            "cases": 64,
+            "correct": 52,
+            "wrong": 11,
+            "abstained": 1,
+            "calls": 64,
+            "tokens": 8545,
+            "p50CallMs": 483,
+            "p95CallMs": 691
+          },
+          "native": {
+            "cases": 64,
+            "correct": 52,
+            "wrong": 11,
+            "abstained": 1,
+            "calls": 64,
+            "tokens": 8545,
+            "p50CallMs": 483,
+            "p95CallMs": 691
+          }
+        },
+        "coverage": {
+          "neutral": {
+            "qwen": 64,
+            "llama": 0,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          },
+          "native": {
+            "qwen": 64,
+            "llama": 0,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          }
+        },
+        "pairs": {
+          "declared_vs_qwen": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "declared_vs_llama": {
+            "cases": 64,
+            "changed": 10,
+            "rescued": 4,
+            "lost": 5,
+            "exactP": 1
+          },
+          "native_vs_qwen": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "native_vs_llama": {
+            "cases": 64,
+            "changed": 10,
+            "rescued": 4,
+            "lost": 5,
+            "exactP": 1
+          },
+          "neutral_vs_qwen": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "neutral_vs_llama": {
+            "cases": 64,
+            "changed": 10,
+            "rescued": 4,
+            "lost": 5,
+            "exactP": 1
+          }
+        },
+        "oracleCorrect": 57
+      },
+      "pairedRotated": {
+        "routes": {
+          "qwen": {
+            "cases": 64,
+            "correct": 51,
+            "wrong": 13,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 8467,
+            "p50CallMs": 485,
+            "p95CallMs": 659
+          },
+          "llama": {
+            "cases": 64,
+            "correct": 50,
+            "wrong": 14,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 7604,
+            "p50CallMs": 4066,
+            "p95CallMs": 4965
+          },
+          "declared": {
+            "cases": 64,
+            "correct": 51,
+            "wrong": 13,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 8467,
+            "p50CallMs": 485,
+            "p95CallMs": 659
+          },
+          "neutral": {
+            "cases": 64,
+            "correct": 51,
+            "wrong": 13,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 8467,
+            "p50CallMs": 485,
+            "p95CallMs": 659
+          },
+          "native": {
+            "cases": 64,
+            "correct": 51,
+            "wrong": 13,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 8467,
+            "p50CallMs": 485,
+            "p95CallMs": 659
+          }
+        },
+        "coverage": {
+          "neutral": {
+            "qwen": 64,
+            "llama": 0,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          },
+          "native": {
+            "qwen": 64,
+            "llama": 0,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          }
+        },
+        "pairs": {
+          "declared_vs_qwen": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "declared_vs_llama": {
+            "cases": 64,
+            "changed": 10,
+            "rescued": 5,
+            "lost": 4,
+            "exactP": 1
+          },
+          "native_vs_qwen": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "native_vs_llama": {
+            "cases": 64,
+            "changed": 10,
+            "rescued": 5,
+            "lost": 4,
+            "exactP": 1
+          },
+          "neutral_vs_qwen": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "neutral_vs_llama": {
+            "cases": 64,
+            "changed": 10,
+            "rescued": 5,
+            "lost": 4,
+            "exactP": 1
+          }
+        },
+        "oracleCorrect": 55
+      },
+      "stability": {
+        "routes": {
+          "witnessConfirmed": {
+            "cases": 64,
+            "correct": 51,
+            "wrong": 12,
+            "abstained": 1,
+            "calls": 132,
+            "tokens": 17487
+          }
+        },
+        "pairs": {
+          "qwen_rotated_vs_original": {
+            "cases": 64,
+            "changed": 4,
+            "rescued": 1,
+            "lost": 2,
+            "exactP": 1
+          },
+          "llama_rotated_vs_original": {
+            "cases": 64,
+            "changed": 9,
+            "rescued": 3,
+            "lost": 6,
+            "exactP": 0.50781
+          },
+          "declared_rotated_vs_original": {
+            "cases": 64,
+            "changed": 4,
+            "rescued": 1,
+            "lost": 2,
+            "exactP": 1
+          },
+          "neutral_rotated_vs_original": {
+            "cases": 64,
+            "changed": 4,
+            "rescued": 1,
+            "lost": 2,
+            "exactP": 1
+          },
+          "native_rotated_vs_original": {
+            "cases": 64,
+            "changed": 4,
+            "rescued": 1,
+            "lost": 2,
+            "exactP": 1
+          },
+          "witness_vs_original": {
+            "cases": 64,
+            "changed": 1,
+            "rescued": 0,
+            "lost": 1,
+            "exactP": 1
+          }
+        }
+      },
+      "missingOutputSupplement": {
+        "routes": {
+          "qwen": {
+            "cases": 128,
+            "correct": 102,
+            "wrong": 26,
+            "abstained": 0,
+            "calls": 130,
+            "tokens": 17563
+          },
+          "llama": {
+            "cases": 128,
+            "correct": 106,
+            "wrong": 22,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 15407
+          },
+          "declared": {
+            "cases": 128,
+            "correct": 102,
+            "wrong": 26,
+            "abstained": 0,
+            "calls": 130,
+            "tokens": 17563
+          }
+        },
+        "pairs": {
+          "qwen": {
+            "cases": 128,
+            "changed": 2,
+            "rescued": 2,
+            "lost": 0,
+            "exactP": 0.5
+          },
+          "llama": {
+            "cases": 128,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "declared": {
+            "cases": 128,
+            "changed": 2,
+            "rescued": 2,
+            "lost": 0,
+            "exactP": 0.5
+          }
+        }
+      }
+    },
+    "hellaswag": {
+      "original": {
+        "routes": {
+          "qwen": {
+            "cases": 128,
+            "correct": 110,
+            "wrong": 18,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 35270,
+            "p50CallMs": 1126,
+            "p95CallMs": 1634
+          },
+          "llama": {
+            "cases": 128,
+            "correct": 112,
+            "wrong": 16,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 32231,
+            "p50CallMs": 4933,
+            "p95CallMs": 6499
+          },
+          "declared": {
+            "cases": 128,
+            "correct": 112,
+            "wrong": 16,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 32231,
+            "p50CallMs": 4933,
+            "p95CallMs": 6499
+          },
+          "neutral": {
+            "cases": 128,
+            "correct": 112,
+            "wrong": 16,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 34268,
+            "p50CallMs": 1509,
+            "p95CallMs": 5247
+          },
+          "native": {
+            "cases": 128,
+            "correct": 112,
+            "wrong": 16,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 32231,
+            "p50CallMs": 4933,
+            "p95CallMs": 6499
+          }
+        },
+        "coverage": {
+          "neutral": {
+            "qwen": 0,
+            "llama": 47,
+            "fallbackQwen": 81,
+            "fallbackTokens": 26056
+          },
+          "native": {
+            "qwen": 0,
+            "llama": 128,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          }
+        },
+        "pairs": {
+          "declared_vs_qwen": {
+            "cases": 128,
+            "changed": 13,
+            "rescued": 6,
+            "lost": 4,
+            "exactP": 0.75391
+          },
+          "declared_vs_llama": {
+            "cases": 128,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "native_vs_qwen": {
+            "cases": 128,
+            "changed": 13,
+            "rescued": 6,
+            "lost": 4,
+            "exactP": 0.75391
+          },
+          "native_vs_llama": {
+            "cases": 128,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "neutral_vs_qwen": {
+            "cases": 128,
+            "changed": 8,
+            "rescued": 4,
+            "lost": 2,
+            "exactP": 0.6875
+          },
+          "neutral_vs_llama": {
+            "cases": 128,
+            "changed": 5,
+            "rescued": 2,
+            "lost": 2,
+            "exactP": 1
+          }
+        },
+        "oracleCorrect": 116
+      },
+      "pairedOriginal": {
+        "routes": {
+          "qwen": {
+            "cases": 64,
+            "correct": 53,
+            "wrong": 11,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 17525,
+            "p50CallMs": 1077,
+            "p95CallMs": 1633
+          },
+          "llama": {
+            "cases": 64,
+            "correct": 56,
+            "wrong": 8,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 16044,
+            "p50CallMs": 5000,
+            "p95CallMs": 6690
+          },
+          "declared": {
+            "cases": 64,
+            "correct": 56,
+            "wrong": 8,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 16044,
+            "p50CallMs": 5000,
+            "p95CallMs": 6690
+          },
+          "neutral": {
+            "cases": 64,
+            "correct": 55,
+            "wrong": 9,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 17047,
+            "p50CallMs": 1472,
+            "p95CallMs": 5360
+          },
+          "native": {
+            "cases": 64,
+            "correct": 56,
+            "wrong": 8,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 16044,
+            "p50CallMs": 5000,
+            "p95CallMs": 6690
+          }
+        },
+        "coverage": {
+          "neutral": {
+            "qwen": 0,
+            "llama": 23,
+            "fallbackQwen": 41,
+            "fallbackTokens": 13120
+          },
+          "native": {
+            "qwen": 0,
+            "llama": 64,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          }
+        },
+        "pairs": {
+          "declared_vs_qwen": {
+            "cases": 64,
+            "changed": 6,
+            "rescued": 4,
+            "lost": 1,
+            "exactP": 0.375
+          },
+          "declared_vs_llama": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "native_vs_qwen": {
+            "cases": 64,
+            "changed": 6,
+            "rescued": 4,
+            "lost": 1,
+            "exactP": 0.375
+          },
+          "native_vs_llama": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "neutral_vs_qwen": {
+            "cases": 64,
+            "changed": 5,
+            "rescued": 3,
+            "lost": 1,
+            "exactP": 0.625
+          },
+          "neutral_vs_llama": {
+            "cases": 64,
+            "changed": 1,
+            "rescued": 0,
+            "lost": 1,
+            "exactP": 1
+          }
+        },
+        "oracleCorrect": 57
+      },
+      "pairedRotated": {
+        "routes": {
+          "qwen": {
+            "cases": 64,
+            "correct": 52,
+            "wrong": 12,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 17572,
+            "p50CallMs": 1163,
+            "p95CallMs": 1650
+          },
+          "llama": {
+            "cases": 64,
+            "correct": 57,
+            "wrong": 7,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 16039,
+            "p50CallMs": 4576,
+            "p95CallMs": 6736
+          },
+          "declared": {
+            "cases": 64,
+            "correct": 57,
+            "wrong": 7,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 16039,
+            "p50CallMs": 4576,
+            "p95CallMs": 6736
+          },
+          "neutral": {
+            "cases": 64,
+            "correct": 53,
+            "wrong": 11,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 17045,
+            "p50CallMs": 1464,
+            "p95CallMs": 4632
+          },
+          "native": {
+            "cases": 64,
+            "correct": 57,
+            "wrong": 7,
+            "abstained": 0,
+            "calls": 64,
+            "tokens": 16039,
+            "p50CallMs": 4576,
+            "p95CallMs": 6736
+          }
+        },
+        "coverage": {
+          "neutral": {
+            "qwen": 0,
+            "llama": 23,
+            "fallbackQwen": 41,
+            "fallbackTokens": 13119
+          },
+          "native": {
+            "qwen": 0,
+            "llama": 64,
+            "fallbackQwen": 0,
+            "fallbackTokens": 0
+          }
+        },
+        "pairs": {
+          "declared_vs_qwen": {
+            "cases": 64,
+            "changed": 12,
+            "rescued": 7,
+            "lost": 2,
+            "exactP": 0.17969
+          },
+          "declared_vs_llama": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "native_vs_qwen": {
+            "cases": 64,
+            "changed": 12,
+            "rescued": 7,
+            "lost": 2,
+            "exactP": 0.17969
+          },
+          "native_vs_llama": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "neutral_vs_qwen": {
+            "cases": 64,
+            "changed": 4,
+            "rescued": 2,
+            "lost": 1,
+            "exactP": 1
+          },
+          "neutral_vs_llama": {
+            "cases": 64,
+            "changed": 8,
+            "rescued": 1,
+            "lost": 5,
+            "exactP": 0.21875
+          }
+        },
+        "oracleCorrect": 59
+      },
+      "stability": {
+        "routes": {
+          "witnessConfirmed": {
+            "cases": 64,
+            "correct": 56,
+            "wrong": 8,
+            "abstained": 0,
+            "calls": 134,
+            "tokens": 33742
+          }
+        },
+        "pairs": {
+          "qwen_rotated_vs_original": {
+            "cases": 64,
+            "changed": 9,
+            "rescued": 4,
+            "lost": 5,
+            "exactP": 1
+          },
+          "llama_rotated_vs_original": {
+            "cases": 64,
+            "changed": 6,
+            "rescued": 3,
+            "lost": 2,
+            "exactP": 1
+          },
+          "declared_rotated_vs_original": {
+            "cases": 64,
+            "changed": 6,
+            "rescued": 3,
+            "lost": 2,
+            "exactP": 1
+          },
+          "neutral_rotated_vs_original": {
+            "cases": 64,
+            "changed": 8,
+            "rescued": 3,
+            "lost": 5,
+            "exactP": 0.72656
+          },
+          "native_rotated_vs_original": {
+            "cases": 64,
+            "changed": 6,
+            "rescued": 3,
+            "lost": 2,
+            "exactP": 1
+          },
+          "witness_vs_original": {
+            "cases": 64,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          }
+        }
+      },
+      "missingOutputSupplement": {
+        "routes": {
+          "qwen": {
+            "cases": 128,
+            "correct": 110,
+            "wrong": 18,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 35270
+          },
+          "llama": {
+            "cases": 128,
+            "correct": 112,
+            "wrong": 16,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 32231
+          },
+          "declared": {
+            "cases": 128,
+            "correct": 112,
+            "wrong": 16,
+            "abstained": 0,
+            "calls": 128,
+            "tokens": 32231
+          }
+        },
+        "pairs": {
+          "qwen": {
+            "cases": 128,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "llama": {
+            "cases": 128,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          },
+          "declared": {
+            "cases": 128,
+            "changed": 0,
+            "rescued": 0,
+            "lost": 0,
+            "exactP": 1
+          }
+        }
+      }
+    }
+  }
+}

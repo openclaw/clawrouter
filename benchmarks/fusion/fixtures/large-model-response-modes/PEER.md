@@ -62,3 +62,5 @@ node peer_crossover.mjs score "$RUN"
 ```
 
 An unresolved attempt stops further acquisition. A sealed run with a missing receipt or an unrecognized inventory entry fails verification.
+
+[The 256-question routing transfer](WORKLOAD.md) checks the one-call workload result on disjoint official questions and paired choice rotations.

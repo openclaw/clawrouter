@@ -6,7 +6,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import duckdb
-
 from choices import verify
 from deferred import EVERYDAY, everyday_rows
 from live_prepare import archive_ids, freeze
@@ -29,7 +28,7 @@ EXCLUDED = {
 }
 
 
-def prepare(cache):
+def eligible_rows(cache):
     full = cache / "full-test.parquet"
     previous = cache / "live-voter-instruction-v1" / "inputs.json"
     verify(full, FULL)
@@ -48,18 +47,25 @@ def prepare(cache):
     for task, query, key in source:
         grades[task, question_key(query, "")].append(key)
     counts = Counter(row[2] for row in official)
-    inputs, keys = [], {}
     for task in EVERYDAY:
-        eligible = [
-            r
-            for r in official
-            if r[0] == task
-            and r[1] == "validation"
-            and counts[r[2]] == 1
-            and r[2] not in prior
-            and r[2] not in EXCLUDED
-            and grades[task, r[2]] == [r[5]]
-        ]
+        yield (
+            task,
+            [
+                r
+                for r in official
+                if r[0] == task
+                and r[1] == "validation"
+                and counts[r[2]] == 1
+                and r[2] not in prior
+                and r[2] not in EXCLUDED
+                and grades[task, r[2]] == [r[5]]
+            ],
+        )
+
+
+def prepare(cache):
+    inputs, keys = [], {}
+    for task, eligible in eligible_rows(cache):
         selected = sorted(eligible, key=lambda r: digest("peer-choice-v1/" + r[2]))[:48]
         if len(selected) != 48:
             raise ValueError("insufficient official matches")
