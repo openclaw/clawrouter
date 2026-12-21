@@ -42,6 +42,15 @@ export function summarize(study, items) {
       }
       for (const r of reads) { t.calls++; t.input += r.input; t.output += r.output; }
     }
+    const initial = !['draft','soloQwen'].includes(arm) ? counts.draft : null;
+    t.totalCalls = t.calls + (initial?.calls ?? 0);
+    t.totalTokens = t.input + t.output + (initial ? initial.input + initial.output : 0);
+    if (arm === 'soloQwen') {
+      t.winsVsLlamaDraft = t.rescued;
+      t.lossesVsLlamaDraft = t.regressed;
+      delete t.rescued;
+      delete t.regressed;
+    }
     counts[arm] = t;
   }
   assert.equal(used.size, receipts.length);

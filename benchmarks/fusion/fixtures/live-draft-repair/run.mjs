@@ -19,17 +19,29 @@ const notes = Object.fromEntries(advisers.map(([arm]) => [arm, new Map()]));
 const receiptFile = path.join(dest, 'receipts.jsonl');
 const inflight = path.join(dest, 'in-flight.json');
 const declined = path.join(dest, 'declined.json');
-const finishSeal = path.join(dest, extension ? 'independent-seal.txt' : 'baseline-seal.txt');
+const baselineFile = path.join(dest,'baseline-seal.json');
+const extendedFile = path.join(dest,'independent-seal.json');
+const finishSeal = extension ? extendedFile : baselineFile;
+let baselineProof, extendedProof;
 
 async function present(file) {
   try { await readFile(file); return true; } catch (e) { if (e.code !== 'ENOENT') throw e; return false; }
 }
-async function generate(model, messages, limit) {
+async function verifyPrefix(file, records) {
+  if (!(await present(file))) return null;
+  const proof = JSON.parse(await readFile(file,'utf8'));
+  assert.ok(Number.isSafeInteger(proof.count) && proof.count > 0 && proof.count <= records.length, 'incomplete sealed ledger');
+  assert.equal(hash(records.slice(0,proof.count)), proof.digest, 'sealed ledger changed');
+  return proof;
+}
+
+async function generate(model, messages, limit, extra = false) {
   const request = { model: model.tag, messages, stream: false, think: false,
     options: { temperature: 0, seed: 20261221, num_ctx: 4096, num_predict: limit }, keep_alive: '2m' };
   const key = hash(request);
   if (cache.has(key)) return cache.get(key);
   assert.equal(mode, 'acquire', 'receipt missing during offline replay');
+  assert.ok(!extendedProof && (extra || !baselineProof), 'request missing from a completed phase');
   await writeFile(inflight, JSON.stringify({ key, model: model.tag }), { flag: 'wx', mode: 0o600 });
   const res = await fetch(endpoint + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request), signal: AbortSignal.timeout(240000) });
@@ -85,7 +97,7 @@ async function run() {
       const independent = arm.startsWith('independent');
       const evidenceInstruction = { role:'system', content:'Independently work out the correct shortlist from the supplied measurements and ranking rule. Give the writer concise supporting calculations and the ordered IDs and values. Give notes only.' };
       const messages = independent ? [evidenceInstruction, history[0]] : [instruction, ...history];
-      const review = await generate(critic, messages, 256);
+      const review = await generate(critic, messages, 256, independent);
       notes[arm].set(id, review);
     }
     if (mode === 'acquire') console.log(arm, 'reviews recorded', notes[arm].size);
@@ -97,23 +109,24 @@ async function run() {
       const hasNotes = review.done === 'stop' && !!review.text.trim();
       const preamble = { role:'system', content:'Check the review against the original measurements. Resolve errors yourself. Return the requested import. Advisory notes (quoted JSON string): ' + JSON.stringify(review.text.trim()) };
       const history = histories.get(item.id);
-      const answer = await generate(writer, hasNotes ? [preamble, ...history] : history, 144);
+      const answer = await generate(writer, hasNotes ? [preamble, ...history] : history, 144, arm.startsWith('independent'));
       storeArm(item, arm, answer, [review, answer]);
     }
   }
   if (extension) {
     for (const item of items) {
-      const r = await generate(models.qwen, [user(item.request)], 144);
+      const r = await generate(models.qwen, [user(item.request)], 144, true);
       storeArm(item, 'soloQwen', r, [r]);
     }
   }
   const used = new Set(Object.values(arms).flatMap(armsForItem => Object.values(armsForItem).flatMap(a => a.reads.map(r => r.key))));
   assert.equal(used.size, cache.size, 'unexpected stored receipt');
   const receiptSeal = hash([...cache.values()]);
-  if (await present(finishSeal)) assert.equal(await readFile(finishSeal, 'utf8'), receiptSeal);
+  const proof = extension ? extendedProof : baselineProof;
+  if (proof) assert.equal(proof.digest, receiptSeal);
   else {
     assert.equal(mode,'acquire','missing pre-grading completion seal');
-    await writeFile(finishSeal, receiptSeal, { flag:'wx', mode:0o600 });
+    await writeFile(finishSeal, JSON.stringify({ count:cache.size, digest:receiptSeal }), { flag:'wx', mode:0o600 });
   }
   if (mode === 'acquire') { console.log('completed', cache.size, 'unique calls', receiptSeal); return; }
   const results = items.map(item => {
@@ -145,7 +158,17 @@ try {
       cache.set(r.key,r);
     }
   }
-  if (mode === 'acquire') {
+  const records = [...cache.values()];
+  const draftFile = path.join(dest,'draft-seal.txt');
+  if (await present(draftFile)) assert.equal(hash(records.slice(0,items.length)), await readFile(draftFile,'utf8'), 'sealed drafts changed');
+  baselineProof = await verifyPrefix(baselineFile,records);
+  extendedProof = await verifyPrefix(extendedFile,records);
+  if (extension || extendedProof) assert.ok(baselineProof, 'acquire the baseline before extending it');
+  if (extendedProof) assert.equal(extendedProof.count, records.length, 'unexpected records after completed extension');
+  if (!extension && baselineProof) {
+    for (const r of records.slice(baselineProof.count)) cache.delete(r.key);
+  }
+  if (mode === 'acquire' && !(extension ? extendedProof : baselineProof)) {
     const inventory = await (await fetch(endpoint + '/api/tags')).json();
     for (const model of Object.values(models)) assert.equal(inventory.models.find(m => m.name === model.tag)?.digest, model.digest);
   }
