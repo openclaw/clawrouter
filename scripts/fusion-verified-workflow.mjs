@@ -173,10 +173,10 @@ export async function runMentoredWorkflow({ models, artifact, initialCostMicros 
  * own public-only verification, request construction, admission and budgets.
  */
 export async function runDirectReviewWorkflow({ model, artifact, initialCostMicros = 0,
-  invoke, verify, shouldReview = () => false, onStep = () => {}, maxRepairAttempts = 1,
+  invoke, verify, shouldReview = () => false, onStep = () => {}, maxRepairAttempts = 1, retainPassingOnRegression = false,
   deadlineMs = 900000, signal: callerSignal }) {
   if (!validModel(model) || artifact === undefined || !Number.isSafeInteger(initialCostMicros)
-    || initialCostMicros < 0 || ![0, 1].includes(maxRepairAttempts)
+    || initialCostMicros < 0 || ![0, 1].includes(maxRepairAttempts) || typeof retainPassingOnRegression !== 'boolean'
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
     || [invoke, verify, shouldReview, onStep].some(value => typeof value !== 'function')) {
     throw new Error('invalid_direct_review_workflow');
@@ -197,6 +197,7 @@ export async function runDirectReviewWorkflow({ model, artifact, initialCostMicr
   }
   let current = { artifact: structuredClone(inputArtifact), verification: null };
   current.verification = await check(current.artifact, 'initial');
+  let lastPassing = retainPassingOnRegression && isPassed(current) ? { stage: 'initial', result: current } : null;
   async function pass(prefix) {
     let usable = current.artifact;
     for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
@@ -214,12 +215,20 @@ export async function runDirectReviewWorkflow({ model, artifact, initialCostMicr
         runtimePassed: current.verification.runtimePassed, compilerPassed: current.verification.compilerPassed };
       steps.push(step);
       await bounded(signal, () => onStep({ ...step }));
-      if (isPassed(current)) break;
+      if (isPassed(current)) {
+        if (retainPassingOnRegression) lastPassing = { stage, result: current };
+        break;
+      }
       if (next !== null) usable = next;
     }
   }
-  const finish = () => ({ ...current, publicPassed: isPassed(current), followupRequested,
-    steps, costMicros, elapsedMs: performance.now() - started });
+  const finish = () => {
+    const retained = current.artifact !== null && !isPassed(current) ? lastPassing : null;
+    const selected = retained?.result ?? current;
+    return { ...selected, publicPassed: isPassed(selected), followupRequested,
+      ...(retainPassingOnRegression ? { retainedFrom: retained?.stage ?? null } : {}),
+      steps, costMicros, elapsedMs: performance.now() - started };
+  };
   signal.throwIfAborted();
   if (current.artifact === null) return finish();
   await pass('direct');

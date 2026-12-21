@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion direct-review callers retain the last patch that passed their compiler and runtime checks when a later edit regresses.
+
 - Skip the last four-label Fusion reader when its score cannot change the selected answer.
 
 - Pool complete A–D label scores from Qwen, Mixtral and DBRX in a caller-side Fusion helper.
