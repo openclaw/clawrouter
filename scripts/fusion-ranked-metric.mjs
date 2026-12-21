@@ -62,8 +62,14 @@ export function rankMetricRows(plan, rows, limit) {
     let score = product / d;
     if (n !== 0 && (!Number.isFinite(product) || Math.abs(product) < 2 ** -1022)) {
       // Scaling first can overflow or lose subnormal precision even when the ratio is ordinary.
-      const alternatives = [(n / d) * plan.scale, (plan.scale / d) * n];
-      score = alternatives.find(v => Number.isFinite(v) && v !== 0) ?? score;
+      for (const [quotient, factor] of [[n / d, plan.scale], [plan.scale / d, n]]) {
+        if (!Number.isFinite(quotient) || Math.abs(quotient) < 2 ** -1022) continue;
+        const alternative = quotient * factor;
+        if (Number.isFinite(alternative) && alternative !== 0) {
+          score = alternative;
+          break;
+        }
+      }
     }
     if (!Number.isFinite(score) || (n !== 0 && score === 0)) throw new RangeError('Unrepresentable metric in row ' + row.id);
     return {id:row.id, score};

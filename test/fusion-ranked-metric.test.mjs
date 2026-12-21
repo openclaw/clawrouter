@@ -75,3 +75,10 @@ test('requires two completed matching interpretations on each table at the reque
   assert.deepEqual(rankMetricAgreement([result(plan),result(plan)],[],2,1),{status:'unresolved'});
   assert.throws(()=>rankMetricAgreement([result(plan),result(plan)],rows,2,101));
 });
+
+test('keeps distinct representable subnormal scores in numeric order',()=>{
+  const smallRows=[{id:'A',values:{power:Number.MIN_VALUE,weight:1.7}}, {id:'B',values:{power:Number.MIN_VALUE,weight:1.3}}];
+  const ordered=rankMetricRows({...plan,scale:1e12},smallRows,2);
+  assert.deepEqual(ordered.map(r=>r.id),['B','A']);
+  assert.ok(ordered[0].score > ordered[1].score && ordered[1].score > 0);
+});
