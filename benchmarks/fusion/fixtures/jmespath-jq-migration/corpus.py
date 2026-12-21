@@ -117,7 +117,7 @@ def cases(expression, source, groups):
     return public, held
 
 
-def build(cache):
+def build(cache, *, exclude_syntax=()):
     prepare(cache)
     if jmespath.__version__ != "1.1.0":
         raise ValueError("expected jmespath.py 1.1.0")
@@ -134,7 +134,7 @@ def build(cache):
         != "b942697cd9e7404ee0c5e934df30fe60c5fa27e0c1be80efbfde68e32110f170"
     ):
         raise ValueError("reference package differs")
-    rows, taken = [], set()
+    rows, taken = [], set(exclude_syntax)
     for category in CATEGORIES:
         groups = json.loads((cache / (category + ".json")).read_bytes())
         examples = {}

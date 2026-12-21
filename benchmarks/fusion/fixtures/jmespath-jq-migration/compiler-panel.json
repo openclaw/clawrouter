@@ -1,0 +1,338 @@
+[
+  {
+    "id": "transfer-filters-1",
+    "split": "A",
+    "expression": "foo[?name == 'a' || name == 'e']",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "e47977a72c9bc8f64b51f9a7c6298f472adc6077f6c331e522c2c94d27f245e9"
+  },
+  {
+    "id": "transfer-filters-2",
+    "split": "B",
+    "expression": "foo[?key == `false`]",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "5e27909ef2c2b2f5a4314989323da1052ecfa2bde9e2677aae04259782bb9c5a"
+  },
+  {
+    "id": "transfer-filters-3",
+    "split": "A",
+    "expression": "foo[?@ < `5`]",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "e7b72414a365c815e88e23d8353052d3883e4b0a923dfbd445e2ae9e974ceff0"
+  },
+  {
+    "id": "transfer-filters-4",
+    "split": "B",
+    "expression": "foo[?a == `1` && b == `4`]",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "09ec8f132ec8c6e39fd5a5428457498949dd54c05719cac01160b5688590bae9"
+  },
+  {
+    "id": "transfer-filters-5",
+    "split": "A",
+    "expression": "foo[?age > `25`]",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "8c5ccfc3ff79f8f386e71a0db8d93825acb21eee5c3a2673c9739ed0f4bd3e99"
+  },
+  {
+    "id": "transfer-filters-6",
+    "split": "B",
+    "expression": "reservations[].instances[?bar==`1`]",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "94929cad9a4b64d4c4393bcd34c43f40d1a694e176b5481539b1ab8166c2c734"
+  },
+  {
+    "id": "transfer-functions-1",
+    "split": "A",
+    "expression": "min(numbers)",
+    "public": 4,
+    "held": 6,
+    "caseSha256": "69382606055c229d955193a4036e25640f344b5ceed6780b2fbfc0662fc07b21"
+  },
+  {
+    "id": "transfer-functions-2",
+    "split": "B",
+    "expression": "sort_by(people, &age)[].name",
+    "public": 4,
+    "held": 6,
+    "caseSha256": "10f334baa34e44f1b2c04159c168d16ec0eca6eda832b65dc67792ab2c327c7a"
+  },
+  {
+    "id": "transfer-functions-3",
+    "split": "A",
+    "expression": "not_null(unknown_key, str)",
+    "public": 4,
+    "held": 10,
+    "caseSha256": "e55aea583c44095116add4566ffbce6970858d448608d36884fbf18cc82a0d08"
+  },
+  {
+    "id": "transfer-functions-4",
+    "split": "B",
+    "expression": "to_array(objects)",
+    "public": 4,
+    "held": 10,
+    "caseSha256": "7339cbb5ae523783cb4b1810ef52f43392300b4e09f32b79437c67595a3af4d8"
+  },
+  {
+    "id": "transfer-functions-5",
+    "split": "A",
+    "expression": "sort(keys(objects))",
+    "public": 4,
+    "held": 6,
+    "caseSha256": "ac7fa5ae4df82c2f4b9132345f6b98114f24944332049c103ff1986aac431a21"
+  },
+  {
+    "id": "transfer-functions-6",
+    "split": "B",
+    "expression": "numbers[].to_string(@)",
+    "public": 4,
+    "held": 10,
+    "caseSha256": "54ae386fe0e1e1269762e37c296bfa3cde3aac506d8c824ad1f32ed1fd14ff75"
+  },
+  {
+    "id": "transfer-indices-1",
+    "split": "A",
+    "expression": "reservations[].instances[].foo[].notbar",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "657db01f0c8482d6968a8bf1c6d9a3a9611b0eb001f2004b7a1e248ac10ceddd"
+  },
+  {
+    "id": "transfer-indices-2",
+    "split": "B",
+    "expression": "[0]",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "f3ef6f40a0a2eee8e73ec8a3b2a64559476f182a82090adbdf285261f52c995a"
+  },
+  {
+    "id": "transfer-indices-3",
+    "split": "A",
+    "expression": "reservations[].instances[].bar",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "fcb299684778c872d7fed60572f2d4f930da7e7a5ae01c51d2cff2908843aa01"
+  },
+  {
+    "id": "transfer-indices-4",
+    "split": "B",
+    "expression": "foo.bar",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "2163ec9f918d8a8db185275c1f73fe21291827b15ad7edadc9b5209de2aad412"
+  },
+  {
+    "id": "transfer-indices-5",
+    "split": "A",
+    "expression": "reservations[].instances[].qux[].baz[]",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "15b5cbcdffb13ef076a2432b51c07923c3f4ceecdde9643fb4ad1ba5c2979f28"
+  },
+  {
+    "id": "transfer-indices-6",
+    "split": "B",
+    "expression": "reservations[].notinstances[].foo",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "508e58f81a94edb67ea6bd9c4f4453e83bb5824edfb6d2f4b2055faac9f946eb"
+  },
+  {
+    "id": "transfer-multiselect-1",
+    "split": "A",
+    "expression": "foo.[bar,baz[1]]",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "1629eab2421621aa2681d8646422e9da0fdd11e6262fc9e28d328c71ccd5a40c"
+  },
+  {
+    "id": "transfer-multiselect-2",
+    "split": "B",
+    "expression": "foo[].bar[].[baz, qux][]",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "a24271e0bf523c4c6cd27daf70c5beeee1d8a2708dd7baf187b9abe15fc5aac8"
+  },
+  {
+    "id": "transfer-multiselect-3",
+    "split": "A",
+    "expression": "foo.[baz[*].not_there || baz[*].bar, qux[0]]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "6e5b9123bb50687cd17b9baea066ef67357498f76f733fcd805699b324c8998c"
+  },
+  {
+    "id": "transfer-multiselect-4",
+    "split": "B",
+    "expression": "foo[].bar[]",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "8a0df18ad9fcd4767a1c96525294aba43d2649758b2e0a6a7157d83c625cafad"
+  },
+  {
+    "id": "transfer-multiselect-5",
+    "split": "A",
+    "expression": "reservations[].instances[].{id: id, name: name}",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "436e271a4707a0e177626bb07446f95d75c3f5ea9a0d0dc0f44c031f58bbca1d"
+  },
+  {
+    "id": "transfer-multiselect-6",
+    "split": "B",
+    "expression": "foo",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "f86e370ae4339d4d3906abedbd8f6caa57ea397e8a16bc3793e5b58f89148fff"
+  },
+  {
+    "id": "transfer-pipe-1",
+    "split": "A",
+    "expression": "foo.*.notbaz | [*]",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "8c57ffa3004602467226a97883c35de20b045f4b7e8ed3649a28585816da775e"
+  },
+  {
+    "id": "transfer-pipe-2",
+    "split": "B",
+    "expression": "foo.*.baz | [0]",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "6ae1de777dd3ae2ab17007235248ed8fda1dd2573a92bcb5b090b3ffc2eb81f0"
+  },
+  {
+    "id": "transfer-pipe-3",
+    "split": "A",
+    "expression": "{\"a\": foo.bar, \"b\": foo.other} | a",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "dbcc62a16d7f0da1ce1bf1bce6521500af34b6e437705b6ee48f841618210ba4"
+  },
+  {
+    "id": "transfer-pipe-4",
+    "split": "B",
+    "expression": "foo[*].bar[*] | [0][0]",
+    "public": 4,
+    "held": 5,
+    "caseSha256": "0b278b91992c7cc2950038cd02b463ee877a90c31fe7b55f36c450c257179c4a"
+  },
+  {
+    "id": "transfer-pipe-5",
+    "split": "A",
+    "expression": "foo | bar",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "2fe4e2666597909e78bf4593fbd19d72ca51fb25a677e837db9b25d9fce61688"
+  },
+  {
+    "id": "transfer-pipe-6",
+    "split": "B",
+    "expression": "{\"a\": foo.bar, \"b\": foo.other} | b",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "0c796d80e04a7d3261f22db4624f820b81034ca0ea42accaf1b2d54fb5e68b71"
+  },
+  {
+    "id": "transfer-slice-1",
+    "split": "A",
+    "expression": "[:]",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "c55553878d08eca2d1b3f4bbe05f968695602f614bb50d3a989d2c611bb294c6"
+  },
+  {
+    "id": "transfer-slice-2",
+    "split": "B",
+    "expression": "foo[:10:1]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "da94fadac9be4ac388b46d7b7b2dc4fb6934a0bb227d9ecb692fd50966fa71aa"
+  },
+  {
+    "id": "transfer-slice-3",
+    "split": "A",
+    "expression": "foo[0:10:2]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "54051fab235b684ff543730e21279871c347cb3ae524bb6d4015a4b8c61753e7"
+  },
+  {
+    "id": "transfer-slice-4",
+    "split": "B",
+    "expression": "bar[0:10]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "6afa1069be618ce3b7ff68aa873c04e5d87a55b39f706ef8738fd0e5320d4adb"
+  },
+  {
+    "id": "transfer-slice-5",
+    "split": "A",
+    "expression": "foo[:2].a",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "49f25dc00ecfa83a8956e089724d042b03aa84576819a1fe639f9821c95d4c51"
+  },
+  {
+    "id": "transfer-slice-6",
+    "split": "B",
+    "expression": "foo[10:5:-1]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "b15770c969d3d05efbaeafa3fff9a628b0f4a30c51972f73522e9a1dc1f423ca"
+  },
+  {
+    "id": "transfer-wildcard-1",
+    "split": "A",
+    "expression": "foo.bar[*]",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "18c373e896610d3e74621e90c56b268089ccf2387e5c61a82ba872501a24bc91"
+  },
+  {
+    "id": "transfer-wildcard-2",
+    "split": "B",
+    "expression": "foo[*][2]",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "0903e64802b1b4b38de630025215b2191c2efb0171dd9185852d8547b045a3df"
+  },
+  {
+    "id": "transfer-wildcard-3",
+    "split": "A",
+    "expression": "foo.bar[*].baz[1]",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "7fad8bfaf3548bd337d61753f8600385336a506670fd4f6dac7e66e4d5d43720"
+  },
+  {
+    "id": "transfer-wildcard-4",
+    "split": "B",
+    "expression": "foo.bar[0][0]",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "0075675ba09a23018b9c7df52373bd77b2171e0af47c13a0842c09342e3740bd"
+  },
+  {
+    "id": "transfer-wildcard-5",
+    "split": "A",
+    "expression": "*[0]",
+    "public": 4,
+    "held": 10,
+    "caseSha256": "0023e9c7e270c1b5c5abf559054f7eb2e480d59da12de25f451378abf3746f6b"
+  },
+  {
+    "id": "transfer-wildcard-6",
+    "split": "B",
+    "expression": "foo.bar[*].baz",
+    "public": 4,
+    "held": 9,
+    "caseSha256": "a97b323f6df742566330cae329576bc692e5a0edc41e320c6b4d3422bb5df275"
+  }
+]
