@@ -7,10 +7,20 @@ from pathlib import Path
 
 from contextual_entity import parse, rank
 from qampari import FAMILIES, cost, hashed
-from resolve_entity import STRATEGIES, planned, resolve
+from resolve_entity import planned, resolve
 from shadowlink import select, title
 from synthesize import checked_run, key, receipt_digest
 
+TRIAL_ARMS = (
+    "lead",
+    "cards",
+    "same_titles",
+    "cross_titles",
+    "same_ranked",
+    "cross_ranked",
+    "same_cards",
+    "cross_cards",
+)
 CARDS_SHA = "e2aec8b98bbf6f13c4f941150c305da2d794b4059d97139fe608782079bdfdda"
 
 
@@ -38,7 +48,7 @@ def evaluate(data, journal):
     cases = [c for pair in pairs for c in pair]
     inputs = [packet(c, cards) for c in cases]
     stages = {
-        (i, arm): planned(p, arm) for i, p in enumerate(inputs) for arm in STRATEGIES
+        (i, arm): planned(p, arm) for i, p in enumerate(inputs) for arm in TRIAL_ARMS
     }
     possible = {key(req) for route in stages.values() for req, _ in route}
     if not set(journal.done) <= possible:
@@ -54,7 +64,7 @@ def evaluate(data, journal):
         r = journal.ask(req)
         if parse(r, labels) != p["preferred"]:
             escalation.add(i)
-        for arm in STRATEGIES:
+        for arm in TRIAL_ARMS:
             route = stages[i, arm] if i in escalation else stages[i, arm][:1]
             for req, _ in route:
                 needed[key(req)] = req
@@ -68,7 +78,7 @@ def evaluate(data, journal):
     conditional = defaultdict(lambda: defaultdict(Counter))
     for i, c in enumerate(cases):
         answers = {"archive": inputs[i]["preferred"]}
-        for arm in STRATEGIES:
+        for arm in TRIAL_ARMS:
             answers[arm], charged = resolve(
                 inputs[i], arm, stages[i, arm], lambda r: journal.done[key(r)]
             )
