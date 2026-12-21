@@ -69,3 +69,5 @@ python3 -m unittest discover -p 'test*.py'
 [Budgeted entity resolution](budgeted-shortlist.md) tests which passages benefit from a fixed batch of heavyweight reads.
 
 [Eight versus twelve candidates](retrieval-width.md) tests whether expanding the retrieval shortlist changes large-model answers on fresh passages.
+
+[Two-order adjudication](entity-runoff.md) measures whether a blinded judge can settle competing entity proposals and how often its decision changes with the presentation order.
