@@ -51,3 +51,5 @@ python3 -m unittest discover -p 'test*.py'
 [Native fusion on sourced lists](qampari.md) compares independent source partitions, private revision and the production writer request on complete QAMPARI lists.
 
 [Run the source-indexed list solver](source-list-transfer.md) with your own passages, or reproduce its independent QAMPARI comparison.
+
+[Retrieval and source coverage](retrieval-coverage.md) compares large-model query rewrites, lexical controls, rank fusion and a fixed reader on the retrieved passages.
