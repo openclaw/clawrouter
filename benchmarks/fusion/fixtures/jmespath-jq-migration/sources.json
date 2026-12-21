@@ -1,0 +1,47 @@
+{
+  "boolean.json": {
+    "blob": "dd7ee588229b506ddf6b2068e12a010a91832c01",
+    "bytes": 5641,
+    "url": "https://raw.githubusercontent.com/jmespath/jmespath.test/53abcc37901891cf4308fcd910eab287416c4609/tests/boolean.json"
+  },
+  "filters.json": {
+    "blob": "41c20ae34738e6c6cbaa42b59ff8c6f2e18b6d65",
+    "bytes": 15889,
+    "url": "https://raw.githubusercontent.com/jmespath/jmespath.test/53abcc37901891cf4308fcd910eab287416c4609/tests/filters.json"
+  },
+  "functions.json": {
+    "blob": "7b55445061d547b793cd733c5c35f70e6bb38f08",
+    "bytes": 18332,
+    "url": "https://raw.githubusercontent.com/jmespath/jmespath.test/53abcc37901891cf4308fcd910eab287416c4609/tests/functions.json"
+  },
+  "indices.json": {
+    "blob": "aa03b35dd7f17d8cbad681559d6d0035b61d6a5b",
+    "bytes": 8799,
+    "url": "https://raw.githubusercontent.com/jmespath/jmespath.test/53abcc37901891cf4308fcd910eab287416c4609/tests/indices.json"
+  },
+  "jq-linux-arm64": {
+    "bytes": 1797688,
+    "sha256": "8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309",
+    "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-arm64"
+  },
+  "multiselect.json": {
+    "blob": "4f464822b46168176140b70c922093a95464685f",
+    "bytes": 10398,
+    "url": "https://raw.githubusercontent.com/jmespath/jmespath.test/53abcc37901891cf4308fcd910eab287416c4609/tests/multiselect.json"
+  },
+  "pipe.json": {
+    "blob": "b10c0a496d653a32554084e066409b25151f637e",
+    "bytes": 2345,
+    "url": "https://raw.githubusercontent.com/jmespath/jmespath.test/53abcc37901891cf4308fcd910eab287416c4609/tests/pipe.json"
+  },
+  "slice.json": {
+    "blob": "359477278c84804b078897fe70c2002570af6caa",
+    "bytes": 3639,
+    "url": "https://raw.githubusercontent.com/jmespath/jmespath.test/53abcc37901891cf4308fcd910eab287416c4609/tests/slice.json"
+  },
+  "wildcard.json": {
+    "blob": "3bcec30281549cebcbe27c55fdb572bd785cb95a",
+    "bytes": 10457,
+    "url": "https://raw.githubusercontent.com/jmespath/jmespath.test/53abcc37901891cf4308fcd910eab287416c4609/tests/wildcard.json"
+  }
+}
