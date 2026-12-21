@@ -45,3 +45,5 @@ python3 -m unittest discover -p 'test*.py'
 [Live two-draft synthesis](synthesis.md) compares Qwen and GPT-5 drafts under one 70B writer and a separate blinded 79.7B grader, with fixed and sparse draft allocations.
 
 [Source-grounded ASQA answers](asqa.md) compares sparse peer fills, same-model gap rereads and anonymous adjudication on real multi-source requests.
+
+[Independent factual synthesis replication](synthesis-transfer.md) tests whether the original two-draft result transfers to the 138 remaining questions, including a zero-call extraction control.
