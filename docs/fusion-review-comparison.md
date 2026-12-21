@@ -41,3 +41,19 @@ The public/full source projections and existing prompt context were preserved. K
 Raw qualification receipts remain private; the published hashes identify them but do not independently authenticate execution.
 
 The [three-source smoke result](fusion-challenger-review.md) reports the first fresh comparison with these qualified inputs and its failed continuation target.
+
+## Preserve an already passing review input
+
+The caller-side `runDirectReviewWorkflow` helper accepts `retainPassingOnRegression: true`. Use it when a caller has a passing patch and wants to try another edit. If the final edit is non-null and fails a compiler or runtime check, the workflow can return the most recent patch that passed both. The selected verification accompanies that patch. In this mode `retainedFrom` identifies its stage, for example `initial` or `direct-review`, and is null when the final selection is the ordinary result.
+
+```js
+const result = await runDirectReviewWorkflow({
+  model, artifact: currentPatch, invoke, verify,
+  retainPassingOnRegression: true,
+  maxRepairAttempts: 0,
+});
+```
+
+Retention requires artifacts and verification receipts with isolated backing memory. In this mode shared buffers and views over them raise an error before their contents can be retained. Retention happens at return. Repairs and follow-ups receive the actual latest attempt and its feedback. All attempted calls remain in `steps` with their own verdicts and costs. A null final artifact remains null, and provider, verification and cancellation errors propagate. Only the two required compiler/runtime booleans select a passing patch. Callers supply the public checks behind those booleans. The opt-in applies to this helper; existing comparison presets retain their original selection behavior.
+
+A replay of the four pretty-bytes final edits selected using only the three public examples. The Llama counts-only edit fell from 3/3 public to 2/3. Returning its passing input preserved 18/19 upstream cases and 80/96 locale inputs, versus 1/19 and 16/96 for that final edit. Qwen's counts-only edit kept all three public checks and reached 19/19 and 96/96; the workflow returned it. This known-case replay checks selection behavior. [Original model outputs](../benchmarks/fusion/fixtures/large-writer-critic/UPSTREAM-LOCALE.md)

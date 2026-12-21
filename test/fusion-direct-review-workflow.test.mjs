@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runDirectReviewWorkflow } from '../scripts/fusion-verified-workflow.mjs';
 
@@ -130,4 +131,84 @@ test('abort prevents dispatch, interrupts pending work and does not start a repa
       return new Promise(() => {});
     } }), /stopped/);
   assert.equal(calls, 1);
+});
+
+test('a regressing final edit retains the passing input and accounts for the failed attempt', async () => {
+  const f = fixture([{ artifact: { files: ['broken'] }, costMicros: 7 }], { 'direct-review': bad });
+  const result = await runDirectReviewWorkflow({ ...f, retainPassingOnRegression: true, maxRepairAttempts: 0, initialCostMicros: 3 });
+  assert.deepEqual(result.artifact, initial);
+  assert.deepEqual(result.verification, good);
+  assert.equal(result.publicPassed, true);
+  assert.equal(result.retainedFrom, 'initial');
+  assert.equal(result.costMicros, 10);
+  assert.deepEqual(result.steps, f.receipts);
+  assert.equal(result.steps[0].runtimePassed, false);
+  assert.equal(f.requests.length, 1);
+});
+
+test('a failed follow-up returns the latest passing edit and charges every attempted repair', async () => {
+  const fixed = { files: ['fixed'] };
+  const f = fixture([{artifact: fixed, costMicros: 1}, {artifact: initial, costMicros: 2}, {artifact: initial, costMicros: 3}],
+    { initial: bad, 'followup-review': bad, 'followup-repair': bad });
+  const result = await runDirectReviewWorkflow({ ...f, shouldReview: () => true, retainPassingOnRegression: true });
+  assert.deepEqual(result.artifact, fixed);
+  assert.equal(result.retainedFrom, 'direct-review');
+  assert.equal(result.costMicros, 6);
+  assert.deepEqual(f.requests.map(r => r.stage), ['direct-review', 'followup-review', 'followup-repair']);
+  assert.deepEqual(f.requests[2].feedback, bad);
+});
+
+test('retention needs a previously passing artifact and an evaluated regression', async () => {
+  const candidate = { files: ['changed'] };
+  for (const [artifact, verdicts] of [[candidate, { initial: bad, 'direct-review': bad }], [null, {}], [candidate, {}]]) {
+    const f = fixture([{ artifact, costMicros: 1 }], verdicts);
+    const result = await runDirectReviewWorkflow({ ...f, maxRepairAttempts: 0, retainPassingOnRegression: true });
+    assert.deepEqual(result.artifact, artifact);
+    assert.equal(result.retainedFrom, null);
+  }
+  const f = fixture();
+  await assert.rejects(runDirectReviewWorkflow({ ...f, retainPassingOnRegression: 1 }), /invalid_direct_review_workflow/);
+  assert.equal(f.checks.length, 0);
+  assert.equal(f.requests.length, 0);
+});
+
+test('pretty-bytes replay keeps the regressing edit out without hiding the successful edit', async () => {
+  const url = new URL('../benchmarks/fusion/fixtures/large-writer-critic/locale-results.json', import.meta.url);
+  const study = JSON.parse(readFileSync(url, 'utf8'));
+  const before = { patches: [study.initial_edit] };
+  const observed = [];
+  for (const arm of study.arms) {
+    const after = { patches: [study.initial_edit, arm.edit] };
+    const result = await runDirectReviewWorkflow({
+      model: arm.model, artifact: before, retainPassingOnRegression: true, maxRepairAttempts: 0,
+      invoke: () => ({ artifact: after, costMicros: 0 }),
+      verify: ({artifact}) => {
+        const publicCheck = artifact.patches.length === 1 ? study.baseline.public : arm.raw.public;
+        return { compilerPassed: publicCheck.executable, runtimePassed: publicCheck.passed === publicCheck.total };
+      },
+    });
+    assert.equal(result.steps.length, 1);
+    const retained = result.retainedFrom === 'initial';
+    assert.deepEqual(result.artifact, retained ? before : after);
+    const selected = retained ? study.baseline : arm.raw;
+    observed.push([arm.model.split(':')[0], arm.treatment, retained, selected.upstream.passed, selected.transfer.passed]);
+  }
+  assert.deepEqual(observed, [
+    ['qwen3-coder-next', 'counts_only', false, 19, 96],
+    ['qwen3-coder-next', 'counterexample', false, 18, 80],
+    ['llama3.3', 'counts_only', true, 18, 80],
+    ['llama3.3', 'counterexample', false, 18, 80],
+  ]);
+});
+
+test('retention rejects shared-backed inputs before verification and shared verification feedback before dispatch', async () => {
+  const view = new Uint8Array(new SharedArrayBuffer(2));
+  const nested = new Map([[view, 1]]);
+  nested.set('self', nested);
+  for (const [artifact, verdict] of [[nested, good], [initial, { ...good, feedback: new Set([view]) }]]) {
+    const f = fixture([], { initial: verdict });
+    await assert.rejects(runDirectReviewWorkflow({ ...f, artifact, retainPassingOnRegression: true }), /shared_review_data/);
+    assert.equal(f.requests.length, 0);
+    assert.equal(f.checks.length, artifact === nested ? 0 : 1);
+  }
 });

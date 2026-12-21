@@ -167,16 +167,40 @@ export async function runMentoredWorkflow({ models, artifact, initialCostMicros 
   return finish(current);
 }
 
+// A retained verdict must describe bytes that later adapters cannot mutate.
+function assertUnsharedReviewData(root) {
+  if (typeof SharedArrayBuffer === 'undefined') return;
+  const pending = [root], seen = new Set();
+  while (pending.length) {
+    const value = pending.pop();
+    if (!value || typeof value !== 'object' || seen.has(value)) continue;
+    seen.add(value);
+    if (value instanceof SharedArrayBuffer ||
+      ((ArrayBuffer.isView(value) || (typeof WebAssembly !== 'undefined' && value instanceof WebAssembly.Memory)) &&
+        value.buffer instanceof SharedArrayBuffer)) {
+      throw new Error('shared_review_data_cannot_be_retained');
+    }
+    if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) continue;
+    if (value instanceof Map) {
+      for (const [key, entry] of value) pending.push(key, entry);
+    } else if (value instanceof Set) {
+      for (const entry of value) pending.push(entry);
+    } else {
+      for (const key of Object.getOwnPropertyNames(value)) pending.push(value[key]);
+    }
+  }
+}
+
 /**
  * Review and edit an existing artifact in one call, with at most one repair.
  * A caller-supplied predicate may request one more review/repair pair. Callers
  * own public-only verification, request construction, admission and budgets.
  */
 export async function runDirectReviewWorkflow({ model, artifact, initialCostMicros = 0,
-  invoke, verify, shouldReview = () => false, onStep = () => {}, maxRepairAttempts = 1,
+  invoke, verify, shouldReview = () => false, onStep = () => {}, maxRepairAttempts = 1, retainPassingOnRegression = false,
   deadlineMs = 900000, signal: callerSignal }) {
   if (!validModel(model) || artifact === undefined || !Number.isSafeInteger(initialCostMicros)
-    || initialCostMicros < 0 || ![0, 1].includes(maxRepairAttempts)
+    || initialCostMicros < 0 || ![0, 1].includes(maxRepairAttempts) || typeof retainPassingOnRegression !== 'boolean'
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
     || [invoke, verify, shouldReview, onStep].some(value => typeof value !== 'function')) {
     throw new Error('invalid_direct_review_workflow');
@@ -186,6 +210,7 @@ export async function runDirectReviewWorkflow({ model, artifact, initialCostMicr
   const inputArtifact = structuredClone(artifact), steps = [], started = performance.now();
   let costMicros = initialCostMicros, followupRequested = false;
   async function check(value, stage, feedback) {
+    if (retainPassingOnRegression && value !== null) assertUnsharedReviewData(value);
     if (value === null) return { runtimePassed: false, compilerPassed: false,
       feedback: structuredClone(feedback ?? 'No usable revision.') };
     const result = await bounded(signal, () => verify({ artifact: structuredClone(value), stage, model, signal }));
@@ -193,10 +218,13 @@ export async function runDirectReviewWorkflow({ model, artifact, initialCostMicr
       || (result.advisoryPassed !== undefined && typeof result.advisoryPassed !== 'boolean')) {
       throw new Error('invalid_verification_receipt');
     }
-    return structuredClone(result);
+    const snapshot = structuredClone(result);
+    if (retainPassingOnRegression) assertUnsharedReviewData(snapshot);
+    return snapshot;
   }
   let current = { artifact: structuredClone(inputArtifact), verification: null };
   current.verification = await check(current.artifact, 'initial');
+  let lastPassing = retainPassingOnRegression && isPassed(current) ? { stage: 'initial', result: current } : null;
   async function pass(prefix) {
     let usable = current.artifact;
     for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
@@ -214,12 +242,20 @@ export async function runDirectReviewWorkflow({ model, artifact, initialCostMicr
         runtimePassed: current.verification.runtimePassed, compilerPassed: current.verification.compilerPassed };
       steps.push(step);
       await bounded(signal, () => onStep({ ...step }));
-      if (isPassed(current)) break;
+      if (isPassed(current)) {
+        if (retainPassingOnRegression) lastPassing = { stage, result: current };
+        break;
+      }
       if (next !== null) usable = next;
     }
   }
-  const finish = () => ({ ...current, publicPassed: isPassed(current), followupRequested,
-    steps, costMicros, elapsedMs: performance.now() - started });
+  const finish = () => {
+    const retained = current.artifact !== null && !isPassed(current) ? lastPassing : null;
+    const selected = retained?.result ?? current;
+    return { ...selected, publicPassed: isPassed(selected), followupRequested,
+      ...(retainPassingOnRegression ? { retainedFrom: retained?.stage ?? null } : {}),
+      steps, costMicros, elapsedMs: performance.now() - started };
+  };
   signal.throwIfAborted();
   if (current.artifact === null) return finish();
   await pass('direct');
