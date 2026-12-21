@@ -84,3 +84,13 @@ python3 -B resolve_entity.py replay packets.json batch.jsonl --strategy qwen_han
 With `packet`, the resolver finishes each packet before starting the next. With `grouped`, it asks for all first readings before any escalations. Both return decisions in input order. The top-level usage counts distinct model requests. Per-packet usage describes the readings each decision used, including shared readings. Use the original order when resuming or replaying a journal. Measured batch completion includes waiting for all decisions.
 
 The [six-batch serving comparison](serving-crossover.md) reports measured completion time and native load time for both orders and direct Llama.
+
+## Check for omitted candidates before asking either model
+
+Use `--strategy lexical_handoff` with the same full candidate list, `ranking` and `lexical_winners` as `lexical_width`. When either lexical winner lands in positions 9–12, Llama reads the expanded menu directly. Otherwise Qwen reads the first eight titles in reverse presentation order. A match with the first-ranked candidate finishes immediately. On disagreement Llama gets the eight-title menu and makes the final choice. The result includes the effective menu size and usage.
+
+```sh
+python3 -B resolve_entity.py acquire ranked-packet.json handoff.jsonl --strategy lexical_handoff
+```
+
+The [registered transfer](lexical-handoff-transfer.md) compares this route with the fixed-width handoff and single-reader widening.

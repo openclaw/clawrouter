@@ -1,0 +1,452 @@
+{
+  "journal_sha256": "c79847a0ddfcfefe940012244820900b476d0c20e38a8e83091713ba6a16f8c4",
+  "panels": {
+    "both_confirmation_panels": {
+      "both_incorrect_with_direct": 15,
+      "cases": 96,
+      "narrow_reader_errors": {
+        "both_incorrect": 16,
+        "corrected_by_lexical_handoff": 2,
+        "same_wrong_link": 8
+      },
+      "routes": {
+        "lead": {
+          "calls": 96,
+          "correct": 77,
+          "deferred": 0,
+          "elapsed_ns": 294794571590,
+          "length_stops": 0,
+          "llama_calls": 96,
+          "llama_tokens": 21282,
+          "output_tokens": 672,
+          "qwen_calls": 0,
+          "qwen_tokens": 0,
+          "tokens": 21282,
+          "wrong": 19
+        },
+        "lexical_handoff": {
+          "calls": 134,
+          "correct": 76,
+          "deferred": 0,
+          "elapsed_ns": 395307395000,
+          "length_stops": 0,
+          "llama_calls": 50,
+          "llama_tokens": 11464,
+          "output_tokens": 1043,
+          "qwen_calls": 84,
+          "qwen_tokens": 18988,
+          "tokens": 30452,
+          "wrong": 20
+        },
+        "lexical_width": {
+          "calls": 96,
+          "correct": 79,
+          "deferred": 0,
+          "elapsed_ns": 302012067548,
+          "length_stops": 0,
+          "llama_calls": 96,
+          "llama_tokens": 21854,
+          "output_tokens": 672,
+          "qwen_calls": 0,
+          "qwen_tokens": 0,
+          "tokens": 21854,
+          "wrong": 17
+        },
+        "qwen_handoff": {
+          "calls": 138,
+          "correct": 74,
+          "deferred": 0,
+          "elapsed_ns": 391629221334,
+          "length_stops": 0,
+          "llama_calls": 42,
+          "llama_tokens": 9259,
+          "output_tokens": 1083,
+          "qwen_calls": 96,
+          "qwen_tokens": 21574,
+          "tokens": 30833,
+          "wrong": 22
+        }
+      },
+      "same_wrong_link_as_direct": 14,
+      "vs": {
+        "lead": {
+          "added_deferrals": 0,
+          "case_exact_p": 1.0,
+          "gained_correct": 4,
+          "gained_wrong": 6,
+          "lost_correct": 5,
+          "name_sign_p": 1.0,
+          "names_lost": 5,
+          "names_tied": 39,
+          "names_won": 4,
+          "removed_deferrals": 0,
+          "removed_wrong": 5
+        },
+        "lexical_width": {
+          "added_deferrals": 0,
+          "case_exact_p": 0.453125,
+          "gained_correct": 2,
+          "gained_wrong": 6,
+          "lost_correct": 5,
+          "name_sign_p": 0.453125,
+          "names_lost": 5,
+          "names_tied": 41,
+          "names_won": 2,
+          "removed_deferrals": 0,
+          "removed_wrong": 3
+        },
+        "qwen_handoff": {
+          "added_deferrals": 0,
+          "case_exact_p": 0.5,
+          "gained_correct": 2,
+          "gained_wrong": 0,
+          "lost_correct": 0,
+          "name_sign_p": 0.5,
+          "names_lost": 0,
+          "names_tied": 46,
+          "names_won": 2,
+          "removed_deferrals": 0,
+          "removed_wrong": 2
+        }
+      },
+      "widened": 12
+    },
+    "confirmation_critique": {
+      "both_incorrect_with_direct": 8,
+      "cases": 48,
+      "narrow_reader_errors": {
+        "both_incorrect": 8,
+        "corrected_by_lexical_handoff": 1,
+        "same_wrong_link": 4
+      },
+      "routes": {
+        "lead": {
+          "calls": 48,
+          "correct": 37,
+          "deferred": 0,
+          "elapsed_ns": 161158072837,
+          "length_stops": 0,
+          "llama_calls": 48,
+          "llama_tokens": 10825,
+          "output_tokens": 336,
+          "qwen_calls": 0,
+          "qwen_tokens": 0,
+          "tokens": 10825,
+          "wrong": 11
+        },
+        "lexical_handoff": {
+          "calls": 69,
+          "correct": 38,
+          "deferred": 0,
+          "elapsed_ns": 105430123999,
+          "length_stops": 0,
+          "llama_calls": 26,
+          "llama_tokens": 6064,
+          "output_tokens": 536,
+          "qwen_calls": 43,
+          "qwen_tokens": 9776,
+          "tokens": 15840,
+          "wrong": 10
+        },
+        "lexical_width": {
+          "calls": 48,
+          "correct": 38,
+          "deferred": 0,
+          "elapsed_ns": 161368235920,
+          "length_stops": 0,
+          "llama_calls": 48,
+          "llama_tokens": 11089,
+          "output_tokens": 336,
+          "qwen_calls": 0,
+          "qwen_tokens": 0,
+          "tokens": 11089,
+          "wrong": 10
+        },
+        "qwen_handoff": {
+          "calls": 72,
+          "correct": 37,
+          "deferred": 0,
+          "elapsed_ns": 100461490332,
+          "length_stops": 0,
+          "llama_calls": 24,
+          "llama_tokens": 5347,
+          "output_tokens": 562,
+          "qwen_calls": 48,
+          "qwen_tokens": 10976,
+          "tokens": 16323,
+          "wrong": 11
+        }
+      },
+      "same_wrong_link_as_direct": 8,
+      "vs": {
+        "lead": {
+          "added_deferrals": 0,
+          "case_exact_p": 1.0,
+          "gained_correct": 3,
+          "gained_wrong": 2,
+          "lost_correct": 2,
+          "name_sign_p": 1.0,
+          "names_lost": 2,
+          "names_tied": 19,
+          "names_won": 3,
+          "removed_deferrals": 0,
+          "removed_wrong": 3
+        },
+        "lexical_width": {
+          "added_deferrals": 0,
+          "case_exact_p": 1.0,
+          "gained_correct": 2,
+          "gained_wrong": 2,
+          "lost_correct": 2,
+          "name_sign_p": 1.0,
+          "names_lost": 2,
+          "names_tied": 20,
+          "names_won": 2,
+          "removed_deferrals": 0,
+          "removed_wrong": 2
+        },
+        "qwen_handoff": {
+          "added_deferrals": 0,
+          "case_exact_p": 1.0,
+          "gained_correct": 1,
+          "gained_wrong": 0,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_tied": 23,
+          "names_won": 1,
+          "removed_deferrals": 0,
+          "removed_wrong": 1
+        }
+      },
+      "widened": 5
+    },
+    "confirmation_serving": {
+      "both_incorrect_with_direct": 7,
+      "cases": 48,
+      "narrow_reader_errors": {
+        "both_incorrect": 8,
+        "corrected_by_lexical_handoff": 1,
+        "same_wrong_link": 4
+      },
+      "routes": {
+        "lead": {
+          "calls": 48,
+          "correct": 40,
+          "deferred": 0,
+          "elapsed_ns": 133636498753,
+          "length_stops": 0,
+          "llama_calls": 48,
+          "llama_tokens": 10457,
+          "output_tokens": 336,
+          "qwen_calls": 0,
+          "qwen_tokens": 0,
+          "tokens": 10457,
+          "wrong": 8
+        },
+        "lexical_handoff": {
+          "calls": 65,
+          "correct": 38,
+          "deferred": 0,
+          "elapsed_ns": 289877271001,
+          "length_stops": 0,
+          "llama_calls": 24,
+          "llama_tokens": 5400,
+          "output_tokens": 507,
+          "qwen_calls": 41,
+          "qwen_tokens": 9212,
+          "tokens": 14612,
+          "wrong": 10
+        },
+        "lexical_width": {
+          "calls": 48,
+          "correct": 41,
+          "deferred": 0,
+          "elapsed_ns": 140643831628,
+          "length_stops": 0,
+          "llama_calls": 48,
+          "llama_tokens": 10765,
+          "output_tokens": 336,
+          "qwen_calls": 0,
+          "qwen_tokens": 0,
+          "tokens": 10765,
+          "wrong": 7
+        },
+        "qwen_handoff": {
+          "calls": 66,
+          "correct": 37,
+          "deferred": 0,
+          "elapsed_ns": 291167731002,
+          "length_stops": 0,
+          "llama_calls": 18,
+          "llama_tokens": 3912,
+          "output_tokens": 521,
+          "qwen_calls": 48,
+          "qwen_tokens": 10598,
+          "tokens": 14510,
+          "wrong": 11
+        }
+      },
+      "same_wrong_link_as_direct": 6,
+      "vs": {
+        "lead": {
+          "added_deferrals": 0,
+          "case_exact_p": 0.625,
+          "gained_correct": 1,
+          "gained_wrong": 4,
+          "lost_correct": 3,
+          "name_sign_p": 0.625,
+          "names_lost": 3,
+          "names_tied": 20,
+          "names_won": 1,
+          "removed_deferrals": 0,
+          "removed_wrong": 2
+        },
+        "lexical_width": {
+          "added_deferrals": 0,
+          "case_exact_p": 0.25,
+          "gained_correct": 0,
+          "gained_wrong": 4,
+          "lost_correct": 3,
+          "name_sign_p": 0.25,
+          "names_lost": 3,
+          "names_tied": 21,
+          "names_won": 0,
+          "removed_deferrals": 0,
+          "removed_wrong": 1
+        },
+        "qwen_handoff": {
+          "added_deferrals": 0,
+          "case_exact_p": 1.0,
+          "gained_correct": 1,
+          "gained_wrong": 0,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_tied": 23,
+          "names_won": 1,
+          "removed_deferrals": 0,
+          "removed_wrong": 1
+        }
+      },
+      "widened": 7
+    },
+    "development": {
+      "both_incorrect_with_direct": 17,
+      "cases": 96,
+      "narrow_reader_errors": {
+        "both_incorrect": 16,
+        "corrected_by_lexical_handoff": 3,
+        "same_wrong_link": 12
+      },
+      "routes": {
+        "lead": {
+          "calls": 96,
+          "correct": 74,
+          "deferred": 0,
+          "elapsed_ns": 252784126456,
+          "length_stops": 0,
+          "llama_calls": 96,
+          "llama_tokens": 20905,
+          "output_tokens": 672,
+          "qwen_calls": 0,
+          "qwen_tokens": 0,
+          "tokens": 20905,
+          "wrong": 22
+        },
+        "lexical_handoff": {
+          "calls": 139,
+          "correct": 78,
+          "deferred": 0,
+          "elapsed_ns": 192678202116,
+          "length_stops": 0,
+          "llama_calls": 63,
+          "llama_tokens": 14711,
+          "output_tokens": 1060,
+          "qwen_calls": 76,
+          "qwen_tokens": 16776,
+          "tokens": 31487,
+          "wrong": 18
+        },
+        "lexical_width": {
+          "calls": 96,
+          "correct": 78,
+          "deferred": 0,
+          "elapsed_ns": 237434981491,
+          "length_stops": 0,
+          "llama_calls": 96,
+          "llama_tokens": 21858,
+          "output_tokens": 672,
+          "qwen_calls": 0,
+          "qwen_tokens": 0,
+          "tokens": 21858,
+          "wrong": 18
+        },
+        "qwen_handoff": {
+          "calls": 152,
+          "correct": 74,
+          "deferred": 0,
+          "elapsed_ns": 201625311707,
+          "length_stops": 0,
+          "llama_calls": 56,
+          "llama_tokens": 12184,
+          "output_tokens": 1178,
+          "qwen_calls": 96,
+          "qwen_tokens": 21237,
+          "tokens": 33421,
+          "wrong": 22
+        }
+      },
+      "same_wrong_link_as_direct": 17,
+      "vs": {
+        "lead": {
+          "added_deferrals": 0,
+          "case_exact_p": 0.21875,
+          "gained_correct": 5,
+          "gained_wrong": 1,
+          "lost_correct": 1,
+          "name_sign_p": 0.21875,
+          "names_lost": 1,
+          "names_tied": 42,
+          "names_won": 5,
+          "removed_deferrals": 0,
+          "removed_wrong": 5
+        },
+        "lexical_width": {
+          "added_deferrals": 0,
+          "case_exact_p": 1.0,
+          "gained_correct": 1,
+          "gained_wrong": 1,
+          "lost_correct": 1,
+          "name_sign_p": 1.0,
+          "names_lost": 1,
+          "names_tied": 46,
+          "names_won": 1,
+          "removed_deferrals": 0,
+          "removed_wrong": 1
+        },
+        "qwen_handoff": {
+          "added_deferrals": 0,
+          "case_exact_p": 0.125,
+          "gained_correct": 4,
+          "gained_wrong": 0,
+          "lost_correct": 0,
+          "name_sign_p": 0.125,
+          "names_lost": 0,
+          "names_tied": 44,
+          "names_won": 4,
+          "removed_deferrals": 0,
+          "removed_wrong": 4
+        }
+      },
+      "widened": 20
+    }
+  },
+  "supplementary": {
+    "calls": 10,
+    "elapsed_ns": 31036800124,
+    "length_stops": 0,
+    "output_tokens": 70,
+    "tokens": 2533
+  }
+}

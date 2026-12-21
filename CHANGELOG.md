@@ -1,5 +1,7 @@
 # Changelog
 
+- Let lexical retrieval evidence send an omitted entity directly to a wider Llama reading before requesting a Qwen handoff.
+
 - Group first-stage local entity readings across a batch while returning decisions in input order.
 
 - Let a Qwen-first entity request hand disputed links directly to Llama when callers want the second reader’s answer.
