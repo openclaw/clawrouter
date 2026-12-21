@@ -72,6 +72,29 @@ export async function summarizePairs(rows) {
   return { tasks: rows.length, coverage, routes };
 }
 
+async function compareArchives(archives, earlier) {
+  assert.deepEqual(
+    archives.map((r) => [r.id, r.origin, r.library]),
+    earlier.map((r) => [r.id, r.origin, r.library]),
+  );
+  const result = {};
+  for (const [i, row] of archives.entries()) {
+    const trial = earlier[i];
+    const { selected } = await compare(trial, 'anchor', 'llamaRepair');
+    const repair = trial.scores[selected];
+    for (const model of ['4o', 'turbo']) {
+      const s = row.scores[model];
+      assert.ok(s.held.length && s.held.length === repair.held.length);
+      assert.equal(s.full, s.public && s.held.every(Boolean));
+      const out = result[model] ??= { held: 0, full: 0, repairOnlyFull: [], archiveOnlyFull: [] };
+      out.held += Number(s.held.every(Boolean));
+      out.full += Number(s.full);
+      if (s.full !== repair.full) (repair.full ? out.repairOnlyFull : out.archiveOnlyFull).push(row.id);
+    }
+  }
+  return result;
+}
+
 function file(name) {
   return JSON.parse(readFileSync(new URL(name, import.meta.url)));
 }
@@ -79,6 +102,7 @@ function file(name) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const current = file('direct-pair-grades.json'), earlier = file('grades.json');
   const firstStudy = file('results.json');
+  const archives = file('archive-baselines.json');
   assert.equal(current.seals.anchor, earlier.anchorSeal);
   assert.equal(current.seals.retries, earlier.retrySeal);
   assert.deepEqual(current.rows.map((r) => r.id), earlier.rows.map((r) => r.id));
@@ -97,6 +121,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         assert.equal(report.routes[route][field], firstStudy[library].results[original][field]);
       }
     }
+    report.archivedBaselines = await compareArchives(
+      archives.rows.filter((r) => r.library === library),
+      earlier.rows.filter((r) => r.library === library),
+    );
     result[library] = report;
   }
   console.log(JSON.stringify(result, null, 2));
