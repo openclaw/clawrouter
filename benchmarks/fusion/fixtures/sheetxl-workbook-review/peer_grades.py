@@ -13,13 +13,14 @@ from audit import Verified, digest
 from openpyxl import load_workbook
 from peers import AUTHORS, FIXTURE, cases, encode, observe, sources
 from regrade import GRADER
-from workbook import targets
+from workbook import Workbook, targets
 
 
 def canonical(official, reference, path, coords):
     with closing(load_workbook(path, data_only=True)) as book:
         return all(
-            s in book.sheetnames
+            s in reference.sheetnames
+            and s in book.sheetnames
             and official["compare_cell_value"](reference[s][c].value, book[s][c].value)
             for s, c in coords
         )
@@ -49,12 +50,13 @@ def measure(cache, grader, decisions, seal):
                 with closing(
                     load_workbook(BytesIO(expected), data_only=True)
                 ) as reference:
-                    # Explicit sheet coordinates are identical across authors for this sensitivity check.
-                    coords = targets(
-                        row["answer_position"].strip(),
-                        reference.sheetnames,
-                        reference.sheetnames,
-                    )
+                    # Resolve omitted sheet names from the workbook supplied to the author.
+                    with closing(Workbook(source.book(task, "init"))) as initial:
+                        coords = targets(
+                            row["answer_position"].strip(),
+                            initial.sheets,
+                            initial.sheets,
+                        )
                     for author, path in files[task].items():
                         assert digest(path.read_bytes()) == choice["files"][author]
                         try:
