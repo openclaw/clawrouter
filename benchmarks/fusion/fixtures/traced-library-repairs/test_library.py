@@ -3,7 +3,7 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
-from grade_repairs import matches
+from grade_repairs import decisions, matches
 from library import HERE, definition, observed, replace
 from trace_runtime import trace_call
 
@@ -58,6 +58,23 @@ class LibraryTest(unittest.TestCase):
                 [{"value": i} for i in range(121)],
             )
         self.assertEqual(matches([{"value": True}], [{"value": 1}]), [False])
+
+    def test_check_diagnostics_alone_do_not_count_as_a_changed_decision(self):
+        replay = {
+            "selected": "first",
+            "calls": ["first"],
+            "steps": [{"accepted": True, "checkChanges": {"gained": ["public-0"]}}],
+        }
+        extended = {
+            **replay,
+            "steps": [
+                {"accepted": True, "checkChanges": {"gained": ["public-0", "contract"]}}
+            ],
+        }
+        self.assertEqual(decisions(replay), decisions(extended))
+        self.assertNotEqual(
+            decisions(replay), decisions({**extended, "calls": ["first", "second"]})
+        )
 
     def test_policy_stops_on_public_success_and_keeps_parent_on_regression(self):
         def row(a, b):

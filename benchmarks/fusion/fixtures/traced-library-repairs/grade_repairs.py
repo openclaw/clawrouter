@@ -79,6 +79,14 @@ def summarize(rows, plans, public_rows):
     return totals
 
 
+def decisions(replay):
+    return (
+        replay["selected"],
+        replay["calls"],
+        [s["accepted"] for s in replay["steps"]],
+    )
+
+
 def report(cache):
     controls = qualify(cache)
     if controls != json.loads((HERE / "qualification.json").read_bytes()):
@@ -129,7 +137,7 @@ def report(cache):
         task: {
             policy: after
             for policy, after in policies.items()
-            if after != primary["replays"][task][policy]
+            if decisions(after) != decisions(primary["replays"][task][policy])
         }
         for task, policies in supplement["replays"].items()
     }
