@@ -1,0 +1,260 @@
+{
+  "original": {
+    "tasks": 40,
+    "first": {
+      "tasks": 40,
+      "gpt4o": {
+        "direct": 0.7775,
+        "falseAccept": 0.115,
+        "falseReject": 0,
+        "same": {
+          "solved": 0.798889,
+          "calls": 1.1075,
+          "switched": 0.034167,
+          "ceiling": 0.811111
+        },
+        "mixed": {
+          "solved": 0.864,
+          "calls": 1.1075,
+          "switched": 0.10675,
+          "ceiling": 0.9345
+        },
+        "wins": [
+          "2786",
+          "2817",
+          "2832",
+          "2839",
+          "2847",
+          "3150"
+        ],
+        "losses": [
+          "2870",
+          "2884",
+          "2920"
+        ]
+      },
+      "claude": {
+        "direct": 0.895,
+        "falseAccept": 0.095,
+        "falseReject": 0,
+        "same": {
+          "solved": 0.900556,
+          "calls": 1.01,
+          "switched": 0.009444,
+          "ceiling": 0.912778
+        },
+        "mixed": {
+          "solved": 0.90075,
+          "calls": 1.01,
+          "switched": 0.00925,
+          "ceiling": 0.9345
+        },
+        "wins": [
+          "2870",
+          "2884"
+        ],
+        "losses": []
+      }
+    },
+    "all": {
+      "gpt4o": {
+        "falseAccept": 0.095,
+        "falseReject": 0,
+        "retain": 0.843137,
+        "same": {
+          "solved": 0.805556,
+          "accepted": 0.044167,
+          "ceiling": 0.811111,
+          "calls": 1.1275,
+          "thinnedSolved": 0.801155,
+          "thinnedCalls": 1.1075,
+          "allTriggerFirstAcceptSolved": 0.798889
+        },
+        "mixed": {
+          "solved": 0.874,
+          "accepted": 0.119,
+          "ceiling": 0.9345,
+          "calls": 1.1275,
+          "thinnedSolved": 0.858863,
+          "thinnedCalls": 1.1075,
+          "allTriggerFirstAcceptSolved": 0.864
+        },
+        "wins": [
+          "2777",
+          "2786",
+          "2817",
+          "2832",
+          "2839",
+          "2847",
+          "2854",
+          "3150"
+        ],
+        "losses": [
+          "2870",
+          "2884",
+          "2920"
+        ]
+      },
+      "claude": {
+        "falseAccept": 0.08,
+        "falseReject": 0,
+        "retain": 0.4,
+        "same": {
+          "solved": 0.902778,
+          "accepted": 0.02,
+          "ceiling": 0.912778,
+          "calls": 1.025,
+          "thinnedSolved": 0.898111,
+          "thinnedCalls": 1.01,
+          "allTriggerFirstAcceptSolved": 0.900556
+        },
+        "mixed": {
+          "solved": 0.90425,
+          "accepted": 0.01475,
+          "ceiling": 0.9345,
+          "calls": 1.025,
+          "thinnedSolved": 0.8987,
+          "thinnedCalls": 1.01,
+          "allTriggerFirstAcceptSolved": 0.90075
+        },
+        "wins": [
+          "2870",
+          "2884",
+          "2920"
+        ],
+        "losses": []
+      }
+    }
+  },
+  "disjoint": {
+    "tasks": 40,
+    "first": {
+      "tasks": 40,
+      "gpt4o": {
+        "direct": 0.5925,
+        "falseAccept": 0.2025,
+        "falseReject": 0,
+        "same": {
+          "solved": 0.603611,
+          "calls": 1.205,
+          "switched": 0.024444,
+          "ceiling": 0.628333
+        },
+        "mixed": {
+          "solved": 0.7125,
+          "calls": 1.205,
+          "switched": 0.15525,
+          "ceiling": 0.86475
+        },
+        "wins": [
+          "2808",
+          "2810",
+          "3166",
+          "3171",
+          "3195",
+          "3207",
+          "3213"
+        ],
+        "losses": [
+          "2878",
+          "2893"
+        ]
+      },
+      "claude": {
+        "direct": 0.855,
+        "falseAccept": 0.055,
+        "falseReject": 0,
+        "same": {
+          "solved": 0.866944,
+          "calls": 1.09,
+          "switched": 0.023889,
+          "ceiling": 0.886111
+        },
+        "mixed": {
+          "solved": 0.8625,
+          "calls": 1.09,
+          "switched": 0.04025,
+          "ceiling": 0.86475
+        },
+        "wins": [
+          "2893"
+        ],
+        "losses": [
+          "2879",
+          "3166"
+        ]
+      }
+    },
+    "all": {
+      "gpt4o": {
+        "falseAccept": 0.11,
+        "falseReject": 0,
+        "retain": 0.689076,
+        "same": {
+          "solved": 0.608056,
+          "accepted": 0.048889,
+          "ceiling": 0.628333,
+          "calls": 1.2975,
+          "thinnedSolved": 0.603219,
+          "thinnedCalls": 1.205,
+          "allTriggerFirstAcceptSolved": 0.603611
+        },
+        "mixed": {
+          "solved": 0.7645,
+          "accepted": 0.2245,
+          "ceiling": 0.86475,
+          "calls": 1.2975,
+          "thinnedSolved": 0.711021,
+          "thinnedCalls": 1.205,
+          "allTriggerFirstAcceptSolved": 0.7125
+        },
+        "wins": [
+          "2808",
+          "2810",
+          "2879",
+          "3166",
+          "3171",
+          "3176",
+          "3195",
+          "3207",
+          "3213",
+          "3262"
+        ],
+        "losses": [
+          "2878",
+          "2893"
+        ]
+      },
+      "claude": {
+        "falseAccept": 0.045,
+        "falseReject": 0,
+        "retain": 0.9,
+        "same": {
+          "solved": 0.866944,
+          "accepted": 0.033333,
+          "ceiling": 0.886111,
+          "calls": 1.1,
+          "thinnedSolved": 0.86575,
+          "thinnedCalls": 1.09,
+          "allTriggerFirstAcceptSolved": 0.866944
+        },
+        "mixed": {
+          "solved": 0.8625,
+          "accepted": 0.05,
+          "ceiling": 0.86475,
+          "calls": 1.1,
+          "thinnedSolved": 0.86175,
+          "thinnedCalls": 1.09,
+          "allTriggerFirstAcceptSolved": 0.8625
+        },
+        "wins": [
+          "2893"
+        ],
+        "losses": [
+          "2879",
+          "3166"
+        ]
+      }
+    }
+  }
+}

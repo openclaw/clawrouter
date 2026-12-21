@@ -26,3 +26,18 @@ test('budget thinning uses the observable number of anchor failures', async () =
   assert.equal(result.all.gpt4o.mixed.thinnedSolved, 0.4);
   assert.equal(result.all.gpt4o.mixed.thinnedCalls, 1.4);
 });
+
+test('both panels reproduce the stored multi-example report', async () => {
+  const {readFileSync} = await import('node:fs');
+  const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
+  const rows = read('./example-observations.jsonl').trimEnd().split('\n').map(s => JSON.parse(s));
+  const report = JSON.parse(read('./example-results.json'));
+  assert.equal(new Set(rows.map(row => row.id)).size, 80);
+  for (const panel of ['original','disjoint']) {
+    const selected = rows.filter(r => r.panel === panel);
+    assert.equal(selected.length, 40);
+    assert.deepEqual(await compareExamples(selected), report[panel]);
+  }
+  const baseline = JSON.parse(read('./results.json'));
+  assert.deepEqual(report.original.first, baseline.transfer);
+});
