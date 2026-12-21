@@ -102,6 +102,7 @@ def evaluate(rows, strict=False):
     best = max(MODELS, key=singles.get)
     comparators = dict.fromkeys(("claude", best))
     blocks = {base: defaultdict(list) for base in comparators}
+    alternate_blocks = defaultdict(list)
     rescues, losses, totals = Counter(), Counter(), Counter()
     families = defaultdict(Counter)
     for fig, category, raw, scores in rows:
@@ -109,7 +110,9 @@ def evaluate(rows, strict=False):
         selected = "gpt" if switch else "claude"
         hit = scores[selected]
         totals["correct"] += hit
-        totals["alternate_peer_correct"] += scores["gemini"] if switch else hit
+        alternate = scores["gemini"] if switch else hit
+        totals["alternate_peer_correct"] += alternate
+        alternate_blocks[fig].append(alternate - scores["claude"])
         totals["switches"] += switch
         totals["third_calls"] += third
         if switch:
@@ -133,6 +136,7 @@ def evaluate(rows, strict=False):
         for model in MODELS:
             family[model] += scores[model]
     return dict(singles=singles, best=best, **totals,
+                alternate_peer_vs_claude_interval=paired([(sum(ds), len(ds)) for ds in alternate_blocks.values()]),
                 calls={"claude": len(rows), "gpt": len(rows), "gemini": totals["third_calls"]},
                 paired={base: dict(rescues=rescues[base], regressions=losses[base],
                                    interval_points=paired([(sum(ds), len(ds)) for ds in blocks[base].values()]))
