@@ -20,30 +20,41 @@ def check(blob, source):
         raise ValueError("source size or digest mismatch")
 
 
-def fetch(cache):
+def fetch_file(dest, source, url):
+    if dest.exists():
+        check(dest.read_bytes(), source)
+        return
+    with urllib.request.urlopen(url, timeout=40) as response:
+        blob = response.read(source["size"] + 1)
+    check(blob, source)
+    with tempfile.NamedTemporaryFile(dir=dest.parent) as out:
+        out.write(blob)
+        out.flush()
+        try:
+            os.link(out.name, dest)
+        except FileExistsError:
+            check(dest.read_bytes(), source)
+
+
+def fetch(cache, arc=False):
     cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if arc:
+        for name, source in json.loads(
+            MANIFEST.with_name("arc-sources.json").read_bytes()
+        ).items():
+            fetch_file(cache / name, source, source["url"])
+        return
     for model, entry in json.loads(MANIFEST.read_text()).items():
         for subject, source in entry["files"].items():
-            dest = cache / f"{model}-{subject}.parquet"
-            if dest.exists():
-                check(dest.read_bytes(), source)
-                continue
             url = "https://huggingface.co/datasets/{}/resolve/{}/{}".format(
                 entry["repo"], entry["revision"], urllib.parse.quote(source["path"])
             )
-            with urllib.request.urlopen(url, timeout=40) as response:
-                blob = response.read(source["size"] + 1)
-            check(blob, source)
-            with tempfile.NamedTemporaryFile(dir=cache) as out:
-                out.write(blob)
-                out.flush()
-                try:
-                    os.link(out.name, dest)
-                except FileExistsError:
-                    check(dest.read_bytes(), source)
+            fetch_file(cache / f"{model}-{subject}.parquet", source, url)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
-    fetch(parser.parse_args().cache)
+    parser.add_argument("--arc", action="store_true")
+    args = parser.parse_args()
+    fetch(args.cache, args.arc)

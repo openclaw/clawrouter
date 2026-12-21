@@ -1,0 +1,42 @@
+{
+  "qwen.parquet": {
+    "url": "https://huggingface.co/datasets/open-llm-leaderboard-old/details_Qwen__Qwen1.5-110B-Chat/resolve/594945b02ec48f7567f711faf5f62f3b2dfcd707/2024-04-29T23-24-47.571769/details_harness%7Carc%3Achallenge%7C25_2024-04-29T23-24-47.571769.parquet",
+    "sha256": "9e62ec084075c823290f1f50a54c3363c53b43c8b6e36bc0f79f6cbdbbda42cb",
+    "size": 5411885
+  },
+  "mixtral.parquet": {
+    "url": "https://huggingface.co/datasets/open-llm-leaderboard-old/details_mistralai__Mixtral-8x22B-Instruct-v0.1/resolve/ab671cfd62b3433b35f102769e60942a06604cfa/2024-04-18T04-27-50.095241/details_harness%7Carc%3Achallenge%7C25_2024-04-18T04-27-50.095241.parquet",
+    "sha256": "fae0d94ece50d72f130784ecebcd15db54af6d90fd2bd797c1000744e7e89d70",
+    "size": 5347610
+  },
+  "dbrx.parquet": {
+    "url": "https://huggingface.co/datasets/open-llm-leaderboard-old/details_databricks__dbrx-instruct/resolve/e2a6f71fc8d4220ac1573aaebd5ec7c9be7f08eb/2024-05-24T05-09-36.211994/details_harness%7Carc%3Achallenge%7C25_2024-05-24T05-09-36.211994.parquet",
+    "sha256": "f768e9878ca47b46c534ca88a9e53f90a5119b972f863e64a3e65d96eca38205",
+    "size": 5464025
+  },
+  "falcon.parquet": {
+    "url": "https://huggingface.co/datasets/open-llm-leaderboard-old/details_tiiuae__falcon-180B-chat/resolve/c4e5f1bf9a75dc116945981efa2eb3a35d88434a/2023-09-06T21-53-56.150750/details_harness%7Carc%3Achallenge%7C25_2023-09-06T21-53-56.150750.parquet",
+    "sha256": "0475e3a3f305f45d214df5d5a33f9b518ca010775434d8c6788cef3fb3ffed05",
+    "size": 8843075
+  },
+  "gold.parquet": {
+    "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Challenge/test-00000-of-00001.parquet",
+    "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+    "size": 203808
+  },
+  "qwen-tokenizer.json": {
+    "url": "https://huggingface.co/Qwen/Qwen1.5-110B-Chat/resolve/5e04700b8091f10a98f1fe0b20c48c10d195ef5f/tokenizer.json",
+    "size": 7028015,
+    "sha256": "f7c9b2dba4a296b1aa76c16a34b8225c0c118978400d4bb66bff0902d702f5b8"
+  },
+  "mixtral-tokenizer.json": {
+    "url": "https://huggingface.co/mistralai/Mixtral-8x22B-Instruct-v0.1/resolve/eb69dca9c68bbdcffd5f522f632d5c04ab6c65b3/tokenizer.json",
+    "size": 1819663,
+    "sha256": "ce64d44e4035fae4b09ff5b449a6557c6e2517fab7859200c0c9cc375d988eb5"
+  },
+  "cl100k_base.tiktoken": {
+    "url": "https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken",
+    "sha256": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7",
+    "size": 1681126
+  }
+}

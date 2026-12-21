@@ -1,0 +1,82 @@
+{
+  "archived_reader_vectors": 4688,
+  "correct": {
+    "dbrx": 782,
+    "dbrx_length_normalized": 795,
+    "falcon": 719,
+    "falcon_length_normalized": 746,
+    "mixtral": 804,
+    "mixtral_length_normalized": 852,
+    "plurality": 818,
+    "qwen": 823,
+    "qwen_length_normalized": 844,
+    "rank_pool": 807,
+    "soft_pool": 822,
+    "top_two": 820,
+    "weighted": 820
+  },
+  "correct_outside_raw_first_choices": 0,
+  "items": 1172,
+  "options_per_item": {
+    "3": 4,
+    "4": 1165,
+    "5": 3
+  },
+  "vectors_used_by_weighted": 3516,
+  "weighted_vs": {
+    "dbrx": {
+      "rescued": 88,
+      "spoiled": 50
+    },
+    "dbrx_length_normalized": {
+      "rescued": 125,
+      "spoiled": 100
+    },
+    "falcon": {
+      "rescued": 156,
+      "spoiled": 55
+    },
+    "falcon_length_normalized": {
+      "rescued": 165,
+      "spoiled": 91
+    },
+    "mixtral": {
+      "rescued": 44,
+      "spoiled": 28
+    },
+    "mixtral_length_normalized": {
+      "rescued": 76,
+      "spoiled": 108
+    },
+    "plurality": {
+      "rescued": 28,
+      "spoiled": 26
+    },
+    "qwen": {
+      "rescued": 54,
+      "spoiled": 57
+    },
+    "qwen_length_normalized": {
+      "rescued": 89,
+      "spoiled": 113
+    },
+    "rank_pool": {
+      "rescued": 38,
+      "spoiled": 25
+    },
+    "soft_pool": {
+      "rescued": 14,
+      "spoiled": 16
+    },
+    "top_two": {
+      "rescued": 28,
+      "spoiled": 28
+    }
+  },
+  "weights_in_tenths": [
+    3,
+    5,
+    2,
+    0
+  ]
+}
