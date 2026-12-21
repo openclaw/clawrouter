@@ -318,3 +318,17 @@ test('aborting during feedback prevents dispatch after the verifier finishes',as
   assert.equal(calls,0);
   assert.equal((await json(join(f.outputDirectory,'ledger.json'))).attempts.length,0);
 });
+
+
+test('CLI sanitizes a nested rejected feedback value before it can reach stderr',async t => {
+  const source='export function repairFeedback() { const nested={values:[Promise.reject(Error("private failure detail"))]}; '
+    + 'nested.self=nested; return {input:"",expected:"",actual:nested}; }';
+  const f=await repairFixture(t,{source});
+  await assert.rejects(exec(process.execPath,[cli,'--config',f.configPath,'--out',f.outputDirectory]),err => {
+    assert.equal(err.code,1);
+    assert.ok(err.stderr.includes('invalid_checked_text_feedback'));
+    assert.ok(!err.stderr.includes('private failure detail'));
+    return true;
+  });
+  assert.deepEqual((await json(join(f.outputDirectory,'ledger.json'))).attempts,[]);
+});
