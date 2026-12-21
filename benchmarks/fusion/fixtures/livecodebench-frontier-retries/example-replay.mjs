@@ -25,7 +25,7 @@ export async function choosePair(anchorChecks, retryChecks, cache) {
   return cache.get(key);
 }
 
-async function evaluatePairs(models, anchor, second, cache) {
+export async function evaluatePairs(models, anchor, second, cache) {
   let accepted = 0, solved = 0, ceiling = 0, calls = 0, pairs = 0;
   for (const [i, a] of models[anchor].entries()) {
     for (const [j, b] of models[second].entries()) {

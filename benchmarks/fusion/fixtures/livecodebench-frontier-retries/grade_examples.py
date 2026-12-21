@@ -60,6 +60,10 @@ def grade_examples(cache, *, models=MODELS, panel=None):
         raise ValueError("panels overlap")
     sources = {m: source(cache, m, False, ids) for m in models}
     baseline = sources.get("gpt4o") or source(cache, "gpt4o", False, ids)
+    return grade_records(cache, sources, baseline, ids, panel, method_examples)
+
+
+def grade_records(cache, sources, baseline, ids, panel, examples_for):
     rows = []
     inputs = []
     for ident in ids:
@@ -75,7 +79,7 @@ def grade_examples(cache, *, models=MODELS, panel=None):
                 )
             ):
                 raise ValueError("provider tasks differ")
-        examples = method_examples(g)
+        examples = examples_for(g)
         if len(examples) < (1 if panel == "confirmation" else 2):
             raise ValueError(f"expected multiple public examples: {ident}")
         positions = {}
