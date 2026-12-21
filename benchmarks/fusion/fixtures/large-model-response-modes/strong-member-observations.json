@@ -1,0 +1,546 @@
+{
+  "pilot": {
+    "coverage": {
+      "archive_questions": 100,
+      "archive_model_records": 600,
+      "excluded": {},
+      "official_splits": {
+        "arc_challenge/test": 50,
+        "openbook_qa/test": 50
+      },
+      "source_credit_mismatches": {
+        "mixtral-8x22b-instruct-v0.1": 2,
+        "mixtral-8x22b-instruct-v0.1_think": 2,
+        "palmyra-creative-122b": 2,
+        "palmyra-creative-122b_think": 2,
+        "deepseek-r1_think": 1
+      }
+    },
+    "cases": 100,
+    "workloads": {
+      "arc_challenge": 50,
+      "openbook_qa": 50
+    },
+    "routes": {
+      "deepseek-r1": {
+        "correct": 91,
+        "wrong": 6,
+        "unresolved": 3,
+        "calls": 100,
+        "tokens": 66220,
+        "correct_per_workload": {
+          "arc_challenge": 45,
+          "openbook_qa": 46
+        }
+      },
+      "deepseek-r1_think": {
+        "correct": 93,
+        "wrong": 5,
+        "unresolved": 2,
+        "calls": 100,
+        "tokens": 67947,
+        "correct_per_workload": {
+          "arc_challenge": 48,
+          "openbook_qa": 45
+        }
+      },
+      "mixtral-8x22b-instruct-v0.1": {
+        "correct": 89,
+        "wrong": 11,
+        "unresolved": 0,
+        "calls": 100,
+        "tokens": 16755,
+        "correct_per_workload": {
+          "arc_challenge": 45,
+          "openbook_qa": 44
+        }
+      },
+      "mixtral-8x22b-instruct-v0.1_think": {
+        "correct": 88,
+        "wrong": 12,
+        "unresolved": 0,
+        "calls": 100,
+        "tokens": 19536,
+        "correct_per_workload": {
+          "arc_challenge": 43,
+          "openbook_qa": 45
+        }
+      },
+      "palmyra-creative-122b": {
+        "correct": 94,
+        "wrong": 5,
+        "unresolved": 1,
+        "calls": 100,
+        "tokens": 12919,
+        "correct_per_workload": {
+          "arc_challenge": 47,
+          "openbook_qa": 47
+        }
+      },
+      "palmyra-creative-122b_think": {
+        "correct": 95,
+        "wrong": 5,
+        "unresolved": 0,
+        "calls": 100,
+        "tokens": 51087,
+        "correct_per_workload": {
+          "arc_challenge": 47,
+          "openbook_qa": 48
+        }
+      },
+      "original": {
+        "correct": 98,
+        "wrong": 2,
+        "unresolved": 0,
+        "calls": 213,
+        "tokens": 39673,
+        "correct_per_workload": {
+          "arc_challenge": 49,
+          "openbook_qa": 49
+        }
+      },
+      "strong_member": {
+        "correct": 97,
+        "wrong": 3,
+        "unresolved": 0,
+        "calls": 213,
+        "tokens": 78699,
+        "correct_per_workload": {
+          "arc_challenge": 49,
+          "openbook_qa": 48
+        }
+      },
+      "same_family_referee": {
+        "correct": 92,
+        "wrong": 8,
+        "unresolved": 0,
+        "calls": 213,
+        "tokens": 70898,
+        "correct_per_workload": {
+          "arc_challenge": 45,
+          "openbook_qa": 47
+        }
+      },
+      "full_strong_vote": {
+        "correct": 97,
+        "wrong": 3,
+        "unresolved": 0,
+        "calls": 300,
+        "tokens": 135789,
+        "correct_per_workload": {
+          "arc_challenge": 49,
+          "openbook_qa": 48
+        }
+      }
+    },
+    "upgraded_vs": {
+      "original": {
+        "rescues": 0,
+        "losses": 1,
+        "ties": 99,
+        "paired_p": 1.0
+      },
+      "palmyra-creative-122b_think": {
+        "rescues": 3,
+        "losses": 1,
+        "ties": 96,
+        "paired_p": 0.625
+      },
+      "same_family_referee": {
+        "rescues": 7,
+        "losses": 2,
+        "ties": 91,
+        "paired_p": 0.179688
+      }
+    }
+  },
+  "transfer": {
+    "coverage": {
+      "archive_questions": 1000,
+      "archive_model_records": 6000,
+      "excluded": {
+        "ambiguous_official": 2
+      },
+      "official_splits": {
+        "arc_challenge/train": 499,
+        "openbook_qa/train": 499
+      },
+      "source_credit_mismatches": {
+        "deepseek-r1": 6,
+        "deepseek-r1_think": 6,
+        "mixtral-8x22b-instruct-v0.1": 7,
+        "mixtral-8x22b-instruct-v0.1_think": 7,
+        "palmyra-creative-122b": 7,
+        "palmyra-creative-122b_think": 7
+      }
+    },
+    "cases": 998,
+    "workloads": {
+      "arc_challenge": 499,
+      "openbook_qa": 499
+    },
+    "routes": {
+      "deepseek-r1": {
+        "correct": 881,
+        "wrong": 86,
+        "unresolved": 31,
+        "calls": 998,
+        "tokens": 660052,
+        "correct_per_workload": {
+          "arc_challenge": 441,
+          "openbook_qa": 440
+        }
+      },
+      "deepseek-r1_think": {
+        "correct": 876,
+        "wrong": 82,
+        "unresolved": 40,
+        "calls": 998,
+        "tokens": 695283,
+        "correct_per_workload": {
+          "arc_challenge": 447,
+          "openbook_qa": 429
+        }
+      },
+      "mixtral-8x22b-instruct-v0.1": {
+        "correct": 821,
+        "wrong": 169,
+        "unresolved": 8,
+        "calls": 998,
+        "tokens": 171658,
+        "correct_per_workload": {
+          "arc_challenge": 417,
+          "openbook_qa": 404
+        }
+      },
+      "mixtral-8x22b-instruct-v0.1_think": {
+        "correct": 847,
+        "wrong": 144,
+        "unresolved": 7,
+        "calls": 998,
+        "tokens": 194015,
+        "correct_per_workload": {
+          "arc_challenge": 421,
+          "openbook_qa": 426
+        }
+      },
+      "palmyra-creative-122b": {
+        "correct": 855,
+        "wrong": 126,
+        "unresolved": 17,
+        "calls": 998,
+        "tokens": 142027,
+        "correct_per_workload": {
+          "arc_challenge": 429,
+          "openbook_qa": 426
+        }
+      },
+      "palmyra-creative-122b_think": {
+        "correct": 922,
+        "wrong": 74,
+        "unresolved": 2,
+        "calls": 998,
+        "tokens": 508217,
+        "correct_per_workload": {
+          "arc_challenge": 469,
+          "openbook_qa": 453
+        }
+      },
+      "original": {
+        "correct": 920,
+        "wrong": 78,
+        "unresolved": 0,
+        "calls": 2212,
+        "tokens": 482224,
+        "correct_per_workload": {
+          "arc_challenge": 466,
+          "openbook_qa": 454
+        }
+      },
+      "strong_member": {
+        "correct": 931,
+        "wrong": 67,
+        "unresolved": 0,
+        "calls": 2166,
+        "tokens": 816684,
+        "correct_per_workload": {
+          "arc_challenge": 473,
+          "openbook_qa": 458
+        }
+      },
+      "same_family_referee": {
+        "correct": 886,
+        "wrong": 112,
+        "unresolved": 0,
+        "calls": 2166,
+        "tokens": 716108,
+        "correct_per_workload": {
+          "arc_challenge": 442,
+          "openbook_qa": 444
+        }
+      },
+      "full_strong_vote": {
+        "correct": 931,
+        "wrong": 67,
+        "unresolved": 0,
+        "calls": 2994,
+        "tokens": 1375158,
+        "correct_per_workload": {
+          "arc_challenge": 473,
+          "openbook_qa": 458
+        }
+      }
+    },
+    "upgraded_vs": {
+      "original": {
+        "rescues": 19,
+        "losses": 8,
+        "ties": 971,
+        "paired_p": 0.052239
+      },
+      "palmyra-creative-122b_think": {
+        "rescues": 25,
+        "losses": 16,
+        "ties": 957,
+        "paired_p": 0.211024
+      },
+      "same_family_referee": {
+        "rescues": 62,
+        "losses": 17,
+        "ties": 919,
+        "paired_p": 3.58836e-07
+      }
+    }
+  },
+  "humanities_confirmation": {
+    "coverage": {
+      "pilot": {
+        "archive_questions": 50,
+        "outside_selected_reference": 36,
+        "within_selected_reference": {
+          "archive_questions": 14,
+          "archive_model_records": 84,
+          "excluded": {},
+          "official_splits": {
+            "mmlu/test": 14
+          },
+          "source_credit_mismatches": {}
+        }
+      },
+      "transfer": {
+        "archive_questions": 500,
+        "outside_selected_reference": 500,
+        "within_selected_reference": {
+          "archive_questions": 0,
+          "archive_model_records": 0,
+          "excluded": {},
+          "official_splits": {},
+          "source_credit_mismatches": {}
+        }
+      }
+    },
+    "cases": 14,
+    "workloads": {
+      "high_school_macroeconomics": 3,
+      "prehistory": 1,
+      "high_school_government_and_politics": 3,
+      "professional_psychology": 1,
+      "high_school_geography": 2,
+      "high_school_psychology": 1,
+      "high_school_microeconomics": 1,
+      "marketing": 2
+    },
+    "routes": {
+      "deepseek-r1": {
+        "correct": 10,
+        "wrong": 1,
+        "unresolved": 3,
+        "calls": 14,
+        "tokens": 12733,
+        "correct_per_workload": {
+          "high_school_macroeconomics": 1,
+          "prehistory": 1,
+          "high_school_government_and_politics": 3,
+          "professional_psychology": 1,
+          "high_school_geography": 2,
+          "high_school_psychology": 0,
+          "high_school_microeconomics": 0,
+          "marketing": 2
+        }
+      },
+      "deepseek-r1_think": {
+        "correct": 8,
+        "wrong": 0,
+        "unresolved": 6,
+        "calls": 14,
+        "tokens": 12931,
+        "correct_per_workload": {
+          "high_school_macroeconomics": 1,
+          "prehistory": 0,
+          "high_school_government_and_politics": 2,
+          "professional_psychology": 1,
+          "high_school_geography": 1,
+          "high_school_psychology": 0,
+          "high_school_microeconomics": 1,
+          "marketing": 2
+        }
+      },
+      "mixtral-8x22b-instruct-v0.1": {
+        "correct": 10,
+        "wrong": 2,
+        "unresolved": 2,
+        "calls": 14,
+        "tokens": 3335,
+        "correct_per_workload": {
+          "high_school_macroeconomics": 3,
+          "prehistory": 1,
+          "high_school_government_and_politics": 1,
+          "professional_psychology": 1,
+          "high_school_geography": 2,
+          "high_school_psychology": 1,
+          "high_school_microeconomics": 0,
+          "marketing": 1
+        }
+      },
+      "mixtral-8x22b-instruct-v0.1_think": {
+        "correct": 11,
+        "wrong": 3,
+        "unresolved": 0,
+        "calls": 14,
+        "tokens": 3747,
+        "correct_per_workload": {
+          "high_school_macroeconomics": 3,
+          "prehistory": 1,
+          "high_school_government_and_politics": 2,
+          "professional_psychology": 0,
+          "high_school_geography": 2,
+          "high_school_psychology": 1,
+          "high_school_microeconomics": 0,
+          "marketing": 2
+        }
+      },
+      "palmyra-creative-122b": {
+        "correct": 10,
+        "wrong": 3,
+        "unresolved": 1,
+        "calls": 14,
+        "tokens": 2490,
+        "correct_per_workload": {
+          "high_school_macroeconomics": 2,
+          "prehistory": 1,
+          "high_school_government_and_politics": 3,
+          "professional_psychology": 1,
+          "high_school_geography": 0,
+          "high_school_psychology": 0,
+          "high_school_microeconomics": 1,
+          "marketing": 2
+        }
+      },
+      "palmyra-creative-122b_think": {
+        "correct": 13,
+        "wrong": 1,
+        "unresolved": 0,
+        "calls": 14,
+        "tokens": 8655,
+        "correct_per_workload": {
+          "high_school_macroeconomics": 2,
+          "prehistory": 1,
+          "high_school_government_and_politics": 3,
+          "professional_psychology": 1,
+          "high_school_geography": 2,
+          "high_school_psychology": 1,
+          "high_school_microeconomics": 1,
+          "marketing": 2
+        }
+      },
+      "original": {
+        "correct": 14,
+        "wrong": 0,
+        "unresolved": 0,
+        "calls": 36,
+        "tokens": 13776,
+        "correct_per_workload": {
+          "high_school_macroeconomics": 3,
+          "prehistory": 1,
+          "high_school_government_and_politics": 3,
+          "professional_psychology": 1,
+          "high_school_geography": 2,
+          "high_school_psychology": 1,
+          "high_school_microeconomics": 1,
+          "marketing": 2
+        }
+      },
+      "strong_member": {
+        "correct": 14,
+        "wrong": 0,
+        "unresolved": 0,
+        "calls": 33,
+        "tokens": 16741,
+        "correct_per_workload": {
+          "high_school_macroeconomics": 3,
+          "prehistory": 1,
+          "high_school_government_and_politics": 3,
+          "professional_psychology": 1,
+          "high_school_geography": 2,
+          "high_school_psychology": 1,
+          "high_school_microeconomics": 1,
+          "marketing": 2
+        }
+      },
+      "same_family_referee": {
+        "correct": 12,
+        "wrong": 2,
+        "unresolved": 0,
+        "calls": 33,
+        "tokens": 13429,
+        "correct_per_workload": {
+          "high_school_macroeconomics": 3,
+          "prehistory": 1,
+          "high_school_government_and_politics": 2,
+          "professional_psychology": 1,
+          "high_school_geography": 2,
+          "high_school_psychology": 1,
+          "high_school_microeconomics": 0,
+          "marketing": 2
+        }
+      },
+      "full_strong_vote": {
+        "correct": 14,
+        "wrong": 0,
+        "unresolved": 0,
+        "calls": 42,
+        "tokens": 24921,
+        "correct_per_workload": {
+          "high_school_macroeconomics": 3,
+          "prehistory": 1,
+          "high_school_government_and_politics": 3,
+          "professional_psychology": 1,
+          "high_school_geography": 2,
+          "high_school_psychology": 1,
+          "high_school_microeconomics": 1,
+          "marketing": 2
+        }
+      }
+    },
+    "upgraded_vs": {
+      "original": {
+        "rescues": 0,
+        "losses": 0,
+        "ties": 14,
+        "paired_p": 1.0
+      },
+      "palmyra-creative-122b_think": {
+        "rescues": 1,
+        "losses": 0,
+        "ties": 13,
+        "paired_p": 1.0
+      },
+      "same_family_referee": {
+        "rescues": 2,
+        "losses": 0,
+        "ties": 12,
+        "paired_p": 0.5
+      }
+    }
+  }
+}
