@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion draft reviewers use results from completed tool calls in the supplied conversation.
+
 - Let Fusion advisers review a supplied draft against the original conversation before the final model revises it.
 
 - Let Fusion callers score disagreements using only the reader calls already needed for agreement.

@@ -60,7 +60,7 @@ For translation, run `node scripts/fusion-terminology.mjs panel-request input.js
 
 ### Review an existing draft
 
-Send `x-clawrouter-fusion-review: draft` with a text conversation containing the original user request, an assistant draft and a final user instruction describing the revision. The caller can supply earlier conversation turns and system or developer instructions. Each message has only `role` and nonblank string `content`.
+Send `x-clawrouter-fusion-review: draft` with a text conversation containing the original user request, an assistant draft and a final user instruction describing the revision. The caller can supply earlier conversation turns and system or developer instructions. Ordinary turns have only `role` and nonblank string `content`. Earlier assistant turns can also contain OpenAI function calls followed by one string tool result per call ID. Reviewers see each result as labelled user text in result order. Parallel results carry the matching call position, or a subject named in the preceding user turn when the match is unambiguous. When a result makes sense only with private call arguments, the writer must check the association. The gateway omits function names, arguments and call IDs from reviewer metadata. The result text itself is shared with every configured reviewer. The final model keeps the original tool history.
 
 ```json
 {

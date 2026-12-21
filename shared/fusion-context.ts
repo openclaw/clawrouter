@@ -40,17 +40,63 @@ export function draftReviewHistory(messages: HistoryMessage[], maxChars: number)
       || !messages.some((m, i) => m.role === "user" && i < messages.length - 2)) {
     return { error: "Draft review requires the original user request, an assistant draft, and a final user revision request." };
   }
+  const projected: Array<{ role: string; content: string }> = [];
+  const pending = new Map<string, string>();
+  let lastRequest = "";
   let units = 0;
-  for (const message of messages) {
-    if (!["system", "developer", "user", "assistant"].includes(message.role)
-        || typeof message.content !== "string" || !/\S/.test(message.content)
-        || Object.keys(message).some(key => key !== "role" && key !== "content")) {
-      return { error: "Draft review accepts plain text messages with only role and content." };
+  for (const [index, message] of messages.entries()) {
+    const { role, content } = message;
+    if (role === "tool") {
+      const label = typeof message.tool_call_id === "string" && pending.get(message.tool_call_id);
+      if (!label || typeof message.tool_call_id !== "string"
+          || typeof content !== "string"
+          || Object.keys(message).some(key => !["role", "content", "tool_call_id"].includes(key))) {
+        return { error: "Draft review requires one text result for each preceding tool call." };
+      }
+      pending.delete(message.tool_call_id);
+      units += label.length + content.length;
+      projected.push({ role: "user", content: label + content });
+      continue;
     }
-    units += message.content.length;
-    if (message.role === "system" || message.role === "developer") units += 2;
+    if (pending.size) return { error: "Complete the preceding tool calls before continuing the draft history." };
+    if (role === "assistant" && "tool_calls" in message) {
+      if (index >= messages.length - 2 || !Array.isArray(message.tool_calls) || !message.tool_calls.length
+          || (content != null && typeof content !== "string")
+          || Object.keys(message).some(key => !["role", "content", "tool_calls"].includes(key))) {
+        return { error: "Only earlier assistant turns can supply function calls for draft review." };
+      }
+      const count = message.tool_calls.length;
+      for (const [offset, call] of message.tool_calls.entries()) {
+        if (call?.type !== "function" || typeof call.id !== "string" || !call.id.trim() || pending.has(call.id)
+            || typeof call.function?.name !== "string" || !call.function.name.trim()
+            || typeof call.function.arguments !== "string") {
+          return { error: "Draft review requires function calls with distinct IDs, names and string arguments." };
+        }
+        pending.set(call.id, count === 1 ? TOOL_LABEL : `[Tool result for call ${offset + 1} of ${count}]\n`);
+      }
+      if (count > 1 && count <= 32 && lastRequest.length <= 8192) {
+        const batch = messages.slice(index, index + count + 1);
+        if (batch.length === count + 1 && batch.slice(1).every(m => m.role === "tool" && typeof m.tool_call_id === "string")) {
+          const labels = parallelSubjectLabels(batch, 1, lastRequest);
+          labels?.forEach((label, offset) => pending.set(batch[offset + 1].tool_call_id as string, label));
+        }
+      }
+      if (typeof content === "string" && /\S/.test(content)) {
+        units += content.length;
+        projected.push({ role, content });
+      }
+      continue;
+    }
+    if (!["system", "developer", "user", "assistant"].includes(role)
+        || typeof content !== "string" || !/\S/.test(content)
+        || Object.keys(message).some(key => key !== "role" && key !== "content")) {
+      return { error: "Draft review accepts text turns and completed function-call exchanges." };
+    }
+    if (role === "user") lastRequest = content;
+    units += content.length + (role === "system" || role === "developer" ? 2 : 0);
+    projected.push({ role, content });
   }
-  return units <= maxChars ? { messages } : { skip: "input_limit" };
+  return units <= maxChars ? { messages: projected } : { skip: "input_limit" };
 }
 
 export function pairedAdviserHistory(messages: ReadonlyArray<HistoryMessage>, maxChars: number, priority: string):

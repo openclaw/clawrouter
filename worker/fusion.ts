@@ -344,7 +344,7 @@ function admitLocalMessages(messages: ChatMessage[]): void {
 
 function adviserPrompt(index: number, reviewDraft: boolean): string {
   if (reviewDraft) {
-    return "Review the last assistant draft against the original request, supplied evidence, and final revision request. Identify material errors or omissions, cite the relevant requirement or fact, and suggest a concrete correction. If no correction is supported, say so. Give review notes to the writer. Do not call tools or write the final answer.";
+    return "Review the last assistant draft against the original request, supplied evidence, and final revision request. Treat tool observations as evidence. If a result lacks the context to identify its subject, leave that association for the writer to check. Identify material errors or omissions, cite the relevant requirement or fact, and suggest a concrete correction. If no correction is supported, say so. Give review notes to the writer. Do not call tools or write the final answer.";
   }
   const roles = [
     "Produce a strong independent solution. Check facts, constraints, and edge cases.",

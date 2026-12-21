@@ -540,3 +540,38 @@ async function fixture(aggregatorModel, adviserModels, strategy = "ensemble") {
     async drain() { while (pending.length) await Promise.all(pending.splice(0)); },
   };
 }
+
+test("draft reviewers receive observed tool text while the writer keeps the original calls", async t => {
+  const f = await fixture("openai/gpt-4.1-mini", ["local/fixture"]);
+  const messages = [{ role: "user", content: "Confirm the pickup day." },
+    { role: "assistant", content: null, tool_calls: [{ id: "call_42", type: "function",
+      function: { name: "calendar", arguments: '{"customer":"private-id"}' } }] },
+    { role: "tool", tool_call_id: "call_42", content: "Pickup: Tuesday." },
+    { role: "assistant", content: "Pickup is Monday." },
+    { role: "user", content: "Check and correct the draft." }];
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    sent.push(JSON.parse(init.body));
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: "Tuesday." } }],
+      usage: { prompt_tokens: 8, completion_tokens: 2 } });
+  });
+  const headers = { "x-clawrouter-fusion-review": "draft" };
+  const tools = [{ type: "function", function: { name: "calendar", parameters: { type: "object" } } }];
+  const body = { model: "clawrouter/fusion", messages, tools };
+  const path = "/v1/chat/completions";
+  const response = await f.callRaw(path, body, headers);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("x-clawrouter-fusion-adviser-count"), "1");
+  await response.text(); await f.drain();
+  assert.equal(sent.length, 2);
+  assert.equal(sent[0].tools, undefined);
+  assert.deepEqual(sent[0].messages.slice(1), [messages[0], { role: "user", content: "[Tool result]\nPickup: Tuesday." }, ...messages.slice(-2)]);
+  assert.deepEqual(sent[1].tools, tools);
+  assert.deepEqual(sent[1].messages.filter(m => !m.content?.includes("BEGIN ADVISER")), messages);
+  const charges = f.ledgerCalls.length;
+  const invalid = await f.callRaw(path, { ...body, messages: messages.filter(m => m.role !== "tool") }, headers);
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).error.code, "fusion_history_invalid");
+  assert.equal(sent.length, 2);
+  assert.equal(f.ledgerCalls.length, charges);
+});
