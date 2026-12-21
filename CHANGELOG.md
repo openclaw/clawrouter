@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion callers see which public checks a draft gained or lost when a cascade accepts or rejects it.
+
 - Let Fusion callers keep verified improvements across one or two independent text drafts and skip remaining writers once every named public check passes.
 
 - Let Fusion direct-review callers retain the last patch that passed their compiler and runtime checks when a later edit regresses.

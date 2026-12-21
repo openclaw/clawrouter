@@ -420,10 +420,10 @@ function snapshotPublicChecks(result, requiredKeys) {
 
 /** Try independent text artifacts until every public check passes or the writers are exhausted. */
 export async function runPublicCheckCascade({ artifact, models, invoke, verify,
-  deadlineMs = 900000, signal: callerSignal }) {
+  reportCheckChanges = false, deadlineMs = 900000, signal: callerSignal }) {
   const writers = Array.isArray(models) ? [...models] : [];
   if (typeof artifact !== 'string' || writers.length < 1 || writers.length > 2 || !writers.every(validModel) ||
-    typeof invoke !== 'function' || typeof verify !== 'function' ||
+    typeof invoke !== 'function' || typeof verify !== 'function' || typeof reportCheckChanges !== 'boolean' ||
     !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000) {
     throw new Error('invalid_public_check_cascade');
   }
@@ -450,12 +450,19 @@ export async function runPublicCheckCascade({ artifact, models, invoke, verify,
     const proposed = candidate === null ? null : await check(candidate, ids);
     const accepted = proposed !== null && ids.every(id => !checks[id] || proposed[id]) &&
       ids.some(id => !checks[id] && proposed[id]);
+    const step = { model, accepted, costMicros: cost };
+    if (reportCheckChanges) {
+      step.checkChanges = proposed === null ? null : {
+        gained: ids.filter(id => !checks[id] && proposed[id]),
+        lost: ids.filter(id => checks[id] && !proposed[id]),
+      };
+    }
     if (accepted) {
       selected = candidate;
       selectedAttempt = attempt;
       checks = proposed;
     }
-    steps.push({ model, accepted, costMicros: cost });
+    steps.push(step);
   }
   return { artifact: selected, checks, selectedAttempt, steps, costMicros: missingCost ? null : knownCost };
 }
