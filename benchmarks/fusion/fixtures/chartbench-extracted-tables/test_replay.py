@@ -23,7 +23,7 @@ class ChartEvidenceTest(unittest.TestCase):
         self.assertFalse(numeric_correct(number("105.01"), number("100")))
 
     def test_duplicate_release_occurrences_and_exact_prompt_join(self):
-        q = dict(id=7, image="chart.png", type={"QA": "Acc+", "task": "CR"},
+        q = dict(id=7, image="chart.png", type={"QA": "Acc+", "task": "CR", "chart": "line"},
                  conversation=[dict(query="a", label="Yes"), dict(query="b", label="No")])
         def arm(prefix, answer):
             return {**q, "conversation": [dict(query=prefix + f"Question: {t['query']} Please answer yes or no. Answer:",
