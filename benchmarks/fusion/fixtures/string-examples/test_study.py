@@ -1,7 +1,7 @@
 import unittest
 
 from prepare import examples, split
-from score import grade_stage, select, verify_packet
+from score import STAGES, grade_stage, scores, select, verify_packet
 
 
 class StringExamples(unittest.TestCase):
@@ -21,6 +21,31 @@ class StringExamples(unittest.TestCase):
         self.assertEqual(
             grade_stage("primary", {"values": wrong}, truth),
             {"outcome": "correct", "witness": False},
+        )
+
+    def test_three_row_transfer_keeps_named_and_unnamed_predictions_separate(self):
+        rows = {("xa",): "a", ("xb",): "b", ("xc",): "c"}
+        packet, truth = split("remove-prefix", rows, allow_three=True)
+        verify_packet(packet, truth)
+        self.assertEqual(len(packet["limited"]["examples"]), 1)
+        self.assertEqual(len(packet["limited"]["queries"]), 2)
+        mixed = [rows[k] for k in packet["limited"]["queries"]]
+        wrong = mixed.copy()
+        wrong[truth["final_indexes"][0]] = "incorrect"
+        receipts = {}
+        for stage in (*STAGES, "untitled_qwen", "untitled_llama"):
+            values = truth["final"] if stage.endswith("_full") else mixed
+            receipts[stage] = {
+                "values": wrong if stage.startswith("untitled_") else values,
+                "input": 7,
+                "output": 2,
+            }
+        routes = scores(truth, receipts)["routes"]
+        self.assertEqual(routes["qwen"]["outcome"], "correct")
+        self.assertEqual(routes["untitled_qwen"]["outcome"], "wrong")
+        self.assertEqual(
+            routes["untitled_qwen_then_llama"],
+            {"outcome": "wrong", "calls": 1, "tokens": 9},
         )
 
     def test_failing_witness_escalates_and_abstains(self):

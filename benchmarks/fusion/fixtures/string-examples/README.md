@@ -42,3 +42,17 @@ The two additional arms used 50 genuine Qwen calls and 11,255 tokens. Across bot
 node infer.mjs acquire "$RUN" presentation
 python3 presentation.py "$RUN"
 ```
+
+## Transfer to named operations with few examples
+
+The original formatting set rarely distinguishes a second model from the primary. For a fresh test, we selected 35 publicly named text-formatting files from [the separate Euphony subdirectory](https://github.com/SyGuS-Org/benchmarks/tree/13c8deb68a873635879c9a69bc78caebd340f646/lib/PBE_SLIA_Track/euphony) before reading the rows. Selection covered adding a line break, cleaning phone text, creating an email address, extracting, joining, replacing, splitting, stripping, and removing text. Nine files used a signature outside the supported string-input/string-output format. Six had too few usable rows. The 20 enrolled tasks shared no complete input/output pair with any original formatting source or another enrolled task.
+
+One paired view includes the human-readable operation name supplied by the benchmark author. The other omits it. Within each model, all examples, unknown queries, their order, output cap, seed and settings are otherwise identical. The source filename is a proxy for a user's brief and can state a transformation directly. No hidden output or source grammar was used as a description.
+
+Seventeen tasks had just three usable examples, yielding one demonstration, one hidden witness and one final query. The other three had four or five usable rows. In total the study grades 21 final queries, weighting the 20 tasks equally. We acquired Qwen and Llama on titled and untitled limited views, one Qwen retry on the titled view and all-label titled controls for both families. The paired report measures both changed successes and lost successes, as well as actual acquisition and staged inference costs.
+
+```sh
+python3 intent_prepare.py "$CACHE" "$INTENT"
+node infer.mjs acquire "$INTENT" intent
+python3 score.py "$INTENT" --intent
+```

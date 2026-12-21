@@ -74,10 +74,10 @@ def select(arms, route):
     return "unresolved", ["primary", alternate]
 
 
-def route_scores(labels, receipts, stages):
+def route_scores(labels, receipts, route_names):
     arms = {s: grade_stage(s, r, labels) for s, r in receipts.items()}
     routes = {}
-    for name in stages:
+    for name in route_names:
         outcome, used = select(arms, name)
         routes[name] = {
             "outcome": outcome,
