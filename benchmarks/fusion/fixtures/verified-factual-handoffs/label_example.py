@@ -5,26 +5,14 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from contextual_entity import ENDINGS, EXAMPLE, variant
 from entity_runoff import adjudicate, disputes, judge_requests, prior_reads, reading
 from qampari import FAMILIES, cost
 from retrieval_width import paired, transfer_cases, validate_cached_reading
 from shadowlink import title
 from synthesize import checked_run, key
 
-EXAMPLE = 'Return only a JSON object {"choice":"C1"} with the chosen candidate label.'
-ENDINGS = {
-    "C2": EXAMPLE.replace("C1", "C2"),
-    "neutral": "Return only a JSON object whose single key is choice and whose value is the chosen candidate label.",
-}
-
-
-def variant(request, arm):
-    messages = request["messages"]
-    first = messages[0]
-    if first["role"] != "system" or not first["content"].endswith(EXAMPLE):
-        raise ValueError("unexpected baseline instruction")
-    instruction = first["content"].removesuffix(EXAMPLE) + ENDINGS[arm]
-    return {**request, "messages": [{**first, "content": instruction}, *messages[1:]]}
+__all__ = ["ENDINGS", "EXAMPLE", "evaluate", "evidence", "main", "variant"]
 
 
 def evidence(data, journal):

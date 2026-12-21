@@ -2,17 +2,21 @@
 
 import argparse
 import json
+from functools import partial
 from pathlib import Path
 
-from contextual_entity import choice_request, fallback_to_archive, parse
-from qampari import FAMILIES, cost
+from contextual_entity import choice_request, fallback_to_archive, parse, variant
+from qampari import cost
 from retrieval_menu import lexical_width, menu_ids
 from shadowlink import norm
+from shortlist_confirmation import quorum
 from source_maps import unique_object
 from synthesize import checked_run, key
 
 STRATEGIES = (
     "lead",
+    "qwen_neutral",
+    "qwen_quorum",
     "lexical_width",
     "cards",
     "same_titles",
@@ -53,7 +57,7 @@ def validate(packet, *, require_preferred=True, full_pool=False):
         raise ValueError("preferred must identify a supplied candidate")
 
 
-def make_request(packet, family, *, reverse=False, cards=False):
+def make_request(packet, family, *, reverse=False, cards=False, neutral=False):
     options = packet["candidates"][::-1] if reverse else packet["candidates"]
     distinct = {
         (norm(c["title"]), norm(c.get("description", "")) if cards else "")
@@ -73,18 +77,35 @@ def make_request(packet, family, *, reverse=False, cards=False):
     req, labels = choice_request(
         family, packet["before"], packet["mention"], packet["after"], choices
     )
+    if neutral:
+        req = variant(req, "neutral")
     if sum(len(m["content"].encode()) for m in req["messages"]) > 7400:
         raise ValueError("candidate packet exceeds the supported prompt size")
     return req, labels
 
 
-def planned(packet, strategy):
+def constrained(stage):
+    req, labels = stage
+    schema = {
+        "type": "object",
+        "properties": {"choice": {"type": "string", "enum": list(labels)}},
+        "required": ["choice"],
+        "additionalProperties": False,
+    }
+    return {**req, "format": schema}, labels
+
+
+def planned(packet, strategy, *, qwen_label_schema=False):
     if strategy not in STRATEGIES:
         raise ValueError("unknown strategy")
+    if qwen_label_schema and strategy not in ("qwen_quorum", "qwen_neutral"):
+        raise ValueError("Qwen label schema requires a Qwen-first strategy")
     adaptive = strategy == "lexical_width"
     validate(
         packet,
-        require_preferred=not (adaptive or strategy.endswith("_defer")),
+        require_preferred=not (
+            adaptive or strategy == "qwen_neutral" or strategy.endswith("_defer")
+        ),
         full_pool=adaptive,
     )
     if adaptive or strategy.endswith("_ranked"):
@@ -113,6 +134,15 @@ def planned(packet, strategy):
             ids = menu_ids(candidates, order, lexical_width(order, winners))
             selected = {**packet, "candidates": [candidates[i] for i in ids]}
             return [make_request(selected, "llama")]
+    if strategy in ("qwen_neutral", "qwen_quorum"):
+        qwen = make_request(packet, "qwen", reverse=True, neutral=True)
+        if qwen_label_schema:
+            qwen = constrained(qwen)
+        return (
+            [qwen]
+            if strategy == "qwen_neutral"
+            else [qwen, make_request(packet, "llama")]
+        )
     if strategy == "cards":
         return [make_request(packet, "llama", reverse=True, cards=True)]
     first = make_request(packet, "llama")
@@ -136,15 +166,25 @@ def needs_confirmation(packet, strategy, first):
     return first != packet["preferred"]
 
 
-def resolve(packet, strategy, stages, ask):
-    req, labels = stages[0]
-    receipts = [ask(req)]
-    first = parse(receipts[0], labels)
+def decode(receipt, stage, accept_exact_title=False):
+    req, labels = stage
+    candidates = (
+        json.loads(req["messages"][1]["content"])["candidates"]
+        if accept_exact_title
+        else None
+    )
+    return parse(receipt, labels, candidates=candidates)
+
+
+def resolve(packet, strategy, stages, ask, *, accept_exact_title=False):
+    receipts = [ask(stages[0][0])]
+    first = decode(receipts[0], stages[0], accept_exact_title)
     if len(stages) == 1 or not needs_confirmation(packet, strategy, first):
         return first, receipts
-    req, labels = stages[1]
-    receipts.append(ask(req))
-    second = parse(receipts[1], labels)
+    receipts.append(ask(stages[1][0]))
+    second = decode(receipts[1], stages[1], accept_exact_title)
+    if strategy == "qwen_quorum":
+        return quorum(packet["preferred"], first, second), receipts
     if strategy.endswith("_defer"):
         return (first if first == second else None), receipts
     if strategy.endswith("_ranked"):
@@ -152,27 +192,32 @@ def resolve(packet, strategy, stages, ask):
     return second or first or packet["preferred"], receipts
 
 
-def run(data, journal):
+def run(data, journal, *, accept_exact_title=False, qwen_label_schema=False):
     packet, strategy = data
-    stages = planned(packet, strategy)
+    stages = planned(packet, strategy, qwen_label_schema=qwen_label_schema)
     expected = {key(req) for req, _ in stages}
     if not set(journal.done) <= expected:
         raise ValueError("journal contains requests for another resolver input")
-    first_req, labels = stages[0]
-    prior = journal.done.get(key(first_req))
+    prior = journal.done.get(key(stages[0][0]))
     if journal.done and prior is None:
         raise ValueError("journal is missing the first reading")
     if len(journal.done) > 1 and not needs_confirmation(
-        packet, strategy, parse(prior, labels)
+        packet, strategy, decode(prior, stages[0], accept_exact_title)
     ):
         raise ValueError("journal contains an unused escalation")
-    chosen, receipts = resolve(packet, strategy, stages, journal.ask)
+    chosen, receipts = resolve(
+        packet, strategy, stages, journal.ask, accept_exact_title=accept_exact_title
+    )
     if set(journal.done) != {r["key"] for r in receipts}:
         raise ValueError("journal contains an unused escalation")
     result = {"candidate_id": chosen, "strategy": strategy, "usage": cost(receipts)}
+    if qwen_label_schema:
+        result["qwen_label_schema"] = True
+    if accept_exact_title:
+        result["accept_exact_title"] = True
     if strategy == "lexical_width":
         result["menu_size"] = len(stages[0][1])
-    if strategy.endswith("_defer"):
+    if strategy == "qwen_quorum" or strategy.endswith("_defer"):
         result["decision"] = "link" if chosen is not None else "defer"
     return result
 
@@ -183,14 +228,25 @@ def main():
     p.add_argument("packet", type=Path)
     p.add_argument("journal", type=Path)
     p.add_argument("--strategy", choices=STRATEGIES, required=True)
+    p.add_argument(
+        "--accept-exact-title",
+        action="store_true",
+        help="also accept an exact, unambiguous displayed candidate title",
+    )
+    p.add_argument(
+        "--qwen-label-schema",
+        action="store_true",
+        help="constrain the first Qwen reading to the displayed labels",
+    )
     p.add_argument("--expect-sha256")
     a = p.parse_args()
     packet = json.loads(a.packet.read_bytes(), object_pairs_hook=unique_object)
     if not isinstance(packet, dict):
         p.error("packet must be an object")
-    models = [FAMILIES["llama"]]
-    if a.strategy.startswith("cross_"):
-        models.append(FAMILIES["qwen"])
+    models = {
+        req["model"]
+        for req, _ in planned(packet, a.strategy, qwen_label_schema=a.qwen_label_schema)
+    }
     print(
         json.dumps(
             checked_run(
@@ -198,7 +254,11 @@ def main():
                 a.journal,
                 a.mode,
                 a.expect_sha256,
-                evaluate=run,
+                evaluate=partial(
+                    run,
+                    accept_exact_title=a.accept_exact_title,
+                    qwen_label_schema=a.qwen_label_schema,
+                ),
                 models=models,
             ),
             indent=2,

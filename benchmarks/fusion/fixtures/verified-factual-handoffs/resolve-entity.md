@@ -43,3 +43,21 @@ On an independent 192-passage panel, per-request `cross_defer` returned 120 corr
 Use `--strategy lexical_width` with a full candidate pool, its semantic/popularity `ranking`, and a `lexical_winners` array containing the winning candidate ID from each of two lexical rankers. Both entries may identify the same entity. With an optional `preferred` ID, put it first in the ranking. The original `candidates` array sets presentation order independently of retrieval rank.
 
 The resolver shows Llama the first eight retrieved candidates. If either lexical winner is among ranks 9–12 it appends the next four retrieved candidates, preserving the labels of the first eight. Shorter pools use the candidates available. The response includes `menu_size`, the selected ID and usage. There is one model call. On the [96-passage width benchmark](retrieval-width.md), the packet CLI reproduced all 20 widened menus, 78 correct choices and 21,858 tokens. Fixed menus of eight and twelve scored 74 and 77 respectively on that panel.
+
+## Accept a displayed title as a choice
+
+The single-reader `qwen_neutral` strategy shows Qwen the titles in reverse order with the neutral output instruction. It accepts a packet without a preferred candidate. Add `--accept-exact-title` to this or another strategy to accept either a valid display label or the exact title of a single displayed candidate. Labels take precedence. Ambiguous titles, label-shaped substitutes, malformed JSON, extra fields and incomplete generations remain invalid. With descriptions enabled only the title field participates in this comparison.
+
+```sh
+python3 -B resolve_entity.py acquire packet.json reading.jsonl --strategy qwen_neutral --accept-exact-title
+```
+
+The flag changes decoding only. You can compare both decoders against the same sealed single-reading journal. For a multistage strategy, the first decoded choice determines whether a second reading is needed. An incompatible journal reports a missing or unused escalation. [Independent title-decoding benchmark](title-choice-transfer.md)
+
+Use `--strategy qwen_quorum --accept-exact-title` for a Qwen-first fusion decision. Supply the retriever’s first choice as `preferred`. A match ends the request after one reading. On disagreement Llama reads the same candidates and any two agreeing votes select the link. Three different choices defer. The result includes the decision, selected ID and usage.
+
+Use `--qwen-label-schema` with either Qwen-first strategy to request a native JSON schema whose choice enum contains only the displayed labels. The schema applies to the Qwen reading. An escalated Llama request keeps its original format. The schema changes the request identity and uses its own journal. On the [96-passage transfer](title-choice-transfer.md), it returned valid labels on all 96 passages.
+
+```sh
+python3 -B resolve_entity.py acquire packet.json schema-quorum.jsonl --strategy qwen_quorum --qwen-label-schema
+```
