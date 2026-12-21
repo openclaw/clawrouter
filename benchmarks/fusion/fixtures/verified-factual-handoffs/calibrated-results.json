@@ -1,0 +1,541 @@
+{
+  "source_audit": {
+    "original": {
+      "keys": 1722,
+      "reserved": 202,
+      "exclusions": {},
+      "aligned": 1520
+    },
+    "verified": {
+      "keys": 1000,
+      "reserved": 103,
+      "exclusions": {
+        "changed_reference": 132,
+        "missing_or_ambiguous_member": 56
+      },
+      "aligned": 709
+    }
+  },
+  "lead": "qwen3-235b-a22b-2507",
+  "peer": null,
+  "threshold": "-1",
+  "confidence": {
+    "qwen3-235b-a22b-2507": {
+      "missing": "0",
+      "abstention": "462/901",
+      "up_to_4": "462/901",
+      "up_to_12": "73119/103615",
+      "up_to_32": "82961/153170",
+      "up_to_80": "156912/307241",
+      "over_80": "42485/134249"
+    },
+    "deepseek-v3.1-terminus": {
+      "missing": "0",
+      "abstention": "2892/11713",
+      "up_to_4": "241/901",
+      "up_to_12": "5595/19822",
+      "up_to_32": "23615/87397",
+      "up_to_80": "34783/133348",
+      "over_80": "129933/480233"
+    },
+    "glm-4.6": {
+      "missing": "0",
+      "abstention": "248/901",
+      "up_to_4": "248/901",
+      "up_to_12": "7481/25228",
+      "up_to_32": "34511/147764",
+      "up_to_80": "111997/409955",
+      "over_80": "27121/86496"
+    }
+  },
+  "panels": {
+    "fit": {
+      "cases": 901,
+      "fixed": {
+        "qwen3-235b-a22b-2507": {
+          "correct": 462,
+          "incorrect": 433,
+          "unattempted": 2,
+          "missing": 4,
+          "withheld": 0,
+          "requests_by_model": {
+            "qwen3-235b-a22b-2507": 901
+          },
+          "tokens": 91541,
+          "recorded_usd": "0.03998628",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "deepseek-v3.1-terminus": {
+          "correct": 241,
+          "incorrect": 655,
+          "unattempted": 5,
+          "missing": 0,
+          "withheld": 0,
+          "requests_by_model": {
+            "deepseek-v3.1-terminus": 901
+          },
+          "tokens": 183847,
+          "recorded_usd": "0.16734316",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "glm-4.6": {
+          "correct": 248,
+          "incorrect": 639,
+          "unattempted": 0,
+          "missing": 14,
+          "withheld": 0,
+          "requests_by_model": {
+            "glm-4.6": 901
+          },
+          "tokens": 1894936,
+          "recorded_usd": "4.1311920000000002630",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      "pair_opportunity_vs_lead": {
+        "deepseek-v3.1-terminus": {
+          "gains": 64,
+          "losses": 285
+        },
+        "glm-4.6": {
+          "gains": 66,
+          "losses": 280
+        }
+      },
+      "strongest_fixed": "qwen3-235b-a22b-2507",
+      "vs_strongest_fixed": {
+        "gains": 0,
+        "losses": 0
+      },
+      "learned": {
+        "correct": 462,
+        "incorrect": 433,
+        "unattempted": 2,
+        "missing": 4,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 901
+        },
+        "tokens": 91541,
+        "recorded_usd": "0.03998628",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      },
+      "direct": {
+        "correct": 462,
+        "incorrect": 433,
+        "unattempted": 2,
+        "missing": 4,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 901
+        },
+        "tokens": 91541,
+        "recorded_usd": "0.03998628",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      },
+      "matched_hash": {
+        "correct": 462,
+        "incorrect": 433,
+        "unattempted": 2,
+        "missing": 4,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 901
+        },
+        "tokens": 91541,
+        "recorded_usd": "0.03998628",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    "selection": {
+      "cases": 300,
+      "fixed": {
+        "qwen3-235b-a22b-2507": {
+          "correct": 151,
+          "incorrect": 148,
+          "unattempted": 1,
+          "missing": 0,
+          "withheld": 0,
+          "requests_by_model": {
+            "qwen3-235b-a22b-2507": 300
+          },
+          "tokens": 30495,
+          "recorded_usd": "0.01312471",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "deepseek-v3.1-terminus": {
+          "correct": 71,
+          "incorrect": 226,
+          "unattempted": 3,
+          "missing": 0,
+          "withheld": 0,
+          "requests_by_model": {
+            "deepseek-v3.1-terminus": 300
+          },
+          "tokens": 60217,
+          "recorded_usd": "0.05445438",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "glm-4.6": {
+          "correct": 65,
+          "incorrect": 231,
+          "unattempted": 0,
+          "missing": 4,
+          "withheld": 0,
+          "requests_by_model": {
+            "glm-4.6": 300
+          },
+          "tokens": 548807,
+          "recorded_usd": "1.1942922000000000773",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      "pair_opportunity_vs_lead": {
+        "deepseek-v3.1-terminus": {
+          "gains": 16,
+          "losses": 96
+        },
+        "glm-4.6": {
+          "gains": 8,
+          "losses": 94
+        }
+      },
+      "strongest_fixed": "qwen3-235b-a22b-2507",
+      "vs_strongest_fixed": {
+        "gains": 0,
+        "losses": 0
+      },
+      "learned": {
+        "correct": 151,
+        "incorrect": 148,
+        "unattempted": 1,
+        "missing": 0,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 300
+        },
+        "tokens": 30495,
+        "recorded_usd": "0.01312471",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      },
+      "direct": {
+        "correct": 151,
+        "incorrect": 148,
+        "unattempted": 1,
+        "missing": 0,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 300
+        },
+        "tokens": 30495,
+        "recorded_usd": "0.01312471",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      },
+      "matched_hash": {
+        "correct": 151,
+        "incorrect": 148,
+        "unattempted": 1,
+        "missing": 0,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 300
+        },
+        "tokens": 30495,
+        "recorded_usd": "0.01312471",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    "test": {
+      "cases": 319,
+      "fixed": {
+        "qwen3-235b-a22b-2507": {
+          "correct": 170,
+          "incorrect": 145,
+          "unattempted": 2,
+          "missing": 2,
+          "withheld": 0,
+          "requests_by_model": {
+            "qwen3-235b-a22b-2507": 319
+          },
+          "tokens": 32315,
+          "recorded_usd": "0.01404458",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "deepseek-v3.1-terminus": {
+          "correct": 78,
+          "incorrect": 238,
+          "unattempted": 3,
+          "missing": 0,
+          "withheld": 0,
+          "requests_by_model": {
+            "deepseek-v3.1-terminus": 319
+          },
+          "tokens": 69961,
+          "recorded_usd": "0.06405092",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "glm-4.6": {
+          "correct": 81,
+          "incorrect": 228,
+          "unattempted": 1,
+          "missing": 9,
+          "withheld": 0,
+          "requests_by_model": {
+            "glm-4.6": 319
+          },
+          "tokens": 953822,
+          "recorded_usd": "2.0848820000000000622",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      "pair_opportunity_vs_lead": {
+        "deepseek-v3.1-terminus": {
+          "gains": 20,
+          "losses": 112
+        },
+        "glm-4.6": {
+          "gains": 22,
+          "losses": 111
+        }
+      },
+      "strongest_fixed": "qwen3-235b-a22b-2507",
+      "vs_strongest_fixed": {
+        "gains": 0,
+        "losses": 0
+      },
+      "learned": {
+        "correct": 170,
+        "incorrect": 145,
+        "unattempted": 2,
+        "missing": 2,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 319
+        },
+        "tokens": 32315,
+        "recorded_usd": "0.01404458",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      },
+      "direct": {
+        "correct": 170,
+        "incorrect": 145,
+        "unattempted": 2,
+        "missing": 2,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 319
+        },
+        "tokens": 32315,
+        "recorded_usd": "0.01404458",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      },
+      "matched_hash": {
+        "correct": 170,
+        "incorrect": 145,
+        "unattempted": 2,
+        "missing": 2,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 319
+        },
+        "tokens": 32315,
+        "recorded_usd": "0.01404458",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    "verified": {
+      "cases": 709,
+      "fixed": {
+        "qwen3-235b-a22b-2507": {
+          "correct": 399,
+          "incorrect": 304,
+          "unattempted": 4,
+          "missing": 2,
+          "withheld": 0,
+          "requests_by_model": {
+            "qwen3-235b-a22b-2507": 709
+          },
+          "tokens": 85036,
+          "recorded_usd": "0.03841985",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "deepseek-v3.1-terminus": {
+          "correct": 158,
+          "incorrect": 542,
+          "unattempted": 9,
+          "missing": 0,
+          "withheld": 0,
+          "requests_by_model": {
+            "deepseek-v3.1-terminus": 709
+          },
+          "tokens": 139190,
+          "recorded_usd": "0.12559302",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "glm-4.6": {
+          "correct": 174,
+          "incorrect": 509,
+          "unattempted": 1,
+          "missing": 25,
+          "withheld": 0,
+          "requests_by_model": {
+            "glm-4.6": 709
+          },
+          "tokens": 2146716,
+          "recorded_usd": "4.6917512000000002678",
+          "switched": 0,
+          "vs_lead": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      "pair_opportunity_vs_lead": {
+        "deepseek-v3.1-terminus": {
+          "gains": 40,
+          "losses": 281
+        },
+        "glm-4.6": {
+          "gains": 42,
+          "losses": 267
+        }
+      },
+      "strongest_fixed": "qwen3-235b-a22b-2507",
+      "vs_strongest_fixed": {
+        "gains": 0,
+        "losses": 0
+      },
+      "learned": {
+        "correct": 399,
+        "incorrect": 304,
+        "unattempted": 4,
+        "missing": 2,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 709
+        },
+        "tokens": 85036,
+        "recorded_usd": "0.03841985",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      },
+      "direct": {
+        "correct": 399,
+        "incorrect": 304,
+        "unattempted": 4,
+        "missing": 2,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 709
+        },
+        "tokens": 85036,
+        "recorded_usd": "0.03841985",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      },
+      "matched_hash": {
+        "correct": 399,
+        "incorrect": 304,
+        "unattempted": 4,
+        "missing": 2,
+        "withheld": 0,
+        "requests_by_model": {
+          "qwen3-235b-a22b-2507": 709
+        },
+        "tokens": 85036,
+        "recorded_usd": "0.03841985",
+        "switched": 0,
+        "vs_lead": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    }
+  }
+}

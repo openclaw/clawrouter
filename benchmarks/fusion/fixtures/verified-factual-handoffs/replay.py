@@ -57,6 +57,11 @@ def panel(cache, *, topics=TOPICS, models=MODELS):
     keys = {
         k: v[0] for k, v in official.items() if len(v) == 1 and v[0]["topic"] in topics
     }
+    rows, subset_ids = archive_rows(cache, keys, models)
+    return keys, rows, subset_ids
+
+
+def archive_rows(cache, keys, models):
     rows = defaultdict(lambda: defaultdict(list))
     subset_ids = set()
     with tarfile.open(cache / "bench-release.tar.gz", "r|gz", bufsize=1 << 20) as tar:
@@ -89,7 +94,7 @@ def panel(cache, *, topics=TOPICS, models=MODELS):
                     subset_ids.add(key)
                 if key in keys:
                     rows[key][split, model].append(r)
-    return keys, rows, subset_ids
+    return rows, subset_ids
 
 
 def aligned(keys, rows, subset_ids, repeat, models=MODELS, *, required_text=None):
