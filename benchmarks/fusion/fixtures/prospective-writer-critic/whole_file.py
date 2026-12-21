@@ -8,8 +8,6 @@ from pathlib import Path
 
 import run
 from corpus import BRIEFS, HERE, PUBLIC, score
-from local_receipts import validate_receipt
-from study import native_projection
 
 FAMILIES = {"llama": run.WRITER, "qwen": run.JUDGE}
 PLAN = "Give a concise implementation plan for another engineer in plain text. Identify the exact semantic change and how to preserve existing behavior. Do not return the complete module."
@@ -91,6 +89,8 @@ TIMEOUT_REQUEST = "3c0c892b5b43244f1636819f3a0cb7819ff7035de68157a40b625d495d5ef
 
 
 def stage(cache, mode, name, requests):
+    from study import native_projection
+
     wanted = {run.key(r): r for r in requests.values()}
 
     def acquire(items, journal):
@@ -114,6 +114,8 @@ def stage(cache, mode, name, requests):
 
 
 def initial_stage(cache, mode, requests):
+    from local_receipts import validate_receipt
+
     path = cache / "whole-file-initial.jsonl"
     if not path.exists() or run.sha(path.read_bytes()) != TIMEOUT_JOURNAL:
         receipts, seal = stage(cache, mode, "whole-file-initial", requests)
