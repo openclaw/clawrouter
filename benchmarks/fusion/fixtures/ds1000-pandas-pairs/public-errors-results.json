@@ -1,0 +1,159 @@
+{
+  "initial": {
+    "allFailures": {
+      "calls": 30,
+      "elapsed_ns": 226481759957,
+      "full": 16,
+      "held": 16,
+      "losses": [],
+      "output_tokens": 3204,
+      "prompt_tokens": 15211,
+      "switches": 2,
+      "wins": [
+        233
+      ]
+    },
+    "direct": {
+      "calls": 24,
+      "elapsed_ns": 47297948207,
+      "full": 15,
+      "held": 15,
+      "losses": [],
+      "output_tokens": 2569,
+      "prompt_tokens": 12819,
+      "switches": 0,
+      "wins": []
+    },
+    "observedCategories": {
+      "assertion": 4,
+      "exception": 1,
+      "pass": 18,
+      "syntax": 1,
+      "timeout": 0,
+      "unavailable": 0
+    },
+    "sameCheckpointSelected": {
+      "calls": 25,
+      "elapsed_ns": 47725346707,
+      "full": 15,
+      "held": 15,
+      "losses": [],
+      "output_tokens": 2589,
+      "prompt_tokens": 12982,
+      "switches": 0,
+      "wins": []
+    },
+    "selected": {
+      "calls": 25,
+      "elapsed_ns": 52783325582,
+      "full": 16,
+      "held": 16,
+      "losses": [],
+      "output_tokens": 2590,
+      "prompt_tokens": 12984,
+      "switches": 1,
+      "wins": [
+        233
+      ]
+    },
+    "tasks": 24,
+    "uniformSameCalls": {
+      "calls": 25.0,
+      "dispatchProbability": 0.16666666666666666,
+      "elapsed_ns": 77161916832.0,
+      "full": 15.166667,
+      "held": 15.166667,
+      "output_tokens": 2674.833333,
+      "prompt_tokens": 13217.666667,
+      "switches": 0.333333
+    },
+    "uniformSameTime": {
+      "calls": 24.183679,
+      "dispatchProbability": 0.0306131302902144,
+      "elapsed_ns": 52783325582.0,
+      "full": 15.030613,
+      "held": 15.030613,
+      "output_tokens": 2588.439338,
+      "prompt_tokens": 12892.226608,
+      "switches": 0.061226
+    }
+  },
+  "transfer": {
+    "allFailures": {
+      "calls": 60,
+      "elapsed_ns": 569746230461,
+      "full": 20,
+      "held": 20,
+      "losses": [],
+      "output_tokens": 6951,
+      "prompt_tokens": 37221,
+      "switches": 2,
+      "wins": [
+        85,
+        198
+      ]
+    },
+    "direct": {
+      "calls": 40,
+      "elapsed_ns": 113759830418,
+      "full": 18,
+      "held": 18,
+      "losses": [],
+      "output_tokens": 5264,
+      "prompt_tokens": 25227,
+      "switches": 0,
+      "wins": []
+    },
+    "observedCategories": {
+      "assertion": 15,
+      "exception": 2,
+      "pass": 20,
+      "syntax": 0,
+      "timeout": 0,
+      "unavailable": 3
+    },
+    "sameCheckpointSelected": {
+      "calls": 40,
+      "elapsed_ns": 113759830418,
+      "full": 18,
+      "held": 18,
+      "losses": [],
+      "output_tokens": 5264,
+      "prompt_tokens": 25227,
+      "switches": 0,
+      "wins": []
+    },
+    "selected": {
+      "calls": 40,
+      "elapsed_ns": 113759830418,
+      "full": 18,
+      "held": 18,
+      "losses": [],
+      "output_tokens": 5264,
+      "prompt_tokens": 25227,
+      "switches": 0,
+      "wins": []
+    },
+    "tasks": 40,
+    "uniformSameCalls": {
+      "calls": 40.0,
+      "dispatchProbability": 0.0,
+      "elapsed_ns": 113759830418.0,
+      "full": 18.0,
+      "held": 18.0,
+      "output_tokens": 5264.0,
+      "prompt_tokens": 25227.0,
+      "switches": 0.0
+    },
+    "uniformSameTime": {
+      "calls": 40.0,
+      "dispatchProbability": 0.0,
+      "elapsed_ns": 113759830418.0,
+      "full": 18.0,
+      "held": 18.0,
+      "output_tokens": 5264.0,
+      "prompt_tokens": 25227.0,
+      "switches": 0.0
+    }
+  }
+}

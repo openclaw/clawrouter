@@ -12,6 +12,16 @@ from replay import HERE, grade, pinned
 USAGE = ("prompt_tokens", "output_tokens", "elapsed_ns")
 
 
+def postprocessor(cache):
+    upstream = pinned(cache, "test_ds1000.py", False).decode()
+    (fn,) = [
+        n
+        for n in ast.parse(upstream).body
+        if isinstance(n, ast.FunctionDef) and n.name == "postprocess"
+    ]
+    return ast.get_source_segment(upstream, fn)
+
+
 def grade_study(cache, part):
     archive = acquire(cache, part, "replay")
     expected = archive["requests"]
@@ -34,18 +44,12 @@ def grade_study(cache, part):
                 "codes": codes,
             }
         )
-    upstream = pinned(cache, "test_ds1000.py", False).decode()
-    (fn,) = [
-        n
-        for n in ast.parse(upstream).body
-        if isinstance(n, ast.FunctionDef) and n.name == "postprocess"
-    ]
     out = grade(
         cache,
         {
             "tasks": batch,
             "panel": "matched-draws",
-            "postprocessor": ast.get_source_segment(upstream, fn),
+            "postprocessor": postprocessor(cache),
         },
     )
     for row in out["rows"]:
