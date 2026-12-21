@@ -47,3 +47,5 @@ python3 -m unittest discover -p 'test*.py'
 [Source-grounded ASQA answers](asqa.md) compares sparse peer fills, same-model gap rereads and anonymous adjudication on real multi-source requests.
 
 [Independent factual synthesis replication](synthesis-transfer.md) tests whether the original two-draft result transfers to the 138 remaining questions, including a zero-call extraction control.
+
+[Native fusion on sourced lists](qampari.md) compares independent source partitions, private revision and the production writer request on complete QAMPARI lists.
