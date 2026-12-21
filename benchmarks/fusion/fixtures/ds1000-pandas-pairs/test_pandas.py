@@ -1,5 +1,6 @@
 import unittest
 
+from fallback_control import evaluate, sign_probability
 from judge import code_for_case
 from replay import cohort, route, summary
 
@@ -94,6 +95,17 @@ class PairsTest(unittest.TestCase):
             (1, 0, 25.0),
         )
         self.assertEqual(report["pair_held_ceiling"], 3)
+        control = evaluate({"rows": rows, **report})
+        self.assertEqual(
+            (
+                control["reads"],
+                control["held_tasks"],
+                control["guard_rescues_vs_unconditional"],
+            ),
+            (5, 1, 1),
+        )
+        self.assertEqual(sign_probability(5, 0), 0.0625)
+        self.assertEqual(sign_probability(0, 0), 1)
 
 
 if __name__ == "__main__":
