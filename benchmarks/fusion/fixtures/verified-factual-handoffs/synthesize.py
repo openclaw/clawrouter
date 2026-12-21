@@ -38,7 +38,16 @@ JUDGING = (
 )
 
 
-def source(cache):
+def select_cohort(ordered, published_ids):
+    if published_ids is None:
+        return ordered[:64]
+    ids = [digest(row[0]["problem"]).hex() for row in ordered]
+    if ids[:64] != published_ids or len(ids) != 202 or len(set(ids)) != len(ids):
+        raise ValueError("source cohort does not match the published discovery split")
+    return ordered[64:]
+
+
+def source(cache, *, remaining=False):
     original, _ = keys_from_csv(cache)
     archive, reserved = archive_rows(cache, original, (QWEN, GPT, "claude-sonnet-4"))
     eligible = {k: original[k] for k in original.keys() & reserved}
@@ -50,7 +59,15 @@ def source(cache):
     )
     if len(ordered) < 64:
         raise ValueError("insufficient eligible questions")
-    return ordered[:64], {
+    published_ids = None
+    if remaining:
+        published = json.loads(
+            Path(__file__).with_name("synthesis-results.json").read_text()
+        )
+        published_ids = [
+            r["question_sha256"] for r in published["per_question"]["rows"]
+        ]
+    return select_cohort(ordered, published_ids), {
         "reserved_originals": len(eligible),
         "aligned": len(rows),
         "excluded": excluded,
@@ -443,15 +460,39 @@ def check_installed():
         raise ValueError("installed model digest differs")
 
 
+def extract_short_answer(text):
+    bold = [t.strip() for t in re.findall(r"\*\*([^*\n]+)\*\*", text) if t.strip()]
+    if (
+        bold
+        and len({normalize(t) for t in bold}) == 1
+        and len(re.findall(r"\w+", bold[0])) <= 12
+    ):
+        return bold[0]
+    last = next(
+        (line.strip() for line in reversed(text.splitlines()) if line.strip()), ""
+    )
+    return last if len(re.findall(r"\w+", last)) <= 12 else text
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("mode", choices=("acquire", "seal", "replay"))
     cli.add_argument("cache", type=Path)
     cli.add_argument("journal", type=Path)
     cli.add_argument("--expect-sha256", help="externally pinned journal digest")
+    cli.add_argument(
+        "--remaining",
+        action="store_true",
+        help="use the disjoint 138-question replication",
+    )
     args = cli.parse_args()
-    rows, audit = source(args.cache)
+    rows, audit = source(args.cache, remaining=args.remaining)
     result = checked_run(rows, args.journal, args.mode, args.expect_sha256)
+    if args.remaining:
+        audit["excluded_discovery_questions"] = 64
+        result["mechanical_qwen_exact"] = sum(
+            exact(extract_short_answer(raw(a, QWEN)), o["answer"]) for o, a in rows
+        )
     print(json.dumps({"source_audit": audit, **result}, indent=2))
 
 
