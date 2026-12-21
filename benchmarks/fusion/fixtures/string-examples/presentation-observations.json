@@ -1,0 +1,70 @@
+{
+  "seals": {
+    "selection": "d70e77be74b90a149d4e67c97ad3673b247f96e2e0267554aff7f050f9685889",
+    "presentation": "e1c3435b8e7cf4d2ec192a3e24b5d4f06b74bf27332320e1a6558333200aaa1a"
+  },
+  "new_calls": 50,
+  "new_tokens": 11255,
+  "cases": 25,
+  "rows_digest": "939ef31af8acb833d57cfb86dee56e70f59002139a223eca441fc21ce6d4ffee",
+  "cells": {
+    "limited_mixed": {
+      "outcomes": {
+        "correct": 24,
+        "wrong": 1
+      },
+      "tokens": 5582,
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "limited_final": {
+      "outcomes": {
+        "correct": 24,
+        "wrong": 1
+      },
+      "tokens": 4635,
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "all_mixed": {
+      "outcomes": {
+        "correct": 24,
+        "wrong": 1
+      },
+      "tokens": 6620,
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "all_final": {
+      "outcomes": {
+        "correct": 24,
+        "wrong": 1
+      },
+      "tokens": 5692,
+      "truncated": 0,
+      "malformed_complete": 0
+    }
+  },
+  "changes": {
+    "limited_mixed_to_all_mixed": {
+      "rescues": 0,
+      "harms": 0,
+      "token_delta": 1038
+    },
+    "limited_final_to_all_final": {
+      "rescues": 0,
+      "harms": 0,
+      "token_delta": 1057
+    },
+    "limited_mixed_to_limited_final": {
+      "rescues": 0,
+      "harms": 0,
+      "token_delta": -947
+    },
+    "all_mixed_to_all_final": {
+      "rescues": 0,
+      "harms": 0,
+      "token_delta": -928
+    }
+  }
+}

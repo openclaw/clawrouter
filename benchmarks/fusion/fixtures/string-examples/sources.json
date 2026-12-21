@@ -1,0 +1,110 @@
+{
+  "bikes-long.sl": {
+    "sha": "5ec4b735525eda089dc73e4beb1c812b18ddfee1",
+    "size": 1945
+  },
+  "dr-name-long.sl": {
+    "sha": "25ad200b2a88d887b957fe31caeabd9eb697eab6",
+    "size": 3572
+  },
+  "firstname-long.sl": {
+    "sha": "438b6ff964373fcdc4de874bf39104b8728c0199",
+    "size": 3545
+  },
+  "initials-long.sl": {
+    "sha": "a3f2ae220959b31788d4b6223b9d083bb48b3dbf",
+    "size": 3429
+  },
+  "lastname-long.sl": {
+    "sha": "d99d2138981580398a24f7124ced63f6a43bb519",
+    "size": 3565
+  },
+  "name-combine-2-long.sl": {
+    "sha": "a14df1ae4fd0bd8840aeb5f6afb8b74920547b30",
+    "size": 3896
+  },
+  "name-combine-3-long.sl": {
+    "sha": "235ef78369932231800d2b96db3a9824aeb83600",
+    "size": 3696
+  },
+  "name-combine-4-long.sl": {
+    "sha": "789fea9b7ba6a13a3f20ac658b314665995bc557",
+    "size": 3710
+  },
+  "name-combine-long.sl": {
+    "sha": "c20a758fe93c4e0f8a3fde333594afa778812847",
+    "size": 3867
+  },
+  "phone-1-long.sl": {
+    "sha": "d7ecfe2fd34c44f2295b36f2d7c669af71538a90",
+    "size": 5203
+  },
+  "phone-10-long.sl": {
+    "sha": "18037ecc5383b0ea236f0568a4a88757708f4604",
+    "size": 7103
+  },
+  "phone-2-long.sl": {
+    "sha": "83c9bb4a5c565ab9f345e7a9827f3fecfbbffc52",
+    "size": 5203
+  },
+  "phone-3-long.sl": {
+    "sha": "4aa18325863d0edc12a5685b98c3a42c64c93670",
+    "size": 6215
+  },
+  "phone-4-long.sl": {
+    "sha": "a314bcfdf3faae5ecb8d828e52bb0ed53a5378a9",
+    "size": 6019
+  },
+  "phone-5-long.sl": {
+    "sha": "35e25256f16fb47828a383c7cb0d89b6a6457f39",
+    "size": 5595
+  },
+  "phone-6-long.sl": {
+    "sha": "dd11092c438cb788a0ce152925ad4ac0f046e82e",
+    "size": 5658
+  },
+  "phone-7-long.sl": {
+    "sha": "21ddaac623f375b9d7b8ab2e2c54422545a3c2dc",
+    "size": 5655
+  },
+  "phone-8-long.sl": {
+    "sha": "e91a79decf1a6c31c8b16d75882b5a08b291729c",
+    "size": 5655
+  },
+  "phone-9-long.sl": {
+    "sha": "766e875f5c4605002b5db1d9922e9f39fcb7df1b",
+    "size": 6795
+  },
+  "phone-long.sl": {
+    "sha": "5d4d19c1eee6633050a4157d7c5163a2d95bb334",
+    "size": 5203
+  },
+  "reverse-name-long.sl": {
+    "sha": "6c9885b00e83c2621519eb7012ccb356126c6e44",
+    "size": 3904
+  },
+  "univ_1-long.sl": {
+    "sha": "8a08df8001c1be04afaf96038e52a70d0e8dbd4e",
+    "size": 3431
+  },
+  "univ_2-long.sl": {
+    "sha": "f024322f411d04fa6a49cbf4298b17989f904c90",
+    "size": 3563
+  },
+  "univ_3-long.sl": {
+    "sha": "30539d5e243d1577b0a531ee9516cf5710f6a31e",
+    "size": 3197
+  },
+  "univ_4-long.sl": {
+    "sha": "1e1928e44a358fbe79e657acd8eaec133525b0cb",
+    "size": 3196
+  },
+  "univ_5-long.sl": {
+    "sha": "b61aa7346832afde6b96becea921d2bb50cf54a2",
+    "size": 3296
+  },
+  "univ_6-long.sl": {
+    "sha": "10d2ddde838c3f55195f59dac12125c1c366ace9",
+    "size": 3411
+  }
+}

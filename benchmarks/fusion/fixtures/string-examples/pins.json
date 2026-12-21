@@ -1,0 +1,9 @@
+{
+  "sources": 27,
+  "cases": 25,
+  "exclusions": {
+    "duplicate example map": 2
+  },
+  "visible": "38c53deef2f6cc7c0fdae5662a8f6c8961da5bdcd5f07df56a91162fda7dde00",
+  "labels": "59893794eeca73ec3e29b17a86735bfdd048b08965cafe9f13ab77071c0e2b04"
+}
