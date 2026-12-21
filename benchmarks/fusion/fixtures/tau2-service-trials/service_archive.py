@@ -44,7 +44,7 @@ def proposal(messages, domain):
 class Trial:
     proposal: str | None
     reward: float
-    agent_cost: float
+    agent_cost: float | None
     user_cost: float
     input_tokens: int
     output_tokens: int
@@ -68,6 +68,22 @@ def observe(row, domain):
                  sum(u["completion_tokens"] for u in usage), len(usage))
 
 
+def index_release(release, domain):
+    tasks = {t["id"]: t for t in release["tasks"]}
+    if len(tasks) != len(release["tasks"]):
+        raise ValueError("duplicate task definitions")
+    records, seeds = {}, {}
+    for row in release["simulations"]:
+        key = (row["task_id"], row["trial"])
+        if key in records:
+            raise ValueError("duplicate simulation")
+        records[key] = observe(row, domain)
+        seeds[key] = row["seed"]
+    if records.keys() != {(task, i) for task in tasks for i in range(4)}:
+        raise ValueError("missing or extra simulations")
+    return tasks, records, seeds
+
+
 def load_domain(cache, domain):
     panel = {}
     reference = None
@@ -83,18 +99,7 @@ def load_domain(cache, domain):
         if (agent["llm"] != model or agent["implementation"] != "llm_agent" or info["num_trials"] != 4
                 or info["environment_info"]["domain_name"] != domain or info["user_info"]["llm"] != MODELS[0]):
             raise ValueError("wrong model, simulator or trial configuration")
-        tasks = {t["id"]: t for t in release["tasks"]}
-        if len(tasks) != len(release["tasks"]):
-            raise ValueError("duplicate task definitions")
-        records, seeds = {}, {}
-        for row in release["simulations"]:
-            key = (row["task_id"], row["trial"])
-            if key in records:
-                raise ValueError("duplicate simulation")
-            records[key] = observe(row, domain)
-            seeds[key] = row["seed"]
-        if records.keys() != {(task, i) for task in tasks for i in range(4)}:
-            raise ValueError("missing or extra simulations")
+        tasks, records, seeds = index_release(release, domain)
         context = (info, tasks, seeds)
         if reference is not None and context != reference:
             raise ValueError("task definitions, simulator conditions or per-trial seeds differ")
