@@ -11,7 +11,7 @@ const metrics = [
 
 export const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-export async function cases(file) {
+export async function catalogRows(file) {
   const bytes = await readFile(file);
   assert.equal(createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex'),
     '1d56d3fa6da01af9ece2d6397892fe5bb6f47c3d', 'wrong Vega cars.json');
@@ -19,6 +19,11 @@ export async function cases(file) {
     hp: r.Horsepower, lb: r.Weight_in_lbs, mpg: r.Miles_per_Gallon, cu_in: r.Displacement, cyl: r.Cylinders }))
     .filter(r => [r.hp, r.lb, r.mpg, r.cu_in, r.cyl].every(v => Number.isFinite(v) && v > 0))
     .map(r => ({ ...r, key: hash(['catalog-repair-v1', r.id]) })).sort((a,b) => a.key.localeCompare(b.key, 'en'));
+  return rows;
+}
+
+export async function cases(file) {
+  const rows = await catalogRows(file);
   assert.ok(rows.length >= 112);
   return Array.from({ length: 16 }, (_, id) => {
     const [metric, value, direction] = metrics[id % metrics.length];
