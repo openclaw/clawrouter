@@ -72,7 +72,7 @@ export async function summarizePairs(rows) {
   return { tasks: rows.length, coverage, routes };
 }
 
-async function compareArchives(archives, earlier) {
+export async function compareArchives(archives, earlier) {
   assert.deepEqual(
     archives.map((r) => [r.id, r.origin, r.library]),
     earlier.map((r) => [r.id, r.origin, r.library]),
@@ -85,9 +85,23 @@ async function compareArchives(archives, earlier) {
     for (const model of ['4o', 'turbo']) {
       const s = row.scores[model];
       assert.ok(s.held.length && s.held.length === repair.held.length);
-      assert.equal(s.full, s.public && s.held.every(Boolean));
-      const out = result[model] ??= { held: 0, full: 0, repairOnlyFull: [], archiveOnlyFull: [] };
-      out.held += Number(s.held.every(Boolean));
+      const out = result[model] ??= {
+        held: 0,
+        full: 0,
+        ungradedHeld: [],
+        ungradedFull: [],
+        repairOnlyFull: [],
+        archiveOnlyFull: [],
+      };
+      const uncertainHeld = s.held.includes(null) && !s.held.includes(false);
+      if (uncertainHeld) out.ungradedHeld.push(row.id);
+      else out.held += Number(s.held.every(Boolean));
+      if (s.full === null) {
+        assert.equal(s.status, 'missing_module');
+        out.ungradedFull.push(row.id);
+        continue;
+      }
+      if (s.public !== null && !uncertainHeld) assert.equal(s.full, s.public && s.held.every(Boolean));
       out.full += Number(s.full);
       if (s.full !== repair.full) (repair.full ? out.repairOnlyFull : out.archiveOnlyFull).push(row.id);
     }

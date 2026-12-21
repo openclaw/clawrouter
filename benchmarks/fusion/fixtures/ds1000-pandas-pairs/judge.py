@@ -171,7 +171,25 @@ def evaluate(payload):
                 raise ValueError("empty candidate")
             try:
                 children = [start_case(ctx, code) for ctx in contexts]
-                outcomes = [case_outcome(pid) for pid in children]
+                archive = (
+                    payload.get("panel") == "archived-submissions"
+                    and name != "reference"
+                )
+                outcomes = [case_outcome(pid, inventory=archive) for pid in children]
+                if "missing_module" in outcomes:
+                    # Retain all native verdicts. A missing optional dependency leaves
+                    # that execution ungraded on this runtime.
+                    full, first, *held = [
+                        None if v == "missing_module" else v == "pass" for v in outcomes
+                    ]
+                    scores[name] = {
+                        "status": "missing_module",
+                        "full": full,
+                        "public": first,
+                        "held": held,
+                        "outcomes": outcomes,
+                    }
+                    continue
                 full, *cases = [result == "pass" for result in outcomes]
             except RuntimeError as exc:
                 raise RuntimeError(f"problem {item['id']} {name}: {exc}") from exc

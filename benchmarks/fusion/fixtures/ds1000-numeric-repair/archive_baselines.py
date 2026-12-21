@@ -54,7 +54,9 @@ def baseline(cache):
     result = []
     for offset in range(0, len(batch), 12):
         part = batch[offset : offset + 12]
-        rows = grade(cache, {"tasks": part, "postprocessor": pp})["rows"]
+        rows = grade(
+            cache, {"panel": "archived-submissions", "tasks": part, "postprocessor": pp}
+        )["rows"]
         if [(r["id"], r["origin"]) for r in rows] != [
             (r["id"], r["origin"]) for r in part
         ]:

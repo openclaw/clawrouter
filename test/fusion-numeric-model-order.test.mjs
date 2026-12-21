@@ -3,7 +3,10 @@ import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { summarizePairs } from '../benchmarks/fusion/fixtures/ds1000-numeric-repair/direct-pair.mjs';
+import {
+  compareArchives,
+  summarizePairs,
+} from '../benchmarks/fusion/fixtures/ds1000-numeric-repair/direct-pair.mjs';
 
 const draw = (publicPass, held, time) => ({
   public: publicPass,
@@ -42,4 +45,21 @@ test('blind pairs reproduce the published comparisons and the original Qwen-led 
     encoding: 'utf8',
   });
   assert.equal(actual, readFileSync(new URL('direct-pair-results.json', fixture), 'utf8'));
+});
+
+test('an ungradable archived dependency stays unknown in the paired comparison', async () => {
+  const anchor = draw(true, true, 2);
+  const earlier = [{ id: 9, origin: 9, library: 'Numpy', scores: { anchor } }];
+  const archive = [{
+    ...earlier[0],
+    scores: {
+      '4o': { status: 'missing_module', full: null, public: null, held: [null] },
+      turbo: draw(true, false, 2),
+    },
+  }];
+  const report = await compareArchives(archive, earlier);
+  assert.deepEqual(report['4o'].ungradedFull, [9]);
+  assert.deepEqual(report['4o'].ungradedHeld, [9]);
+  assert.deepEqual(report['4o'].repairOnlyFull, []);
+  assert.deepEqual(report.turbo.repairOnlyFull, [9]);
 });
