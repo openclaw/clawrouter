@@ -68,7 +68,7 @@ TRANSFER = [
 ]
 
 
-def source(cache, model, fetch):
+def source(cache, model, fetch, ids=None):
     name, size, digest = MODELS[model]
     path = cache / f"{model}-submissions-6ca212e-prefix4m"
     if path.exists():
@@ -100,7 +100,7 @@ def source(cache, model, fetch):
         raise ValueError("expected an array")
     s = s.lstrip()[1:].lstrip()
     rows = {}
-    wanted = set(PILOT + TRANSFER)
+    wanted = set(PILOT + TRANSFER if ids is None else ids)
     while rows.keys() != wanted:
         row, end = decoder.raw_decode(s)
         s = s[end:].lstrip().removeprefix(",").lstrip()
@@ -133,21 +133,37 @@ def example(row):
         }
     if row["platform"] != "leetcode":
         raise ValueError("unknown platform")
-    m = re.search(r"\bInput:\s*([^\n]+)\s*\nOutput:\s*([^\n]+)", text)
-    if not m:
-        raise ValueError("missing first method example")
-    call = ast.parse("f(" + m[1] + ")", mode="eval").body
+    return method_examples(row, first_only=True)[0]
+
+
+def method_examples(row, *, first_only=False):
+    text = row["question_content"]
+    pattern = r"\bInput:\s*([^\n]+)\s*\nOutput:\s*([^\n]+)"
+    matches = re.findall(pattern, text)
+    if first_only:
+        matches = matches[:1]
+    elif len(matches) != len(re.findall(r"(?im)^\s*Example \d+:", text)):
+        raise ValueError(f"unparsed statement example: {row['question_id']}")
+    if not matches:
+        raise ValueError("missing method examples")
     (cls,) = ast.parse(row["starter_code"] + "\n        pass\n").body
     (method,) = cls.body
     names = [a.arg for a in method.args.args[1:]]
-    fields = {kw.arg: ast.literal_eval(kw.value) for kw in call.keywords}
-    if call.args or set(fields) != set(names) or len(call.keywords) != len(names):
-        raise ValueError("example arguments differ from starter")
-    return {
-        "method": method.name,
-        "args": [fields[k] for k in names],
-        "expected": json.loads(m[2]),
-    }
+    cases = []
+    for arguments, expected in matches:
+        call = ast.parse("f(" + arguments + ")", mode="eval").body
+        fields = {kw.arg: ast.literal_eval(kw.value) for kw in call.keywords}
+        if call.args or set(fields) != set(names) or len(call.keywords) != len(names):
+            raise ValueError("example arguments differ from starter")
+        case = {
+            "method": method.name,
+            "args": [fields[k] for k in names],
+            "expected": json.loads(expected),
+        }
+        if not first_only and row["question_id"] in {"3194", "3221"}:
+            case["unordered"] = True
+        cases.append(case)
+    return cases
 
 
 if __name__ == "__main__":

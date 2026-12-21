@@ -55,7 +55,14 @@ def judge(code, case):
         if not last[0].startswith("__LCB_VALUE__ "):
             return "error"
         value = json.loads(last[0].removeprefix("__LCB_VALUE__ "))
-        ok = value == case["expected"]
+        if case.get("unordered"):
+            ok = (
+                isinstance(value, list)
+                and all(type(n) is int for n in value)
+                and sorted(value) == sorted(case["expected"])
+            )
+        else:
+            ok = value == case["expected"]
     else:
         ok = [s.lower() for s in proc.stdout.split()] == [
             s.lower() for s in case["expected"]

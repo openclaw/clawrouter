@@ -51,6 +51,15 @@ def grade(cache):
                 "models": models,
             }
         )
+    checks = run_checks(cache, cases)
+    for row in rows:
+        for draws in row["models"].values():
+            for draw in draws:
+                draw["example"] = checks[index[row["id"], draw["code_sha256"]]]
+    return {"archive_sha256": {m: spec[2] for m, spec in MODELS.items()}, "rows": rows}
+
+
+def run_checks(cache, cases):
     dep = (cache / "lcb-verifier-deps/sortedcontainers").resolve(strict=True)
     pins = {
         "__init__.py": "5ff5f92ee463bdeefb2b0b8942b0d44aed13f39e7d61ca28c106c09e3b8ced31",
@@ -101,11 +110,7 @@ def grade(cache):
         c in {"pass", "wrong", "error", "timeout"} for c in checks
     ):
         raise ValueError("incomplete public grades")
-    for row in rows:
-        for draws in row["models"].values():
-            for draw in draws:
-                draw["example"] = checks[index[row["id"], draw["code_sha256"]]]
-    return {"archive_sha256": {m: spec[2] for m, spec in MODELS.items()}, "rows": rows}
+    return checks
 
 
 if __name__ == "__main__":
