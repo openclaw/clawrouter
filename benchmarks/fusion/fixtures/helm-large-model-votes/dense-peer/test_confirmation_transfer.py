@@ -151,6 +151,29 @@ class ChallengerConfirmationTests(unittest.TestCase):
         c["options"][-1] = "Neither A nor B"
         self.assertTrue(confirm_challenger(c, send=send)["position_dependent"])
 
+    def test_ordinal_groups_and_explicit_caller_flag_defer_to_incumbent(self):
+        from rank import confirm_challenger
+
+        c = {
+            "question": "Pick.",
+            "options": ["red", "gray", "blue", "Both of the first two choices"],
+            "suggestions": ["C", "B"],
+        }
+
+        def forbidden(_):
+            self.fail("the caller's incumbent must be retained before dispatch")
+
+        self.assertEqual(confirm_challenger(c, send=forbidden)["calls"], [])
+        c["options"][-1] = "green"
+        self.assertEqual(
+            confirm_challenger({**c, "position_dependent": True}, send=forbidden)[
+                "calls"
+            ],
+            [],
+        )
+        with self.assertRaises(ValueError):
+            confirm_challenger({**c, "position_dependent": "yes"}, send=forbidden)
+
     def test_receipt_replay_preserves_nonassistant_roles(self):
         from confirmation_transfer import response
         from rank import MODEL, confirm_challenger

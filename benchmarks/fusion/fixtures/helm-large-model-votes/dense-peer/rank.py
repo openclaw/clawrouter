@@ -48,24 +48,32 @@ def reversed_ballot(case, model=MODEL, send=ollama):
 POSITION_REFERENCE = re.compile(
     r"\b(?:all|none|both|either|neither|any|each)\s+(?:of\s+)?(?:the\s+)?(?:above|below|preceding|following)\b"
     r"|\b(?:option|answer|choice)s?\s+\(?[a-d]\)?\b"
-    r"|\b(?:first|second|third|fourth|last|previous|next)\s+(?:answer|choice|option)\b", re.IGNORECASE
+    r"|\b(?:first|second|third|fourth|last|previous|next)(?:\s+(?:one|two|three|four|[1-4]))?\s+(?:answers?|choices?|options?)\b", re.IGNORECASE
 )
 OPTION_LETTERS = re.compile(r"(?<!\w)\([a-d]\)|\b[a-d]\s+(?:and|or|nor|through)\s+[a-d]\b|^\s*[a-d]\s+only\b", re.IGNORECASE)
 
 
 def confirm_challenger(case, model=MODEL, send=ollama):
     prepare(case)
-    incumbent, challenger = case["suggestions"]
-    if (any(POSITION_REFERENCE.search(text) for text in [case["question"], *case["options"]])
+    incumbent = case["suggestions"][0]
+    sensitive = case.get("position_dependent", False)
+    if not isinstance(sensitive, bool):
+        raise ValueError("position_dependent must be boolean")
+    if (sensitive or any(POSITION_REFERENCE.search(text) for text in [case["question"], *case["options"]])
             or any(OPTION_LETTERS.search(text) for text in case["options"])):
         return {"answer": incumbent, "calls": [], "position_dependent": True}
-    first = ballot(case, model, send)
+    return confirm_rankings(case["suggestions"], ballot(case, model, send),
+                            lambda: reversed_ballot(case, model, send))
+
+
+def confirm_rankings(suggestions, first, reverse):
+    incumbent, challenger = suggestions
     calls = [first]
     answer = incumbent
-    if select(first["ranking"], case["suggestions"]) == challenger:
-        second = reversed_ballot(case, model, send)
+    if select(first["ranking"], suggestions) == challenger:
+        second = reverse()
         calls.append(second)
-        answer = select(second["ranking"], case["suggestions"])
+        answer = select(second["ranking"], suggestions)
     return {"answer": answer, "calls": calls, "position_dependent": False}
 
 
