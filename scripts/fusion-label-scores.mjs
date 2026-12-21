@@ -44,6 +44,27 @@ function labelProbabilities(scores) {
   return exp.map(value => value / sum);
 }
 
+function validatePrompt(prompt) {
+  if (typeof prompt !== 'string' || prompt.trim().length === 0) {
+    throw new TypeError('expected a nonempty scored prompt');
+  }
+}
+
+function weightedScores(reading, [model, weight], prompt) {
+  if (reading?.model !== model || reading.prompt !== prompt) {
+    throw new TypeError('the calibrated readers must score the same prompt');
+  }
+  return labelProbabilities(reading.scores).map(p => weight * p);
+}
+
+function combine(weighted) {
+  return labels.map((_, i) => compensatedSum(weighted.map(row => row[i])));
+}
+
+function choiceIndex(scores) {
+  return scores.indexOf(Math.max(...scores));
+}
+
 /** Pool complete A–D continuation scores from the three calibrated readers. */
 export function poolFusionLabelScores(readings) {
   if (!Array.isArray(readings) || readings.length !== readers.length) {
@@ -51,21 +72,34 @@ export function poolFusionLabelScores(readings) {
   }
   const byModel = new Map(readings.map(reading => [reading?.model, reading]));
   const prompt = readings[0]?.prompt;
-  if (typeof prompt !== 'string' || prompt.trim().length === 0) {
-    throw new TypeError('expected a nonempty scored prompt');
-  }
-  const contributions = labels.map(() => []);
-  for (const [model, weight] of readers) {
-    const reading = byModel.get(model);
-    if (!reading || reading.prompt !== prompt) {
-      throw new TypeError('the three calibrated readers must score the same prompt');
-    }
-    const probabilities = labelProbabilities(reading.scores);
-    for (let i = 0; i < labels.length; i++) contributions[i].push(weight * probabilities[i]);
-  }
-  const support = contributions.map(compensatedSum);
-  const choice = labels[support.indexOf(Math.max(...support))];
+  validatePrompt(prompt);
+  const support = combine(readers.map(reader => weightedScores(byModel.get(reader[0]), reader, prompt)));
+  const choice = labels[choiceIndex(support)];
   return { choice, support: Object.fromEntries(labels.map((label, i) => [label, support[i] / 10])) };
+}
+
+/** Read DBRX only when its two units of support could still change the label. */
+export async function selectFusionLabel({ prompt, read }) {
+  validatePrompt(prompt);
+  if (typeof read !== 'function') throw new TypeError('expected a label score reader');
+
+  async function load(reader) {
+    const reading = await read({ model: reader[0], prompt });
+    return weightedScores(reading, reader, prompt);
+  }
+
+  const weighted = await Promise.all(readers.slice(0, 2).map(load));
+  const partial = combine(weighted);
+  const leader = choiceIndex(partial);
+  const runnerUp = Math.max(...partial.filter((_, i) => i !== leader));
+  // Totals are at most ten. Leave a wide rounding guard around the exact weight bound.
+  const slack = 32 * Number.EPSILON * 10;
+  if (partial[leader] - runnerUp > readers[2][1] + slack) {
+    return { choice: labels[leader], modelsUsed: readers.slice(0, 2).map(([model]) => model) };
+  }
+
+  weighted.push(await load(readers[2]));
+  return { choice: labels[choiceIndex(combine(weighted))], modelsUsed: readers.map(([model]) => model) };
 }
 
 async function main() {
