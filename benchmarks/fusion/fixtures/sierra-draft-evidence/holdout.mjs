@@ -26,22 +26,25 @@ function loadCorpus(directory) {
 const docs = loadCorpus(documentDir);
 const byId = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 const orderedDocs = docs.slice().sort(byId);
-const methods = ["recent", "catalog", "bm25", "oracle"];
-const identity = (_request, ordered) => ordered;
+const methods = ["recent", "engine", "engineWhole", "catalog", "bm25", "oracle"];
+const corpusById = new Map(docs.map(doc => [doc.id, doc]));
 
 function recentPassages(history) {
-  const tools = new Map(), hits = [];
+  const tools = new Map(), batches = [];
   for (const message of history) {
     for (const call of message.tool_calls ?? []) tools.set(call.id, call.function.name);
     if (message.role !== "tool" || !["KB_search_bm25", "KB_search_dense"].includes(tools.get(message.tool_call_id))) continue;
-    const pattern = /^[ \t]*id:[ \t]*(doc_[a-z0-9_]+)[^\n]*\n[ \t]*score:[^\n]*\n[ \t]*content:[ \t]*/gim;
+    const hits = [];
+    const pattern = /^[ \t]*id:[ \t]*(\S+)[ \t]*\r?\n[ \t]*score:[^\n]*\n[ \t]*content:[ \t]*/gim;
     const matches = [...message.content.matchAll(pattern)];
     for (const [i, m] of matches.entries()) {
+      assert.ok(corpusById.has(m[1]), "search response cites a document outside the pinned corpus");
       const content = message.content.slice(m.index + m[0].length, matches[i + 1]?.index).trim();
       if (content.replace(/\s/gu, "").length >= 80) hits.push({ id: m[1], title: m[1], content });
     }
+    batches.push(hits);
   }
-  return hits.reverse();
+  return batches.reverse();
 }
 
 function score(ids, required) {
@@ -49,13 +52,13 @@ function score(ids, required) {
   return { ready: ids.length > 0, recall: found / required.length, full: found === required.length };
 }
 
-function recentReview(messages, required) {
+function recentReview(messages, passages, required) {
   const visible = draftReviewHistory(messages, limit, "draft-text");
   if (!("messages" in visible)) return score([], required);
   let remaining = limit - visible.messages.reduce((sum, m) => sum + m.content.length, 0);
   const ids = new Set();
   const selected = [];
-  for (const { id, content } of recentPassages(messages)) {
+  for (const { id, content } of passages) {
     const text = "[Tool result]\n" + id + "\n" + content;
     if (ids.has(id) || text.length > remaining) continue;
     remaining -= text.length;
@@ -67,9 +70,9 @@ function recentReview(messages, required) {
   return score([...ids], required);
 }
 
-function assess(body, sources, rank, required) {
+function assess(body, sources, order, required) {
   // Rankers receive only the caller's request and source documents.
-  const ready = draftSourceRequest(body, sources, limit, rank);
+  const ready = draftSourceRequest(body, sources, limit, order);
   let ids = [];
   if (ready.status === "ready") {
     const review = draftReviewHistory(ready.body.messages, limit, "draft-text");
@@ -96,7 +99,7 @@ for (const [arm, [submission, hash]] of Object.entries(arms)) {
   assert.deepEqual(rows.map(s => s.task).sort(), heldout.map(t => t.id).sort());
   assert.equal(rows.length, 73);
   const stats = Object.fromEntries(methods.map(key => [key, { ready: 0, sumRecall: 0, full: 0 }]));
-  const versus = { recent: [0, 0, 0], catalog: [0, 0, 0] };
+  const versus = { recent: [0, 0, 0], engine: [0, 0, 0], engineWhole: [0, 0, 0], catalog: [0, 0, 0] };
   let completeFit = 0, noDraft = 0, visibleOversize = 0;
   for (const row of rows) {
     const upstream = index.simulation_index.filter(r => r.trial === 0 && r.task_id === row.task);
@@ -116,14 +119,22 @@ for (const [arm, [submission, hash]] of Object.entries(arms)) {
     if ("skip" in visible) visibleOversize++;
     const required = heldout.find(t => t.id === row.task).required_documents;
     assert.ok(required.length && new Set(required).size === required.length);
-    const res = { recent: recentReview(messages, required), catalog: assess(body, orderedDocs, identity, required),
-      bm25: assess(body, docs, undefined, required) };
+    const batches = recentPassages(messages);
+    const engine = batches.flat();
+    const uniqueIds = new Set(engine.map(d => d.id));
+    const res = {
+      recent: recentReview(messages, batches.flatMap(batch => batch.slice().reverse()), required),
+      engine: recentReview(messages, engine, required),
+      engineWhole: assess(body, [...uniqueIds].map(id => corpusById.get(id)), "given", required),
+      catalog: assess(body, orderedDocs, "given", required),
+      bm25: assess(body, docs, "bm25", required),
+    };
     // Diagnostic only. With equal reward per required ID, the shortest serialized
     // required records maximize the number that fit. Never feed these IDs to BM25.
     const matches = docs.filter(doc => required.includes(doc.id));
     assert.equal(matches.length, required.length);
     const size = ({ id, title, content }) => JSON.stringify({ id, title, content }).length;
-    res.oracle = assess(body, matches.sort((a, b) => size(a) - size(b) || byId(a, b)), identity, required);
+    res.oracle = assess(body, matches.sort((a, b) => size(a) - size(b) || byId(a, b)), "given", required);
     for (const key of methods) {
       stats[key].ready += Number(res[key].ready); stats[key].full += Number(res[key].full);
       stats[key].sumRecall += res[key].recall;
