@@ -1,0 +1,533 @@
+{
+  "indent-string": {
+    "candidates": {
+      "7e85e9e64fb63fd53dcc30f26e382e8fd6757be056ebe1890f64c6a85e129259": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "passed": {
+          "feedback": 16,
+          "public": 2,
+          "transfer": 16,
+          "upstream": 6
+        },
+        "paths": [
+          [
+            "llama",
+            "final"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "926a52297c9eb3bbbdd40aa865d7219b8e3b70ea79955ce26bb78bdeb6802873",
+        "stop": "stop"
+      },
+      "903c16968aa939f6f925864c86a30d9fc8bfe41b0b6362731d81449affe769eb": {
+        "applied": true,
+        "changed": false,
+        "executable": true,
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "passed": {
+          "feedback": 36,
+          "public": 2,
+          "transfer": 36,
+          "upstream": 14
+        },
+        "paths": [
+          [
+            "llama",
+            "draft"
+          ],
+          [
+            "mixed",
+            "draft"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "a484c7011bb626ba6d9de5ae43e2fd381f2e526b5125628ffa510fbc6c6e7ac9",
+        "stop": "stop"
+      },
+      "919fa2dc91c54fc3160d09f96f111c31ae5870d843bf43f5aa34ce6f43d33fec": {
+        "applied": true,
+        "changed": true,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "qwen",
+            "revision"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "33ad1f1ec17a4111c1958525c924c464c9119531d28e9f7fff395954827a55c7",
+        "stop": "stop"
+      },
+      "b0634afa8d241d2cc6f06e4135c72247b0de6a745df4174744d8cbc4ca43f1c0": {
+        "applied": true,
+        "changed": true,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "qwen",
+            "final"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "19f4a3c4eb56656da7d85ee91245c75433216c973450507104199e3b7cb3a049",
+        "stop": "stop"
+      },
+      "b897a27b3ae0844d92ecb3a6236597aaccbf26d6ccd7470a126ef4727ef876a0": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "passed": {
+          "feedback": 16,
+          "public": 2,
+          "transfer": 16,
+          "upstream": 6
+        },
+        "paths": [
+          [
+            "llama",
+            "revision"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "d3e2610f9ae1812d19362e60c48fd8f10865f2071a42fe849c721fceed3a92d5",
+        "stop": "stop"
+      },
+      "c474986693583a52bfae02cc1892823942d4323a54f09cde83a385647d1664ff": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 26,
+          "public": 2,
+          "transfer": 26,
+          "upstream": 6
+        },
+        "paths": [
+          [
+            "mixed",
+            "final"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "54bb015225aef70605eb4c27dcc5c0bb4c2be1c5204a4c702a8ed652b833f150",
+        "stop": "stop"
+      },
+      "d0f9e9835a6bfae6371b392c78d7d84bfee5bd8443f0cba942a6d64947d6d890": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 26,
+          "public": 2,
+          "transfer": 26,
+          "upstream": 6
+        },
+        "paths": [
+          [
+            "mixed",
+            "revision"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "01466a5dbd32c735290cd274f4ad9d3a22a9c8fff77841c5a4c4fe472eeed308",
+        "stop": "stop"
+      },
+      "f8cf6638890d2ffd82d9142c2811d7d6c102eb4294b982cd9aa36b63bf0bdef1": {
+        "applied": true,
+        "changed": true,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "qwen",
+            "draft"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "fc81e7684120653c7fcb25f3d9c18b60649314617187e8d157ebf8e5e875ead3",
+        "stop": "stop"
+      }
+    },
+    "has_complete_candidate": false
+  },
+  "parse-ms": {
+    "candidates": {
+      "30b5de84873ad2a1fbc48de4266acd9f6dea047db7699891b50f77209bab6f6c": {
+        "applied": false,
+        "changed": false,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "qwen",
+            "revision"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": null,
+        "stop": "length"
+      },
+      "56484c6aa3579cfa38294af4ae4b968b8f76eb5a8da9e1d6692da897dab23789": {
+        "applied": false,
+        "changed": false,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "qwen",
+            "final"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": null,
+        "stop": "length"
+      },
+      "6148d5467e5973b5a81391e7739bc625f0fddcc2bea1c6d142a03afbf785e0d1": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 30,
+          "public": 2,
+          "transfer": 30,
+          "upstream": 2
+        },
+        "paths": [
+          [
+            "mixed",
+            "revision"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "ef83368771e916480f89ed71d2c2523b10aee581774a6d16929c933ba1aadf4d",
+        "stop": "stop"
+      },
+      "8ae077d604991011e6c13f9a46cc9a3aa2c60d2f10dceda5e91e8c6b6b3864ac": {
+        "applied": false,
+        "changed": false,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "qwen",
+            "draft"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": null,
+        "stop": "length"
+      },
+      "906f08b26d6577a6c22a37fa31fcb13831512a46de58706647dac7c90448f668": {
+        "applied": false,
+        "changed": false,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "mixed",
+            "final"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": null,
+        "stop": "length"
+      },
+      "b172d2e808b0ab49b0723ceae3d3f815fc502f6c5e17b33eed0488c903f991e1": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "passed": {
+          "feedback": 30,
+          "public": 2,
+          "transfer": 30,
+          "upstream": 2
+        },
+        "paths": [
+          [
+            "llama",
+            "draft"
+          ],
+          [
+            "mixed",
+            "draft"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "f0d78867f8b92a7d0e7febf08a07c63fff1e582e940db3498d95f50880c72831",
+        "stop": "stop"
+      },
+      "f4db3a4b87eca974886962c38cc42b4b18a1e7119c18b4cc533a3b92602f63b6": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "passed": {
+          "feedback": 30,
+          "public": 2,
+          "transfer": 30,
+          "upstream": 2
+        },
+        "paths": [
+          [
+            "llama",
+            "revision"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "fa9769e3be41e52eab56bf9e54cb7921ccb7240558628d862375d2a7cc7353c8",
+        "stop": "stop"
+      },
+      "fc95ed809c24e4fbc09c083f53ebc6298d5b3a9b4ed0234f0c90d303857e2cc7": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 1
+        },
+        "paths": [
+          [
+            "llama",
+            "final"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "7308c9a5f9b7fc61cda64d13444650017335ad889366675a8b4fb751ebd03443",
+        "stop": "stop"
+      }
+    },
+    "has_complete_candidate": false
+  },
+  "round-to": {
+    "candidates": {
+      "28ca84dbd070e3bba8b9d4a04def0e0ce62ad24d8bd6a77ee6bd5876a27dcf0e": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 72,
+          "public": 2,
+          "transfer": 66,
+          "upstream": 9
+        },
+        "paths": [
+          [
+            "mixed",
+            "revision"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "ce75bbc7104a53d2548abc85453247f24720cb262a2ad612db92ad56203b41e2",
+        "stop": "stop"
+      },
+      "2eba2281c50ec98d9fa2d9b1cc0fc503ce040981bce643fd6f3798ffa250a8f3": {
+        "applied": false,
+        "changed": false,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "qwen",
+            "draft"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": null,
+        "stop": "length"
+      },
+      "4459bf7771ab378e7f862593f5a02322b654685f5f4b427a23af6d9e5d441a2d": {
+        "applied": true,
+        "changed": true,
+        "executable": false,
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "llama",
+            "final"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "125356bf0c62ebbb5774928256f7eb053c011cd45168516e4834a44a7463a145",
+        "stop": "stop"
+      },
+      "8903f6b89817b27353752f57117fe21ccecf682084f9021fc9a90aa8f83c5ffb": {
+        "applied": false,
+        "changed": false,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "mixed",
+            "final"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": null,
+        "stop": "length"
+      },
+      "9eb5bcbef14a75cda41ee30116dabce033018ca97648821bd629e97de65c4a48": {
+        "applied": false,
+        "changed": false,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "qwen",
+            "revision"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": null,
+        "stop": "length"
+      },
+      "ab04cd70848a7f44b59e828953fd84325eae92de6e89cd51b8dc04937ba0f61b": {
+        "applied": false,
+        "changed": false,
+        "executable": false,
+        "model": "qwen3-coder-next:q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 0
+        },
+        "paths": [
+          [
+            "qwen",
+            "final"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": null,
+        "stop": "length"
+      },
+      "c1bda81812ffc961f3cbbdaf9b0ad73ad8eb191b83b0816adefb2408863313b8": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "passed": {
+          "feedback": 72,
+          "public": 2,
+          "transfer": 64,
+          "upstream": 8
+        },
+        "paths": [
+          [
+            "llama",
+            "revision"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "54d713a9862aacb8042aca2dafa6b5e05e02c8a394831bf0be25413beef77f33",
+        "stop": "stop"
+      },
+      "cdb7eaad51d46cdf85eb2a1669842a5b40be3f154ccb4657b2ac2a8c8485e695": {
+        "applied": true,
+        "changed": true,
+        "executable": true,
+        "model": "llama3.3:70b-instruct-q4_K_M",
+        "passed": {
+          "feedback": 0,
+          "public": 0,
+          "transfer": 0,
+          "upstream": 4
+        },
+        "paths": [
+          [
+            "llama",
+            "draft"
+          ],
+          [
+            "mixed",
+            "draft"
+          ]
+        ],
+        "solved": false,
+        "source_sha256": "91c348b7203618573b2e1e21fe8f3780b2a6ee3e49e9315ed56f68e35f1dc5e4",
+        "stop": "stop"
+      }
+    },
+    "has_complete_candidate": false
+  }
+}
