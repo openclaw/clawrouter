@@ -21,7 +21,7 @@ The released forecasts rank Opus first and DeepSeek second on all 25 issues. The
 
 The Opus–DeepSeek pair needs **more than 60%** correct selection on discordant pairs to beat the strongest observed single model, DeepSeek at 90.67%. It beats two Opus draws whenever selection accuracy exceeds one third. Two DeepSeek attempts, however, have the same discordance rate as the mixed pair and a higher both-pass rate. They lead by 1.33 percentage points for every common selector accuracy, including perfect selection. Model-specific grader accuracy could differ.
 
-A perfect choice over two existing attempts can therefore improve coverage on this frontier cohort. The strongest equal-call control here is two DeepSeek attempts. No selector was run on actual candidate patches. The sample covers 25 issues and reuses published predictions. The source reports that held-out counts were visible before freezing. Test-head selection of the best fixed single is a descriptive reference only.
+A perfect choice over two existing attempts can therefore improve coverage on this frontier cohort. At each of the three reported selector accuracies, the strongest equal-call control is two DeepSeek attempts. No selector was run on actual candidate patches. The sample covers 25 issues and reuses published predictions. The source reports that held-out counts were visible before freezing. Test-head selection of the best fixed single is a descriptive reference only.
 
 [All ten fixed pairs and both ranked policies](ranked-partners.json) include exact fractions for both-pass, discordant and neither-pass outcomes. To reproduce, obtain the [pinned source CSV](https://arxiv.org/src/2612.26120v1/anc/heldout_task_summaries.csv) and run:
 
