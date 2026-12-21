@@ -64,7 +64,7 @@ export function reviewPendingChoicesByStrength(options) {
 }
 
 async function reviewChoices({
-  conversation, functions = [], candidates, reviewers, complete, maxInputChars = 24000, checkOrder = false, firstPresentedIndex = 0, structuredOutput = false,
+  conversation, functions = [], candidates, reviewers, complete, maxInputChars = 24000, checkOrder = false, firstPresentedIndex = 0, structuredOutput = false, requirementResults,
 }, byStrength) {
   if (!nonblank(conversation) || !Array.isArray(candidates) || candidates.length !== 2) {
     throw new TypeError('Supply one shared conversation and exactly two choices.');
@@ -90,6 +90,16 @@ async function reviewChoices({
   }
   if (byStrength && (reviewers.length !== 2 || checkOrder)) {
     throw new TypeError('Strength review needs two reviewer slots and its own order schedule.');
+  }
+  if (requirementResults !== undefined) {
+    if (!Array.isArray(requirementResults) || requirementResults.length !== 2
+        || Array.from(requirementResults).some(value => !['pass', 'fail', 'unknown'].includes(value))) {
+      throw new TypeError('Supply a pass, fail, or unknown requirement result for each original candidate.');
+    }
+    const index = requirementResults.indexOf('pass');
+    if (index !== -1 && requirementResults[1 - index] === 'fail') {
+      return { status: 'selected', index, model: null, calls: 0, basis: 'requirement' };
+    }
   }
   const instruction = byStrength ? strengthInstruction : binaryInstruction;
   const allowed = byStrength ? strengthChoices : binaryChoices;

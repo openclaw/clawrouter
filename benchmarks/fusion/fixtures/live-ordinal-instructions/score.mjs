@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { reviewPendingChoicesByStrength } from '../../../../scripts/fusion-action-review.mjs';
-import { explicitChoice } from './constraint.mjs';
+import { requirementResultsFor } from './constraint.mjs';
 import { choice, cohort, hash, labels, models, nativeRequest, smoke } from './cases.mjs';
 
 const [root, receiptFile, expectedSeal] = process.argv.slice(2);
@@ -36,10 +36,10 @@ function solo(r) {
   if (r.label === 'insufficient') return { index: null, status: 'insufficient', reads: [r] };
   return { index: r.label.endsWith('A') ? r.order : 1 - r.order, status: 'selected', reads: [r] };
 }
-async function route(item, start, primary, peer) {
+async function route(item, start, primary, peer, requirementResults) {
   const reads = [];
   const result = await reviewPendingChoicesByStrength({
-    conversation: item.conversation, candidates: item.candidates, firstPresentedIndex: start, structuredOutput: true, reviewers: [primary, peer],
+    conversation: item.conversation, candidates: item.candidates, firstPresentedIndex: start, structuredOutput: true, reviewers: [primary, peer], requirementResults,
     complete(body) {
       const r = read(item, body.model, reads.length ? 1 - start : start);
       assert.equal(hash(body.messages), r.messagesHash, 'review input differs from the generated one');
@@ -50,6 +50,7 @@ async function route(item, start, primary, peer) {
     },
   });
   assert.equal(result.calls, reads.length);
+  if (reads.length === 0) assert.equal(result.basis, 'requirement');
   return { index: result.index, status: result.status, reads };
 }
 
@@ -69,8 +70,7 @@ for (const item of cases) {
       const self = await route(item, start, tag, tag);
       const mixed = await route(item, start, tag, models[peer].tag);
       assert.equal(self.reads.length, mixed.reads.length);
-      const exact = explicitChoice(item);
-      const checked = exact === null ? mixed : { index: exact, status: 'selected', reads: [] };
+      const checked = await route(item, start, tag, models[peer].tag, requirementResultsFor(item));
       for (const [kind, result] of Object.entries({ direct, self, mixed, checked })) {
         const arm = [name, primary, kind].join('_');
         decisions[arm] = result.index;
