@@ -31,3 +31,34 @@ A pre-result review identified that the primary indent-string text panel repeate
 ```sh
 python3 -B shifted_inputs.py "$cache" | diff - shifted-scores.json
 ```
+## Results on the registered tasks
+
+| Task | Four-call policy | Public | Feedback | Final transfer | Upstream | Additional conditions |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| indent-string | Llama → Qwen | 2/3 | 26/48 | 26/48 | 6/15 | 12/36 |
+| indent-string | All Qwen | 0/3 | 0/48 | 0/48 | 0/15 | 0/36 |
+| indent-string | All Llama | 2/3 | 16/48 | 16/48 | 6/15 | 12/36 |
+| parse-ms | Llama → Qwen | 0/3 | 0/48 | 0/48 | 0/5 | 0/24 |
+| parse-ms | All Qwen | 0/3 | 0/48 | 0/48 | 0/5 | 0/24 |
+| parse-ms | All Llama | 0/3 | 0/48 | 0/48 | 1/5 | 0/24 |
+| round-to | Llama → Qwen | 0/3 | 0/78 | 0/78 | 0/16 | 0/48 |
+| round-to | All Qwen | 0/3 | 0/78 | 0/78 | 0/16 | 0/48 |
+| round-to | All Llama | 0/3 | 0/78 | 0/78 | 0/16 | 0/48 |
+
+| Four-call policy | Raw full solves | Full solves with per-input guard | Full solves with public-only retention | Input tokens | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Llama → Qwen | 0/3 | 0/3 | 0/3 | 14,673 | 3,909 |
+| All Qwen | 0/3 | 0/3 | 0/3 | 16,083 | 5,225 |
+| All Llama | 0/3 | 0/3 | 0/3 | 13,380 | 2,689 |
+
+The nine paths used 36 logical calls and 33 distinct local requests. Shared requests were executed once. Each path is charged its complete logical token use in the table. New paid inference was $0.
+
+The pretty-bytes win did not replicate. Every policy solved zero of three repairs. Across the 36 upstream tests the unchanged parents pass 30. The raw mixed path passes 6, all Qwen passes 0 and all Llama passes 7. All three policies produced regressions. These totals weight tasks by test count.
+
+The per-input guard kept the file presented to the fourth call in seven of nine paths. On the mixed path it preserved 17/36 upstream tests and 122/174 final transfer checks, up from 6/36 and 26/174 on the raw final edit. The opt-in public-only retention helper from [the direct-review change](https://github.com/openclaw/clawrouter/pull/2388) selected the same result as raw review on all nine paths. Neither policy solved a complete repair.
+
+Reproduce the public-only decision against the same final attempts with Node:
+
+```sh
+node review-retention.mjs | diff - review-retention.json
+```
