@@ -55,3 +55,17 @@ test('CLI returns no partial deliveries after a later missing peer', async () =>
     await rm(folder, { recursive: true, force: true });
   }
 });
+
+test('CLI rejects fractional or underflowed JSON colors that round to small integers', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'fusion-grid-numbers-'));
+  try {
+    const leads = join(folder, 'leads.jsonl');
+    const values = ['1.0000000000000001', '0.999999999999999999', '1e-400', '-2e-400', '10e-1', '9.00', '-0e-40'];
+    await writeFile(leads, values.map((v, i) => '{"id":"' + i + '","slots":["a"],"boards":[[[' + v + ']]]}').join('\n'));
+    const result = spawnSync(process.execPath, ['scripts/fusion-grid-cascade.mjs', 'plan', leads], { encoding: 'utf8' });
+    assert.equal(result.status, 0);
+    assert.deepEqual(JSON.parse(result.stdout).map(r => r.id), ['0', '1', '2', '3']);
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});

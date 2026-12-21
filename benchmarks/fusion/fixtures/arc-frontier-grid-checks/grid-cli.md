@@ -22,11 +22,11 @@ For that example the peer file could contain:
 node scripts/fusion-grid-cascade.mjs apply leads.jsonl peers.jsonl
 ```
 
-The result contains `[[[1,2]],[[3]]]` and `responses_used: 2`. A healthy lead needs no peer record. A completed peer with `boards: null` leaves missing slots null. Missing, duplicated, unsolicited or misordered peer records cause the command to fail before emitting results. The caller owns dispatch, provider permissions and charges. The two commands read local files.
+The result contains `[[[1,2]],[[3]]]` and `responses_used: 2`. A healthy lead needs no peer record. A completed peer with `boards: null` leaves missing slots null. Peer records may arrive in any order. Missing, duplicate or unsolicited records and mismatched slot order cause the command to fail before emitting results. The caller owns dispatch, provider permissions and charges. The two commands read local files.
 
 ## Qualification
 
-The actual CLI reproduced all delivered boards and sparse request sets in five public replays. On 400 ARC-AGI-1 puzzles, GPT-5 → Claude Sonnet 4 scheduled 19 peer requests and recovered four boards, raising exact accuracy from 224/419 to 228/419 with no losses. On 94 ARC-AGI-2 puzzles, both GPT-5.4 Pro xhigh and Claude Opus 4.8 high supplied structurally valid first answers for **all 126 boards**. Running the planner in either direction requested zero peers and recovered zero errors. A schema check detects missing or malformed outputs. A valid incorrect grid passes it. [CLI results](grid-cli-results.json) · [Recorded source costs and error accounting](source-failures.md)
+The actual CLI reproduced all delivered boards and sparse request sets in five public replays. On 400 ARC-AGI-1 puzzles, GPT-5 → Claude Sonnet 4 scheduled 19 peer requests and recovered four boards, raising exact accuracy from 224/419 to 228/419 with no losses. On 94 ARC-AGI-2 puzzles, both GPT-5.4 Pro xhigh and Claude Opus 4.8 high supplied structurally valid first answers for **all 126 boards**. Running the planner in either direction requested zero peers and recovered zero errors. A schema check detects missing or malformed outputs. A valid incorrect grid passes it. [CLI results](grid-cli-results.json) · [Recorded source costs and error accounting](https://github.com/openclaw/clawrouter/blob/dd43cc2e7997e7db2521dcb92fdcc61c96fcfdef/benchmarks/fusion/fixtures/arc-frontier-grid-checks/source-failures.md)
 
 To rebuild the full-decisions comparison, use the [two cache layouts](program-routes.md):
 

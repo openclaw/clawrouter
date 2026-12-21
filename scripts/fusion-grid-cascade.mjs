@@ -66,9 +66,18 @@ export function applyGridFallback(leads, peers) {
   return output;
 }
 
+function parseRow(line) {
+  return JSON.parse(line, (_key, value, context) => {
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 9) return value;
+    const mantissa = context.source.split(/[eE]/, 1)[0];
+    const significant = mantissa.replace(/[-.]/g, '').replace(/^0+|0+$/g, '');
+    return significant === (value === 0 ? '' : String(value)) ? value : null;
+  });
+}
+
 async function readRows(path) {
   const text = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(path));
-  return text.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+  return text.split('\n').filter(line => line.trim()).map(parseRow);
 }
 
 async function main(args) {
