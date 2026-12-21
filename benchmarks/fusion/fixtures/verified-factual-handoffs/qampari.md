@@ -15,7 +15,7 @@ Self-MoA found that retaining a strong model across repeated proposals could out
 
 The benchmark calls the same TypeScript writer request constructor as the shipping Worker. It retains provider-specific evidence placement and passes the actual reader labels and responses into the writer. The benchmark supplies the reader tasks, source partitions and an explicit JSON-object contract. It executes the constructed message list via the local Ollama chat API at temperature zero. The full gateway, search, upstream limits and production latency require separate testing.
 
-The primary outcome is a complete question with every keyed fact assigned to the correct source and zero extra or wrong answers. Normalize case, Unicode and punctuation, require an annotated alias in the output, and check it against the cited passage. Any malformed or duplicate-key mapping counts as one error with zero credited answers for that response. Secondary outcomes include correctly cited facts, wrong proposals, micro-averaged precision, recall and F1. Report all denominators and measured input plus output tokens. Request durations include local model loading and are summed per route; these serial measurements describe this machine.
+The primary outcome is a complete question with every keyed fact assigned to the correct source and zero extra or wrong answers. Normalize case, Unicode and punctuation, require an annotated alias in the output, and check it against the cited passage. Any malformed or duplicate-key mapping counts as one error with zero credited answers for that response. Secondary outcomes include correctly cited facts, wrong proposals, micro-averaged precision, recall and F1. Report all denominators and measured input plus output tokens. Request durations include local model loading and are summed per route; these serial measurements include load and cache effects of the acquisition order on this machine.
 
 ## Reproduce
 
@@ -28,3 +28,6 @@ python3 -B -m unittest discover
 ```
 
 A journal records the request hash before sending each call and its returned model, answer, usage and elapsed time afterward. An unfinished request requires reconciliation. A sealed replay generates the native requests and looks them up offline. Keep the original outputs and journal local.
+
+
+A separate comparison registered during acquisition uses only the sealed receipts. Keep the direct Qwen answer and fill a missing or null source slot only when another full-context answer suggests a nonempty, contiguous name in that passage. Compare independent Llama suggestions with Qwen's own private revision. Both policies charge two calls with the same output allowance. The gold keys never enter the policy. The replay also computes the maximum coverage obtainable from the two direct responses if an evaluator could keep exactly their correct fields. It distinguishes complementary facts from cases where simply dropping an extra wrong field would suffice. Add `--gap-fill` to the offline replay command for this comparison.

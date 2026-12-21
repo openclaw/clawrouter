@@ -4,6 +4,7 @@ from unittest.mock import Mock
 
 from qampari import (
     arm_notes,
+    direct_opportunity,
     evaluate,
     grounded_fill,
     native_batch,
@@ -102,6 +103,24 @@ class ListEvidenceTests(unittest.TestCase):
         )
         self.assertFalse(case["union"]["complete"])
         self.assertEqual(case["union"]["wrong"], 1)
+
+    def test_complete_opportunity_distinguishes_removing_extra_items(self):
+        gold = ["S1", "S2"]
+        rows = []
+        for a, b in ((["S1"], ["S2"]), (gold, [])):
+            rows.append(
+                {
+                    "gold_sources": gold,
+                    "outcomes": {
+                        "qwen_direct": {"correct_sources": a, "complete": False},
+                        "llama_direct": {"correct_sources": b, "complete": False},
+                    },
+                }
+            )
+        counts = direct_opportunity(rows)
+        self.assertEqual(counts["union_has_all_facts_ignoring_extras"], 2)
+        self.assertEqual(counts["requires_facts_from_both"], 1)
+        self.assertEqual(counts["either_whole_answer_complete"], 0)
 
     def test_older_receipt_needs_no_clock(self):
         row = {"model": WRITER, "answer": "{}", "prompt_tokens": 1, "output_tokens": 2}

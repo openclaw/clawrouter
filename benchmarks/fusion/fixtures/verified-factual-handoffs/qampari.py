@@ -293,6 +293,24 @@ def record_arm(totals, case, gold, arm, parts, charged):
     }
 
 
+def direct_opportunity(details):
+    counts = Counter()
+    for row in details:
+        gold = set(row["gold_sources"])
+        q, l = (row["outcomes"][name] for name in ("qwen_direct", "llama_direct"))
+        a, b = set(q["correct_sources"]), set(l["correct_sources"])
+        counts.update(
+            qwen_only_facts=len(a - b),
+            llama_only_facts=len(b - a),
+            facts_both_missed=len(gold - (a | b)),
+            either_whole_answer_complete=int(q["complete"] or l["complete"]),
+            one_answer_has_all_facts_ignoring_extras=int(a == gold or b == gold),
+            union_has_all_facts_ignoring_extras=int((a | b) == gold),
+            requires_facts_from_both=int((a | b) == gold and a != gold and b != gold),
+        )
+    return counts
+
+
 def run(rows, journal, *, gap_fill=False):
     planned = []
     for family, model in FAMILIES.items():
@@ -380,6 +398,7 @@ def run(rows, journal, *, gap_fill=False):
         kept = ("qwen_direct", "qwen_revision", "peer_fill", "revision_fill")
         return {
             "questions": len(rows),
+            "direct_opportunity": direct_opportunity(details),
             "arms": {a: totals[a] for a in kept},
             "cases": [
                 {
