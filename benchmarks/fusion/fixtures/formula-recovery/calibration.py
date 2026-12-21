@@ -88,6 +88,15 @@ def study(data, receipts, baseline_records=None):
                 "perturbed": node is not None
                 and all(matches(node, r) for r in synthetic),
             }
+        if baseline_records is not None:
+            old = baseline_records[case["id"]]
+            expected = "correct" if old["correct"] else "wrong"
+            if old["status"] == "unresolved":
+                expected = "unresolved"
+            baseline = arms["deferred"]
+            assert baseline["outcome"] == expected
+            assert baseline["calls"] == old["model_called"]
+            assert baseline["tokens"] == old["tokens"]
         rows.append({"id": case["id"], "arms": arms, "held": len(case["held"])})
     summary = {}
     for arm in rows[0]["arms"]:
