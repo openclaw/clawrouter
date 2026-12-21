@@ -80,3 +80,50 @@ test('non-enumerable named checks participate and accessor evidence is rejected'
   assert.deepEqual(result.checks, { smoke: true, compile: true });
   await assert.rejects(runPublicCheckCascade({ ...options, verify: () => ({ get volatile() { return true; } }) }), /invalid_public_checks/);
 });
+
+test('a recorded first-index repair reports the trade and the accepted fallback', async () => {
+  const url = new URL('../benchmarks/fusion/fixtures/quixbugs-public-checks/scores.json', import.meta.url);
+  const { candidates } = JSON.parse(readFileSync(url, 'utf8')).find_first_in_sorted;
+  const labels = ['first/llama', 'second/qwen'];
+  const options = {
+    artifact: 'parent', models: ['llama', 'qwen'],
+    invoke: ({ attempt }) => ({ artifact: labels[attempt - 1], costMicros: 2 }),
+    verify: ({ artifact }) => candidates[artifact].checks,
+  };
+  const plain = await runPublicCheckCascade(options);
+  const trace = await runPublicCheckCascade({ ...options, reportCheckChanges: true });
+  assert.deepEqual(trace.steps.map(s => s.checkChanges), [
+    { gained: ['upstream-1'], lost: ['upstream-0'] },
+    { gained: ['upstream-1'], lost: [] },
+  ]);
+  assert.equal(trace.artifact, 'second/qwen');
+  assert.deepEqual({ ...trace, steps: trace.steps.map(({ checkChanges, ...step }) => step) }, plain);
+});
+
+test('change reports compare with the incumbent and distinguish missing evidence from a tie', async () => {
+  const checks = {
+    parent: { a: false, b: false, c: true },
+    first: { a: true, b: false, c: true },
+    second: { a: false, b: true, c: true },
+  };
+  const options = {
+    artifact: 'parent', models: ['first', 'second'], reportCheckChanges: true,
+    invoke: ({ model }) => ({ artifact: model, costMicros: 0 }),
+    verify: ({ artifact }) => checks[artifact],
+  };
+  const result = await runPublicCheckCascade(options);
+  assert.deepEqual(result.steps.map(s => s.checkChanges), [
+    { gained: ['a'], lost: [] }, { gained: ['b'], lost: ['a'] },
+  ]);
+  assert.equal(result.artifact, 'first');
+  for (const [artifact, verdict, expected] of [
+    [null, checks.parent, null], ['x', null, null], ['x', checks.parent, { gained: [], lost: [] }],
+  ]) {
+    const run = await runPublicCheckCascade({ ...options, models: ['single'],
+      invoke: () => ({ artifact, costMicros: 0 }),
+      verify: ({ artifact: source }) => source === 'parent' ? checks.parent : verdict });
+    assert.deepEqual(run.steps[0].checkChanges, expected);
+  }
+  await assert.rejects(runPublicCheckCascade({ ...options, reportCheckChanges: 'true' }),
+    /invalid_public_check_cascade/);
+});

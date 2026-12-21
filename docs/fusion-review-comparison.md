@@ -73,4 +73,8 @@ const result = await runPublicCheckCascade({
 
 A replacement must pass at least one more check while preserving every prior pass. Ties retain the earlier artifact. A fully passing original uses zero model calls. A fully passing first draft skips the second writer. A null generation or unverifiable draft leaves the retained artifact available for the next decision. Callback errors propagate. Callers own admission, isolation and provider accounting. Report an unknown charge as `costMicros: null`; one unknown makes the total unknown. The result records each attempted writer and charge, the selected attempt (zero denotes the original) and its check results.
 
+Set `reportCheckChanges: true` to include `checkChanges` on each dispatched step. Its `gained` and `lost` arrays list check IDs relative to the artifact retained **before** that attempt. An empty pair means the verdicts tied. A null value means the writer returned no artifact or the verifier returned no verdict. This option adds no verification or model calls. It returns the IDs to the caller in memory.
+
+In the [binary-search replay](../benchmarks/fusion/fixtures/quixbugs-public-checks/README.md), Llama fixed one public input and regressed another. Qwen then gained the missing pass against the retained original. The per-step report distinguishes that trade from an unchanged result.
+
 On the [three-repository replay](../benchmarks/fusion/fixtures/prospective-writer-critic/VERIFIED-RETRY.md), this rule preserved 32/36 upstream cases with one Llama draft per repository. Returning the same drafts unconditionally preserved 18/36. Thirteen of the fourteen additional passes came from retaining the original after a missing draft. Both policies solved parse-ms.
