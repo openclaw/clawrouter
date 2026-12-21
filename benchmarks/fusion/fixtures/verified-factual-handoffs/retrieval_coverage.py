@@ -50,7 +50,10 @@ class PassageIndex:
             for idx, count in postings:
                 length_factor = 0.25 + 0.75 * self.lengths[idx] / self.average
                 scores[idx] += idf * count * 2.2 / (count + 1.2 * length_factor)
-        ranking = sorted(range(size), key=lambda idx: (-scores[idx], idx))
+        ranking = sorted(
+            (idx for idx, score in enumerate(scores) if score > 0),
+            key=lambda idx: (-scores[idx], idx),
+        )
         return ranking[:limit]
 
 

@@ -15,7 +15,8 @@ class RetrievalCoverageTests(unittest.TestCase):
             ["North river", "South river", "City music", "North river"]
         )
         self.assertEqual(len(index.texts), 3)
-        self.assertEqual(index.retrieve("unseen"), [0, 1, 2])
+        self.assertEqual(index.retrieve("unseen"), [])
+        self.assertEqual(len(index.retrieve("South")), 1)
         self.assertEqual(index.rare_query("unknown river South North"), "north south")
         self.assertEqual(index.texts[index.retrieve("North river")[0]], "North river")
 
