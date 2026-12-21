@@ -84,6 +84,22 @@ class FormulaCaller(unittest.TestCase):
             "model",
         )
 
+    def test_scale_of_repeating_ratio_and_exact_half_rounding(self):
+        rows = [
+            {"fields": {"A": a, "B": b}, "value": y}
+            for a, b, y in [(1, 3, 1), (10, 6, 5), (54, 9, 18)]
+        ]
+        answer = recover_with_model(rows, self.fail, fit_constants=True)
+        self.assertEqual(answer["status"], "calibrated")
+        self.assertEqual(
+            compute(parse(answer["formula"]), {"A": 17, "B": 2}), Decimal("25.5")
+        )
+        for x, expected in [("-1.25", "-1.3"), ("1.25", "1.3")]:
+            self.assertEqual(
+                compute(parse("ROUND(A,1)"), {"A": x}, exact_rational=True),
+                Decimal(expected),
+            )
+
     def test_calibration_cli_and_default_behavior(self):
         rows = [{"fields": {"B": v}, "value": v + 5} for v in (1, 4, 11)]
         self.assertEqual(recover_with_model(rows, lambda: None)["status"], "unresolved")

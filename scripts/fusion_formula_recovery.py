@@ -57,12 +57,15 @@ def parse(text):
         return None
 
 
-def compute(node, values):
+def compute(node, values, *, exact_rational=False):
+    """Use decimal workbook semantics by default, or exact fractions for fitting."""
+    number = Fraction if exact_rational else Decimal
+
     def visit(n):
         if isinstance(n, ast.Name) and WORDS.fullmatch(n.id):
-            return Decimal(str(values[n.id]))
+            return number(str(values[n.id]))
         if isinstance(n, ast.Constant) and isinstance(n.value, Decimal):
-            return n.value
+            return Fraction(n.value) if exact_rational else n.value
         if isinstance(n, ast.UnaryOp) and type(n.op) in (ast.UAdd, ast.USub):
             v = visit(n.operand)
             return v if isinstance(n.op, ast.UAdd) else -v
@@ -88,10 +91,12 @@ def compute(node, values):
                 case "ABS" if len(args) == 1:
                     return abs(args[0])
                 case "ROUND" if (
-                    len(args) == 2
-                    and args[1] == args[1].to_integral()
-                    and abs(args[1]) <= 12
+                    len(args) == 2 and abs(args[1]) <= 12 and args[1] == int(args[1])
                 ):
+                    if exact_rational:
+                        scale = Fraction(10) ** int(args[1])
+                        units = int(abs(args[0]) * scale + Fraction(1, 2))
+                        return (units if args[0] >= 0 else -units) / scale
                     return args[0].quantize(
                         Decimal(1).scaleb(-int(args[1])), rounding=ROUND_HALF_UP
                     )
@@ -100,7 +105,7 @@ def compute(node, values):
     try:
         with localcontext(_ARITHMETIC):
             result = visit(node)
-            return result if result.is_finite() else None
+            return result if exact_rational or result.is_finite() else None
     except (KeyError, ValueError, DecimalException, ArithmeticError):
         return None
 
@@ -145,13 +150,13 @@ def fit_adjustment(rows, expressions):
         node = parse(expression)
         if node is None:
             continue
-        values = [compute(node, row["fields"]) for row in rows]
+        values = [compute(node, row["fields"], exact_rational=True) for row in rows]
         if None in values or len(set(values)) < 2:
             continue
         anchor = next(i for i, value in enumerate(values) if value != 0)
         adjustments = (
-            ("+", targets[0] - Fraction(values[0])),
-            ("*", targets[anchor] / Fraction(values[anchor])),
+            ("+", targets[0] - values[0]),
+            ("*", targets[anchor] / values[anchor]),
         )
         basis = expression.strip().removeprefix("=").strip().upper()
         for op, value in adjustments:
