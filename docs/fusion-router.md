@@ -365,6 +365,20 @@ For an entity-linking task with a supplied candidate list, the [local packet res
 
 On a separate 66-passage panel, giving Llama independent Wikipedia category labels improved direct linking from 52 to 55 correct. Both Qwen-first handoffs scored 53. The [category evidence comparison](../benchmarks/fusion/fixtures/verified-factual-handoffs/category-handoff.md) reports matched blank-card controls, calls and token counts.
 
+## Pool complete scores for four answer labels
+
+A caller that already has log likelihoods for all four single-token labels can use the fitted Qwen1.5-110B-Chat, Mixtral-8x22B-Instruct-v0.1 and DBRX-Instruct mixture. Pass one record per reader with its exact model ID, the identical scored prompt (including the ordered answer menu), and four entries shaped like `{ label: 'A', tokenId: 362, logprob: -1.2 }`. Supply each label's actual token ID for that reader. The scores must come from the same output position and prefix. A completion that exposes only its winning token cannot supply the input.
+
+```js
+import { poolFusionLabelScores } from '../scripts/fusion-label-scores.mjs';
+
+const { choice, support } = poolFusionLabelScores([qwenReading, mixtralReading, dbrxReading]);
+```
+
+Use the model IDs `Qwen/Qwen1.5-110B-Chat`, `mistralai/Mixtral-8x22B-Instruct-v0.1` and `databricks/dbrx-instruct`. For a batch, pipe one JSON array of three readings per line to `node scripts/fusion-label-scores.mjs`. It writes one result per input line and stops at the first malformed record.
+
+The helper normalizes within each reader, then weights Qwen at 0.3, Mixtral at 0.5 and DBRX at 0.2. `support` sums to one across the four options. It measures relative support on that menu. The helper makes no provider calls. On 1,166 held-out MMLU questions the rule scored 995 correct versus 973 for the strongest single reader. Its two-answer edge over equal pooling was uncertain. A full replay through this helper reproduced all 1,166 choices and support vectors. Run `verify_label_helper.py "$CACHE"` from the linked fixture with Python and PyArrow. Whole-answer strings use different scoring semantics. [Source data and evaluation](../benchmarks/fusion/fixtures/large-reader-score-pool/README.md)
+
 ## Evaluation is separate
 
 [Read a chart with an extracted table](fusion-chart-reader.md) shows how a caller can share image evidence across several questions.
