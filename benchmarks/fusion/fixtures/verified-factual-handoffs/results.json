@@ -1,0 +1,222 @@
+{
+  "unique_verified_questions_in_topics": 510,
+  "primary": {
+    "matched": 357,
+    "exclusions": {
+      "changed_reference": 69,
+      "missing_or_ambiguous_member": 31,
+      "no_returned_text": 1
+    },
+    "topics": {
+      "Art": 101,
+      "Geography": 64,
+      "Music": 79,
+      "Sports": 87,
+      "Video games": 10,
+      "TV shows": 16
+    },
+    "directions": {
+      "gpt-5": {
+        "cases": 357,
+        "flagged": 3,
+        "random_expected_correct": 189.7,
+        "routes": {
+          "lead": {
+            "correct": 191,
+            "correct_minus_wrong": 38,
+            "calls": 357,
+            "tokens": 459736,
+            "incorrect": 153,
+            "unattempted": 13,
+            "recorded_usd": "4.51305375"
+          },
+          "peer": {
+            "correct": 43,
+            "correct_minus_wrong": -30,
+            "calls": 357,
+            "tokens": 48298,
+            "unattempted": 241,
+            "incorrect": 73,
+            "recorded_usd": "0.593466"
+          },
+          "on_abstention": {
+            "correct": 191,
+            "correct_minus_wrong": 38,
+            "calls": 360,
+            "tokens": 460285,
+            "incorrect": 153,
+            "unattempted": 13,
+            "recorded_usd": "4.51918875"
+          }
+        },
+        "flagged_transitions": {
+          "on_abstention": {
+            "C_to_C": 3
+          }
+        },
+        "audit": {}
+      },
+      "claude-sonnet-4": {
+        "cases": 357,
+        "flagged": 31,
+        "random_expected_correct": 55.24,
+        "routes": {
+          "lead": {
+            "correct": 43,
+            "correct_minus_wrong": -30,
+            "calls": 357,
+            "tokens": 48298,
+            "unattempted": 241,
+            "incorrect": 73,
+            "recorded_usd": "0.593466"
+          },
+          "peer": {
+            "correct": 191,
+            "correct_minus_wrong": 38,
+            "calls": 357,
+            "tokens": 459736,
+            "incorrect": 153,
+            "unattempted": 13,
+            "recorded_usd": "4.51305375"
+          },
+          "on_abstention": {
+            "correct": 57,
+            "correct_minus_wrong": -32,
+            "calls": 388,
+            "tokens": 88640,
+            "incorrect": 89,
+            "unattempted": 211,
+            "recorded_usd": "0.98915975"
+          }
+        },
+        "flagged_transitions": {
+          "on_abstention": {
+            "C_to_A": 14,
+            "C_to_B": 16,
+            "C_to_C": 1
+          }
+        },
+        "audit": {
+          "rescues_with_literal_verified_answer": 11
+        }
+      }
+    }
+  },
+  "repeat": {
+    "matched": 44,
+    "exclusions": {
+      "changed_reference": 8
+    },
+    "topics": {
+      "Art": 16,
+      "Music": 10,
+      "Sports": 7,
+      "Geography": 10,
+      "TV shows": 1
+    },
+    "directions": {
+      "gpt-5": {
+        "cases": 44,
+        "flagged": 0,
+        "random_expected_correct": 22.0,
+        "routes": {
+          "lead": {
+            "incorrect": 22,
+            "correct_minus_wrong": 0,
+            "calls": 44,
+            "tokens": 73200,
+            "correct": 22,
+            "recorded_usd": "0.7176062500000000174"
+          },
+          "peer": {
+            "unattempted": 30,
+            "correct_minus_wrong": -6,
+            "calls": 44,
+            "tokens": 6501,
+            "incorrect": 10,
+            "correct": 4,
+            "recorded_usd": "0.077715"
+          },
+          "on_abstention": {
+            "incorrect": 22,
+            "correct_minus_wrong": 0,
+            "calls": 44,
+            "tokens": 73200,
+            "correct": 22,
+            "recorded_usd": "0.7176062500000000174"
+          },
+          "private_repeat": {
+            "incorrect": 22,
+            "correct_minus_wrong": 0,
+            "calls": 44,
+            "tokens": 73200,
+            "correct": 22,
+            "recorded_usd": "0.7176062500000000174"
+          }
+        },
+        "flagged_transitions": {},
+        "audit": {
+          "repeat_text_identical": 44
+        }
+      },
+      "claude-sonnet-4": {
+        "cases": 44,
+        "flagged": 3,
+        "random_expected_correct": 5.5,
+        "routes": {
+          "lead": {
+            "unattempted": 30,
+            "correct_minus_wrong": -6,
+            "calls": 44,
+            "tokens": 6501,
+            "incorrect": 10,
+            "correct": 4,
+            "recorded_usd": "0.077715"
+          },
+          "peer": {
+            "incorrect": 22,
+            "correct_minus_wrong": 0,
+            "calls": 44,
+            "tokens": 73200,
+            "correct": 22,
+            "recorded_usd": "0.7176062500000000174"
+          },
+          "on_abstention": {
+            "unattempted": 27,
+            "correct_minus_wrong": -5,
+            "calls": 47,
+            "tokens": 12958,
+            "incorrect": 11,
+            "correct": 6,
+            "recorded_usd": "0.141121249999999995"
+          },
+          "private_repeat": {
+            "unattempted": 30,
+            "correct_minus_wrong": -6,
+            "calls": 47,
+            "tokens": 6954,
+            "incorrect": 10,
+            "correct": 4,
+            "recorded_usd": "0.082890"
+          }
+        },
+        "flagged_transitions": {
+          "on_abstention": {
+            "C_to_A": 2,
+            "C_to_B": 1
+          },
+          "private_repeat": {
+            "C_to_C": 3
+          }
+        },
+        "audit": {
+          "repeat_text_identical": 44,
+          "flagged_repeat_text_identical": 3,
+          "cross_family_only_correct": 2,
+          "same_family_only_correct": 0,
+          "rescues_with_literal_verified_answer": 1
+        }
+      }
+    }
+  }
+}
