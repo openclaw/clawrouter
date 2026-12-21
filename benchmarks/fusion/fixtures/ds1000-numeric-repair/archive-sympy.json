@@ -3,6 +3,11 @@
     "4o": "cdc054bf2eb27bbdaa2ee59014440864b829e4645ba3323e56d7acf43ca7c2f3",
     "turbo": "89f7a7a41ff89ca13d1957892a5865fb33e699dcb8892bbf70a2c0defa799240"
   },
+  "llamaRequest": "15c9d0515a13bb150154c1260ab2e364951cb718b44df281b8dfe526736595c3",
+  "localAnswers": {
+    "llama": "a2f3da2241c459a2219cc5f02b8306173e5b02316d5344a6efca553d5b2d6663",
+    "qwen": "7a3dabf88257185a8d600c44a6bf981fc6b22380fa406b3a6a915573f286f1b8"
+  },
   "packages": {
     "mpmath": "37e0f81c43a3aeffe98d83a0c3b600ce3907987cc3740974d52007a32083015b",
     "sympy": "fffd65395f7ad0a2f54ade5646151d4926208b07b5b272bc77f32c99f754fd6d"
@@ -13,6 +18,15 @@
     "origin": 57,
     "scores": {
       "4o": {
+        "available": true,
+        "full": false,
+        "held": [
+          false,
+          false
+        ],
+        "public": false
+      },
+      "llama": {
         "available": true,
         "full": false,
         "held": [
