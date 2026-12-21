@@ -61,3 +61,29 @@ Download the pinned upstream [evaluation.py](https://raw.githubusercontent.com/R
 python3 grade-boundary.py "$CACHE" "$CACHE/official-evaluation.py" "$REPORT"
 python3 regrade.py "$CACHE" "$CACHE/official-evaluation.py" "$REPORT"
 ```
+
+## Can two other spreadsheet agents supply a better workbook?
+
+For the same 274 cell-level tasks we compared complete outputs from three submissions. SheetXL used Opus 5.5. GRID used Claude Sonnet 5 with planning and verification. Leni used Claude Opus 4.6 with LibreOffice recalculation and its own small verifier. The task IDs align. The peer archives do not supply byte-identical starting inputs for independent verification. These are different agent workflows from one frontier model family. Their original inference costs differ. [GRID run configuration](https://github.com/GRID-is/spreadsheetbench-results/blob/713f6462763bcb940c748c834ae7a536d19d50e6/verified_400/submission/run.json) · [Leni submission](https://github.com/arnabdastidar/leni-spreadsheetbench-submission/tree/e1bd43ea9a49e9ec8ba4db547e8fbe1c2c30e6f5)
+
+The caller compares typed cached values across every cell in the original answer range. When both peers agree and SheetXL differs, it selects the complete GRID workbook. Otherwise it keeps SheetXL. We sealed all 274 selections before grading either peer. Eleven triggered a replacement. Exact numeric equality in selection is stricter than the grader's two-decimal comparison. Formatting and behavior on edited input data are outside this value-based endpoint.
+
+| Whole workbook | Shipped comparator | Canonical target coordinates |
+| --- | ---: | ---: |
+| SheetXL alone | 266/274 | 268/274 |
+| GRID alone | 256/274 | 258/274 |
+| Leni alone | 252/274 | 253/274 |
+| Frozen peer selection | 264/274 | 266/274 |
+| Perfect choice in hindsight | 268/274 | 270/274 |
+
+The two peers supplied a passing workbook on the termination-date task. They also agreed on three replacements that turned passes into failures. The other seven switches preserved the original pass/fail outcome. On the two frozen hash halves the net change was zero for 133 tasks and minus two for 141 tasks. Retain the original as the default. The public grades cover all three returned files with the same evaluator. The canonical sensitivity uses its comparison of cell values after resolving the caller's input sheet and range.
+
+As an exploratory review trigger, disagreement between SheetXL and GRID flagged 28/274 tasks, catching four of eight strict failures or four of six canonical-range failures. The two authors agreed on 246 tasks, so a sequential implementation of this particular three-author rule can skip Leni on those tasks with identical decisions. This saves hypothetical author invocations. No billed production run or latency comparison was made.
+
+```sh
+python3 peers.py "$CACHE" "$CACHE/peer-choices.jsonl"
+cmp "$CACHE/peer-choices.jsonl" peer-choices.jsonl
+python3 peer_grades.py grade "$CACHE" "$CACHE/official-evaluation.py" peer-choices.jsonl "$CACHE/peer-grades.jsonl" dc66ff909c8121b953050b544396203dca09bc8cc0d2efe2dbab88a2cbe8bcba
+cmp "$CACHE/peer-grades.jsonl" peer-grades.jsonl
+python3 peer_grades.py report peer-grades.jsonl
+```
