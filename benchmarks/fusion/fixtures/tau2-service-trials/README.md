@@ -38,3 +38,5 @@ python3 -B -m unittest discover -s benchmarks/fusion/fixtures/tau2-service-trial
 The [397B and frontier transfer](frontier.md) repeats this comparison with three different checkpoints and checks all 24 trial assignments.
 
 The [callback-order replay](order.md) checks when a third response can be omitted while retaining the same original answer.
+
+The [execution-evidence transfer study](process.md) tests whether recorded tool outcomes can break disagreements on newer frontier-model runs.

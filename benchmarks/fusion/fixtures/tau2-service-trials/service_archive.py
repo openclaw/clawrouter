@@ -50,6 +50,46 @@ class Trial:
     output_tokens: int
     agent_turns: int
     transcript_digest: str | None = None
+    evidence: tuple[float, ...] = ()
+
+
+def execution_evidence(messages, domain):
+    """Count agent-visible tool results. Never inspect tool content or arguments."""
+    pending = {}
+    successful_writes = []
+    failed_writes = failed_reads = reads = turns = 0
+    handed_off = False
+    for message in messages:
+        if message["role"] == "assistant":
+            turns += 1
+            for call in message.get("tool_calls") or []:
+                if call.get("requestor", "assistant") == "assistant":
+                    call_id = call["id"]
+                    if call_id in pending:
+                        raise ValueError("duplicate pending tool call")
+                    pending[call_id] = call["name"]
+        elif message["role"] == "tool" and message.get("requestor") == "assistant":
+            name = pending.pop(message["id"], None)
+            error = message["error"]
+            if name is None or type(error) is not bool:
+                raise ValueError("unmatched or ungraded tool response")
+            if name == HANDOFF:
+                handed_off |= not error
+            elif name in WRITES[domain]:
+                if error:
+                    failed_writes += 1
+                else:
+                    successful_writes.append(name)
+            elif error:
+                failed_reads += 1
+            else:
+                reads += 1
+    if pending:
+        raise ValueError("missing tool response")
+    return (int(bool(successful_writes)), min(len(successful_writes), 3) / 3,
+            min(failed_writes, 3) / 3, min(failed_reads, 3) / 3,
+            int(handed_off), min(reads, 20) / 20, min(turns, 40) / 40,
+            min(len(set(successful_writes)), 3) / 3)
 
 
 def observe(row, domain):
@@ -68,7 +108,7 @@ def observe(row, domain):
     transcript = json.dumps(row["messages"], sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     digest = hashlib.sha256(transcript.encode()).hexdigest()
     return Trial(proposal(messages, domain), reward, *costs, sum(u["prompt_tokens"] for u in usage),
-                 sum(u["completion_tokens"] for u in usage), len(usage), digest)
+                 sum(u["completion_tokens"] for u in usage), len(usage), digest, execution_evidence(row["messages"], domain))
 
 
 def index_release(release, domain):
