@@ -43,6 +43,10 @@ def evaluate(data, journal):
     possible = {key(req) for route in stages.values() for req, _ in route}
     if not set(journal.done) <= possible:
         raise ValueError("unexpected card trial receipt")
+    leads = {key(stages[i, "lead"][0][0]) for i in range(len(cases))}
+    recorded = set(journal.done)
+    if recorded - leads and not leads <= recorded:
+        raise ValueError("second readings require the complete lead batch")
     escalation = set()
     needed = {}
     for i, p in enumerate(inputs):
