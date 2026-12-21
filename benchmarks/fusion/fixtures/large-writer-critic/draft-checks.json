@@ -1,0 +1,74 @@
+[
+  {
+    "compilerPassed": true,
+    "edit": "43bd416a7335e607ec1df1a85b947a060188d5d75ded8775ec8bc6e3047e3a4c",
+    "public_passed": 1,
+    "relations": null,
+    "root": "qwen3-coder-next:q4_K_M",
+    "runtimePassed": false,
+    "task": "bytes"
+  },
+  {
+    "compilerPassed": false,
+    "edit": "4efd5a6ca9998ae62e716668c50c083858bd152741c4e1e7c64070ffdeeb98b3",
+    "public_passed": 0,
+    "relations": null,
+    "root": "llama3.3:70b-instruct-q4_K_M",
+    "runtimePassed": false,
+    "task": "bytes"
+  },
+  {
+    "compilerPassed": false,
+    "edit": null,
+    "public_passed": 0,
+    "relations": null,
+    "root": "qwen3-coder-next:q4_K_M",
+    "runtimePassed": false,
+    "task": "camel"
+  },
+  {
+    "compilerPassed": false,
+    "edit": "eb77aaeb4bb77a52bcb7302258df7fd186bb70cc6407c0ae81ce30ed38b7a978",
+    "public_passed": 0,
+    "relations": null,
+    "root": "llama3.3:70b-instruct-q4_K_M",
+    "runtimePassed": false,
+    "task": "camel"
+  },
+  {
+    "compilerPassed": false,
+    "edit": "670eee0319e567ee5869f4ea8b160440192f0b55f8c5df7504ecad76c2d12239",
+    "public_passed": 0,
+    "relations": null,
+    "root": "qwen3-coder-next:q4_K_M",
+    "runtimePassed": false,
+    "task": "trim"
+  },
+  {
+    "compilerPassed": false,
+    "edit": "8e43db1d3d4d44639228513493a7284adb4f7f9c2a4824f84a26fb0ad1ae6718",
+    "public_passed": 0,
+    "relations": null,
+    "root": "llama3.3:70b-instruct-q4_K_M",
+    "runtimePassed": false,
+    "task": "trim"
+  },
+  {
+    "compilerPassed": false,
+    "edit": "5cc205802389bb79dbed92f9660b8a88300d407df5e2cf2bec76607472ba3954",
+    "public_passed": 0,
+    "relations": null,
+    "root": "qwen3-coder-next:q4_K_M",
+    "runtimePassed": false,
+    "task": "ms"
+  },
+  {
+    "compilerPassed": false,
+    "edit": "27179229a54ea9d28b8515a079982442f84a0e3e22c27c29956421e2c6ec7b2c",
+    "public_passed": 0,
+    "relations": null,
+    "root": "llama3.3:70b-instruct-q4_K_M",
+    "runtimePassed": false,
+    "task": "ms"
+  }
+]
