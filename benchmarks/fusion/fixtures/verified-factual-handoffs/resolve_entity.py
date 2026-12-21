@@ -20,6 +20,7 @@ STRATEGIES = (
     "lead",
     *QWEN_FIRST,
     "lexical_width",
+    "lexical_handoff",
     "cards",
     "same_titles",
     "cross_titles",
@@ -102,7 +103,7 @@ def planned(packet, strategy, *, qwen_label_schema=False):
         raise ValueError("unknown strategy")
     if qwen_label_schema and strategy not in QWEN_FIRST:
         raise ValueError("Qwen label schema requires a Qwen-first strategy")
-    adaptive = strategy == "lexical_width"
+    adaptive = strategy in ("lexical_width", "lexical_handoff")
     validate(
         packet,
         require_preferred=not (
@@ -133,9 +134,12 @@ def planned(packet, strategy, *, qwen_label_schema=False):
                 raise ValueError(
                     "lexical_winners must identify both rankers' top candidates"
                 )
-            ids = menu_ids(candidates, order, lexical_width(order, winners))
+            width = lexical_width(order, winners)
+            ids = menu_ids(candidates, order, width)
             selected = {**packet, "candidates": [candidates[i] for i in ids]}
-            return [make_request(selected, "llama")]
+            if strategy == "lexical_width" or width == 12:
+                return [make_request(selected, "llama")]
+            return planned({**selected, "preferred": order[0]}, "qwen_handoff")
     if strategy in QWEN_FIRST:
         qwen = make_request(packet, "qwen", reverse=True, neutral=True)
         if qwen_label_schema:
@@ -165,6 +169,8 @@ def planned(packet, strategy, *, qwen_label_schema=False):
 def needs_confirmation(packet, strategy, first):
     if strategy.endswith("_defer"):
         return first is not None
+    if strategy == "lexical_handoff":
+        return first != packet["ranking"][0]
     return first != packet["preferred"]
 
 
@@ -185,7 +191,7 @@ def resolve(packet, strategy, stages, ask, *, accept_exact_title=False):
         return first, receipts
     receipts.append(ask(stages[1][0]))
     second = decode(receipts[1], stages[1], accept_exact_title)
-    if strategy == "qwen_handoff":
+    if strategy in ("qwen_handoff", "lexical_handoff"):
         return second, receipts
     if strategy == "qwen_quorum":
         return quorum(packet["preferred"], first, second), receipts
@@ -228,7 +234,7 @@ def resolve_result(
         result["qwen_label_schema"] = True
     if accept_exact_title:
         result["accept_exact_title"] = True
-    if strategy == "lexical_width":
+    if strategy in ("lexical_width", "lexical_handoff"):
         result["menu_size"] = len(stages[0][1])
     if strategy == "qwen_quorum" or strategy.endswith("_defer"):
         result["decision"] = "link" if chosen is not None else "defer"
