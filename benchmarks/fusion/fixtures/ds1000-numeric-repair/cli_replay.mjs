@@ -53,9 +53,12 @@ const catalog = {
 };
 // The CLI's final writer receives the original messages. Repairing with a
 // second editor is a separate research arm in the public-only selector.
-const controls = Object.entries(routes).filter(([name]) =>
-  name !== 'direct' && name !== 'repairThenLlamaRepair'
-);
+const mode = process.argv[2] ?? 'repair';
+assert.ok(['repair', 'archived-lead'].includes(mode));
+const archivedLead = mode === 'archived-lead';
+const controls = archivedLead
+  ? [['thenQwen', ['qwenBlind']], ['thenLlama', ['llamaBlind']]]
+  : Object.entries(routes).filter(([name]) => name !== 'direct' && name !== 'repairThenLlamaRepair');
 const hash = (text) => createHash('sha256').update(text).digest('hex');
 const model = (arm) => arm.startsWith('qwen') ? 'qwen' : 'llama';
 
@@ -161,11 +164,13 @@ try {
       tally.gatewayBodies += r.calls - 1;
     }
   }
-  const baseline = JSON.parse(await readFile(new URL('results.json', import.meta.url), 'utf8'));
+  const filename = archivedLead ? 'direct-pair-results.json' : 'results.json';
+  const baseline = JSON.parse(await readFile(new URL(filename, import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(results).sort(), Object.keys(baseline).sort());
   for (const [library, study] of Object.entries(baseline)) {
     for (const [name] of controls) {
-      const r = results[library][name], expected = study.results[name];
+      const r = results[library][name],
+        expected = (archivedLead ? study.exploratoryGpt4oLead : study.results)[name];
       assert.equal(r.tasks, study.tasks);
       for (const field of ['calls', 'held', 'full']) assert.equal(r[field], expected[field]);
     }
