@@ -1,0 +1,142 @@
+{
+  "add-a-line-break-with-a-formula.sl": {
+    "sha": "075b3b6f2b9fc356c211db88ae707e35b14836a3",
+    "size": 1156
+  },
+  "clean-and-reformat-telephone-numbers.sl": {
+    "sha": "553244ef7ad2c1dc048595b58bd4142c9b877344",
+    "size": 886
+  },
+  "create-email-address-from-name.sl": {
+    "sha": "de247af0a8dbc7afef50dd6bd6af3b768fe89dbc",
+    "size": 910
+  },
+  "create-email-address-with-name-and-domain.sl": {
+    "sha": "40a990c20a1908e601cd941d756e2fd416f8b70b",
+    "size": 976
+  },
+  "extract-nth-word-from-text-string.sl": {
+    "sha": "c6e88d9df0b6dbfba47ac24220010e4eaee6d2d6",
+    "size": 1053
+  },
+  "extract-text-between-parentheses.sl": {
+    "sha": "80f8d85d68070c1c837907481d54aa2295011a23",
+    "size": 823
+  },
+  "extract-word-containing-specific-text.sl": {
+    "sha": "89781df68f69d4754bbec6e5631f2bb18cbc3507",
+    "size": 889
+  },
+  "extract-word-that-begins-with-specific-character.sl": {
+    "sha": "8dac1256de6dee09efa73487ce036276cdbae101",
+    "size": 927
+  },
+  "get-domain-from-email-address_2.sl": {
+    "sha": "69a6aed4d64d1fc14e79eb00299f4f650aca7bbd",
+    "size": 930
+  },
+  "get-domain-name-from-url.sl": {
+    "sha": "9c89e655fa694c9950b5ffcfbd0c8638e4bf99fe",
+    "size": 921
+  },
+  "get-first-name-from-name-with-comma.sl": {
+    "sha": "02b9801c5b72ad3d9651a404d47a3c22432bcf0d",
+    "size": 917
+  },
+  "get-first-name-from-name.sl": {
+    "sha": "e23216eef31519ef83c1fd95540f1180df26982e",
+    "size": 841
+  },
+  "get-first-word.sl": {
+    "sha": "d56358487ed12a1019eeab8177306d43be40cdc3",
+    "size": 823
+  },
+  "get-last-line-in-cell.sl": {
+    "sha": "bd00dc09ff800f161e00e21c2f31278aa3a09f20",
+    "size": 1010
+  },
+  "get-last-name-from-name-with-comma.sl": {
+    "sha": "6e87c57115ff7591ec66d06080b8017ae86e013c",
+    "size": 864
+  },
+  "get-last-name-from-name.sl": {
+    "sha": "0a212fdb2eb61169ea27094b5bbc42d1d1e5a819",
+    "size": 816
+  },
+  "get-last-word.sl": {
+    "sha": "58d74bcfe0935488deca170cacb2c5514987b438",
+    "size": 865
+  },
+  "get-middle-name-from-full-name.sl": {
+    "sha": "5b1a5b6d2bef92e33032dcaba3735d34ce10eab5",
+    "size": 891
+  },
+  "join-cells-with-comma.sl": {
+    "sha": "20b6fc835d04871bc5a20310bc78dd4cf6f77c21",
+    "size": 878
+  },
+  "join-first-and-last-name.sl": {
+    "sha": "9cc081cf4b70e5cb832cc6a5ce0ac0e2936d6d9a",
+    "size": 826
+  },
+  "remove-characters-from-left.sl": {
+    "sha": "9b9967bd88002bce85ccc832b91798aa7a1c63c9",
+    "size": 840
+  },
+  "remove-characters-from-right.sl": {
+    "sha": "e91f0a775956fd354a8802cb998428f6ae8f0308",
+    "size": 852
+  },
+  "remove-file-extension-from-filename.sl": {
+    "sha": "965842351a878e7c245295b0437afd8a49bba423",
+    "size": 922
+  },
+  "remove-leading-and-trailing-spaces-from-text.sl": {
+    "sha": "de477c845909db3cb7d216f2d419a22ca9fe3994",
+    "size": 1171
+  },
+  "remove-text-by-matching.sl": {
+    "sha": "790de2074f00ae1dfaec6cde6adee429e488c46b",
+    "size": 806
+  },
+  "remove-text-by-position.sl": {
+    "sha": "4d103dc4fcf609825146f28d6e61b09eead2e6cf",
+    "size": 907
+  },
+  "remove-unwanted-characters.sl": {
+    "sha": "78d8c4b3ecea951ba6802ae4c966ac6da73ff84c",
+    "size": 948
+  },
+  "replace-one-character-with-another.sl": {
+    "sha": "2b4a062f8bf18dadf5cf4941d93ed15f4c2c0656",
+    "size": 821
+  },
+  "split-numbers-from-units-of-measure_1.sl": {
+    "sha": "50c55821e8150ae8c93dafedafc9aa9609027035",
+    "size": 879
+  },
+  "split-numbers-from-units-of-measure_2.sl": {
+    "sha": "2d8e9de53b1e95a92a56de065b5daa2631fb6e9d",
+    "size": 877
+  },
+  "split-text-and-numbers.sl": {
+    "sha": "e7e9b67f836b73b4c1e416217ab4be0536fd9f30",
+    "size": 899
+  },
+  "split-text-string-at-specific-character.sl": {
+    "sha": "b71a39d4fe813b62ae9719c0f61d785f45dd03e6",
+    "size": 975
+  },
+  "strip-html-from-text-or-numbers.sl": {
+    "sha": "32ab4f4a52d3c91f3a0a7557f279603b4078f7fa",
+    "size": 853
+  },
+  "strip-non-numeric-characters.sl": {
+    "sha": "abbeeb61770bd5fc80cfba1764262a1d40de3fe7",
+    "size": 886
+  },
+  "strip-numeric-characters-from-cell.sl": {
+    "sha": "4046a38f007f0b027f8f0d0c9b103835f0226b5f",
+    "size": 886
+  }
+}

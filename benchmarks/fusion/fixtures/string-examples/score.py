@@ -31,6 +31,7 @@ ROUTES = {
 
 def verify_packet(packet, labels):
     limited, full = packet["limited"], packet["all_labels"]
+    assert set(limited) == set(full) == {"examples", "queries"}
     wi, fi = labels["witness_indexes"], labels["final_indexes"]
     assert sorted(wi + fi) == list(range(len(limited["queries"])))
     assert len(wi) == len(labels["witness"]) and len(fi) == len(labels["final"])
@@ -73,16 +74,28 @@ def select(arms, route):
     return "unresolved", ["primary", alternate]
 
 
-def scores(labels, receipts):
+def route_scores(labels, receipts, route_names):
     arms = {s: grade_stage(s, r, labels) for s, r in receipts.items()}
     routes = {}
-    for name in ROUTES:
+    for name in route_names:
         outcome, used = select(arms, name)
         routes[name] = {
             "outcome": outcome,
             "calls": len(used),
             "tokens": sum(receipts[s]["input"] + receipts[s]["output"] for s in used),
         }
+    return arms, routes
+
+
+def scores(labels, receipts):
+    arms, routes = route_scores(labels, {s: receipts[s] for s in STAGES}, ROUTES)
+    if "untitled_qwen" in receipts:
+        _, untitled = route_scores(
+            labels,
+            {"primary": receipts["untitled_qwen"], "peer": receipts["untitled_llama"]},
+            ("qwen", "llama", "qwen_witness", "qwen_then_llama"),
+        )
+        routes.update({"untitled_" + name: result for name, result in untitled.items()})
     return {
         "id": labels["id"],
         "category": labels["group"],
@@ -99,7 +112,7 @@ def scores(labels, receipts):
 
 def summarize(rows):
     totals = {}
-    for route in ROUTES:
+    for route in rows[0]["routes"]:
         entries = [r["routes"][route] for r in rows]
         totals[route] = {
             "outcomes": dict(Counter(x["outcome"] for x in entries)),
@@ -107,7 +120,7 @@ def summarize(rows):
             "tokens": sum(x["tokens"] for x in entries),
         }
     comparisons = {}
-    for first, second in (
+    pairs_to_compare = [
         ("qwen", "qwen_then_llama"),
         ("llama", "qwen_then_llama"),
         ("qwen_then_retry", "qwen_then_llama"),
@@ -118,7 +131,22 @@ def summarize(rows):
         ("qwen", "qwen_then_all_labels"),
         ("qwen_then_llama", "qwen_then_all_labels"),
         ("qwen_then_llama", "qwen_then_llama_all_labels"),
-    ):
+    ]
+    if "untitled_qwen" in totals:
+        pairs_to_compare.extend(
+            (baseline, "qwen_then_llama_all_labels")
+            for baseline in (
+                "qwen",
+                "qwen_all_labels",
+                "untitled_llama",
+                "qwen_then_all_labels",
+            )
+        )
+        pairs_to_compare.extend(
+            ("untitled_" + r, r)
+            for r in ("qwen", "llama", "qwen_witness", "qwen_then_llama")
+        )
+    for first, second in pairs_to_compare:
         pairs = [
             tuple(r["routes"][a]["outcome"] == "correct" for a in (first, second))
             for r in rows
@@ -136,7 +164,7 @@ def summarize(rows):
             "cases": len(subset),
             "correct": {
                 s: sum(r["routes"][s]["outcome"] == "correct" for r in subset)
-                for s in ROUTES
+                for s in totals
             },
         }
     return {
@@ -150,8 +178,15 @@ def summarize(rows):
     }
 
 
-def measure(folder):
-    pins = json.loads((HERE / "pins.json").read_bytes())
+def measure(folder, *, intent=False):
+    pins = json.loads(
+        (HERE / ("intent-pins.json" if intent else "pins.json")).read_bytes()
+    )
+    stages = (
+        {**STAGES, "untitled_qwen": "qwen", "untitled_llama": "llama"}
+        if intent
+        else STAGES
+    )
 
     def read(key):
         raw = (folder / (key + ".json")).read_bytes()
@@ -161,19 +196,32 @@ def measure(folder):
     packets, labels = read("visible"), read("labels")
     assert len(labels) == len(packets) == pins["cases"]
     native = json.loads(
-        subprocess.check_output(["node", HERE / "infer.mjs", "score", folder])
+        subprocess.check_output(
+            [
+                "node",
+                HERE / "infer.mjs",
+                "score",
+                folder,
+                "intent" if intent else "selection",
+            ]
+        )
     )
     receipts = {r["id"]: {} for r in labels}
     assert len(receipts) == len(labels)
     for r in native["rows"]:
-        assert r["name"] == STAGES[r["stage"]] and r["stage"] not in receipts[r["id"]]
+        assert r["name"] == stages[r["stage"]] and r["stage"] not in receipts[r["id"]]
         receipts[r["id"]][r["stage"]] = r
     rows = []
     for packet, truth in zip(packets, labels, strict=True):
         assert (
             packet["id"] == truth["id"]
-            and receipts[truth["id"]].keys() == STAGES.keys()
+            and receipts[truth["id"]].keys() == stages.keys()
         )
+        if intent:
+            assert (
+                set(packet) == {"id", "limited", "all_labels", "title"}
+                and packet["title"]
+            )
         verify_packet(packet, truth)
         rows.append(scores(truth, receipts[truth["id"]]))
     return {
@@ -196,7 +244,7 @@ def measure(folder):
                     if r["stage"] == stage
                 ),
             }
-            for stage in STAGES
+            for stage in stages
         },
         "truncated": sum(r["finish"] == "length" for r in native["rows"]),
         "unusable_responses": sum(r["values"] is None for r in native["rows"]),
@@ -210,4 +258,6 @@ def measure(folder):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
-    print(json.dumps(measure(p.parse_args().folder), indent=2))
+    p.add_argument("--intent", action="store_true")
+    a = p.parse_args()
+    print(json.dumps(measure(a.folder, intent=a.intent), indent=2))

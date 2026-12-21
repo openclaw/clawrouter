@@ -1,0 +1,407 @@
+{
+  "seal": "d4c313f17a318360a399497e49ca1b9425a9c6a87bd1cf044c45bb8ff20aa198",
+  "actual_calls": 140,
+  "actual_tokens": 21508,
+  "final_order_changes": 1,
+  "by_stage_response_quality": {
+    "primary": {
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "retry": {
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "peer": {
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "qwen_full": {
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "llama_full": {
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "untitled_qwen": {
+      "truncated": 0,
+      "malformed_complete": 0
+    },
+    "untitled_llama": {
+      "truncated": 0,
+      "malformed_complete": 0
+    }
+  },
+  "truncated": 0,
+  "unusable_responses": 0,
+  "rows_digest": "9095ad7d591d3468a5dd8f73ad58a769f1848b9c389d6d41653a9500b6c84f61",
+  "cases": 20,
+  "final_queries": 21,
+  "oracle_qwen_llama": 18,
+  "oracle_two_qwen": 15,
+  "routes": {
+    "qwen": {
+      "outcomes": {
+        "correct": 15,
+        "wrong": 5
+      },
+      "calls": 20,
+      "tokens": 3197
+    },
+    "llama": {
+      "outcomes": {
+        "correct": 13,
+        "wrong": 7
+      },
+      "calls": 20,
+      "tokens": 2975
+    },
+    "qwen_second": {
+      "outcomes": {
+        "correct": 15,
+        "wrong": 5
+      },
+      "calls": 20,
+      "tokens": 3197
+    },
+    "qwen_all_labels": {
+      "outcomes": {
+        "correct": 16,
+        "wrong": 4
+      },
+      "calls": 20,
+      "tokens": 3236
+    },
+    "llama_all_labels": {
+      "outcomes": {
+        "correct": 14,
+        "wrong": 6
+      },
+      "calls": 20,
+      "tokens": 3049
+    },
+    "qwen_witness": {
+      "outcomes": {
+        "correct": 14,
+        "unresolved": 4,
+        "wrong": 2
+      },
+      "calls": 20,
+      "tokens": 3197
+    },
+    "qwen_then_retry": {
+      "outcomes": {
+        "correct": 14,
+        "unresolved": 4,
+        "wrong": 2
+      },
+      "calls": 24,
+      "tokens": 3807
+    },
+    "qwen_then_llama": {
+      "outcomes": {
+        "correct": 15,
+        "unresolved": 3,
+        "wrong": 2
+      },
+      "calls": 24,
+      "tokens": 3778
+    },
+    "qwen_then_all_labels": {
+      "outcomes": {
+        "correct": 15,
+        "wrong": 5
+      },
+      "calls": 24,
+      "tokens": 3818
+    },
+    "qwen_then_llama_all_labels": {
+      "outcomes": {
+        "correct": 17,
+        "wrong": 3
+      },
+      "calls": 24,
+      "tokens": 3795
+    },
+    "untitled_qwen": {
+      "outcomes": {
+        "correct": 13,
+        "wrong": 7
+      },
+      "calls": 20,
+      "tokens": 3038
+    },
+    "untitled_llama": {
+      "outcomes": {
+        "correct": 16,
+        "wrong": 4
+      },
+      "calls": 20,
+      "tokens": 2816
+    },
+    "untitled_qwen_witness": {
+      "outcomes": {
+        "correct": 12,
+        "unresolved": 7,
+        "wrong": 1
+      },
+      "calls": 20,
+      "tokens": 3038
+    },
+    "untitled_qwen_then_llama": {
+      "outcomes": {
+        "correct": 14,
+        "wrong": 2,
+        "unresolved": 4
+      },
+      "calls": 27,
+      "tokens": 4000
+    }
+  },
+  "paired_changes": {
+    "qwen_to_qwen_then_llama": {
+      "rescues": 1,
+      "harms": 1,
+      "call_delta": 4,
+      "token_delta": 581
+    },
+    "llama_to_qwen_then_llama": {
+      "rescues": 5,
+      "harms": 3,
+      "call_delta": 4,
+      "token_delta": 803
+    },
+    "qwen_then_retry_to_qwen_then_llama": {
+      "rescues": 1,
+      "harms": 0,
+      "call_delta": 0,
+      "token_delta": -29
+    },
+    "qwen_all_labels_to_qwen_then_llama": {
+      "rescues": 2,
+      "harms": 3,
+      "call_delta": 4,
+      "token_delta": 542
+    },
+    "llama_all_labels_to_qwen_then_llama": {
+      "rescues": 4,
+      "harms": 3,
+      "call_delta": 4,
+      "token_delta": 729
+    },
+    "qwen_to_qwen_all_labels": {
+      "rescues": 2,
+      "harms": 1,
+      "call_delta": 0,
+      "token_delta": 39
+    },
+    "llama_to_llama_all_labels": {
+      "rescues": 1,
+      "harms": 0,
+      "call_delta": 0,
+      "token_delta": 74
+    },
+    "qwen_to_qwen_then_all_labels": {
+      "rescues": 0,
+      "harms": 0,
+      "call_delta": 4,
+      "token_delta": 621
+    },
+    "qwen_then_llama_to_qwen_then_all_labels": {
+      "rescues": 1,
+      "harms": 1,
+      "call_delta": 0,
+      "token_delta": 40
+    },
+    "qwen_then_llama_to_qwen_then_llama_all_labels": {
+      "rescues": 2,
+      "harms": 0,
+      "call_delta": 0,
+      "token_delta": 17
+    },
+    "qwen_to_qwen_then_llama_all_labels": {
+      "rescues": 2,
+      "harms": 0,
+      "call_delta": 4,
+      "token_delta": 598
+    },
+    "qwen_all_labels_to_qwen_then_llama_all_labels": {
+      "rescues": 3,
+      "harms": 2,
+      "call_delta": 4,
+      "token_delta": 559
+    },
+    "untitled_llama_to_qwen_then_llama_all_labels": {
+      "rescues": 2,
+      "harms": 1,
+      "call_delta": 4,
+      "token_delta": 979
+    },
+    "qwen_then_all_labels_to_qwen_then_llama_all_labels": {
+      "rescues": 2,
+      "harms": 0,
+      "call_delta": 0,
+      "token_delta": -23
+    },
+    "untitled_qwen_to_qwen": {
+      "rescues": 3,
+      "harms": 1,
+      "call_delta": 0,
+      "token_delta": 159
+    },
+    "untitled_llama_to_llama": {
+      "rescues": 1,
+      "harms": 4,
+      "call_delta": 0,
+      "token_delta": 159
+    },
+    "untitled_qwen_witness_to_qwen_witness": {
+      "rescues": 2,
+      "harms": 0,
+      "call_delta": 0,
+      "token_delta": 159
+    },
+    "untitled_qwen_then_llama_to_qwen_then_llama": {
+      "rescues": 2,
+      "harms": 1,
+      "call_delta": -3,
+      "token_delta": -222
+    }
+  },
+  "by_category": {
+    "add": {
+      "cases": 1,
+      "correct": {
+        "qwen": 1,
+        "llama": 0,
+        "qwen_second": 1,
+        "qwen_all_labels": 1,
+        "llama_all_labels": 0,
+        "qwen_witness": 1,
+        "qwen_then_retry": 1,
+        "qwen_then_llama": 1,
+        "qwen_then_all_labels": 1,
+        "qwen_then_llama_all_labels": 1,
+        "untitled_qwen": 1,
+        "untitled_llama": 1,
+        "untitled_qwen_witness": 1,
+        "untitled_qwen_then_llama": 1
+      }
+    },
+    "clean": {
+      "cases": 1,
+      "correct": {
+        "qwen": 1,
+        "llama": 1,
+        "qwen_second": 1,
+        "qwen_all_labels": 1,
+        "llama_all_labels": 1,
+        "qwen_witness": 1,
+        "qwen_then_retry": 1,
+        "qwen_then_llama": 1,
+        "qwen_then_all_labels": 1,
+        "qwen_then_llama_all_labels": 1,
+        "untitled_qwen": 1,
+        "untitled_llama": 1,
+        "untitled_qwen_witness": 1,
+        "untitled_qwen_then_llama": 1
+      }
+    },
+    "create": {
+      "cases": 2,
+      "correct": {
+        "qwen": 1,
+        "llama": 2,
+        "qwen_second": 1,
+        "qwen_all_labels": 2,
+        "llama_all_labels": 2,
+        "qwen_witness": 1,
+        "qwen_then_retry": 1,
+        "qwen_then_llama": 1,
+        "qwen_then_all_labels": 1,
+        "qwen_then_llama_all_labels": 1,
+        "untitled_qwen": 1,
+        "untitled_llama": 2,
+        "untitled_qwen_witness": 1,
+        "untitled_qwen_then_llama": 2
+      }
+    },
+    "extract": {
+      "cases": 1,
+      "correct": {
+        "qwen": 1,
+        "llama": 1,
+        "qwen_second": 1,
+        "qwen_all_labels": 1,
+        "llama_all_labels": 1,
+        "qwen_witness": 1,
+        "qwen_then_retry": 1,
+        "qwen_then_llama": 1,
+        "qwen_then_all_labels": 1,
+        "qwen_then_llama_all_labels": 1,
+        "untitled_qwen": 1,
+        "untitled_llama": 1,
+        "untitled_qwen_witness": 1,
+        "untitled_qwen_then_llama": 1
+      }
+    },
+    "get": {
+      "cases": 8,
+      "correct": {
+        "qwen": 6,
+        "llama": 5,
+        "qwen_second": 6,
+        "qwen_all_labels": 5,
+        "llama_all_labels": 6,
+        "qwen_witness": 5,
+        "qwen_then_retry": 5,
+        "qwen_then_llama": 5,
+        "qwen_then_all_labels": 6,
+        "qwen_then_llama_all_labels": 7,
+        "untitled_qwen": 5,
+        "untitled_llama": 6,
+        "untitled_qwen_witness": 4,
+        "untitled_qwen_then_llama": 4
+      }
+    },
+    "remove": {
+      "cases": 4,
+      "correct": {
+        "qwen": 3,
+        "llama": 1,
+        "qwen_second": 3,
+        "qwen_all_labels": 4,
+        "llama_all_labels": 1,
+        "qwen_witness": 3,
+        "qwen_then_retry": 3,
+        "qwen_then_llama": 3,
+        "qwen_then_all_labels": 3,
+        "qwen_then_llama_all_labels": 3,
+        "untitled_qwen": 3,
+        "untitled_llama": 3,
+        "untitled_qwen_witness": 3,
+        "untitled_qwen_then_llama": 3
+      }
+    },
+    "strip": {
+      "cases": 3,
+      "correct": {
+        "qwen": 2,
+        "llama": 3,
+        "qwen_second": 2,
+        "qwen_all_labels": 2,
+        "llama_all_labels": 3,
+        "qwen_witness": 2,
+        "qwen_then_retry": 2,
+        "qwen_then_llama": 3,
+        "qwen_then_all_labels": 2,
+        "qwen_then_llama_all_labels": 3,
+        "untitled_qwen": 1,
+        "untitled_llama": 2,
+        "untitled_qwen_witness": 1,
+        "untitled_qwen_then_llama": 2
+      }
+    }
+  }
+}

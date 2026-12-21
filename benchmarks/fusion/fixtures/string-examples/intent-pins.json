@@ -1,0 +1,10 @@
+{
+  "sources": 35,
+  "cases": 20,
+  "exclusions": {
+    "fewer than three usable examples": 6,
+    "unsupported signature": 9
+  },
+  "visible": "cb23ca09b473b1ffd6ce66c6a7d5ee7b1a7cb4cf2220b46a1037b5ae356ad9b6",
+  "labels": "71da84312cff467202da9a54b425d8b57d8676c9c134d84cfb27c7a9d4c6ae98"
+}
