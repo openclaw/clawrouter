@@ -15,7 +15,7 @@ for (const { tag, digest } of Object.values(models)) assert.equal(inventory.mode
 const cache = new Map();
 
 async function runCase(item, firstPresentedIndex, model) {
-  return reviewPendingChoicesByStrength({ ...item, firstPresentedIndex, reviewers: [model.tag, model.tag],
+  return reviewPendingChoicesByStrength({ ...item, firstPresentedIndex, structuredOutput: true, reviewers: [model.tag, model.tag],
     async complete(body) {
       const displayed = JSON.parse(body.messages[1].content);
       const order = item.candidates.findIndex(c => c.message.content === displayed.A.text);

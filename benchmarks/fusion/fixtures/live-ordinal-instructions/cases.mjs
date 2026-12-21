@@ -35,7 +35,8 @@ export async function cohort(root, withGold = false) {
 }
 
 export function nativeRequest(body) {
-  const schema = { type: 'object', properties: { choice: { type: 'string', enum: labels } }, required: ['choice'], additionalProperties: false };
+  assert.equal(body.response_format?.type, 'json_schema');
+  const schema = body.response_format.json_schema.schema;
   return { model: body.model, messages: body.messages, stream: false, format: schema, think: false,
     options: { temperature: 0, seed: 20261221, num_ctx: 4096, num_predict: 48 }, keep_alive: '30s' };
 }

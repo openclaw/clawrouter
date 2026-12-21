@@ -39,7 +39,7 @@ function solo(r) {
 async function route(item, start, primary, peer) {
   const reads = [];
   const result = await reviewPendingChoicesByStrength({
-    conversation: item.conversation, candidates: item.candidates, firstPresentedIndex: start, reviewers: [primary, peer],
+    conversation: item.conversation, candidates: item.candidates, firstPresentedIndex: start, structuredOutput: true, reviewers: [primary, peer],
     complete(body) {
       const r = read(item, body.model, reads.length ? 1 - start : start);
       assert.equal(hash(body.messages), r.messagesHash, 'review input differs from the generated one');

@@ -25,13 +25,13 @@ The full matrix used 128 native judgments, 34,966 reported input tokens and 974 
 
 ## Protocol and reproduction
 
-Both Q4_K_M models ran locally through Ollama on a single Mac. The model-manifest digests, zero-based case IDs, Git blob IDs and fixed presentation rule are in [cases.mjs](cases.mjs). Both reviewers got the text from the same Fusion caller helper. The adapter supplied its five-label JSON schema to Ollama, disabled thinking and streaming, and fixed temperature 0, seed 20261221, a 4,096-token context and a 48-token output limit. No tools were provided. A simple weekday check qualified each model before its cohort.
+Both Q4_K_M models ran locally through Ollama on a single Mac. The model-manifest digests, zero-based case IDs, Git blob IDs and fixed presentation rule are in [cases.mjs](cases.mjs). Both reviewers got the text from the same Fusion caller helper. The adapter supplied the helper’s five-label JSON schema to Ollama, disabled thinking and streaming, and fixed temperature 0, seed 20261221, a 4,096-token context and a 48-token output limit. No tools were provided. A simple weekday check qualified each model before its cohort.
 
 Each model judged both presentations of every pair. The native calls were serialized by model; the scorer reuses those measured responses to evaluate the route a user would have taken. Matched self and mixed arms request the same number of judgments on the same cases. Summing their observed tokens and durations measures the consulted subset of this run. Those sums depend on prefix caching, local model residency and acquisition order. They cannot predict billed prices, concurrent throughput or uncached end-to-end latency.
 
 The secondary check reads the explicit first-priority constraint in the user's text. A zero-call shortcut requires an unambiguous pass for one candidate and failure for the other. Two tokenizations must agree for word checks. Case-sensitive and case-insensitive checks must agree for a literal character. Unsupported instructions, including sentence count, and non-discriminating results go to the original model policy. The rule was frozen before grading.
 
-Use Node 24+ and retain the two source files in their original `Dataset/CaseStudy` layout. The public receipts carry the parsed verdict, model/input digests, stop status, token counts and run durations. The scorer verifies the full acquisition seal and all expected native request digests before opening grading labels.
+Use Node 24+ and retain the two source files in their original `Dataset/CaseStudy` layout. The public receipts carry the parsed verdict, model/input digests, stop status, token counts and run durations. The scorer verifies the full acquisition seal and all expected native request digests before opening grading labels. Native acquisition initially specified the same five-label schema directly; replay with the public structured-output option reconstructs all 130 original request hashes.
 
 ```sh
 node --test test.mjs
