@@ -53,3 +53,5 @@ Scoring the two Qwen reads without a writer gained six facts compared with direc
 In the two-call gap-fill comparison, both providers of additional names reproduced direct Qwen's 64 facts and one error. Seven facts appeared only in the direct Qwen response, none only in direct Llama, and both missed twelve. Even choosing correct fields with hindsight could complete only the original eight lists from those full-context responses.
 
 All 120 unique local requests completed with 75,720 tokens, no length stops and zero new paid inference. The journal SHA-256 is `39c0569642799e16ca90e3a6262a43abba6bd4c3474e88cdedc78e13d9952357`. The sealed replay reproduced the original primary output byte for byte. [Primary metrics and paired outcomes](qampari-results.json) · [Two-call gap-fill and coverage](qampari-gap-results.json)
+
+[Independent test and runnable solver](source-list-transfer.md) applies the development choice to new subjects and new passages.

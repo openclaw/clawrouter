@@ -1,5 +1,7 @@
 # Changelog
 
+- Answer source-indexed list questions locally with two independent readers and fall back to a full reread when their replies fail validation.
+
 - Request one fallback for missing grid answers and preserve valid boards from the first model.
 
 - Schedule the next fixed-choice voter from partial answers and skip calls that cannot affect the result.
