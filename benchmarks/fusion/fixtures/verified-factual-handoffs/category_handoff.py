@@ -152,7 +152,21 @@ def evaluate(data, journal, *, prior=None):
         ("cross_cards", control)
         for control in ("same_cards", "llama_titles", "llama_categories")
     )
+    extra = {}
+    if "qwen_blank" in decisions:
+        comparisons.append(("qwen_categories", "qwen_blank"))
+        comparisons.append(("qwen_categories", "llama_titles"))
+        extra["category_readers_both_wrong"] = sum(
+            q != c.gold and l != c.gold
+            for c, q, l in zip(
+                cases,
+                decisions["qwen_categories"],
+                decisions["llama_categories"],
+                strict=True,
+            )
+        )
     return {
+        **extra,
         "snapshot_sha256": SNAPSHOT_PIN,
         "cases": len(cases),
         "names": len({c.name for c in cases}),
