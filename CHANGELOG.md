@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion callers choose which peer reads first and skip an unnecessary request while keeping the original proposal and source.
+
 - Let scalar Fusion readers skip a third estimate within a caller-specified maximum deviation from the full panel median.
 
 - Skip the third numeric reader when two estimates already determine whether the panel median reaches a caller-supplied threshold.
