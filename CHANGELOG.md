@@ -1,5 +1,7 @@
 # Changelog
 
+- Request a strict one-field decision from Fusion reviewers that support Chat Completions JSON Schema output.
+
 - Let a peer confirm the first review and skip a redundant primary reread on agreement.
 
 - Choose the first proposal shown to a Fusion reviewer while keeping the selected index in the original array.

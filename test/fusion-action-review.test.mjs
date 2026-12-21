@@ -214,3 +214,30 @@ test('the early peer can terminate the review before the reversed primary read',
   }
   await assert.rejects(reviewPendingChoicesByStrength({ ...base, checkOrder: 'peer-first', complete: () => assert.fail() }), TypeError);
 });
+
+test('schema mode asks for exactly the verdicts accepted by each reviewer', async () => {
+  for (const [review, labels, pick] of [
+    [reviewPendingChoices, ['A', 'B', 'insufficient'], 'A'],
+    [reviewPendingChoicesByStrength, ['strong_A', 'strong_B', 'slight_A', 'slight_B', 'insufficient'], 'strong_A'],
+  ]) {
+    const requests = [];
+    const out = await review({ ...base, structuredOutput: true, complete(body) {
+      requests.push(body);
+      assert.deepEqual(body.response_format, { type: 'json_schema', json_schema: { name: 'fusion_preference', strict: true,
+        schema: { type: 'object', properties: { choice: { type: 'string', enum: labels } }, required: ['choice'], additionalProperties: false } } });
+      // Each dispatch receives a fresh schema, including when a client mutates the object it sends.
+      body.response_format.json_schema.schema.properties.choice.enum.length = 0;
+      return response(requests.length === 1 ? 'insufficient' : pick);
+    } });
+    assert.equal(out.status, 'selected');
+    assert.equal(out.calls, 2);
+  }
+  await assert.rejects(reviewPendingChoices({ ...base, structuredOutput: 1, complete: () => assert.fail() }), TypeError);
+});
+
+test('a provider rejection in schema mode does not retry with a different contract', async () => {
+  let calls = 0;
+  const rejected = new Error('unsupported response format');
+  await assert.rejects(reviewPendingChoicesByStrength({ ...base, structuredOutput: true, complete() { calls++; throw rejected; } }), rejected);
+  assert.equal(calls, 1);
+});

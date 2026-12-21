@@ -7,7 +7,7 @@ const binaryInstruction = task + ' Return only {"choice":"A"}, {"choice":"B"}, o
 
 const strengthInstruction = task + ' Return one JSON field named "choice". Use "strong_A" or "strong_B" for a clearly superior option, "slight_A" or "slight_B" for a slight preference, or "insufficient" when the evidence does not distinguish them.';
 const binaryChoices = new Set(['A', 'B', 'insufficient']);
-const strengthChoices = new Set(['strong_A', 'slight_A', 'strong_B', 'slight_B', 'insufficient']);
+const strengthChoices = new Set(['strong_A', 'strong_B', 'slight_A', 'slight_B', 'insufficient']);
 
 function proposal(choice) {
   const message = choice?.message;
@@ -64,7 +64,7 @@ export function reviewPendingChoicesByStrength(options) {
 }
 
 async function reviewChoices({
-  conversation, functions = [], candidates, reviewers, complete, maxInputChars = 24000, checkOrder = false, firstPresentedIndex = 0,
+  conversation, functions = [], candidates, reviewers, complete, maxInputChars = 24000, checkOrder = false, firstPresentedIndex = 0, structuredOutput = false,
 }, byStrength) {
   if (!nonblank(conversation) || !Array.isArray(candidates) || candidates.length !== 2) {
     throw new TypeError('Supply one shared conversation and exactly two choices.');
@@ -72,6 +72,7 @@ async function reviewChoices({
   if (typeof complete !== 'function' || !Array.isArray(reviewers) || reviewers.length < 1 || reviewers.length > 2
       || Array.from(reviewers).some(m => !nonblank(m) || m !== m.trim() || m === 'clawrouter/fusion')
       || (!byStrength && new Set(reviewers).size !== reviewers.length)) throw new TypeError('Supply valid reviewers and a completion callback.');
+  if (typeof structuredOutput !== 'boolean') throw new TypeError('structuredOutput must be a boolean.');
   if (!Number.isSafeInteger(maxInputChars) || maxInputChars < 1) throw new TypeError('Invalid input character budget.');
   if (!Array.isArray(functions)) throw new TypeError('Supply an array of authorized function definitions.');
   const catalog = Array.from(functions, fn => {
@@ -91,6 +92,7 @@ async function reviewChoices({
     throw new TypeError('Strength review needs two reviewer slots and its own order schedule.');
   }
   const instruction = byStrength ? strengthInstruction : binaryInstruction;
+  const allowed = byStrength ? strengthChoices : binaryChoices;
   const [primary, peer] = reviewers;
   const render = index => JSON.stringify({ conversation, functions: catalog, A: proposals[index], B: proposals[1 - index] });
   const content = render(firstPresentedIndex);
@@ -99,9 +101,17 @@ async function reviewChoices({
   let calls = 0;
   async function ask(model, reverse = false) {
     calls++;
-    const choice = verdict(await complete({ model, stream: false, messages: [
+    const request = { model, stream: false, messages: [
       { role: 'system', content: instruction }, { role: 'user', content: reverse ? reversed : content },
-    ] }), byStrength ? strengthChoices : binaryChoices);
+    ] };
+    if (structuredOutput) {
+      request.response_format = { type: 'json_schema', json_schema: {
+        name: 'fusion_preference', strict: true,
+        schema: { type: 'object', properties: { choice: { type: 'string', enum: [...allowed] } },
+          required: ['choice'], additionalProperties: false },
+      } };
+    }
+    const choice = verdict(await complete(request), allowed);
     if (choice !== 'unavailable' && choice !== 'insufficient') {
       const displayedA = reverse ? 1 - firstPresentedIndex : firstPresentedIndex;
       const index = choice.endsWith('A') ? displayedA : 1 - displayedA;

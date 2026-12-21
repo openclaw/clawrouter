@@ -316,6 +316,8 @@ The result contains a zero-based candidate index for a selection. Each reviewer 
 
 The optional second reviewer is consulted only for an explicit `{"choice":"insufficient"}`. A filtered, refused, incomplete or unparseable response returns `unavailable`; provider exceptions propagate. If every reviewer explicitly abstains, the status is `insufficient`. Both statuses carry a null index. The caller owns the final decision and any tool execution.
 
+For reviewers that support Chat Completions JSON Schema output, set `structuredOutput: true` to send a strict `response_format` with the accepted choice labels on every request. The caller still validates the returned verdict. An unsupported schema or provider error follows the usual failure path.
+
 Choose which proposal appears as A in the first request with `firstPresentedIndex` (0 by default, or 1). For randomized presentation, set it once per comparison, for example with `randomInt(2)` from `node:crypto`. Both helpers keep the returned index in the caller’s original candidate array. Reusing the same index across experiment arms gives them matching presentations.
 
 Set `checkOrder: true` with two reviewers to ask the primary to compare the proposals in both orders. The returned index always refers to the original array. Agreement or a single decisive preference finishes in two calls. A conflict or two explicit abstentions sends the original order to the peer. If the peer explicitly abstains, the first primary decision stands when available. An unavailable review stops selection at any stage.
