@@ -1,5 +1,7 @@
 # Changelog
 
+- Let the fixed-choice cascade give a third model the deciding vote on ties.
+
 - Let the formula CLI try one OpenAI-compatible model after local recovery misses and report its token usage.
 
 - Recover scaled or offset spreadsheet formulas locally from three numeric examples before requesting an optional model proposal.

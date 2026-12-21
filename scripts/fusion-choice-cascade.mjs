@@ -2,10 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { runExactVote } from './fusion-exact-vote.mjs';
 
 const usage = [
-  'node scripts/fusion-choice-cascade.mjs plan <pairs.jsonl>',
-  'node scripts/fusion-choice-cascade.mjs apply <pairs.jsonl> <thirds.jsonl>',
+  'node scripts/fusion-choice-cascade.mjs plan <pairs.jsonl> [--tie-break first|third]',
+  'node scripts/fusion-choice-cascade.mjs apply <pairs.jsonl> <thirds.jsonl> [--tie-break first|third]',
 ].join('\n');
-const workers = ['first', 'second', 'third'].map((id, priority) => ({ id, priority, weight: 1 }));
+const callOrder = ['first', 'second', 'third'];
 
 async function readRows(path) {
   const text = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(path));
@@ -38,9 +38,15 @@ function letter(value, count, id) {
 async function main(args) {
   const [mode, pairsPath, thirdsPath] = args;
   if (mode === '--help' && args.length === 1) return usage + '\n';
-  if (!(mode === 'plan' && args.length === 2) && !(mode === 'apply' && args.length === 3)) {
+  if (mode !== 'plan' && mode !== 'apply') throw new Error(usage);
+  const required = mode === 'plan' ? 2 : 3;
+  const options = args.slice(required);
+  if (args.length < required || (options.length && !(options.length === 2
+    && options[0] === '--tie-break' && ['first', 'third'].includes(options[1])))) {
     throw new Error(usage);
   }
+  const tieOrder = options[1] === 'third' ? ['third', 'first', 'second'] : callOrder;
+  const workers = callOrder.map(id => ({ id, weight: 1, priority: tieOrder.indexOf(id) }));
   const pairs = await readRows(pairsPath);
   const thirds = mode === 'apply' ? await readRows(thirdsPath) : null;
   const needed = [];

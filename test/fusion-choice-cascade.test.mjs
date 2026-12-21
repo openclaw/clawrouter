@@ -57,3 +57,34 @@ test('invalid labels abstain and incomplete input produces no partial decisions'
     assert.equal(invalid.stdout, '');
   }
 });
+
+test('third priority plans and applies every tie and abstention combination', async t => {
+  const [pairsPath, thirdsPath] = await files(t);
+  const values = ['A', 'B', 'C', null];
+  const pairs = [], thirds = [], expected = [];
+  for (const first of values) for (const second of values) for (const third of values) {
+    const id = String(pairs.length);
+    pairs.push({ id, option_count: 3, first, second });
+    const settled = first !== null && first === second;
+    if (!settled) thirds.push({ id, third });
+    expected.push({
+      id, answer: settled ? first : third ?? first ?? second,
+      votes_used: settled ? 2 : 3,
+    });
+  }
+  await writeFile(pairsPath, jsonl(pairs));
+  const option = ['--tie-break', 'third'];
+  const plan = run('plan', pairsPath, ...option);
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.deepEqual(JSON.parse(plan.stdout), thirds.map(row => row.id));
+  await writeFile(thirdsPath, jsonl(thirds));
+  const result = run('apply', pairsPath, thirdsPath, ...option);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split('\n').map(line => JSON.parse(line)), expected);
+  assert.equal(run('plan', pairsPath, '--tie-break', 'first').stdout, run('plan', pairsPath).stdout);
+  for (const flags of [['--tie-break'], ['--tie-break', 'unknown'], ['--third', 'third']]) {
+    const invalid = run('plan', pairsPath, ...flags);
+    assert.equal(invalid.status, 1);
+    assert.equal(invalid.stdout, '');
+  }
+});

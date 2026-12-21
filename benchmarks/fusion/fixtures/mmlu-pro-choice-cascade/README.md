@@ -44,6 +44,13 @@ node scripts/fusion-choice-cascade.mjs apply pairs.jsonl thirds.jsonl
 node --test test/fusion-choice-cascade.test.mjs
 ```
 
+To let the third model settle a three-way tie, pass the same option to both commands. Two matching valid answers still settle the vote immediately. When either early answer is missing, the third model can now change the result. If the third abstains, the first valid early answer wins. [Evaluation with a larger adjudicator](../large-model-response-modes/CHOICES.md)
+
+```sh
+node scripts/fusion-choice-cascade.mjs plan pairs.jsonl --tie-break third
+node scripts/fusion-choice-cascade.mjs apply pairs.jsonl thirds.jsonl --tie-break third
+```
+
 ## Reproduce the benchmark
 
 Run `python3 score.py` here for the calibration order, all individual and fused scores, and switches by subject. The scorer uses the standard library. For the secondary weighted vote, calibration adds one correct and one incorrect pseudo-observation per model and subject, conditional on valid responses. A vote with estimated odds `p / (1-p)` gets weight `log((K-1) * p / (1-p))` for a question with K options. Ties follow the calibrated model order.
