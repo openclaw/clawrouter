@@ -1,7 +1,17 @@
 import unittest
 from dataclasses import replace
 
-from selective_entity import Decision, answered, bootstrap, counts, priority, summarize
+from selective_entity import (
+    Decision,
+    answered,
+    bootstrap,
+    counts,
+    priority,
+    summarize,
+    transfer,
+)
+from shadowlink import make_case
+from test_contextual_entity import example
 
 
 class SelectiveEntityTest(unittest.TestCase):
@@ -41,6 +51,36 @@ class SelectiveEntityTest(unittest.TestCase):
             result["fixed_quota"][50]["matched_sets"]["only_cross_correct"], 1
         )
         self.assertEqual(result["accept_on_agreement"]["cross"]["wrong"], 0)
+
+    def test_transfer_counts_only_the_escalated_read(self):
+        c = make_case("Top", *example())
+        alternative = next(uri for uri in c.options if uri != c.gold)
+        tags = [("llama", False), ("llama", True), ("qwen", True)]
+        receipt = {
+            "prompt_tokens": 10,
+            "output_tokens": 1,
+            "elapsed_ns": 2,
+            "stop": "stop",
+        }
+        batch = {}
+        for i, choices in enumerate(
+            ((c.gold, alternative, alternative), (alternative, alternative, c.gold))
+        ):
+            for tag, choice in zip(tags, choices, strict=True):
+                batch[tag, i] = (choice, receipt)
+        result = transfer([c, c], batch, tags, "vsm")
+        self.assertEqual(result["metrics"]["cross"]["calls"], 3)
+        self.assertEqual(result["metrics"]["cross"]["tokens"], 33)
+        self.assertEqual(
+            result["cross_vs"]["same"],
+            {
+                "wins": 1,
+                "losses": 0,
+                "names_gained": 1,
+                "names_lost": 0,
+                "names_tied": 0,
+            },
+        )
 
     def test_identical_signals_have_zero_cluster_delta(self):
         rows = [replace(r, cross=r.same) for r in self.rows]
