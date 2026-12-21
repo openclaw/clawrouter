@@ -359,6 +359,10 @@ For a one- or two-call review, import `reviewPendingChoicesByStrength` from the 
 
 In the [strength replay](../benchmarks/fusion/fixtures/judgebench-knowledge-order/README.md#keep-the-original-strength-of-a-preference), 85 of 154 comparisons triggered the peer for the stronger primary presentation. The relative gains depended on which model took the second look and which candidate appeared first.
 
+## Resolve batches of ambiguous names locally
+
+For an entity-linking task with a supplied candidate list, the [local packet resolver](../benchmarks/fusion/fixtures/verified-factual-handoffs/resolve-entity.md) can use one Llama reader or reserve a fixed number of Llama reads across a Qwen-first batch. The [held comparison](../benchmarks/fusion/fixtures/verified-factual-handoffs/choice-margin-transfer.md) reports correct links, per-model reads and measured batch time against direct Llama.
+
 ## Evaluation is separate
 
 [Read a chart with an extracted table](fusion-chart-reader.md) shows how a caller can share image evidence across several questions.

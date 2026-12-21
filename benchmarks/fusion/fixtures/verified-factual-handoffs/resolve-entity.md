@@ -109,3 +109,5 @@ The caller can also use `--quota disagreements` to spend one dense packet for ea
 The fit combines retrieval agreement with the difference between the generated label token's log probability and its strongest observed same-shape alternative label. When no alternative appears among five returned tokens, the score uses a lower bound. An incomplete alignment leaves the choice unscored. Invalid generations have their own category. The runner retains the numeric projection, and uses the same strict label decoder as the original handoff.
 
 The [calibration report](choice-margin-calibration-results.json) fits a smoothed estimate of the change in correctness on 96 previously studied passages. Disclosing the top five alternatives changed none of their Qwen answers. Eight answers were invalid and all 88 valid labels had an observed alternative. Measured checkpoints and candidate menus determine how well the fitted priorities generalize.
+
+The [independent margin transfer](choice-margin-transfer.md) measures the caller on 96 other passages at matched and tighter budgets.
