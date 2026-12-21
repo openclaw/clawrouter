@@ -1,5 +1,7 @@
 # Changelog
 
+- Read caller-supplied entity cards with a single Qwen request in the local resolver.
+
 - Let local entity batches allocate their dense reads by observed Qwen margins without a fitted policy.
 
 - Allocate a caller-specified number of Llama reads across a local batch using Qwen choice margins and retrieval agreement.

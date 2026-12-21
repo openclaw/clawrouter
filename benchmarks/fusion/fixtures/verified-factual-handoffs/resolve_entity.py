@@ -14,7 +14,8 @@ from shortlist_confirmation import quorum
 from source_maps import unique_object
 from synthesize import checked_run, key
 
-QWEN_FIRST = ("qwen_neutral", "qwen_quorum", "qwen_handoff")
+QWEN_SINGLE = ("qwen_neutral", "qwen_cards")
+QWEN_FIRST = (*QWEN_SINGLE, "qwen_quorum", "qwen_handoff")
 
 STRATEGIES = (
     "lead",
@@ -107,7 +108,7 @@ def planned(packet, strategy, *, qwen_label_schema=False):
     validate(
         packet,
         require_preferred=not (
-            adaptive or strategy == "qwen_neutral" or strategy.endswith("_defer")
+            adaptive or strategy in QWEN_SINGLE or strategy.endswith("_defer")
         ),
         full_pool=adaptive,
     )
@@ -141,13 +142,14 @@ def planned(packet, strategy, *, qwen_label_schema=False):
                 return [make_request(selected, "llama")]
             return planned({**selected, "preferred": order[0]}, "qwen_handoff")
     if strategy in QWEN_FIRST:
-        qwen = make_request(packet, "qwen", reverse=True, neutral=True)
+        cards = strategy == "qwen_cards"
+        qwen = make_request(
+            packet, "qwen", reverse=True, cards=cards, neutral=not cards
+        )
         if qwen_label_schema:
             qwen = constrained(qwen)
         return (
-            [qwen]
-            if strategy == "qwen_neutral"
-            else [qwen, make_request(packet, "llama")]
+            [qwen] if strategy in QWEN_SINGLE else [qwen, make_request(packet, "llama")]
         )
     if strategy == "cards":
         return [make_request(packet, "llama", reverse=True, cards=True)]

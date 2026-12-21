@@ -24,6 +24,7 @@ python3 -B resolve_entity.py replay packet.json result.jsonl --strategy cross_ra
 ```
 
 - `lead` gives Llama the titles for one reading.
+- `qwen_cards` gives Qwen the same reversed title-and-description cards used by the Qwen challenger in `cross_cards`. It takes one reading, accepts a packet without a retriever preference, and supports `--qwen-label-schema`.
 - `cards` gives Llama the titles and descriptions in reverse order for one reading.
 - `same_cards` and `cross_cards` start with the title-only Llama reading. If it agrees with the upstream choice, return it. Otherwise the same Llama or a Qwen peer receives the candidates in reverse order with descriptions. A valid second answer decides. A malformed second answer preserves the valid lead answer or falls back to the upstream choice.
 - `same_ranked` and `cross_ranked` ask the second reader for a title-only choice on disagreement. The caller supplies an additional `ranking` array containing every candidate ID in retrieval order, preferred first. Among the two proposed answers the resolver returns the higher-ranked valid ID.
@@ -31,6 +32,14 @@ python3 -B resolve_entity.py replay packet.json result.jsonl --strategy cross_ra
 - `same_titles` and `cross_titles` run the same gates and second readers with titles alone.
 
 Each reading needs 2–12 distinguishable choices. A one-reader strategy returns a null ID if the model fails to supply a valid label. The caller owns retrieval and any subsequent clarification. The CLI runs against the existing loopback Ollama endpoint.
+
+To run the sparse card reader on a JSON array of supplied packets:
+
+```sh
+python3 -B resolve_entity.py acquire packets.json reads.jsonl --strategy qwen_cards --batch-order packet
+```
+
+On 66 ambiguous passages, Qwen scored 53 correct links using short Wikipedia category descriptions, 48 with blank card fields and 44 with neutral titles. Direct category Llama scored 55. These figures use the default unconstrained labels. The caller supplies descriptions in its request. [Matched card comparison and batch timings](category-handoff.md#direct-card-reader-batch-times)
 
 ## Held-out CLI replay
 

@@ -89,3 +89,27 @@ For the matched Qwen follow-up, supply the two source journals and a separate bl
 python3 -B category_blank_qwen.py acquire SOURCE_CACHE original.jsonl corrected.jsonl blank-qwen.jsonl
 python3 -B category_blank_qwen.py replay SOURCE_CACHE original.jsonl corrected.jsonl blank-qwen.jsonl --expect-sha256 98e628f7f61ffe9d2555264b80d6a9ba35e036b4f7dbd6468c6810e53411c6ff
 ```
+
+## Direct card-reader batch times
+
+Both arms use the same 66 corrected card packets in packet order. Each of six consecutive batches runs once on each reader using the normal CLI and fresh receipts. Each reader starts three batches in the prespecified QL/LQ/LQ/QL/QL/LQ sequence. Timings include CLI startup, local model access and receipt journaling. The caller has already prepared the category descriptions. The measurements used one Apple M5 Max with 128 GiB unified memory, the pinned local models and no forced model eviction or warm-up. Host load was uncontrolled. Each trial records checkpoint residency.
+
+| Batch / order | Qwen seconds | Llama seconds | Qwen correct | Llama correct |
+| --- | ---: | ---: | ---: | ---: |
+| 1 / Qwen first | 4.80 | 40.21 | 9 | 9 |
+| 2 / Llama first | 19.77 | 28.18 | 7 | 9 |
+| 3 / Llama first | 21.52 | 57.44 | 9 | 9 |
+| 4 / Qwen first | 10.54 | 101.15 | 8 | 7 |
+| 5 / Qwen first | 24.37 | 81.76 | 10 | 10 |
+| 6 / Llama first | 20.02 | 72.84 | 10 | 11 |
+
+Across six batches of eleven passages, Qwen completed 66 card reads in 101.02 seconds and Llama in 381.59. Qwen finished first in all six batches. Qwen linked 53/66 correctly and Llama linked 55/66. Both readers reproduced every archived decision. Across the 66 calls, Ollama reported 38.81 seconds of prompt evaluation for Qwen and 270.40 for Llama. It reported 53.09 seconds of model loading for Qwen and 43.39 for Llama.
+
+Run from the fixture directory with the two original quality journals and the pinned source cache. Acquiring fresh timings requires an empty directory. Replaying the published measurements uses the original campaign directory and checksum.
+
+```sh
+python3 -B category_serving.py acquire SOURCE_CACHE new-timing-directory
+python3 -B category_serving.py replay SOURCE_CACHE published-timing-directory --expect-sha256 eadd06c3a3cf98ec193e09a913e5f765a26d6ac9ab806bd09611f61dab539ba0
+```
+
+[Sealed wall times, residency and native token counts](category-serving-results.json)
