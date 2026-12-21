@@ -88,3 +88,5 @@ The [same-prompt adjudicator comparison](dense-peer/archive.md) measures what ch
 The [local 70B ballot and review study](dense-peer/README.md) includes runnable callers and paired outcomes.
 
 The [consensus audit](consensus-audit.md) tests whether similar answer options identify wrong GPT/Claude agreements that an independent 405B reader can correct.
+
+[Pooling complete option scores](../large-reader-score-pool/README.md) compares first-choice voting with equal and fitted probability mixtures on four larger readers.

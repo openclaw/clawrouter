@@ -1,0 +1,282 @@
+{
+  "qwen": {
+    "repo": "open-llm-leaderboard-old/details_Qwen__Qwen1.5-110B-Chat",
+    "revision": "594945b02ec48f7567f711faf5f62f3b2dfcd707",
+    "files": {
+      "management": {
+        "path": "2024-04-29T23-24-47.571769/details_harness|hendrycksTest-management|5_2024-04-29T23-24-47.571769.parquet",
+        "size": 70067,
+        "sha256": "9d93e579c2fa7d3ef9b558ed507d9476a0900263da82fd9f8b56c896d782b17b"
+      },
+      "econometrics": {
+        "path": "2024-04-29T23-24-47.571769/details_harness|hendrycksTest-econometrics|5_2024-04-29T23-24-47.571769.parquet",
+        "size": 130022,
+        "sha256": "a16f62d49bebd6c6ffba3f0827664007297d53be12bca1b09da26a53d8099da8"
+      },
+      "public_relations": {
+        "path": "2024-04-29T23-24-47.571769/details_harness|hendrycksTest-public_relations|5_2024-04-29T23-24-47.571769.parquet",
+        "size": 108209,
+        "sha256": "0a9f3172d068d1ff80cd2d6d9b318722490477ad69483e991dd3e9297b39c5bd"
+      },
+      "high_school_microeconomics": {
+        "path": "2024-04-29T23-24-47.571769/details_harness|hendrycksTest-high_school_microeconomics|5_2024-04-29T23-24-47.571769.parquet",
+        "size": 194521,
+        "sha256": "c286f810ec3e8342b695496254f13bee314684ebf859ed279e8ce7b9d3243cc5"
+      },
+      "high_school_macroeconomics": {
+        "path": "2024-04-29T23-24-47.571769/details_harness|hendrycksTest-high_school_macroeconomics|5_2024-04-29T23-24-47.571769.parquet",
+        "size": 270839,
+        "sha256": "b57b3d9278749467c6af1ace925892972f368a6f8c3e1db4d2c6e13dd1777703"
+      },
+      "astronomy": {
+        "path": "2024-04-29T23-24-47.571769/details_harness|hendrycksTest-astronomy|5_2024-04-29T23-24-47.571769.parquet",
+        "sha256": "a5ca23d25d9f8552edadd0407ad3b517dfa7ac8ab66909fdcc500822f94fdc41",
+        "size": 161284
+      },
+      "prehistory": {
+        "path": "2024-04-29T23-24-47.571769/details_harness|hendrycksTest-prehistory|5_2024-04-29T23-24-47.571769.parquet",
+        "sha256": "be8f48c37f627eb8aa513c64dbe571fc9b1efb3d3481f1c059819fe41c628810",
+        "size": 297767
+      },
+      "logical_fallacies": {
+        "path": "2024-04-29T23-24-47.571769/details_harness|hendrycksTest-logical_fallacies|5_2024-04-29T23-24-47.571769.parquet",
+        "sha256": "5123ee79a72e3f5d4520dc2927a18252efbbf1b2e12cd438bf384edda6f53b7a",
+        "size": 152160
+      },
+      "philosophy": {
+        "path": "2024-04-29T23-24-47.571769/details_harness|hendrycksTest-philosophy|5_2024-04-29T23-24-47.571769.parquet",
+        "sha256": "e7fc4b00391c0a9a16c5bf5573ad9eb4c2e05cfefc54d5ed4c64b17508527a72",
+        "size": 214979
+      },
+      "high_school_statistics": {
+        "path": "2024-04-29T23-24-47.571769/details_harness|hendrycksTest-high_school_statistics|5_2024-04-29T23-24-47.571769.parquet",
+        "sha256": "e200f6ab35eada034776788ee168ffc9bcaf5ae8f837ea4b621815f1474baace",
+        "size": 315629
+      }
+    }
+  },
+  "mixtral": {
+    "repo": "open-llm-leaderboard-old/details_mistralai__Mixtral-8x22B-Instruct-v0.1",
+    "revision": "ab671cfd62b3433b35f102769e60942a06604cfa",
+    "files": {
+      "management": {
+        "path": "2024-04-18T04-27-50.095241/details_harness|hendrycksTest-management|5_2024-04-18T04-27-50.095241.parquet",
+        "size": 72046,
+        "sha256": "6055021789a596f4e1662aadb342fa9fd51c4cb4b3a782761594d3f7be81d3ff"
+      },
+      "econometrics": {
+        "path": "2024-04-18T04-27-50.095241/details_harness|hendrycksTest-econometrics|5_2024-04-18T04-27-50.095241.parquet",
+        "size": 138255,
+        "sha256": "d4fdc7b6d8484ffaa499913377289f7313c9291d7cb77405ca6f032e012839dd"
+      },
+      "public_relations": {
+        "path": "2024-04-18T04-27-50.095241/details_harness|hendrycksTest-public_relations|5_2024-04-18T04-27-50.095241.parquet",
+        "size": 109770,
+        "sha256": "164ce163803555cb46000dc840b12acbff37466a475d7012d98e9cfb4ad0b5fc"
+      },
+      "high_school_microeconomics": {
+        "path": "2024-04-18T04-27-50.095241/details_harness|hendrycksTest-high_school_microeconomics|5_2024-04-18T04-27-50.095241.parquet",
+        "size": 198080,
+        "sha256": "0becbcb2f70d31e23e40b135b74751281bc9ade2deb4394b8ee7ee7cc52fd4fa"
+      },
+      "high_school_macroeconomics": {
+        "path": "2024-04-18T04-27-50.095241/details_harness|hendrycksTest-high_school_macroeconomics|5_2024-04-18T04-27-50.095241.parquet",
+        "size": 282570,
+        "sha256": "3a267ad165c00fabcfaac09d8e4468f4ec950702f8ffd9f42916cfc0b50dfe63"
+      },
+      "astronomy": {
+        "path": "2024-04-18T04-27-50.095241/details_harness|hendrycksTest-astronomy|5_2024-04-18T04-27-50.095241.parquet",
+        "sha256": "8c6ab9c1f4c61f63708052640ea7e10516c4376a8b1b70ed955380302433b80f",
+        "size": 171740
+      },
+      "prehistory": {
+        "path": "2024-04-18T04-27-50.095241/details_harness|hendrycksTest-prehistory|5_2024-04-18T04-27-50.095241.parquet",
+        "sha256": "5c0e974853b2c774fc48abc1716d792287b5726d304327be01ac79dcee445e19",
+        "size": 310828
+      },
+      "logical_fallacies": {
+        "path": "2024-04-18T04-27-50.095241/details_harness|hendrycksTest-logical_fallacies|5_2024-04-18T04-27-50.095241.parquet",
+        "sha256": "b03e204957a09008c0688d8c8ee937f07138d6e3d2cc429761461b5ed0c851fd",
+        "size": 156616
+      },
+      "philosophy": {
+        "path": "2024-04-18T04-27-50.095241/details_harness|hendrycksTest-philosophy|5_2024-04-18T04-27-50.095241.parquet",
+        "sha256": "f610152ecd23c476c6bd466514e4eb21c0c3e2e3fbf0901fa50464c1bcbad78d",
+        "size": 222447
+      },
+      "high_school_statistics": {
+        "path": "2024-04-18T04-27-50.095241/details_harness|hendrycksTest-high_school_statistics|5_2024-04-18T04-27-50.095241.parquet",
+        "sha256": "3d04e0506ca3263c923e75a9cd25de8a378f6a7b9eef7b9e34ffa699e6ddd1b4",
+        "size": 317058
+      }
+    }
+  },
+  "dbrx": {
+    "repo": "open-llm-leaderboard-old/details_databricks__dbrx-instruct",
+    "revision": "e2a6f71fc8d4220ac1573aaebd5ec7c9be7f08eb",
+    "files": {
+      "management": {
+        "path": "2024-05-24T05-09-36.211994/details_harness|hendrycksTest-management|5_2024-05-24T05-09-36.211994.parquet",
+        "size": 68545,
+        "sha256": "fc39b2538e49db41e2f2d5c0b0cee628eb14221beb9751c5e25cfa9a4799a40e"
+      },
+      "econometrics": {
+        "path": "2024-05-24T05-09-36.211994/details_harness|hendrycksTest-econometrics|5_2024-05-24T05-09-36.211994.parquet",
+        "size": 128555,
+        "sha256": "afb43f8b72bbb4fdc92103592486adf2ce5d9a13d065289cf48ae06141a00849"
+      },
+      "public_relations": {
+        "path": "2024-05-24T05-09-36.211994/details_harness|hendrycksTest-public_relations|5_2024-05-24T05-09-36.211994.parquet",
+        "size": 106612,
+        "sha256": "342bc5094b016e5f2224daa1e0ef4906fab4ad500014029325e5f20155862067"
+      },
+      "high_school_microeconomics": {
+        "path": "2024-05-24T05-09-36.211994/details_harness|hendrycksTest-high_school_microeconomics|5_2024-05-24T05-09-36.211994.parquet",
+        "size": 188843,
+        "sha256": "23d39f831d0d07cceff0bafe6db5c9f060f54cbca66490771a891b61b9881beb"
+      },
+      "high_school_macroeconomics": {
+        "path": "2024-05-24T05-09-36.211994/details_harness|hendrycksTest-high_school_macroeconomics|5_2024-05-24T05-09-36.211994.parquet",
+        "size": 265510,
+        "sha256": "0f588b73bb8293fa1182aa4e01875930ff81a2383c327ba68e7cc0a053d52497"
+      },
+      "astronomy": {
+        "path": "2024-05-24T05-09-36.211994/details_harness|hendrycksTest-astronomy|5_2024-05-24T05-09-36.211994.parquet",
+        "sha256": "eabc486302d420d6fd196f890e9d6df7ab15ebaa4203439559299e53f1420672",
+        "size": 158618
+      },
+      "prehistory": {
+        "path": "2024-05-24T05-09-36.211994/details_harness|hendrycksTest-prehistory|5_2024-05-24T05-09-36.211994.parquet",
+        "sha256": "157d939fa34db7b9ea1fea1a610f4c0971cfc42ac34db525ca14f92683e441d0",
+        "size": 289529
+      },
+      "logical_fallacies": {
+        "path": "2024-05-24T05-09-36.211994/details_harness|hendrycksTest-logical_fallacies|5_2024-05-24T05-09-36.211994.parquet",
+        "sha256": "bc0fc0946e50e25df27fbb43fa2b81d0d6e6b0f046f335235c584b101693d58d",
+        "size": 155436
+      },
+      "philosophy": {
+        "path": "2024-05-24T05-09-36.211994/details_harness|hendrycksTest-philosophy|5_2024-05-24T05-09-36.211994.parquet",
+        "sha256": "1f98e655d556bb14d250035854396c81ed4960cafea0cde98f9320964a25fb6d",
+        "size": 210217
+      },
+      "high_school_statistics": {
+        "path": "2024-05-24T05-09-36.211994/details_harness|hendrycksTest-high_school_statistics|5_2024-05-24T05-09-36.211994.parquet",
+        "sha256": "cb87167bba3c747c1f47e3be5ce2e9b6f639519234d2da7e15682944b48c7ea2",
+        "size": 300002
+      }
+    }
+  },
+  "falcon": {
+    "repo": "open-llm-leaderboard-old/details_tiiuae__falcon-180B-chat",
+    "revision": "c4e5f1bf9a75dc116945981efa2eb3a35d88434a",
+    "files": {
+      "management": {
+        "path": "2023-09-06T21-53-56.150750/details_harness|hendrycksTest-management|5_2023-09-06T21-53-56.150750.parquet",
+        "size": 130529,
+        "sha256": "5709311ef8ee9ffdbbae254b88d9a7682940e255ea79fd0c3a277d8e0f55cbba"
+      },
+      "econometrics": {
+        "path": "2023-09-06T21-53-56.150750/details_harness|hendrycksTest-econometrics|5_2023-09-06T21-53-56.150750.parquet",
+        "size": 254501,
+        "sha256": "4da24353dfefed9b7cc124ae286d79ab06312ff1da6eb7f96330cdeff7702010"
+      },
+      "public_relations": {
+        "path": "2023-09-06T21-53-56.150750/details_harness|hendrycksTest-public_relations|5_2023-09-06T21-53-56.150750.parquet",
+        "size": 182205,
+        "sha256": "8ba27ad2de91c0e08f314ffba2fd24beaa83d4dd7b0c3a56b014771169967b6d"
+      },
+      "high_school_microeconomics": {
+        "path": "2023-09-06T21-53-56.150750/details_harness|hendrycksTest-high_school_microeconomics|5_2023-09-06T21-53-56.150750.parquet",
+        "size": 353780,
+        "sha256": "9a5cb1ed5adf697fc3d214dbd20a52ea39bc7c33353799382982746535670a8a"
+      },
+      "high_school_macroeconomics": {
+        "path": "2023-09-06T21-53-56.150750/details_harness|hendrycksTest-high_school_macroeconomics|5_2023-09-06T21-53-56.150750.parquet",
+        "size": 542182,
+        "sha256": "dbf9a7a9d8cec7857ee5944fc7508a927077b553308ce1b049a2f2e0ecb6234e"
+      },
+      "astronomy": {
+        "path": "2023-09-06T21-53-56.150750/details_harness|hendrycksTest-astronomy|5_2023-09-06T21-53-56.150750.parquet",
+        "sha256": "150ac8e0e028b348cabfd431b6793be96371b1174229736f2a86b3984d8d0239",
+        "size": 326239
+      },
+      "prehistory": {
+        "path": "2023-09-06T21-53-56.150750/details_harness|hendrycksTest-prehistory|5_2023-09-06T21-53-56.150750.parquet",
+        "sha256": "e8d0a8da564ab88861844b0eb2e89c3f64eb1d0889b5370a546ffca0b35c91b8",
+        "size": 643798
+      },
+      "logical_fallacies": {
+        "path": "2023-09-06T21-53-56.150750/details_harness|hendrycksTest-logical_fallacies|5_2023-09-06T21-53-56.150750.parquet",
+        "sha256": "d1bb90f7bcbde1ff613ea80ea9f2f02110643a0d115cdc49e94d56579582b505",
+        "size": 266256
+      },
+      "philosophy": {
+        "path": "2023-09-06T21-53-56.150750/details_harness|hendrycksTest-philosophy|5_2023-09-06T21-53-56.150750.parquet",
+        "sha256": "3cb44bac0fc88c38ada531bfa6eb20bb617a10f3f927dea558aad72ef230c7ab",
+        "size": 424785
+      },
+      "high_school_statistics": {
+        "path": "2023-09-06T21-53-56.150750/details_harness|hendrycksTest-high_school_statistics|5_2023-09-06T21-53-56.150750.parquet",
+        "sha256": "2a833d37701aca9c35f7ea4fef7a8abc4bca092a26db24887d5f731d6335c612",
+        "size": 624412
+      }
+    }
+  },
+  "gold": {
+    "repo": "cais/mmlu",
+    "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+    "files": {
+      "management": {
+        "path": "management/test-00000-of-00001.parquet",
+        "size": 14722,
+        "sha256": "b5579485f3b83ceabcf2269720c7ce087b76ad473f020336c5ec7e724900767f"
+      },
+      "econometrics": {
+        "path": "econometrics/test-00000-of-00001.parquet",
+        "size": 24480,
+        "sha256": "63501e9de9f822b4d0f60919024c660b40a78791b9cfcf1e69e759f16eef9123"
+      },
+      "public_relations": {
+        "path": "public_relations/test-00000-of-00001.parquet",
+        "size": 20617,
+        "sha256": "9ce4ff437b2b6192505d2b5dbe745a5012711ce911ada34f8574fb18411d07cd"
+      },
+      "high_school_microeconomics": {
+        "path": "high_school_microeconomics/test-00000-of-00001.parquet",
+        "size": 38827,
+        "sha256": "8a55dc2fa10fa86cc4cf5565bb49416bdcf45b545ebb83f6ce8e4360cc65b453"
+      },
+      "high_school_macroeconomics": {
+        "path": "high_school_macroeconomics/test-00000-of-00001.parquet",
+        "size": 54819,
+        "sha256": "a0f2d6a33352452442a13ffb947ab04dcf16513e87bee7c52e8957c2bc761a4c"
+      },
+      "astronomy": {
+        "path": "astronomy/test-00000-of-00001.parquet",
+        "sha256": "bcdfe1afcb9421747b4edd8d426ac87d47fd4d03e7c3455bcb149d1ba14db228",
+        "size": 28323
+      },
+      "prehistory": {
+        "path": "prehistory/test-00000-of-00001.parquet",
+        "sha256": "f4cf1e103e6494dd2f77bd1d732b58d8386cc3182346609b7c04353207122a25",
+        "size": 54316
+      },
+      "logical_fallacies": {
+        "path": "logical_fallacies/test-00000-of-00001.parquet",
+        "sha256": "87eefcf75ec88f69379d848bddab3f8936e4d340ef1e51498c334c5a76031fe7",
+        "size": 23022
+      },
+      "philosophy": {
+        "path": "philosophy/test-00000-of-00001.parquet",
+        "sha256": "51a6715bca767d89652f782825610b7acd22dd5feb9331dce53cb52a772e4d22",
+        "size": 48556
+      },
+      "high_school_statistics": {
+        "path": "high_school_statistics/test-00000-of-00001.parquet",
+        "sha256": "4922828bda3ae4c4470e95d8fa809e3abe18f6239047b21d675267ebefb1c691",
+        "size": 57998
+      }
+    }
+  }
+}
