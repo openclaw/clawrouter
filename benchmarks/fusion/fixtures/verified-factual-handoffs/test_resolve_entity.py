@@ -1,10 +1,12 @@
 import json
 import unittest
+from types import SimpleNamespace
 
 from contextual_entity import request
 from entity_cards_trial import packet
-from resolve_entity import planned, resolve
+from resolve_entity import planned, resolve, run
 from shadowlink import make_case
+from synthesize import key
 from test_contextual_entity import example
 
 
@@ -51,6 +53,22 @@ class ResolveEntityTest(unittest.TestCase):
             alternative, stages, lambda _: {"answer": "invalid", "stop": "stop"}
         )
         self.assertEqual((result, len(charged)), (alternative, 2))
+
+    def test_shared_titles_require_distinguishing_descriptions(self):
+        options = [
+            {"id": "a", "title": "Union", "description": "Music group"},
+            {"id": "b", "title": "Union", "description": "Public hall"},
+        ]
+        p = {**self.p, "preferred": "a", "candidates": options}
+        with self.assertRaisesRegex(ValueError, "distinguishable"):
+            planned(p, "same_titles")
+        self.assertEqual(len(planned(p, "cards")), 1)
+
+    def test_incomplete_journal_is_rejected_before_any_call(self):
+        stages = planned(self.p, "same_cards")
+        second_only = {key(stages[1][0]): {"answer": '{"choice":"C1"}', "stop": "stop"}}
+        with self.assertRaisesRegex(ValueError, "missing the first"):
+            run((self.p, "same_cards"), SimpleNamespace(done=second_only))
 
     def test_rejects_unusable_packets_before_inference(self):
         for p in (

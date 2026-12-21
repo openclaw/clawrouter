@@ -6,6 +6,7 @@ from pathlib import Path
 
 from contextual_entity import choice_request, parse
 from qampari import FAMILIES, cost
+from shadowlink import norm
 from source_maps import unique_object
 from synthesize import checked_run, key
 
@@ -43,6 +44,12 @@ def validate(packet):
 
 def make_request(packet, family, *, reverse=False, cards=False):
     options = packet["candidates"][::-1] if reverse else packet["candidates"]
+    distinct = {
+        (norm(c["title"]), norm(c.get("description", "")) if cards else "")
+        for c in options
+    }
+    if len(distinct) != len(options):
+        raise ValueError("candidate choices must be distinguishable in each reading")
     choices = [
         (
             c["id"],
@@ -101,6 +108,12 @@ def run(data, journal):
     expected = {key(req) for req, _ in stages}
     if not set(journal.done) <= expected:
         raise ValueError("journal contains requests for another resolver input")
+    first_req, labels = stages[0]
+    prior = journal.done.get(key(first_req))
+    if journal.done and prior is None:
+        raise ValueError("journal is missing the first reading")
+    if len(journal.done) > 1 and parse(prior, labels) == packet["preferred"]:
+        raise ValueError("journal contains an unused escalation")
     chosen, receipts = resolve(packet["preferred"], stages, journal.ask)
     if set(journal.done) != {r["key"] for r in receipts}:
         raise ValueError("journal contains an unused escalation")
