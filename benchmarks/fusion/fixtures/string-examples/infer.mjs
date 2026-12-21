@@ -6,9 +6,10 @@ import { models } from '../live-ordinal-instructions/cases.mjs';
 import { native, nativeBatch } from '../live-metric-plans/native-batch.mjs';
 
 const [mode, folder, experiment = 'selection'] = process.argv.slice(2);
-assert.ok(['selection', 'presentation'].includes(experiment));
+assert.ok(['selection', 'presentation', 'intent'].includes(experiment));
 assert.ok(['acquire', 'score'].includes(mode));
-const pins = JSON.parse(await readFile(new URL('./pins.json', import.meta.url), 'utf8'));
+const pinFile = experiment === 'intent' ? './intent-pins.json' : './pins.json';
+const pins = JSON.parse(await readFile(new URL(pinFile, import.meta.url), 'utf8'));
 const raw = await readFile(join(folder, 'visible.json'));
 assert.equal(createHash('sha256').update(raw).digest('hex'), pins.visible);
 const cases = JSON.parse(raw);
@@ -28,7 +29,19 @@ const presentationArms = [
   ['qwen', 'all_mixed', 'all_mixed', 20261221],
 ];
 
+const intentArms = [
+  ['qwen', 'limited', 'untitled_qwen', 20261221],
+  ['qwen', 'titled_limited', 'primary', 20261221],
+  ['qwen', 'titled_limited', 'retry', 20261222],
+  ['qwen', 'titled_full', 'qwen_full', 20261221],
+  ['llama', 'limited', 'untitled_llama', 20261221],
+  ['llama', 'titled_limited', 'peer', 20261221],
+  ['llama', 'titled_full', 'llama_full', 20261221],
+];
+
 function viewOf(task, view) {
+  if (view === 'titled_limited') return { ...task.limited, task: task.title };
+  if (view === 'titled_full') return { ...task.all_labels, task: task.title };
   if (view === 'limited_final') return { examples: task.limited.examples, queries: task.all_labels.queries };
   if (view === 'all_mixed') return { examples: task.all_labels.examples, queries: task.limited.queries };
   return task[view];
@@ -42,8 +55,9 @@ function requestFor(name, seed, packet) {
     required: ['values'],
     additionalProperties: false,
   };
+  const system = experiment === 'intent' ? instruction + ' When a task description is supplied, use it with the examples.' : instruction;
   const messages = [
-    { role: 'system', content: instruction },
+    { role: 'system', content: system },
     { role: 'user', content: JSON.stringify(packet) },
   ];
   const request = native(models[name], { messages, response_format: { json_schema: { schema } } }, 144);
@@ -64,12 +78,12 @@ function readValues(record, count) {
   return reply.values;
 }
 
-const arms = experiment === 'selection' ? selectionArms : presentationArms;
+const arms = { selection: selectionArms, presentation: presentationArms, intent: intentArms }[experiment];
 const queue = arms.flatMap(([name, view, stage, seed]) => cases.map(task => {
   const packet = viewOf(task, view);
   return { id: task.id, stage, name, count: packet.queries.length, request: requestFor(name, seed, packet) };
 }));
-const destination = experiment === 'selection' ? 'calls' : 'presentation-calls';
+const destination = experiment === 'presentation' ? 'presentation-calls' : 'calls';
 const result = await nativeBatch(mode, join(folder, destination), queue, arms.length * cases.length);
 if (result) {
   const rows = result.records.map((record, index) => {

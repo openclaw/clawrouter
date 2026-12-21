@@ -66,14 +66,18 @@ def examples(source):
     return rows
 
 
-def split(stem, rows):
+def split(stem, rows, *, allow_three=False):
     inputs = [x for x, y in rows.items() if all(len(v) <= 64 for v in (*x, y))]
     ordered = sorted(
         inputs, key=lambda x: digest(["format-witness-1", "split", stem, x])
     )
-    if len(ordered) < 4:
+    if allow_three and len(ordered) < 3:
+        raise ValueError("fewer than three usable examples")
+    if not allow_three and len(ordered) < 4:
         raise ValueError("fewer than four usable examples")
     n_demo, n_witness = (3, 2) if len(ordered) >= 7 else (2, 1)
+    if len(ordered) == 3:
+        n_demo, n_witness = 1, 1
     demo = ordered[:n_demo]
     witness = ordered[n_demo : n_demo + n_witness]
     final = ordered[n_demo + n_witness : n_demo + n_witness + 2]
@@ -132,6 +136,10 @@ def prepare(cache, destination):
         packets.append(packet)
         labels.append(truth)
     assert len({r["id"] for r in labels}) == len(packets)
+    return save(destination, sources, packets, labels, exclusions)
+
+
+def save(destination, sources, packets, labels, exclusions):
     destination.mkdir(parents=True, mode=0o700, exist_ok=True)
     pins = {
         "sources": len(sources),
