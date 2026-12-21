@@ -23,7 +23,7 @@ The GPT file repeats 330 record IDs. The primary replay takes the first release 
 
 Of the 210 open questions, 199 have a simple numeric gold answer. Requiring a stand-alone numeric prediction within 5% of the target gives LLaVA 19 correct, LLaVA with a table 64, Qwen 112 and GPT 55. GPT produced just 106 eligible literal responses; it frequently supplies units or introductory prose. This diagnostic measures output format as well as accuracy. It is distinct from the authors' model-assisted open-answer metric.
 
-[Route by question wording](question-routing.md) measures single-model and optional-panel choices on held-out chart families.
+[Route by question wording](question-routing.md) measures single-model and optional-panel choices on held-out chart families. [Route after the frontier answers](answer-routing.md) measures whether their response pair identifies a worthwhile tiebreak.
 
 ## Reproduce
 
