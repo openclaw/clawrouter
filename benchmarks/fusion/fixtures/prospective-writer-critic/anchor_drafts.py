@@ -42,6 +42,7 @@ def summarize(task, code, ctx):
     metrics = score(task, code, ctx)
     return {
         "applied": code is not None,
+        "changed": code is not None and code != ctx["parent"],
         "executable": metrics["public"]["executable"],
         "solved": run.complete(metrics),
         "passed": {k: g["passed"] for k, g in metrics.items()},
@@ -60,12 +61,30 @@ def compare(cache, mode):
     }
     if len(requests) != 6:
         raise ValueError("unexpected panel")
-    receipts, seal = run.stage(cache, mode, "anchored-draft", requests)
+    if mode == "verify":
+        published = json.loads((HERE / "anchor-results.json").read_bytes())
+        seal = published["journal_sha256"]
+        receipts = {}
+        for (task, family), req in requests.items():
+            entry = published["cases"][task][family]
+            meta = entry["anchor"]
+            if meta["request"] != run.key(req):
+                raise ValueError("wrong anchored request")
+            if meta["stop"] != "stop" and entry["anchored_patch"] is not None:
+                raise ValueError("non-final answer used as a patch")
+            receipts[task, family] = {
+                **meta,
+                "model": req["model"],
+                "key": meta["request"],
+                "patch": entry["anchored_patch"],
+            }
+    else:
+        receipts, seal = run.stage(cache, mode, "anchored-draft", requests)
     cases = {}
     for (task, family), r in receipts.items():
         ctx = ctxs[task]
         parent = ctx["parent"]
-        patch = run.parse(r)
+        patch = r["patch"] if mode == "verify" else run.parse(r)
         source = contract(
             "apply",
             {"original": parent, "digest": run.sha(parent.encode()), "patch": patch},
@@ -96,7 +115,7 @@ def compare(cache, mode):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["acquire", "replay"])
+    p.add_argument("mode", choices=["acquire", "replay", "verify"])
     p.add_argument("cache", type=Path)
     args = p.parse_args()
     print(json.dumps(compare(args.cache, args.mode), sort_keys=True, indent=2))

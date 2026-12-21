@@ -1,0 +1,333 @@
+{
+  "cases": {
+    "indent-string": {
+      "llama": {
+        "anchor": {
+          "applied": false,
+          "changed": false,
+          "executable": false,
+          "output_tokens": 59,
+          "passed": {
+            "feedback": 0,
+            "public": 0,
+            "transfer": 0,
+            "upstream": 0
+          },
+          "prompt_tokens": 565,
+          "request": "a6bdc62af29fdf48626722b968584ed39ed8cf73ba3f365c4444e496cf525036",
+          "solved": false,
+          "stop": "stop"
+        },
+        "anchored_patch": {
+          "edits": [
+            {
+              "path": "index.js",
+              "replace": "return string.replace(regex, () => indent.repeat(count));",
+              "search": "return string.replace(regex, indent.repeat(count));",
+              "startLine": 40
+            }
+          ]
+        },
+        "range": {
+          "applied": true,
+          "changed": false,
+          "executable": true,
+          "output_tokens": 7,
+          "passed": {
+            "feedback": 36,
+            "public": 2,
+            "transfer": 36,
+            "upstream": 14
+          },
+          "prompt_tokens": 542,
+          "request": "903c16968aa939f6f925864c86a30d9fc8bfe41b0b6362731d81449affe769eb",
+          "solved": false,
+          "stop": "stop"
+        }
+      },
+      "qwen": {
+        "anchor": {
+          "applied": false,
+          "changed": false,
+          "executable": false,
+          "output_tokens": 95,
+          "passed": {
+            "feedback": 0,
+            "public": 0,
+            "transfer": 0,
+            "upstream": 0
+          },
+          "prompt_tokens": 595,
+          "request": "431f9daba1305100d8f731969610ad1a105d7b24813da8ee5fc433b81e0b812b",
+          "solved": false,
+          "stop": "stop"
+        },
+        "anchored_patch": {
+          "edits": [
+            {
+              "path": "index.js",
+              "replace": "\tconst regex = includeEmptyLines ? /^/gmv : /^(?!\\s*$)/gmv;\r\n",
+              "search": "\tconst regex = includeEmptyLines ? /^/gmv : /^(?!\r\n\\s*$)/gmv;\r\n",
+              "startLine": 35
+            }
+          ]
+        },
+        "range": {
+          "applied": true,
+          "changed": true,
+          "executable": false,
+          "output_tokens": 59,
+          "passed": {
+            "feedback": 0,
+            "public": 0,
+            "transfer": 0,
+            "upstream": 0
+          },
+          "prompt_tokens": 572,
+          "request": "f8cf6638890d2ffd82d9142c2811d7d6c102eb4294b982cd9aa36b63bf0bdef1",
+          "solved": false,
+          "stop": "stop"
+        }
+      }
+    },
+    "parse-ms": {
+      "llama": {
+        "anchor": {
+          "applied": false,
+          "changed": false,
+          "executable": false,
+          "output_tokens": 485,
+          "passed": {
+            "feedback": 0,
+            "public": 0,
+            "transfer": 0,
+            "upstream": 0
+          },
+          "prompt_tokens": 900,
+          "request": "cbb4dc7baac3d12ce082801822128de3160b44af14a74524563c97e37a7ce771",
+          "solved": false,
+          "stop": "stop"
+        },
+        "anchored_patch": {
+          "edits": [
+            {
+              "path": "index.js",
+              "replace": "const scaledNanoseconds = (Number.isSafeInteger(Math.trunc(milliseconds) * 1e6) ? milliseconds * 1e6 : (milliseconds % 1000) * 1e6);",
+              "search": "const scaledNanoseconds = (Number.isSafeInteger(Math.trunc(milliseconds) * 1e6) ? milliseconds : milliseconds % 1000) * 1e6;",
+              "startLine": 7
+            },
+            {
+              "path": "index.js",
+              "replace": "days: Math.trunc(Math.floor(milliseconds / 86_400_000)),",
+              "search": "days: Math.trunc(milliseconds / 86_400_000),",
+              "startLine": 18
+            },
+            {
+              "path": "index.js",
+              "replace": "hours: Math.trunc((milliseconds % 86_400_000) / 3_600_000),",
+              "search": "hours: Math.trunc(milliseconds / 3_600_000 % 24),",
+              "startLine": 19
+            },
+            {
+              "path": "index.js",
+              "replace": "minutes: Math.trunc(((milliseconds % 86_400_000) % 3_600_000) / 60_000),",
+              "search": "minutes: Math.trunc(milliseconds / 60_000 % 60),",
+              "startLine": 20
+            },
+            {
+              "path": "index.js",
+              "replace": "seconds: Math.trunc((((milliseconds % 86_400_000) % 3_600_000) % 60_000) / 1000),",
+              "search": "seconds: Math.trunc(milliseconds / 1000 % 60),",
+              "startLine": 21
+            },
+            {
+              "path": "index.js",
+              "replace": "milliseconds: Math.trunc((((milliseconds % 86_400_000) % 3_600_000) % 60_000) % 1000),",
+              "search": "milliseconds: Math.trunc(milliseconds % 1000),",
+              "startLine": 22
+            }
+          ]
+        },
+        "range": {
+          "applied": true,
+          "changed": true,
+          "executable": true,
+          "output_tokens": 358,
+          "passed": {
+            "feedback": 30,
+            "public": 2,
+            "transfer": 30,
+            "upstream": 2
+          },
+          "prompt_tokens": 877,
+          "request": "b172d2e808b0ab49b0723ceae3d3f815fc502f6c5e17b33eed0488c903f991e1",
+          "solved": false,
+          "stop": "stop"
+        }
+      },
+      "qwen": {
+        "anchor": {
+          "applied": false,
+          "changed": false,
+          "executable": false,
+          "output_tokens": 768,
+          "passed": {
+            "feedback": 0,
+            "public": 0,
+            "transfer": 0,
+            "upstream": 0
+          },
+          "prompt_tokens": 1013,
+          "request": "2b224aca9b07f084ad59ea6f0a4bfe63763e2cd344f0edc92bd5257f936ee433",
+          "solved": false,
+          "stop": "length"
+        },
+        "anchored_patch": null,
+        "range": {
+          "applied": false,
+          "changed": false,
+          "executable": false,
+          "output_tokens": 768,
+          "passed": {
+            "feedback": 0,
+            "public": 0,
+            "transfer": 0,
+            "upstream": 0
+          },
+          "prompt_tokens": 990,
+          "request": "8ae077d604991011e6c13f9a46cc9a3aa2c60d2f10dceda5e91e8c6b6b3864ac",
+          "solved": false,
+          "stop": "length"
+        }
+      }
+    },
+    "round-to": {
+      "llama": {
+        "anchor": {
+          "applied": false,
+          "changed": false,
+          "executable": false,
+          "output_tokens": 491,
+          "passed": {
+            "feedback": 0,
+            "public": 0,
+            "transfer": 0,
+            "upstream": 0
+          },
+          "prompt_tokens": 1346,
+          "request": "790e56ea56e7763e38ddecf5b3d2115eb704f15e5ce4ec224f1b772e3bc41aa0",
+          "solved": false,
+          "stop": "stop"
+        },
+        "anchored_patch": {
+          "edits": [
+            {
+              "path": "index.js",
+              "replace": "const significantDigits = Math.min(Math.max(15, Math.ceil(order) + 3), 28);",
+              "search": "const significantDigits = Math.min(Math.max(15, Math.ceil(order) + 3), 17);",
+              "startLine": 6
+            },
+            {
+              "path": "index.js",
+              "replace": "return parseFloat(value.toPrecision(significantDigits));",
+              "search": "return Number(value.toPrecision(significantDigits));",
+              "startLine": 9
+            },
+            {
+              "path": "index.js",
+              "replace": "const scaledPrecise = removeScalingNoise(BigInt(number * power));",
+              "search": "const scaledPrecise = removeScalingNoise(number * power);",
+              "startLine": 15
+            },
+            {
+              "path": "index.js",
+              "replace": "return Number(Math.ceil(scaledPrecise)) / power;",
+              "search": "return Math.ceil(scaledPrecise) / power;",
+              "startLine": 19
+            },
+            {
+              "path": "index.js",
+              "replace": "return Number(Math.floor(scaledPrecise)) / power;",
+              "search": "return Math.floor(scaledPrecise) / power;",
+              "startLine": 23
+            },
+            {
+              "path": "index.js",
+              "replace": "return Number(Math.trunc(scaledPrecise)) / power;",
+              "search": "return Math.trunc(scaledPrecise) / power;",
+              "startLine": 27
+            },
+            {
+              "path": "index.js",
+              "replace": "return Number(scaledPrecise >= 0 ? Math.ceil(scaledPrecise) : Math.floor(scaledPrecise)) / power;",
+              "search": "return (scaledPrecise >= 0 ? Math.ceil(scaledPrecise) : Math.floor(scaledPrecise)) / power;",
+              "startLine": 31
+            },
+            {
+              "path": "index.js",
+              "replace": "return Number(Math.round(scaledPrecise)) / power;",
+              "search": "return Math.round(scaledPrecise) / power;",
+              "startLine": 44
+            }
+          ]
+        },
+        "range": {
+          "applied": true,
+          "changed": true,
+          "executable": true,
+          "output_tokens": 347,
+          "passed": {
+            "feedback": 0,
+            "public": 0,
+            "transfer": 0,
+            "upstream": 4
+          },
+          "prompt_tokens": 1323,
+          "request": "cdb7eaad51d46cdf85eb2a1669842a5b40be3f154ccb4657b2ac2a8c8485e695",
+          "solved": false,
+          "stop": "stop"
+        }
+      },
+      "qwen": {
+        "anchor": {
+          "applied": false,
+          "changed": false,
+          "executable": false,
+          "output_tokens": 768,
+          "passed": {
+            "feedback": 0,
+            "public": 0,
+            "transfer": 0,
+            "upstream": 0
+          },
+          "prompt_tokens": 1459,
+          "request": "5a052b8d026770b083434c3dbe2763d903fba9ac3e3cc93a7e5e51eaeb033bd7",
+          "solved": false,
+          "stop": "length"
+        },
+        "anchored_patch": null,
+        "range": {
+          "applied": false,
+          "changed": false,
+          "executable": false,
+          "output_tokens": 768,
+          "passed": {
+            "feedback": 0,
+            "public": 0,
+            "transfer": 0,
+            "upstream": 0
+          },
+          "prompt_tokens": 1436,
+          "request": "2eba2281c50ec98d9fa2d9b1cc0fc503ce040981bce643fd6f3798ffa250a8f3",
+          "solved": false,
+          "stop": "length"
+        }
+      }
+    }
+  },
+  "journal_sha256": "2e1512d33513657fbb73ab9b1271ad6e646846430ba752f6eba38649e4a2b5fa",
+  "models": {
+    "llama3.3:70b-instruct-q4_K_M": "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
+    "qwen3-coder-next:q4_K_M": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"
+  }
+}
