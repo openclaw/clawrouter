@@ -177,7 +177,7 @@ def paired(cases, decisions, base, candidate):
         "rescues": wins,
         "losses": losses,
         "ties": len(cases) - n,
-        "paired_p": round(p, 6),
+        "paired_p": float(f"{p:.6g}"),
     }
 
 
