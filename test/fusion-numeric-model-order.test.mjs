@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { summarizePairs } from './direct-pair.mjs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { summarizePairs } from '../benchmarks/fusion/fixtures/ds1000-numeric-repair/direct-pair.mjs';
 
 const draw = (publicPass, held, time) => ({
   public: publicPass,
@@ -31,4 +34,12 @@ test('retain a rejected lead until the peer actually passes; charge the attempte
   assert.equal(routes.qwenThenLlama.elapsedNs, 23);
   assert.equal(routes.llamaThenQwen.calls, 3);
   assert.equal(routes.llamaThenQwen.held, 1);
+});
+
+test('blind pairs reproduce the published comparisons and the original Qwen-led route', () => {
+  const fixture = new URL('../benchmarks/fusion/fixtures/ds1000-numeric-repair/', import.meta.url);
+  const actual = execFileSync(process.execPath, [fileURLToPath(new URL('direct-pair.mjs', fixture))], {
+    encoding: 'utf8',
+  });
+  assert.equal(actual, readFileSync(new URL('direct-pair-results.json', fixture), 'utf8'));
 });
