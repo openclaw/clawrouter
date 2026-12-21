@@ -23,28 +23,15 @@ async function compare(row, first, second) {
   return { selected, charged };
 }
 
-export async function summarizePairs(rows) {
-  assert.ok(rows.length && new Set(rows.map((row) => row.id)).size === rows.length);
-  const coverage = { both: [], qwenOnly: [], llamaOnly: [], neither: [] };
+async function scoreRoutes(rows, policies, measuredUsage) {
   const routes = {};
-  const policies = {
-    qwen: ['qwen'],
-    llama: ['llama'],
-    qwenThenLlama: ['qwen', 'llama'],
-    llamaThenQwen: ['llama', 'qwen'],
-  };
   for (const row of rows) {
-    const { qwen, llama } = row.scores;
-    const category = qwen.full ? (llama.full ? 'both' : 'qwenOnly') : (llama.full ? 'llamaOnly' : 'neither');
-    coverage[category].push(row.id);
     for (const [route, [first, second]] of Object.entries(policies)) {
       const out = routes[route] ??= {
         held: 0,
         full: 0,
         calls: 0,
-        promptTokens: 0,
-        outputTokens: 0,
-        elapsedNs: 0,
+        ...(measuredUsage ? { promptTokens: 0, outputTokens: 0, elapsedNs: 0 } : {}),
         hiddenFullRescues: [],
         heldWins: [],
         heldLosses: [],
@@ -60,15 +47,32 @@ export async function summarizePairs(rows) {
       if (held !== lead.held.every(Boolean)) (held ? out.heldWins : out.heldLosses).push(row.id);
       if (choice.full && !lead.full) out.fullWins.push(row.id);
       if (second && lead.public && !lead.full && row.scores[second].full) out.hiddenFullRescues.push(row.id);
+      out.calls += charged.length;
+      if (!measuredUsage) continue;
       for (const model of charged) {
         const draw = row.scores[model];
-        out.calls++;
         out.promptTokens += draw.prompt_tokens;
         out.outputTokens += draw.output_tokens;
         out.elapsedNs += draw.elapsed_ns;
       }
     }
   }
+  return routes;
+}
+
+export async function summarizePairs(rows) {
+  assert.ok(rows.length && new Set(rows.map((row) => row.id)).size === rows.length);
+  const coverage = { both: [], qwenOnly: [], llamaOnly: [], neither: [] };
+  for (const { id, scores: { qwen, llama } } of rows) {
+    const category = qwen.full ? (llama.full ? 'both' : 'qwenOnly') : (llama.full ? 'llamaOnly' : 'neither');
+    coverage[category].push(id);
+  }
+  const routes = await scoreRoutes(rows, {
+    qwen: ['qwen'],
+    llama: ['llama'],
+    qwenThenLlama: ['qwen', 'llama'],
+    llamaThenQwen: ['llama', 'qwen'],
+  }, true);
   return { tasks: rows.length, coverage, routes };
 }
 
@@ -109,6 +113,44 @@ export async function compareArchives(archives, earlier) {
   return result;
 }
 
+export async function scoreArchivedLead(local, archived, supplement) {
+  assert.deepEqual(
+    local.map((r) => [r.id, r.origin, r.library]),
+    archived.map((r) => [r.id, r.origin, r.library]),
+  );
+  const panel = local.map((row, index) => {
+    const historical = archived[index].scores;
+    if (historical['4o'].full === null) {
+      assert.equal(row.id, supplement.row.id);
+      assert.equal(row.scores.qwen.request, supplement.request);
+      assert.equal(row.scores.llama.request, supplement.llamaRequest);
+      for (const model of ['4o', 'turbo']) {
+        assert.equal(historical[model].answer_sha256, supplement.archiveAnswers[model]);
+      }
+      const extra = supplement.row.scores;
+      return {
+        id: row.id,
+        scores: { gpt4o: extra['4o'], turbo: extra.turbo, qwen: extra.local, llama: extra.llama },
+      };
+    }
+    return {
+      id: row.id,
+      scores: {
+        qwen: row.scores.qwen,
+        llama: row.scores.llama,
+        gpt4o: { ...historical['4o'], available: true },
+        turbo: { ...historical.turbo, available: true },
+      },
+    };
+  });
+  return scoreRoutes(panel, {
+    direct: ['gpt4o'],
+    thenQwen: ['gpt4o', 'qwen'],
+    thenLlama: ['gpt4o', 'llama'],
+    thenTurbo: ['gpt4o', 'turbo'],
+  }, false);
+}
+
 function file(name) {
   return JSON.parse(readFileSync(new URL(name, import.meta.url)));
 }
@@ -117,6 +159,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const current = file('direct-pair-grades.json'), earlier = file('grades.json');
   const firstStudy = file('results.json');
   const archives = file('archive-baselines.json');
+  const supplement = file('archive-sympy.json');
   assert.equal(current.seals.anchor, earlier.anchorSeal);
   assert.equal(current.seals.retries, earlier.retrySeal);
   assert.deepEqual(current.rows.map((r) => r.id), earlier.rows.map((r) => r.id));
@@ -138,6 +181,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     report.archivedBaselines = await compareArchives(
       archives.rows.filter((r) => r.library === library),
       earlier.rows.filter((r) => r.library === library),
+    );
+    report.exploratoryGpt4oLead = await scoreArchivedLead(
+      current.rows.filter((r) => r.library === library),
+      archives.rows.filter((r) => r.library === library),
+      supplement,
     );
     result[library] = report;
   }
