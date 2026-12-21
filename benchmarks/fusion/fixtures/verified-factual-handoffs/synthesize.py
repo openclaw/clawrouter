@@ -7,6 +7,7 @@ import json
 import math
 import os
 import re
+import time
 import urllib.request
 from collections import Counter
 from decimal import Decimal
@@ -130,6 +131,10 @@ def validate_receipt(entry):
     if (
         entry["model"] not in PINS
         or not isinstance(entry["answer"], str)
+        or (
+            "elapsed_ns" in entry
+            and (type(entry["elapsed_ns"]) is not int or entry["elapsed_ns"] < 0)
+        )
         or any(
             type(entry[k]) is not int or entry[k] < 0
             for k in ("prompt_tokens", "output_tokens")
@@ -189,12 +194,14 @@ class Journal:
                 data=json.dumps(req).encode(),
                 headers={"Content-Type": "application/json"},
             )
+            started = time.monotonic_ns()
             with urllib.request.urlopen(request, timeout=180) as response:
                 data = json.load(response)
             if data.get("done") is not True or data["model"] != req["model"]:
                 raise ValueError("unexpected local response")
             entry = {
                 "event": "finish",
+                "elapsed_ns": time.monotonic_ns() - started,
                 "key": k,
                 "model": data["model"],
                 "answer": data["message"]["content"],
