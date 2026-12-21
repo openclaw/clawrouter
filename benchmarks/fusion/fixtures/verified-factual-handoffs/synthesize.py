@@ -11,7 +11,7 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
-from calibrated import MODELS, digest, keys_from_csv
+from calibrated import MODELS, digest, group, keys_from_csv
 from disagreement import grade, paired
 from replay import aligned, archive_rows, normalize, usable
 
@@ -103,9 +103,21 @@ def key(req):
 
 def exact(text, reference):
     def cleaned(s):
-        return normalize(s).strip(' .!*"`“”')
+        return normalize(s).strip(' *"`“”').rstrip(".!").strip()
 
     return bool(cleaned(reference)) and cleaned(text) == cleaned(reference)
+
+
+def validate_receipt(entry):
+    if (
+        entry["model"] not in PINS
+        or not isinstance(entry["answer"], str)
+        or any(
+            type(entry[k]) is not int or entry[k] < 0
+            for k in ("prompt_tokens", "output_tokens")
+        )
+    ):
+        raise ValueError("invalid local response receipt")
 
 
 class Journal:
@@ -116,7 +128,7 @@ class Journal:
                 self.file, (fcntl.LOCK_EX if live else fcntl.LOCK_SH) | fcntl.LOCK_NB
             )
             self.file.seek(0)
-            self.pending = set()
+            self.pending = {}
             self.done = {}
             for line in self.file:
                 entry = json.loads(line)
@@ -126,9 +138,11 @@ class Journal:
                     and k not in self.done
                     and k not in self.pending
                 ):
-                    self.pending.add(k)
+                    self.pending[k] = entry["model"]
                 elif entry["event"] == "finish" and k in self.pending:
-                    self.pending.remove(k)
+                    if self.pending.pop(k) != entry["model"]:
+                        raise ValueError("start and finish model differ")
+                    validate_receipt(entry)
                     self.done[k] = entry
                 else:
                     raise ValueError("invalid acquisition journal")
@@ -170,12 +184,66 @@ class Journal:
                 "output_tokens": data["eval_count"],
                 "stop": data.get("done_reason"),
             }
+            validate_receipt(entry)
             self.append(entry)
             self.done[k] = entry
+        if self.done[k]["model"] != req["model"]:
+            raise ValueError("receipt belongs to a different requested model")
         return self.done[k]
 
 
+def joint_counts(results):
+    table = {str(n): {"cases": 0, "joint_correct": 0} for n in (0, 1, 2)}
+    for a, b, both in zip(
+        results["qwen"], results["gpt"], results["both"], strict=True
+    ):
+        cell = table[str(int(a == "A") + int(b == "A"))]
+        cell["cases"] += 1
+        cell["joint_correct"] += both == "A"
+    return table
+
+
+def draft_exposure(rows):
+    counts = Counter()
+    for i, (official, arms) in enumerate(rows):
+        message = writer_request(i, official["problem"], arms, "both")["messages"][1]
+        a, b = (normalize(s) for s in json.loads(message["content"])["drafts"])
+        counts["two_usable"] += bool(a and b)
+        counts["two_usable_and_distinct"] += bool(a and b and a != b)
+    return counts
+
+
+def allocations(rows):
+    routes = {name: [name] * len(rows) for name in (*ARMS, QWEN, GPT)}
+    flagged = {
+        i
+        for i, (_, arms) in enumerate(rows)
+        if group(raw(arms, QWEN)) in {"missing", "abstention", "over_80"}
+    }
+    ordered = sorted(
+        range(len(rows)),
+        key=lambda i: digest(rows[i][0]["problem"], "synthesis-gpt-control:"),
+    )
+    for name, chosen in (
+        ("sparse", flagged),
+        ("matched_hash", set(ordered[: len(flagged)])),
+    ):
+        routes[name] = ["both" if i in chosen else "qwen" for i in range(len(rows))]
+    return routes
+
+
 def run(rows, journal):
+    writer_keys = {
+        key(writer_request(i, o["problem"], arms, name))
+        for i, (o, arms) in enumerate(rows)
+        for name in ARMS
+    }
+    existing_writers = {k for k, r in journal.done.items() if r["model"] == WRITER}
+    if not existing_writers <= writer_keys or (
+        len(existing_writers) != len(writer_keys)
+        and len(existing_writers) != len(journal.done)
+    ):
+        raise ValueError("journal is incompatible with the writer requests")
     predictions = []
     for i, (official, arms) in enumerate(rows):
         q = official["problem"]
@@ -194,19 +262,24 @@ def run(rows, journal):
             if answer.strip():
                 req = judge_request(o["problem"], o["answer"], answer)
                 tasks[key(req)] = req
+    if not journal.done.keys() <= writer_keys | tasks.keys():
+        raise ValueError("journal is incompatible with the grader requests")
     verdicts = {}
     for k, req in sorted(tasks.items()):
         text = journal.ask(req)["answer"].strip()
         verdicts[k] = text if re.fullmatch("[ABC]", text) else "invalid"
     expected_keys = set(tasks)
-    for name in (*ARMS, QWEN, GPT):
+    for name, arms_used in allocations(rows).items():
         sem = []
         em = []
         archive_usd = Decimal(0)
+        archive_calls = Counter()
+        writer_calls = 0
         archive_tokens = 0
         writer_tokens = 0
         for i, ((o, arms), out) in enumerate(zip(rows, predictions, strict=True)):
-            answer = out[name]
+            arm = arms_used[i]
+            answer = out[arm]
             question = o["problem"]
             reference = o["answer"]
             sem.append(
@@ -215,12 +288,14 @@ def run(rows, journal):
                 else "missing"
             )
             em.append("A" if exact(answer, reference) else "B")
-            for m in DRAFTS.get(name, (name,)):
+            for m in DRAFTS.get(arm, (arm,)):
+                archive_calls[m] += 1
                 r = arms["test", m]
                 archive_usd += Decimal(str(r["cost"]))
                 archive_tokens += r["prompt_tokens"] + r["completion_tokens"]
-            if name in ARMS:
-                k = key(writer_request(i, question, arms, name))
+            if arm in ARMS:
+                writer_calls += 1
+                k = key(writer_request(i, question, arms, arm))
                 expected_keys.add(k)
                 entry = journal.done[k]
                 writer_tokens += entry["prompt_tokens"] + entry["output_tokens"]
@@ -229,9 +304,10 @@ def run(rows, journal):
         metrics[name] = {
             "exact": em.count("A"),
             "semantic": dict(Counter(sem)),
-            "writer_requests": len(rows) if name in ARMS else 0,
+            "writer_requests": writer_calls,
             "writer_tokens": writer_tokens,
-            "archived_requests": len(rows) * len(DRAFTS.get(name, (name,))),
+            "archived_requests": sum(archive_calls.values()),
+            "archived_requests_by_model": dict(archive_calls),
             "archived_tokens": archive_tokens,
             "archived_usd": str(archive_usd),
         }
@@ -247,6 +323,33 @@ def run(rows, journal):
             }
             for n in (*ARMS, QWEN, GPT)
             if n != "both"
+        },
+        "sparse_vs": {
+            n: {
+                "exact": paired(exacts["sparse"], exacts[n]),
+                "semantic": paired(grades["sparse"], grades[n]),
+            }
+            for n in ("qwen", "both", "matched_hash")
+        },
+        "joint_correct_by_single_draft_count": {
+            "exact": joint_counts(exacts),
+            "semantic": joint_counts(grades),
+        },
+        "draft_order_semantic": {
+            label: {
+                "both_correct": grades["both"][offset::2].count("A"),
+                "qwen_rewrite_correct": grades["qwen"][offset::2].count("A"),
+                "gpt_rewrite_correct": grades["gpt"][offset::2].count("A"),
+            }
+            for offset, label in enumerate(("qwen_first", "gpt_first"))
+        },
+        "draft_exposure": draft_exposure(rows),
+        "truncated_drafts": {
+            m: sum(len(raw(a, m)) > 3500 for _, a in rows) for m in (QWEN, GPT)
+        },
+        "local_vs_archive_correctness": {
+            m: paired(grades[m], [grade(a["test", m]) for _, a in rows])
+            for m in (QWEN, GPT)
         },
         "native_archived_grades": {
             m: dict(Counter(grade(a["test", m]) for _, a in rows)) for m in (QWEN, GPT)
@@ -270,23 +373,61 @@ def run(rows, journal):
     }
 
 
-def main():
-    cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("mode", choices=("acquire", "replay"))
-    cli.add_argument("cache", type=Path)
-    cli.add_argument("journal", type=Path)
-    args = cli.parse_args()
-    rows, audit = source(args.cache)
-    if args.mode == "acquire":
-        with urllib.request.urlopen(ENDPOINT + "/api/tags", timeout=5) as f:
-            installed = {m["name"]: m["digest"] for m in json.load(f)["models"]}
-        if any(installed.get(m) != pin for m, pin in PINS.items()):
-            raise ValueError("installed model digest differs")
-    j = Journal(args.journal, args.mode == "acquire")
+def receipt_digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def checked_run(rows, path, mode, expected=None):
+    seal = path.with_name(path.name + ".sha256")
+    if seal.exists() and not path.is_file():
+        raise ValueError("sealed journal is missing")
+    # Acquire and seal both require an exclusive lock. A sealed acquire becomes an offline replay.
+    if mode == "seal" and not path.is_file():
+        raise ValueError("missing acquisition journal")
+    j = Journal(path, mode in ("acquire", "seal"))
     try:
+        recorded = seal.read_text().strip() if seal.exists() else None
+        if mode == "replay" and recorded is None and expected is None:
+            raise ValueError("replay requires a seal or expected journal digest")
+        for pin in (recorded, expected):
+            if pin is not None and (
+                not re.fullmatch("[0-9a-f]{64}", pin) or receipt_digest(path) != pin
+            ):
+                raise ValueError("journal checksum mismatch")
+        j.live = mode == "acquire" and recorded is None and expected is None
+        if j.live:
+            check_installed()
         result = run(rows, j)
+        if j.live:
+            check_installed()
+        checksum = receipt_digest(path)
+        if recorded is None and mode in ("acquire", "seal"):
+            with seal.open("x", encoding="ascii") as f:
+                f.write(checksum + "\n")
+                f.flush()
+                os.fsync(f.fileno())
+        return {"journal_sha256": checksum, **result}
     finally:
         j.file.close()
+
+
+def check_installed():
+    with urllib.request.urlopen(ENDPOINT + "/api/tags", timeout=5) as f:
+        installed = {m["name"]: m["digest"] for m in json.load(f)["models"]}
+    if any(installed.get(m) != pin for m, pin in PINS.items()):
+        raise ValueError("installed model digest differs")
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("mode", choices=("acquire", "seal", "replay"))
+    cli.add_argument("cache", type=Path)
+    cli.add_argument("journal", type=Path)
+    cli.add_argument("--expect-sha256", help="externally pinned journal digest")
+    args = cli.parse_args()
+    rows, audit = source(args.cache)
+    result = checked_run(rows, args.journal, args.mode, args.expect_sha256)
     print(json.dumps({"source_audit": audit, **result}, indent=2))
 
 
