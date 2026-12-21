@@ -58,3 +58,5 @@ uv run --no-project --with duckdb==2.0.1 python strong_member.py "$CACHE"
 ```
 
 The [deferred-response study](DEFERRED.md) measures what happens when Palmyra's reasoning prompt is purchased only on a disagreement.
+
+The [agreement audit](AGREEMENTS.md) tests which initially agreeing free-text answers benefit from a second look.
