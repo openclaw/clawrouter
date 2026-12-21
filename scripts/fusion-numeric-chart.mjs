@@ -48,9 +48,20 @@ async function collectPanel(models, read, agrees) {
   return observations;
 }
 
-export async function readNumericChart(options) {
-  const observations = await collectPanel(options.models, chartRead(options), (a, b) => a === b);
+export async function readNumericEstimate({ models, read, maxPanelDeviation = 0 }) {
+  if (!Number.isFinite(maxPanelDeviation) || maxPanelDeviation < 0) {
+    throw new TypeError('Provide a finite nonnegative maximum panel deviation.');
+  }
+  const observations = await collectPanel(models, read, (a, b) => {
+    if (maxPanelDeviation === 0) return a === b;
+    const middle = medianChartEstimate([a, b]);
+    return Math.abs(a - middle) <= maxPanelDeviation && Math.abs(b - middle) <= maxPanelDeviation;
+  });
   return { value: medianChartEstimate(observations.map(o => o.value)), observations };
+}
+
+export async function readNumericChart(options) {
+  return readNumericEstimate({ models: options.models, read: chartRead(options), maxPanelDeviation: options.maxPanelDeviation });
 }
 
 export async function readNumericThreshold({ models, threshold, read }) {

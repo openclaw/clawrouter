@@ -2,7 +2,7 @@ import { text } from 'node:stream/consumers';
 import { pathToFileURL } from 'node:url';
 import { medianChartEstimate, parseChartNumber, readNumericChart } from '../../../../scripts/fusion-numeric-chart.mjs';
 
-function grade(value, target) {
+export function grade(value, target) {
   return value === null ? 0 : Math.max(0, 1 - Math.abs(value - target) / 0.1);
 }
 
