@@ -101,8 +101,8 @@ def cohort(questions, day, horizons, *, source="serpapi"):
         if row["source"] != source:
             continue
         title = row["question"]
-        if source == "fred":
-            stratum = "fred"
+        if source in ("fred", "yfinance"):
+            stratum = source
         elif title.startswith("Will the listed price in USD"):
             stratum = "retail"
         elif title.startswith("Will the departure delay in minutes"):
@@ -112,7 +112,7 @@ def cohort(questions, day, horizons, *, source="serpapi"):
         for days in horizons:
             horizon = (date.fromisoformat(day) + timedelta(days=days)).isoformat()
             key = (row["id"], horizon)
-            if source == "fred" and horizon not in row["resolution_dates"]:
+            if source in ("fred", "yfinance") and horizon not in row["resolution_dates"]:
                 continue
             if horizon not in row["resolution_dates"] or key in selected:
                 raise ValueError("missing horizon or duplicate source item")

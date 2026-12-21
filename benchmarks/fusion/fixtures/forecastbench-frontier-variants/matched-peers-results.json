@@ -1,0 +1,336 @@
+{
+  "anchor_families": {
+    "claude": {
+      "2026-11-22": {
+        "brier": {
+          "anchor": 0.2496309090909091,
+          "equal_cross": 0.24975625454545455,
+          "equal_same": 0.25089863636363635,
+          "fit_cross": 0.24975625454545455,
+          "fit_same": 0.2496309090909091,
+          "low_cross": 0.2499992,
+          "low_same": 0.2522690909090909
+        },
+        "items": 55,
+        "logical_forecasts": {
+          "anchor": 55,
+          "equal_cross": 110,
+          "equal_same": 110,
+          "fit_cross": 110,
+          "fit_same": 55,
+          "low_cross": 55,
+          "low_same": 55
+        },
+        "paired": {
+          "equal_cross_vs_equal_same": {
+            "improvement": 0.001142381818181815,
+            "losses": 17,
+            "ties": 15,
+            "wins": 23
+          },
+          "fit_cross_vs_anchor": {
+            "improvement": -0.00012534545454545576,
+            "losses": 13,
+            "ties": 22,
+            "wins": 20
+          },
+          "fit_cross_vs_fit_same": {
+            "improvement": -0.00012534545454545576,
+            "losses": 13,
+            "ties": 22,
+            "wins": 20
+          },
+          "fit_same_vs_anchor": {
+            "improvement": 0.0,
+            "losses": 0,
+            "ties": 55,
+            "wins": 0
+          }
+        },
+        "peer_weight_twentieths": {
+          "cross": 10,
+          "same": 0
+        },
+        "trained_on": "2026-10-25"
+      },
+      "2026-12-06": {
+        "brier": {
+          "anchor": 0.25100181818181816,
+          "equal_cross": 0.2502332590909091,
+          "equal_same": 0.2506090909090909,
+          "fit_cross": 0.25100181818181816,
+          "fit_same": 0.25100181818181816,
+          "low_cross": 0.24950903636363636,
+          "low_same": 0.2502527272727273
+        },
+        "items": 55,
+        "logical_forecasts": {
+          "anchor": 55,
+          "equal_cross": 110,
+          "equal_same": 110,
+          "fit_cross": 55,
+          "fit_same": 55,
+          "low_cross": 55,
+          "low_same": 55
+        },
+        "paired": {
+          "equal_cross_vs_equal_same": {
+            "improvement": 0.00037583181818181443,
+            "losses": 17,
+            "ties": 16,
+            "wins": 22
+          },
+          "fit_cross_vs_anchor": {
+            "improvement": 0.0,
+            "losses": 0,
+            "ties": 55,
+            "wins": 0
+          },
+          "fit_cross_vs_fit_same": {
+            "improvement": 0.0,
+            "losses": 0,
+            "ties": 55,
+            "wins": 0
+          },
+          "fit_same_vs_anchor": {
+            "improvement": 0.0,
+            "losses": 0,
+            "ties": 55,
+            "wins": 0
+          }
+        },
+        "peer_weight_twentieths": {
+          "cross": 0,
+          "same": 0
+        },
+        "trained_on": "2026-11-22"
+      },
+      "combined_forward": {
+        "brier": {
+          "anchor": 0.2503163636363636,
+          "equal_cross": 0.2499947568181818,
+          "equal_same": 0.25075386363636365,
+          "fit_cross": 0.25037903636363634,
+          "fit_same": 0.2503163636363636,
+          "low_cross": 0.24975411818181817,
+          "low_same": 0.2512609090909091
+        },
+        "items": 110,
+        "logical_forecasts": {
+          "anchor": 110,
+          "equal_cross": 220,
+          "equal_same": 220,
+          "fit_cross": 165,
+          "fit_same": 110,
+          "low_cross": 110,
+          "low_same": 110
+        },
+        "paired": {
+          "equal_cross_vs_equal_same": {
+            "improvement": 0.0007591068181818148,
+            "losses": 34,
+            "ties": 31,
+            "wins": 45
+          },
+          "fit_cross_vs_anchor": {
+            "improvement": -6.267272727272788e-05,
+            "losses": 13,
+            "ties": 77,
+            "wins": 20
+          },
+          "fit_cross_vs_fit_same": {
+            "improvement": -6.267272727272788e-05,
+            "losses": 13,
+            "ties": 77,
+            "wins": 20
+          },
+          "fit_same_vs_anchor": {
+            "improvement": 0.0,
+            "losses": 0,
+            "ties": 110,
+            "wins": 0
+          }
+        }
+      }
+    },
+    "gpt": {
+      "2026-11-22": {
+        "brier": {
+          "anchor": 0.2503241090909091,
+          "equal_cross": 0.2512514818181818,
+          "equal_same": 0.2501397454545454,
+          "fit_cross": 0.2503241090909091,
+          "fit_same": 0.2503241090909091,
+          "low_cross": 0.2522690909090909,
+          "low_same": 0.2499992
+        },
+        "items": 55,
+        "logical_forecasts": {
+          "anchor": 55,
+          "equal_cross": 110,
+          "equal_same": 110,
+          "fit_cross": 55,
+          "fit_same": 55,
+          "low_cross": 55,
+          "low_same": 55
+        },
+        "paired": {
+          "equal_cross_vs_equal_same": {
+            "improvement": -0.0011117363636363685,
+            "losses": 23,
+            "ties": 15,
+            "wins": 17
+          },
+          "fit_cross_vs_anchor": {
+            "improvement": 0.0,
+            "losses": 0,
+            "ties": 55,
+            "wins": 0
+          },
+          "fit_cross_vs_fit_same": {
+            "improvement": 0.0,
+            "losses": 0,
+            "ties": 55,
+            "wins": 0
+          },
+          "fit_same_vs_anchor": {
+            "improvement": 0.0,
+            "losses": 0,
+            "ties": 55,
+            "wins": 0
+          }
+        },
+        "peer_weight_twentieths": {
+          "cross": 0,
+          "same": 0
+        },
+        "trained_on": "2026-10-25"
+      },
+      "2026-12-06": {
+        "brier": {
+          "anchor": 0.24898527272727272,
+          "equal_cross": 0.24959486363636363,
+          "equal_same": 0.24923259545454546,
+          "fit_cross": 0.24898527272727272,
+          "fit_same": 0.24923259545454546,
+          "low_cross": 0.2502527272727273,
+          "low_same": 0.24950903636363636
+        },
+        "items": 55,
+        "logical_forecasts": {
+          "anchor": 55,
+          "equal_cross": 110,
+          "equal_same": 110,
+          "fit_cross": 55,
+          "fit_same": 110,
+          "low_cross": 55,
+          "low_same": 55
+        },
+        "paired": {
+          "equal_cross_vs_equal_same": {
+            "improvement": -0.0003622681818181872,
+            "losses": 22,
+            "ties": 16,
+            "wins": 17
+          },
+          "fit_cross_vs_anchor": {
+            "improvement": 0.0,
+            "losses": 0,
+            "ties": 55,
+            "wins": 0
+          },
+          "fit_cross_vs_fit_same": {
+            "improvement": 0.0002473227272727252,
+            "losses": 14,
+            "ties": 26,
+            "wins": 15
+          },
+          "fit_same_vs_anchor": {
+            "improvement": -0.0002473227272727252,
+            "losses": 15,
+            "ties": 26,
+            "wins": 14
+          }
+        },
+        "peer_weight_twentieths": {
+          "cross": 0,
+          "same": 10
+        },
+        "trained_on": "2026-11-22"
+      },
+      "combined_forward": {
+        "brier": {
+          "anchor": 0.2496546909090909,
+          "equal_cross": 0.2504231727272727,
+          "equal_same": 0.24968617045454544,
+          "fit_cross": 0.2496546909090909,
+          "fit_same": 0.24977835227272727,
+          "low_cross": 0.2512609090909091,
+          "low_same": 0.24975411818181817
+        },
+        "items": 110,
+        "logical_forecasts": {
+          "anchor": 110,
+          "equal_cross": 220,
+          "equal_same": 220,
+          "fit_cross": 110,
+          "fit_same": 165,
+          "low_cross": 110,
+          "low_same": 110
+        },
+        "paired": {
+          "equal_cross_vs_equal_same": {
+            "improvement": -0.0007370022727272779,
+            "losses": 45,
+            "ties": 31,
+            "wins": 34
+          },
+          "fit_cross_vs_anchor": {
+            "improvement": 0.0,
+            "losses": 0,
+            "ties": 110,
+            "wins": 0
+          },
+          "fit_cross_vs_fit_same": {
+            "improvement": 0.0001236613636363626,
+            "losses": 14,
+            "ties": 81,
+            "wins": 15
+          },
+          "fit_same_vs_anchor": {
+            "improvement": -0.0001236613636363626,
+            "losses": 15,
+            "ties": 81,
+            "wins": 14
+          }
+        }
+      }
+    }
+  },
+  "origins": {
+    "2026-10-25": {
+      "dropped": {
+        "missingOrImputed": 1,
+        "unresolved": 1
+      },
+      "eligible": 50,
+      "scored": 48
+    },
+    "2026-11-22": {
+      "dropped": {},
+      "eligible": 55,
+      "scored": 55
+    },
+    "2026-12-06": {
+      "dropped": {},
+      "eligible": 55,
+      "scored": 55
+    }
+  },
+  "systems": {
+    "claude-2": "claude-opus-5-5-low-web-search-128k-zero-shot-with-freeze-values",
+    "claude-3": "claude-opus-5-5-medium-web-search-128k-zero-shot-with-freeze-values",
+    "gpt-2": "gpt-6.1-sol-standard-low-web-search-zero-shot-with-freeze-values",
+    "gpt-3": "gpt-6.1-sol-standard-medium-web-search-zero-shot-with-freeze-values"
+  }
+}
