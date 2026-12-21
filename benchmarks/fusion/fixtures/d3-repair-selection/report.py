@@ -78,6 +78,19 @@ def policies(rows, count):
             output_tokens=sum(rows[k]["output_tokens"] for k in path["calls"]),
             serial_ns=sum(rows[k]["elapsed_ns"] for k in path["calls"]),
         )
+    for family in ("llama", "qwen"):
+        label = "first/" + family
+        raw = rows[label]
+        out["direct/" + family] = {
+            "selected": label,
+            "calls": [label],
+            "solved": raw["solved"],
+            "candidates_contain_solve": raw["solved"],
+            "upstream_passed": sum(raw["upstream"].values()),
+            "input_tokens": raw["prompt_tokens"],
+            "output_tokens": raw["output_tokens"],
+            "serial_ns": raw["elapsed_ns"],
+        }
     return out
 
 
