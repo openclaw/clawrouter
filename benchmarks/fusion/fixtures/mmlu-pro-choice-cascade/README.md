@@ -68,6 +68,22 @@ node scripts/fusion-choice-cascade.mjs plan pairs.jsonl --review-mentioned-optio
 node scripts/fusion-choice-cascade.mjs apply pairs.jsonl thirds.jsonl --review-mentioned-options --tie-break third
 ```
 
+## Schedule one worker at a time
+
+Run `next` on JSONL rows containing an ID, option count and any already-collected ballots. The mode uses the same answer parser, tie priority and agreement rules as `plan` and `apply`. An omitted worker field means the worker has yet to answer. A field containing `null` records a completed abstention.
+
+```sh
+node scripts/fusion-choice-cascade.mjs next partial.jsonl --review-mentioned-options --tie-break third
+```
+
+For input `{"id":"q1","option_count":3,"first":"I considered (A), then chose (B)."}`, the command returns `{"id":"q1","next":"third","votes_used":1}`. Dispatch only that worker. Add `"third":"My answer is (C)."` to the same row and run the command again. The result is `{"id":"q1","answer":"C","votes_used":2}`. The second ordinary voter cannot change it. If the reviewer abstains, the result is B. A row without ballots requests the first worker. Any returned `answer`, including null, is final. Rows may be at different stages within the same batch. The caller keeps partial rows private and owns dispatch and retry accounting.
+
+With third tie priority, a missing or multi-option first answer can make the reviewer decisive before the remaining ordinary voter is called. When only one ordinary voter and the reviewer have replied, the scheduler checks the possible missing votes, including abstention and alternative mentions. It returns an answer early only if all completions deliver the same label.
+
+On the [science and everyday transfers](../large-model-response-modes/AGREEMENTS.md), serial scheduling delivered the same 929/998 and 856/1,000 at 105 and 111 fewer calls, respectively. This saved 16,965 and 28,113 source-estimated tokens. On the [MMLU-Pro holdout](AGREEMENT-TRANSFER.md) the Mistral-review policy still scored 1,223/1,679, in 3,929 calls instead of 4,041. The reviewer was consulted on exactly the same cases. Pair-first batching can run the two initial calls concurrently; these replay savings do not measure wall-clock latency.
+
+To reproduce the schedule comparisons, add `--verify-next` to either `check_agreement_cli.py` or `agreement_transfer.py` with their respective pinned caches. The checks feed only the acquired ballots into each successive CLI invocation.
+
 ## Reproduce the benchmark
 
 Run `python3 score.py` here for the calibration order, all individual and fused scores, and switches by subject. The scorer uses the standard library. For the secondary weighted vote, calibration adds one correct and one incorrect pseudo-observation per model and subject, conditional on valid responses. A vote with estimated odds `p / (1-p)` gets weight `log((K-1) * p / (1-p))` for a question with K options. Ties follow the calibrated model order.

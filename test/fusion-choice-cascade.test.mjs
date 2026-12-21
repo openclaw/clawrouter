@@ -122,3 +122,68 @@ test('free-text mode rejects ambiguous option labels', async t => {
     assert.equal(run('plan', pairs, '--review-mentioned-options').status, 1);
   }
 });
+
+test('next certifies the full decision or requests an absent ballot for every partial state', async t => {
+  const [path] = await files(t);
+  const workers = ['first', 'second', 'third'];
+  for (const review of [false, true]) for (const priority of ['first', 'third']) {
+    const ballots = [null, 'A', 'B', 'C'].map(answer => ({ answer, flagged: false }));
+    if (review) ballots.push(...ballots.slice(1).map(b => ({ ...b, flagged: true })));
+    function final(a, b, c) {
+      if (a.answer !== null && a.answer === b.answer) return a.flagged || b.flagged ? c.answer ?? a.answer : a.answer;
+      if (c.answer !== null && (c.answer === a.answer || c.answer === b.answer || priority === 'third')) return c.answer;
+      return a.answer ?? b.answer ?? c.answer;
+    }
+    const rows = [], expected = [];
+    const states = [undefined, ...ballots];
+    for (const a of states) for (const b of states) for (const c of states) {
+      const row = { id: String(rows.length), option_count: 3 };
+      for (const [i, v] of [a, b, c].entries()) {
+        if (v === undefined) continue;
+        let raw = v.answer;
+        if (review && raw !== null) {
+          const other = raw === 'A' ? 'B' : 'A';
+          raw = v.flagged ? `(${other}) then (${raw})` : `(${raw})`;
+        }
+        row[workers[i]] = raw;
+      }
+      const possibilities = new Set();
+      for (const x of a ? [a] : ballots) for (const y of b ? [b] : ballots) for (const z of c ? [c] : ballots) {
+        possibilities.add(final(x, y, z));
+      }
+      rows.push(row);
+      expected.push(possibilities);
+    }
+    await writeFile(path, jsonl(rows));
+    const flags = review ? ['--review-mentioned-options'] : [];
+    const result = run('next', path, ...flags, '--tie-break', priority);
+    assert.equal(result.status, 0, result.stderr);
+    const outputs = result.stdout.trim().split('\n').map(line => JSON.parse(line));
+    assert.equal(outputs.length, rows.length);
+    for (const [i, out] of outputs.entries()) {
+      const row = rows[i];
+      assert.equal(out.id, row.id);
+      assert.equal(out.votes_used, workers.filter(k => Object.hasOwn(row, k)).length);
+      if (expected[i].size === 1) assert.deepEqual(out.answer, [...expected[i]][0]);
+      else {
+        assert.equal(Object.hasOwn(out, 'answer'), false);
+        assert.ok(workers.includes(out.next) && !Object.hasOwn(row, out.next));
+      }
+    }
+  }
+});
+
+test('third-priority next requests the reviewer immediately when the first answer considered alternatives', async t => {
+  const [path] = await files(t);
+  const input = { id: 'q', option_count: 2, first: '(A) then (B)' };
+  const next = async more => {
+    await writeFile(path, JSON.stringify({ ...input, ...more }));
+    const res = run('next', path, '--review-mentioned-options', '--tie-break', 'third');
+    assert.equal(res.status, 0, res.stderr);
+    return JSON.parse(res.stdout);
+  };
+  assert.deepEqual(await next({}), { id: 'q', next: 'third', votes_used: 1 });
+  assert.deepEqual(await next({ third: '(A)' }), { id: 'q', answer: 'A', votes_used: 2 });
+  assert.deepEqual(await next({ third: null }), { id: 'q', answer: 'B', votes_used: 2 });
+  assert.deepEqual(await next({ first: null, third: null }), { id: 'q', next: 'second', votes_used: 2 });
+});

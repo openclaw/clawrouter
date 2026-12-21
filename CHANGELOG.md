@@ -1,5 +1,7 @@
 # Changelog
 
+- Schedule the next fixed-choice voter from partial answers and skip calls that cannot affect the result.
+
 - Let the choice cascade request a review when two free-text answers agree after considering different options.
 
 - Let an individual fixed-choice voter use a different instruction when a model is called again to settle a disagreement.

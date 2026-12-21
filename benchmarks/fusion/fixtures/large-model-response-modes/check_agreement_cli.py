@@ -3,11 +3,11 @@
 import argparse
 import json
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 import duckdb
-
 from agreement_audit import selection
 from choices import load_cases, official_index
 from deferred import REVISION, everyday_index, load_everyday
@@ -15,7 +15,7 @@ from replay import question_key
 from strong_member import CLI, MIXTRAL, PALMYRA, SHARDS, cli_vote, write_rows
 
 
-def check(con, source, cases, directory):
+def check(con, source, cases, directory, verify_next=False):
     if not cases:
         return 0, 0
     panel = (MIXTRAL, PALMYRA, REVISION)
@@ -65,10 +65,33 @@ def check(con, source, cases, directory):
     actual = subprocess.check_output(["node", CLI, "apply", pairs, thirds, *flags])
     if [json.loads(line) for line in actual.splitlines()] != expected:
         raise ValueError("applied decisions differ from agreement study")
+    if verify_next:
+        records = []
+        for c, decision in zip(cases, expected, strict=True):
+            roles = dict(zip(("first", "second", "third"), panel, strict=True))
+            records.append(
+                {
+                    "id": c["id"],
+                    "option_count": len(c["choices"]),
+                    "option_labels": c["choices"],
+                    **{k: raw[c["id"], m] for k, m in roles.items()},
+                    "tokens": {k: c["arms"][m]["tokens"] for k, m in roles.items()},
+                    "expected": decision["answer"],
+                    "pair_calls": decision["votes_used"],
+                }
+            )
+        script = Path(__file__).resolve().parents[1] / "verify_choice_next.py"
+        print(
+            subprocess.check_output(
+                [sys.executable, script, "--scratch", directory],
+                input="".join(json.dumps(r) + "\n" for r in records),
+                text=True,
+            ).strip()
+        )
     return len(cases), len(flagged)
 
 
-def qualify(cache, scratch):
+def qualify(cache, scratch, verify_next=False):
     with duckdb.connect() as con, tempfile.TemporaryDirectory(dir=scratch) as directory:
         for workload, index, loader in (
             ("science", official_index(con, cache / "official"), load_cases),
@@ -79,7 +102,7 @@ def qualify(cache, scratch):
                 path = cache / file
                 cases, seen, _ = loader(con, path, pin, index, prior)
                 prior.update(seen)
-                n, flagged = check(con, path, cases, Path(directory))
+                n, flagged = check(con, path, cases, Path(directory), verify_next)
                 print(workload, shard, n, "cases;", flagged, "reopened agreements")
 
 
@@ -87,5 +110,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
     parser.add_argument("--scratch", type=Path)
+    parser.add_argument("--verify-next", action="store_true")
     args = parser.parse_args()
-    qualify(args.cache, args.scratch)
+    qualify(args.cache, args.scratch, args.verify_next)
