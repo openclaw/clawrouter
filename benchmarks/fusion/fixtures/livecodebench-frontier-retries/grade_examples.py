@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from archive import MODELS, TRANSFER, method_examples, source
+from archive import LARGER, MODELS, TRANSFER, method_examples, source
 from grade import run_checks
 
 HOLDOUT = [
@@ -52,26 +52,33 @@ HOLDOUT = [
 ]
 
 
-def grade_examples(cache):
-    ids = TRANSFER + HOLDOUT
-    if len(set(ids)) != 80:
+def grade_examples(cache, *, models=MODELS, panel=None):
+    panels = {"original": TRANSFER, "disjoint": HOLDOUT}
+    ids = panels[panel] if panel else TRANSFER + HOLDOUT
+    if len(set(TRANSFER + HOLDOUT)) != 80:
         raise ValueError("panels overlap")
-    sources = {m: source(cache, m, False, ids) for m in MODELS}
+    sources = {m: source(cache, m, False, ids) for m in models}
+    baseline = sources.get("gpt4o") or source(cache, "gpt4o", False, ids)
     rows = []
     inputs = []
     for ident in ids:
-        g = sources["gpt4o"][ident]
-        c = sources["claude"][ident]
-        if any(
-            g[k] != c[k]
-            for k in ("question_content", "starter_code", "question_title", "platform")
-        ):
-            raise ValueError("provider tasks differ")
+        g = baseline[ident]
+        for records in sources.values():
+            if any(
+                g[k] != records[ident][k]
+                for k in (
+                    "question_content",
+                    "starter_code",
+                    "question_title",
+                    "platform",
+                )
+            ):
+                raise ValueError("provider tasks differ")
         examples = method_examples(g)
         if len(examples) < 2:
             raise ValueError(f"expected multiple public examples: {ident}")
         positions = {}
-        models = {}
+        results = {}
         for model, records in sources.items():
             r = records[ident]
             draws = []
@@ -81,13 +88,13 @@ def grade_examples(cache):
                     positions[key] = len(inputs)
                     inputs.extend((code, ex) for ex in examples)
                 draws.append({"start": positions[key], "full": full})
-            models[model] = draws
+            results[model] = draws
         rows.append(
             {
                 "id": ident,
                 "panel": "original" if ident in TRANSFER else "disjoint",
                 "examples": len(examples),
-                "models": models,
+                "models": results,
             }
         )
     checks = run_checks(cache, inputs)
@@ -102,5 +109,9 @@ def grade_examples(cache):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("cache", type=Path)
-    for row in grade_examples(p.parse_args().cache):
+    p.add_argument("--larger", choices=("original", "disjoint"))
+    args = p.parse_args()
+    for row in grade_examples(
+        args.cache, models=LARGER if args.larger else MODELS, panel=args.larger
+    ):
         print(json.dumps(row, separators=(",", ":")))

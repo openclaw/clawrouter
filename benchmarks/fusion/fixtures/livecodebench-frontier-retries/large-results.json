@@ -1,0 +1,200 @@
+{
+  "gpt4o": {
+    "tasks": 40,
+    "anchor": "gpt4o",
+    "same": {
+      "gpt4o": {
+        "solved": 0.608056,
+        "direct": 0.5925,
+        "calls": 1.2975,
+        "accepted": 0.048889,
+        "ceiling": 0.628333
+      },
+      "claude": {
+        "solved": 0.866944,
+        "direct": 0.855,
+        "calls": 1.1,
+        "accepted": 0.033333,
+        "ceiling": 0.886111
+      },
+      "v3": {
+        "solved": 0.836111,
+        "direct": 0.7825,
+        "calls": 1.1775,
+        "accepted": 0.071944,
+        "ceiling": 0.844444
+      },
+      "r1": {
+        "solved": 0.965,
+        "direct": 0.965,
+        "calls": 1,
+        "accepted": 0,
+        "ceiling": 0.982778
+      }
+    },
+    "fixedFallbacks": {
+      "gpt4o": {
+        "solved": 0.608056,
+        "direct": 0.5925,
+        "calls": 1.2975,
+        "accepted": 0.048889,
+        "ceiling": 0.628333
+      },
+      "claude": {
+        "solved": 0.7645,
+        "direct": 0.5925,
+        "calls": 1.2975,
+        "accepted": 0.2245,
+        "ceiling": 0.86475
+      },
+      "v3": {
+        "solved": 0.7795,
+        "direct": 0.5925,
+        "calls": 1.2975,
+        "accepted": 0.214,
+        "ceiling": 0.824
+      },
+      "r1": {
+        "solved": 0.8725,
+        "direct": 0.5925,
+        "calls": 1.2975,
+        "accepted": 0.2975,
+        "ceiling": 0.96975
+      }
+    },
+    "chosen": {
+      "global": {
+        "solved": 0.8725,
+        "direct": 0.5925,
+        "calls": 1.2975,
+        "accepted": 0.2975,
+        "ceiling": 0.96975,
+        "wins": [
+          "2808",
+          "2810",
+          "2879",
+          "2893",
+          "2952",
+          "3166",
+          "3171",
+          "3176",
+          "3195",
+          "3207",
+          "3209",
+          "3211",
+          "3213",
+          "3262"
+        ],
+        "losses": []
+      },
+      "byCheck": {
+        "solved": 0.8725,
+        "direct": 0.5925,
+        "calls": 1.2975,
+        "accepted": 0.2975,
+        "ceiling": 0.96975,
+        "wins": [
+          "2808",
+          "2810",
+          "2879",
+          "2893",
+          "2952",
+          "3166",
+          "3171",
+          "3176",
+          "3195",
+          "3207",
+          "3209",
+          "3211",
+          "3213",
+          "3262"
+        ],
+        "losses": []
+      }
+    }
+  },
+  "r1": {
+    "tasks": 40,
+    "anchor": "r1",
+    "same": {
+      "gpt4o": {
+        "solved": 0.608056,
+        "direct": 0.5925,
+        "calls": 1.2975,
+        "accepted": 0.048889,
+        "ceiling": 0.628333
+      },
+      "claude": {
+        "solved": 0.866944,
+        "direct": 0.855,
+        "calls": 1.1,
+        "accepted": 0.033333,
+        "ceiling": 0.886111
+      },
+      "v3": {
+        "solved": 0.836111,
+        "direct": 0.7825,
+        "calls": 1.1775,
+        "accepted": 0.071944,
+        "ceiling": 0.844444
+      },
+      "r1": {
+        "solved": 0.965,
+        "direct": 0.965,
+        "calls": 1,
+        "accepted": 0,
+        "ceiling": 0.982778
+      }
+    },
+    "fixedFallbacks": {
+      "gpt4o": {
+        "solved": 0.965,
+        "direct": 0.965,
+        "calls": 1,
+        "accepted": 0,
+        "ceiling": 0.96975
+      },
+      "claude": {
+        "solved": 0.965,
+        "direct": 0.965,
+        "calls": 1,
+        "accepted": 0,
+        "ceiling": 0.9825
+      },
+      "v3": {
+        "solved": 0.965,
+        "direct": 0.965,
+        "calls": 1,
+        "accepted": 0,
+        "ceiling": 0.96875
+      },
+      "r1": {
+        "solved": 0.965,
+        "direct": 0.965,
+        "calls": 1,
+        "accepted": 0,
+        "ceiling": 0.982778
+      }
+    },
+    "chosen": {
+      "global": {
+        "solved": 0.965,
+        "direct": 0.965,
+        "calls": 1,
+        "accepted": 0,
+        "ceiling": 0.982778,
+        "wins": [],
+        "losses": []
+      },
+      "byCheck": {
+        "solved": 0.965,
+        "direct": 0.965,
+        "calls": 1,
+        "accepted": 0,
+        "ceiling": 0.982778,
+        "wins": [],
+        "losses": []
+      }
+    }
+  }
+}

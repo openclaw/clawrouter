@@ -56,7 +56,10 @@ def grade(cache):
         for draws in row["models"].values():
             for draw in draws:
                 draw["example"] = checks[index[row["id"], draw["code_sha256"]]]
-    return {"archive_sha256": {m: spec[2] for m, spec in MODELS.items()}, "rows": rows}
+    return {
+        "archive_sha256": {m: spec.digest for m, spec in MODELS.items()},
+        "rows": rows,
+    }
 
 
 def run_checks(cache, cases):

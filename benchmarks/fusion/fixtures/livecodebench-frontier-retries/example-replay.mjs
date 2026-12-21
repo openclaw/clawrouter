@@ -12,21 +12,25 @@ function publicChecks(statuses) {
   return Object.fromEntries(statuses.map((status, index) => [String(index), status === 'pass']));
 }
 
+export async function choosePair(anchorChecks, retryChecks, cache) {
+  const key = JSON.stringify([anchorChecks, retryChecks]);
+  if (!cache.has(key)) {
+    const decision = await runPublicCheckCascade({
+      artifact: 'anchor', models: ['retry'],
+      verify: ({artifact}) => publicChecks(artifact === 'anchor' ? anchorChecks : retryChecks),
+      invoke: () => ({artifact: 'retry', costMicros: null}),
+    });
+    cache.set(key, {replace: decision.selectedAttempt === 1, calls: 1 + decision.steps.length});
+  }
+  return cache.get(key);
+}
+
 async function evaluatePairs(models, anchor, second, cache) {
   let accepted = 0, solved = 0, ceiling = 0, calls = 0, pairs = 0;
   for (const [i, a] of models[anchor].entries()) {
     for (const [j, b] of models[second].entries()) {
       if (anchor === second && i === j) continue;
-      const key = JSON.stringify([a.checks, b.checks]);
-      if (!cache.has(key)) {
-        const decision = await runPublicCheckCascade({
-          artifact: 'anchor', models: ['retry'],
-          verify: ({artifact}) => publicChecks(artifact === 'anchor' ? a.checks : b.checks),
-          invoke: () => ({artifact: 'retry', costMicros: null}),
-        });
-        cache.set(key, {replace: decision.selectedAttempt === 1, calls: 1 + decision.steps.length});
-      }
-      const decision = cache.get(key);
+      const decision = await choosePair(a.checks, b.checks, cache);
       pairs++;
       solved += Number((decision.replace ? b : a).full);
       accepted += Number(decision.replace);
