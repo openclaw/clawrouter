@@ -1,0 +1,98 @@
+{
+  "bucketsort": {
+    "expected_sha256": "237a323ea5b49651259ca90f595c769e872d9292d7eaac5f6ab8884b718c873b",
+    "inputs_sha256": "84468b81b20fafeb729e6704e32bda562615ff02cdf06a515c1c0dce84b3b9f4",
+    "parent_transfer": 3,
+    "parent_upstream": 1,
+    "public_indices": [
+      1,
+      0
+    ],
+    "transfer": 64,
+    "upstream": 7
+  },
+  "find_first_in_sorted": {
+    "expected_sha256": "5348bdbcff4a8cf5bcd587fdc428d46a912d6537b4f4cfdae9d8ea8a69ef0265",
+    "inputs_sha256": "d765390c56ed71176238eb4103ac5e7053bdd1de2d4aa0dea74f6e8241f619d4",
+    "parent_transfer": 12,
+    "parent_upstream": 4,
+    "public_indices": [
+      1,
+      0
+    ],
+    "transfer": 64,
+    "upstream": 7
+  },
+  "is_valid_parenthesization": {
+    "expected_sha256": "471ec502f2674f1040dde414d2220b13f386ce4558f291efb358a85fbea384b0",
+    "inputs_sha256": "d74aba5527af4997da7d97f9104af806fdc6f6da5d7f15030e006e88ef1a62fa",
+    "parent_transfer": 38,
+    "parent_upstream": 2,
+    "public_indices": [
+      2,
+      0
+    ],
+    "transfer": 64,
+    "upstream": 3
+  },
+  "kth": {
+    "expected_sha256": "bcd87d991d8b74ea980fcd582f942ec351ba287ca0ceb6bd09dc7147654218dc",
+    "inputs_sha256": "846a6ab595c2c7e312e8f67263de3bb08da09963a6a263fd3d732dccdba392b4",
+    "parent_transfer": 48,
+    "parent_upstream": 3,
+    "public_indices": [
+      0,
+      2
+    ],
+    "transfer": 64,
+    "upstream": 7
+  },
+  "lcs_length": {
+    "expected_sha256": "8cc64ed4fadf677c1abe6fa3d9f130e903009af3eb929215dbc907c320a7eea7",
+    "inputs_sha256": "1dafec9f7a55cfd25f2a83cbfdf95d9aa5bb3d761f99cb6909181bb85b407852",
+    "parent_transfer": 41,
+    "parent_upstream": 1,
+    "public_indices": [
+      0,
+      2
+    ],
+    "transfer": 64,
+    "upstream": 9
+  },
+  "lis": {
+    "expected_sha256": "c8aa5413994bde2980dec5b9235d2c3fa33215dc89f4c21cc32f005d7a9ba9dc",
+    "inputs_sha256": "59dd4c217d69b1c9a2f01fb2aca729d74a2a11118450c10879565ccc1f36a3f8",
+    "parent_transfer": 60,
+    "parent_upstream": 8,
+    "public_indices": [
+      8,
+      0
+    ],
+    "transfer": 64,
+    "upstream": 12
+  },
+  "max_sublist_sum": {
+    "expected_sha256": "e0f197429c57a9ded3c8cc42ec246b98555d69eeb6d9872e97a504068c1ba741",
+    "inputs_sha256": "d379ac4b5fa14a0fc84d0d76e73faf822cd00c2ce8c7646f1656dd5153ea307a",
+    "parent_transfer": 48,
+    "parent_upstream": 2,
+    "public_indices": [
+      0,
+      2
+    ],
+    "transfer": 64,
+    "upstream": 6
+  },
+  "next_permutation": {
+    "expected_sha256": "89341b390e3ae0dc49abe5535e62d1b88b9e4a52530c5217bb16198f3bfdcafc",
+    "inputs_sha256": "ad6e8fa89ebebdfdbdb3e84717891446b87ec5bd511fcaa908b34abd0b9c1af5",
+    "parent_transfer": 2,
+    "parent_upstream": 0,
+    "public_indices": [
+      0,
+      1
+    ],
+    "transfer": 64,
+    "upstream": 8
+  }
+}
