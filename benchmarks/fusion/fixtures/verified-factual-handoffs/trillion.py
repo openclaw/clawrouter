@@ -2,12 +2,13 @@
 
 import argparse
 import json
+import re
 from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
 from confirm import NEW_TOPICS, answer_tokens, confirms
-from replay import TOPICS, aligned, panel, usable
+from replay import TOPICS, aligned, normalize, panel, usable
 
 FIRST, CHECK, FLAGSHIP = POOL = ("kimi-k2-0905", "qwen3-235b-a22b-2507", "gpt-5")
 
@@ -49,7 +50,7 @@ def evaluate(rows):
     calls = defaultdict(Counter)
     price = defaultdict(Decimal)
     failure_counts = Counter()
-    for _, arms in rows:
+    for official, arms in rows:
         high = arms["test", FLAGSHIP]["prediction"]
         failure_counts.update(m for m in POOL if not usable(arms["test", m]))
         for policy in (*POOL, "short", "corroborated"):
@@ -64,6 +65,13 @@ def evaluate(rows):
                     "missing": "missing",
                 }[outcome]
             ] += 1
+            if outcome == "A":
+                term = re.escape(normalize(official["answer"]))
+                metric["credited_with_literal_verified_answer"] += bool(
+                    re.search(
+                        r"(?<!\w)" + term + r"(?!\w)", normalize(response["raw_output"])
+                    )
+                )
             metric["utility"] += (outcome == "A") - (outcome == "B")
             metric["rescues_vs_gpt"] += outcome == "A" and high != "A"
             metric["losses_vs_gpt"] += outcome != "A" and high == "A"

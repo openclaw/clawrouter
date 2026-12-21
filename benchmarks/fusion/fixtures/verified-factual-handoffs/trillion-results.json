@@ -21,6 +21,7 @@
         "requests": 512,
         "tokens": 47124,
         "correct": 130,
+        "credited_with_literal_verified_answer": 98,
         "unattempted": 2,
         "requests_by_model": {
           "kimi-k2-0905": 512
@@ -36,6 +37,7 @@
         "requests": 512,
         "tokens": 59537,
         "correct": 290,
+        "credited_with_literal_verified_answer": 225,
         "missing": 1,
         "unattempted": 3,
         "requests_by_model": {
@@ -52,6 +54,7 @@
         "requests": 512,
         "tokens": 688976,
         "correct": 266,
+        "credited_with_literal_verified_answer": 197,
         "unattempted": 16,
         "requests_by_model": {
           "gpt-5": 512
@@ -67,6 +70,7 @@
         "requests": 934,
         "tokens": 629754,
         "correct": 245,
+        "credited_with_literal_verified_answer": 177,
         "unattempted": 13,
         "requests_by_model": {
           "kimi-k2-0905": 512,
@@ -83,6 +87,7 @@
         "requests": 1108,
         "tokens": 738283,
         "correct": 267,
+        "credited_with_literal_verified_answer": 197,
         "accepted_kimi_correct": 6,
         "unattempted": 16,
         "requests_by_model": {
@@ -115,6 +120,7 @@
         "requests": 79,
         "tokens": 7283,
         "correct": 18,
+        "credited_with_literal_verified_answer": 13,
         "requests_by_model": {
           "kimi-k2-0905": 79
         },
@@ -122,6 +128,7 @@
       },
       "qwen3-235b-a22b-2507": {
         "correct": 44,
+        "credited_with_literal_verified_answer": 33,
         "utility": 10,
         "rescues_vs_gpt": 20,
         "losses_vs_gpt": 12,
@@ -144,6 +151,7 @@
         "requests": 79,
         "tokens": 97967,
         "correct": 36,
+        "credited_with_literal_verified_answer": 28,
         "unattempted": 6,
         "requests_by_model": {
           "gpt-5": 79
@@ -159,6 +167,7 @@
         "requests": 143,
         "tokens": 91421,
         "correct": 36,
+        "credited_with_literal_verified_answer": 29,
         "unattempted": 5,
         "requests_by_model": {
           "kimi-k2-0905": 79,
@@ -175,6 +184,7 @@
         "requests": 172,
         "tokens": 105023,
         "correct": 36,
+        "credited_with_literal_verified_answer": 28,
         "unattempted": 6,
         "accepted_kimi_correct": 1,
         "requests_by_model": {
