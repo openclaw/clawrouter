@@ -17,6 +17,8 @@ On descriptive questions the rule used 3,990 Claude, 3,990 GPT and 3,639 Gemini 
 
 Among the 539 descriptive switches, GPT and Gemini received different grades 16 times, ten with byte-identical answers. Returning Gemini's full response on the same switches scores 3,381, a gain of nine with an interval of −0.10 to +0.55 points versus Claude. Counting the worse peer grade on every switch gives 3,377, and counting the better gives 3,393. These are sensitivities to wording and grader inconsistency. They limit how much of the measured gain can be attributed to a better final answer. The reasoning result stays at 595 under either peer. Deployment requires separate quality and cost qualification.
 
+[Routing by the requested chart field](field-routing.md) compares single-reader calibration and transfer to a different generation of models.
+
 ## Reproduce
 
 Run these commands in this directory. The 14 JSON files total 6,438,908 bytes. Fetch verifies every Git blob before promotion into the cache. Subsequent replays and tests run offline with Python 3.10+.

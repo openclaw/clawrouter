@@ -49,3 +49,19 @@ const result = await askWithScout('Which series grows fastest in the validation 
 Each call to `askWithScout` uses one scout request and one answer request. When a table source is also configured, the reader obtains the shared table before scouting and includes it in the final request only. Scout notes belong to a single call, including during concurrent questions. A failed, blank or truncated scout response rejects that call before the answer model runs. Asking again repeats the scout. To supply existing notes or inspect the two requests separately, use `chartPanelRequest({ model, imageUrl, question })` and `chartQuestionRequest({ model, imageUrl, question, panelNotes })`.
 
 PolyChartQA found that asking Claude 3.7 Sonnet to describe the panels, reason and verify improved accuracy on human-written questions. GPT-4.1 tied its single-call reasoning baseline. That study used a three-stage workflow. This two-call handoff still needs a paired answer-quality evaluation. [PolyChartQA, Table 4](https://arxiv.org/html/2604.21344#S6.T4)
+
+## Choose one reader for a known chart field
+
+If your application knows that a question asks for a title, legend or tick count, it can supply that field when asking. Fit the mapping once using previously graded examples for the model versions that will serve requests. Each example needs a field and a score of zero or one for every model on the same question.
+
+```js
+import { createChartReader, fitChartFieldProfile } from './scripts/fusion-chart-reader.mjs';
+
+const profile = fitChartFieldProfile(modelIds, calibrationExamples);
+const ask = createChartReader({ ...profile, imageUrl, complete });
+const result = await ask('Which series appear in the legend?', { field: 'legend' });
+```
+
+Choose the fallback reader first in `modelIds`. Ties follow the given model order. An unknown or omitted field uses the fallback. The profile is JSON-serializable and stores the actual model ID for each field. The default direct reader makes one model call per question. Optional scout or table requests are billed separately. Use stable deployment IDs and recalibrate when their underlying models change.
+
+In an archived comparison on published chart questions, calibration on other papers gained 75 correct descriptive answers at one call per question. Applying the same role assignments to an older model pool lost 199 versus its strongest reader. [Benchmark, call counts and transfer controls](../benchmarks/fusion/fixtures/charxiv-frontier-consensus/field-routing.md)
