@@ -66,9 +66,11 @@ def select(keys, scores):
     agree = 1 if b is not None and b == c and a != b else 0
     match = next((i for i, j in combinations(range(3), 2)
                   if keys[i] is not None and keys[i] == keys[j]), None)
-    return {"single": (0, 1), "corroborated": (agree, 2 if b is None or b == a else 3),
-            "process": (rank, 3), "hybrid": (rank if match is None else match,
-                                            2 if a is not None and a == b else 3)}
+    base_calls = 2 if b is None or b == a else 3
+    ranked_source = rank if match is None else match
+    return {"single": (0, 1), "corroborated": (agree, base_calls), "process": (rank, 3),
+            "hybrid": (ranked_source, 2 if a is not None and a == b else 3),
+            "same_calls": (ranked_source if base_calls == 3 else 0, base_calls)}
 
 
 def evaluate(domain, old, new):

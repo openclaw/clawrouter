@@ -271,7 +271,7 @@ const result = await readCorroborated({
 });
 ```
 
-Here each reader supplies its own proposal identity and check count. Two matching complete proposals from the first two calls finish immediately. Opting into scoring can require a third call after an abstention. Omit the scorer to preserve the incumbent whenever its two peers fail to corroborate an alternative. The returned `value` is the original selected result and `observations` records only calls actually made. A rejected reader aborts the operation. This caller helper does not configure the gateway. [Large-model retail replay and limitations](../benchmarks/fusion/fixtures/tau2-service-trials/gemini.md)
+Here each reader supplies its own proposal identity and check count. Two matching complete proposals from the first two calls finish immediately. Opting into scoring can require a third call after an abstention. Set `keepOnProbeAbstention: true` to preserve the ordinary agreement call sequence for either `firstPeer` setting. An abstaining first peer then returns the incumbent immediately. The scorer still breaks ties when the ordinary reader would consult all three. [Same-call Sonnet retail benchmark](../benchmarks/fusion/fixtures/tau2-service-trials/same-calls.md) Omit the scorer to preserve the incumbent whenever its two peers fail to corroborate an alternative. The returned `value` is the original selected result and `observations` records only calls actually made. A rejected reader aborts the operation. This caller helper does not configure the gateway. [Large-model retail replay and limitations](../benchmarks/fusion/fixtures/tau2-service-trials/gemini.md)
 
 ## Evaluation is separate
 

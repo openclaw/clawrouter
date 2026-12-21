@@ -5,17 +5,19 @@ import { readCorroborated } from '../../../../scripts/fusion-corroborated-reader
 const answers = [];
 for (const values of JSON.parse(readFileSync(0, 'utf8'))) {
   const pair = {};
-  for (const policy of ['corroborated', 'hybrid']) {
+  for (const policy of ['corroborated', 'hybrid', 'same_calls']) {
     const called = [];
     const { source, value, observations } = await readCorroborated({
       readers: values.map((v, i) => () => { called.push(i); return v; }),
       keyOf: v => v.proposal,
-      scoreUnmatched: policy === 'hybrid' ? v => v.score : undefined,
+      scoreUnmatched: policy === 'corroborated' ? undefined : v => v.score,
+      keepOnProbeAbstention: policy === 'same_calls',
     });
     assert.equal(value, values[source]);
     assert.deepEqual(observations.map(o => o.source), called);
     pair[policy] = { source, digest: value.digest, called };
   }
+  assert.deepEqual(pair.same_calls.called, pair.corroborated.called);
   answers.push(pair);
 }
 process.stdout.write(JSON.stringify(answers));

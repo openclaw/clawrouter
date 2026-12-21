@@ -1,5 +1,7 @@
 # Changelog
 
+- Let Fusion callers score disagreements using only the reader calls already needed for agreement.
+
 - Let Fusion callers use an evidence score to break a three-reader disagreement while preserving the original selected response.
 
 - Let Fusion callers choose which peer reads first and skip an unnecessary request while keeping the original proposal and source.

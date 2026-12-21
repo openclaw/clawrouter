@@ -77,3 +77,28 @@ test('awaits the evidence checks and propagates a rejected score', async () => {
   const error = new Error('evidence unavailable');
   await assert.rejects(readCorroborated({ ...options, scoreUnmatched: async () => { throw error; } }), error);
 });
+
+test('fixed-call scoring consults exactly the original readers for every key pattern and peer order', async () => {
+  const labels = [null, 'a', 'b', 'c'];
+  for (const a of labels) for (const b of labels) for (const c of labels) for (const firstPeer of [1, 2]) {
+    const keys = [a, b, c];
+    const observe = async options => {
+      const called = [];
+      const result = await readCorroborated({
+        readers: keys.map((key, i) => () => { called.push(i); return { i, key }; }),
+        keyOf: v => v.key, firstPeer, ...options,
+      });
+      return { called, result };
+    };
+    const baseline = await observe({});
+    const fixed = await observe({ keepOnProbeAbstention: true, scoreUnmatched: v => v.i });
+    assert.deepEqual(fixed.called, baseline.called);
+    const hasMajority = keys.some(key => key !== null && keys.filter(k => k === key).length >= 2);
+    const expected = baseline.called.length === 3 && !hasMajority ? 2 : baseline.result.source;
+    assert.equal(fixed.result.source, expected);
+  }
+  const unused = () => assert.fail('unexpected reader call');
+  await assert.rejects(readCorroborated({
+    readers: [unused, unused, unused], keyOf: x => x, keepOnProbeAbstention: 'false',
+  }), TypeError);
+});
