@@ -1,0 +1,116 @@
+{
+  "previous_topics": {
+    "verified": 510,
+    "exclusions": {
+      "changed_reference": 69,
+      "no_returned_text": 3,
+      "missing_or_ambiguous_member": 31
+    },
+    "cases": 355,
+    "flagged": 30,
+    "witness_requested": 28,
+    "substituted": 1,
+    "accepted_transitions": {
+      "C_to_A": 1
+    },
+    "random_same_substitutions": {
+      "correct": 43.467,
+      "incorrect": 73.5
+    },
+    "routes": {
+      "lead": {
+        "correct": 43,
+        "correct_minus_wrong": -30,
+        "calls": 355,
+        "tokens": 47948,
+        "unattempted": 239,
+        "incorrect": 73,
+        "recorded_usd": "0.589116"
+      },
+      "fixed_gpt": {
+        "correct": 191,
+        "correct_minus_wrong": 40,
+        "calls": 355,
+        "tokens": 454468,
+        "incorrect": 151,
+        "unattempted": 13,
+        "recorded_usd": "4.46094250"
+      },
+      "direct_handoff": {
+        "correct": 57,
+        "correct_minus_wrong": -31,
+        "calls": 385,
+        "tokens": 87157,
+        "incorrect": 88,
+        "unattempted": 210,
+        "recorded_usd": "0.97376850"
+      },
+      "corroborated": {
+        "correct": 44,
+        "correct_minus_wrong": -29,
+        "calls": 413,
+        "tokens": 112249,
+        "unattempted": 238,
+        "incorrect": 73,
+        "recorded_usd": "1.21902725"
+      }
+    }
+  },
+  "new_topics": {
+    "verified": 228,
+    "exclusions": {
+      "changed_reference": 36,
+      "missing_or_ambiguous_member": 15,
+      "no_returned_text": 1
+    },
+    "cases": 154,
+    "flagged": 14,
+    "witness_requested": 12,
+    "substituted": 2,
+    "accepted_transitions": {
+      "C_to_A": 2
+    },
+    "random_same_substitutions": {
+      "correct": 15.857,
+      "incorrect": 31.143
+    },
+    "routes": {
+      "lead": {
+        "unattempted": 109,
+        "correct_minus_wrong": -15,
+        "calls": 154,
+        "tokens": 21343,
+        "incorrect": 30,
+        "correct": 15,
+        "recorded_usd": "0.257181"
+      },
+      "fixed_gpt": {
+        "incorrect": 76,
+        "correct_minus_wrong": -1,
+        "calls": 154,
+        "tokens": 226908,
+        "correct": 75,
+        "unattempted": 3,
+        "recorded_usd": "2.22840125"
+      },
+      "direct_handoff": {
+        "incorrect": 38,
+        "correct_minus_wrong": -17,
+        "calls": 168,
+        "tokens": 39233,
+        "unattempted": 95,
+        "correct": 21,
+        "recorded_usd": "0.43240600"
+      },
+      "corroborated": {
+        "unattempted": 107,
+        "correct_minus_wrong": -13,
+        "calls": 180,
+        "tokens": 51613,
+        "incorrect": 30,
+        "correct": 17,
+        "recorded_usd": "0.55347600"
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+# Does handing off an explicit factual abstention help?
+
+On 357 verified questions in six topics, Claude Sonnet 4 opened with an explicit expression of uncertainty 31 times. Using GPT-5 for those 31 answers added **14 correct and 16 incorrect** answers. One remained unattempted. If a correct answer earns one point and an incorrect one costs one point, the handoff lost two points. The break-even penalty for a wrong answer was 14/16 of the value of a correct one. In the reverse direction all three flagged GPT-5 answers remained unattempted after the Claude handoff.
+
+| Policy | Correct | Incorrect | Unattempted | Correct minus incorrect | Recorded calls | Historical USD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Claude Sonnet 4 | 43 | 73 | 241 | −30 | 357 | 0.593 |
+| Claude, then GPT on its explicit opening | 57 | 89 | 211 | −32 | 388 | 0.989 |
+| GPT-5 | 191 | 153 | 13 | 38 | 357 | 4.513 |
+| GPT, then Claude on its explicit opening | 191 | 153 | 13 | 38 | 360 | 4.519 |
+
+The opening-text detector recognized 31 of Claude's 241 source-graded unattempted responses. Each substitution uses a peer response generated independently on the original question. Neither the routing trigger nor the corroboration rule sees reference answers or grader verdicts. The scored verdict is LLMRouterBench's archived A/B/C grading, verified against its binary score. We aligned the official question and answer to Google's independently curated SimpleQA Verified release. An archived grader can still be wrong. Eleven of the 14 source-graded rescues contained the verified answer verbatim under normalized casing and whitespace. [Primary results, costs and matched-random expectation](results.json) · [SimpleQA Verified](https://huggingface.co/datasets/google/simpleqa-verified/tree/0dc97e0d28d8233463e005cdc4475cc2a13ba2dc)
+
+## Require independent corroboration before replacing the abstention
+
+After seeing the 14 correct and 16 incorrect additions, we fixed a stricter policy. For a flagged Claude response, ask GPT-5. If its proposal is unhedged and at most 12 word tokens, ask Gemini 2.5 Pro. Accept only when the complete proposed token sequence occurs contiguously in an unhedged witness answer of at most 30 tokens. Otherwise preserve the original Claude answer. Check the old six topics retrospectively, then apply unchanged on previously unexamined history and politics questions. The additional witness must also have a usable archive record, yielding slightly different cohort sizes.
+
+| Questions | Claude alone, correct/wrong | Direct GPT handoff | Corroborated handoff | Corroborated requests | Fixed GPT alone |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Prior six topics, 355 | 43/73 | 57/88 | **44/73** | 413 | 191/151 |
+| New history and politics, 154 | 15/30 | 21/38 | **17/30** | 180 | 75/76 |
+
+On the new topics the rule asked GPT 14 times, asked Gemini 12 times, and accepted two answers. Both were scored correct. They named Loyola University New Orleans and October 2023, matching the respective verified references. Both were politics questions; the pooled result establishes no history-specific gain. Direct substitution gained six correct answers and added eight wrong ones. Corroboration cost $0.553 at recorded prices versus $0.257 for Claude, $0.432 for direct handoff and $2.228 for fixed GPT. The two accepted cases provide a small directional result for a cost-sensitive service that values abstention. Fixed GPT answered 58 more questions correctly than the corroborated route. [All corroboration results and eligibility](confirmation.json)
+
+## What looked like a repeat control
+
+We reserved the union of the two models' 500-question subset IDs from the primary cohort. On 44 independently matched reserved questions the earlier subset and later full archive had **byte-identical raw answer text for all 44 GPT pairs and all 44 Claude pairs**. On the three flagged early Claude answers the later GPT response added two correct answers and one incorrect. Using the later Claude record returned the same three abstentions. The archive cannot demonstrate that these are independent same-family generations. Equal recorded calls do not supply a stochastic-repeat control here.
+
+## Reproduce
+
+Use the authors' `bench-release.tar.gz` and Google's `simpleqa_verified.csv` saved as `simpleqa-verified-0dc97e0d.csv`. The scripts check both file hashes. They require the same native prompt across the compared records, a unique official key and nonempty model text. They exclude cases where the curated answer changed, track exclusions, and never send questions to a provider. The primary topics are art, sports, geography, music, TV shows and video games. The policies use only observable model text; the archive's `prediction` field is a judge's verdict. Source prices are historical and the results concern these particular model versions. [LLMRouterBench archive](https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c589e82f7972c91ffa8de9ca89f85) · [Benchmark paper](https://aclanthology.org/2026.findings-acl.1881/)
+
+```sh
+python3 replay.py "$CACHE"
+python3 confirm.py "$CACHE"
+python3 -m unittest discover -p 'test*.py'
+```
