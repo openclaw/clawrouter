@@ -15,8 +15,11 @@ function proposal(choice) {
   if (choice.finish_reason !== 'tool_calls' || !Array.isArray(message.tool_calls) || !message.tool_calls.length) {
     throw new TypeError('A proposal must contain complete text or complete function calls.');
   }
+  const ids = new Set();
   const calls = Array.from(message.tool_calls, call => {
-    const fn = call?.function;
+    if (!nonblank(call?.id) || ids.has(call.id)) throw new TypeError('A call batch needs distinct nonblank IDs.');
+    ids.add(call.id);
+    const fn = call.function;
     if (call?.type !== 'function' || !nonblank(fn?.name) || typeof fn.arguments !== 'string') {
       throw new TypeError('A proposed function needs a name and JSON arguments.');
     }
@@ -27,8 +30,11 @@ function proposal(choice) {
   return { text, calls };
 }
 
+const numberToken = Symbol('JSON number');
 function comparable({ text, calls }) {
-  return calls ? { text, calls: calls.map(call => ({ name: call.name, arguments: JSON.parse(call.arguments) })) } : { text };
+  // Preserve numeric lexemes that exceed JavaScript number precision.
+  const numbers = (_key, value, context) => typeof value === 'number' ? [numberToken, context.source] : value;
+  return calls ? { text, calls: calls.map(call => ({ name: call.name, arguments: JSON.parse(call.arguments, numbers) })) } : { text };
 }
 
 function verdict(response) {
