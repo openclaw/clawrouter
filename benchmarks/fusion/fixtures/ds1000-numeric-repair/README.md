@@ -10,6 +10,25 @@ The two numerical cohorts are from one benchmark and use a single sample per tre
 
 The pre-inference reference inventory qualified 54 of 57 NumPy origins and all 26 SciPy origins. The NumPy reference programs for tasks 378, 380 and 487 require modules absent from this environment. All 80 qualified references passed every indexed test and the full suite. Neither cohort includes a Pandas task.
 
+## Results
+
+The Qwen-led cascade solved 48/80 complete suites with Llama repairing a failed example, 47 with Qwen repairing itself, and 44 with the Qwen anchor alone. Llama's one additional full solve over Qwen repair came from SciPy task 809. Both repair policies made 99 calls. Their summed recorded request times were 899 and 316 seconds respectively.
+
+| Qwen-led policy | NumPy held / full (54) | SciPy held / full (26) | Calls | Summed request seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Direct Qwen | 35 / 34 | 10 / 10 | 80 | 192 |
+| Blind Qwen retry | 36 / 35 | 10 / 10 | 99 | 281 |
+| Blind Llama retry | 35 / 35 | 10 / 10 | 99 | 908 |
+| Qwen public-feedback repair | 36 / 36 | 11 / 11 | 99 | 316 |
+| Llama public-feedback repair | 36 / 36 | 12 / 12 | 99 | 899 |
+| Qwen repair, then blind Qwen | 36 / 36 | 11 / 11 | 114 | 399 |
+| Qwen repair, then blind Llama | 36 / 36 | 11 / 11 | 114 | 970 |
+| Qwen repair, then Llama with original public feedback | 36 / 36 | 12 / 12 | 114 | 962 |
+
+Seventeen of the 61 public-passing anchors failed a held case (10 NumPy, 7 SciPy). The router stopped on all 17. Of the 19 triggered anchors, 15 had no full solution among four actual continuations. Both model families supplied a full solution for three of the other four; only Llama supplied one for task 809. Llama with the failed draft and public example recovered all four. Blind Llama recovered one. Adding a blind third writer after Qwen repair cost 15 further requests and solved zero additional complete suites. The final row reuses the original feedback in a research-only third slot.
+
+The native grader ran all 156 distinct generations, counting nine capped responses as unavailable. The journals recorded 75,122 prompt tokens and 21,954 generated tokens. The actual checked-text caller reproduced 480 task/configuration results and all 144 dispatched request bodies across six policies. These are replayed gateway calls. The study used installed weights and incurred $0 in benchmark API spend. Recorded request durations include model loading and cache effects during grouped collection. One draw per treatment on historical DS-1000 tasks does not establish production latency or a general model ranking. The submitted [task-level results](results.json) include paired changes, usage and the retrospective coverage breakdown.
+
 ## Reproduction
 
 The committed grades are sufficient to reproduce the policy comparisons with Node. From this directory run the following commands.
