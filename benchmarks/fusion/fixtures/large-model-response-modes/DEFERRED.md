@@ -30,3 +30,5 @@ Use the [choice study cache layout](CHOICES.md#reproduce). Add train and validat
 ```sh
 uv run --no-project --with duckdb==2.0.1 python deferred.py "$CACHE"
 ```
+
+The [live voter study](LIVE.md) compares changing the deciding instruction with repeating the original prompt on fresh official questions.
