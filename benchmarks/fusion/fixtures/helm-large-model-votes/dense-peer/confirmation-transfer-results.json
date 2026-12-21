@@ -1,0 +1,103 @@
+{
+  "by_subject": {
+    "econometrics": {
+      "archived_405b_correct": 78,
+      "archived_405b_graded": 102,
+      "cases": 102,
+      "claude": 84,
+      "first_ballot": 83,
+      "gpt": 79,
+      "rescued": 1,
+      "shared_wrong": 15,
+      "spoiled": 2,
+      "stable": 83
+    },
+    "high_school_government_and_politics": {
+      "archived_405b_correct": 188,
+      "archived_405b_graded": 191,
+      "cases": 191,
+      "claude": 189,
+      "first_ballot": 189,
+      "gpt": 189,
+      "rescued": 0,
+      "shared_wrong": 2,
+      "spoiled": 0,
+      "stable": 189
+    },
+    "management": {
+      "archived_405b_correct": 87,
+      "archived_405b_graded": 94,
+      "cases": 94,
+      "claude": 91,
+      "first_ballot": 91,
+      "gpt": 91,
+      "rescued": 0,
+      "shared_wrong": 3,
+      "spoiled": 0,
+      "stable": 91
+    },
+    "professional_accounting": {
+      "archived_405b_correct": 203,
+      "archived_405b_graded": 270,
+      "cases": 270,
+      "claude": 231,
+      "first_ballot": 225,
+      "gpt": 222,
+      "rescued": 4,
+      "shared_wrong": 17,
+      "spoiled": 10,
+      "stable": 225
+    }
+  },
+  "eight_b_gate": {
+    "claude_calls": 657,
+    "correct": 590,
+    "gained_vs_ungated": 4,
+    "gated_direct_gpt_correct": 586,
+    "gpt_calls": 285,
+    "judge_calls": 68,
+    "judge_tokens": 14341,
+    "lost_vs_ungated": 2,
+    "rescued_vs_claude": 3,
+    "small_calls": 657,
+    "spoiled_vs_claude": 8
+  },
+  "journal_sha256": "51195bdb3cadd54e73d914680999be95e24061a906be996ef7cd47c6b7be407f",
+  "judge_usage": {
+    "calls": 89,
+    "tokens": 19004
+  },
+  "judgments": {
+    "asked_twice": 29,
+    "changed_incumbent": 18,
+    "invalid_ballots": 1,
+    "position_dependent": 0
+  },
+  "scores": {
+    "disagreements": {
+      "archived_405b_correct": 27,
+      "archived_405b_graded": 60,
+      "cases": 60,
+      "claude": 35,
+      "first_ballot": 28,
+      "gpt": 21,
+      "rescued": 5,
+      "shared_wrong": 0,
+      "spoiled": 12,
+      "stable": 28
+    },
+    "population": {
+      "archived_405b_correct": 556,
+      "archived_405b_graded": 657,
+      "cases": 657,
+      "claude": 595,
+      "first_ballot": 588,
+      "gpt": 581,
+      "rescued": 5,
+      "shared_wrong": 37,
+      "spoiled": 12,
+      "stable": 588
+    }
+  },
+  "stable_vs_claude_p": 0.143463134765625
+}
