@@ -10,7 +10,16 @@ import jmespath
 
 from inputs import HERE, prepare
 
-CATEGORIES = ("filters", "functions", "indices", "multiselect", "pipe", "slice", "wildcard", "boolean")
+CATEGORIES = (
+    "filters",
+    "functions",
+    "indices",
+    "multiselect",
+    "pipe",
+    "slice",
+    "wildcard",
+    "boolean",
+)
 
 
 def normalized(value):
@@ -24,7 +33,13 @@ def normalized(value):
 
 
 def encode(value):
-    return json.dumps(normalized(value), sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+    return json.dumps(
+        normalized(value),
+        sort_keys=True,
+        ensure_ascii=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
 
 
 def digest(value):
@@ -85,7 +100,14 @@ def cases(expression, source, groups):
         if len(public) == 4:
             break
         take(vary(source, op), op, public)
-    for op in ("rotate", "even", "drop-last", "duplicate-first", "contrast", "remove-last-field"):
+    for op in (
+        "rotate",
+        "even",
+        "drop-last",
+        "duplicate-first",
+        "contrast",
+        "remove-last-field",
+    ):
         take(vary(source, op), op, held)
     original_count = len(held)
     for i, group in enumerate(groups):
@@ -102,8 +124,15 @@ def build(cache):
     package = Path(jmespath.__file__).resolve().parent
     tree = hashlib.sha256()
     for f in sorted(package.rglob("*.py")):
-        tree.update(f.relative_to(package.parent).as_posix().encode() + b"\0" + hashlib.sha256(f.read_bytes()).digest())
-    if tree.hexdigest() != "b942697cd9e7404ee0c5e934df30fe60c5fa27e0c1be80efbfde68e32110f170":
+        tree.update(
+            f.relative_to(package.parent).as_posix().encode()
+            + b"\0"
+            + hashlib.sha256(f.read_bytes()).digest()
+        )
+    if (
+        tree.hexdigest()
+        != "b942697cd9e7404ee0c5e934df30fe60c5fa27e0c1be80efbfde68e32110f170"
+    ):
         raise ValueError("reference package differs")
     rows, taken = [], set()
     for category in CATEGORIES:
@@ -112,20 +141,42 @@ def build(cache):
         for group in groups:
             for item in group["cases"]:
                 if "result" in item:
-                    examples.setdefault(item["expression"], (group["given"], item["result"]))
+                    examples.setdefault(
+                        item["expression"], (group["given"], item["result"])
+                    )
         count = 0
-        for expr in sorted(examples, key=lambda e: hashlib.sha256(("query-migration-v1/" + e).encode()).digest()):
+        for expr in sorted(
+            examples,
+            key=lambda e: hashlib.sha256(("query-migration-v1/" + e).encode()).digest(),
+        ):
             syntax = encode(jmespath.compile(expr).parsed)
             if syntax in taken:
                 continue
             given, expected = examples[expr]
             public, held = cases(expr, given, groups)
-            if not public or public[0]["from"] != "upstream" or encode(public[0]["expected"]) != encode(expected):
-                raise ValueError(f"reference disagrees with upstream: {category}/{expr}")
-            if len(public) < 4 or len(held) < 4 or len({encode(c["expected"]) for c in public + held}) < 2:
+            if (
+                not public
+                or public[0]["from"] != "upstream"
+                or encode(public[0]["expected"]) != encode(expected)
+            ):
+                raise ValueError(
+                    f"reference disagrees with upstream: {category}/{expr}"
+                )
+            if (
+                len(public) < 4
+                or len(held) < 4
+                or len({encode(c["expected"]) for c in public + held}) < 2
+            ):
                 continue
-            rows.append({"id": f"{category}-{count+1}", "split": ("A","B")[count%2],
-                         "expression": expr, "public": public, "held": held})
+            rows.append(
+                {
+                    "id": f"{category}-{count + 1}",
+                    "split": ("A", "B")[count % 2],
+                    "expression": expr,
+                    "public": public,
+                    "held": held,
+                }
+            )
             taken.add(syntax)
             count += 1
             if count == 6:
@@ -134,18 +185,27 @@ def build(cache):
 
 
 def manifest(rows):
-    return [{"id": r["id"], "split":r["split"], "expression":r["expression"], "public":len(r["public"]),
-             "held":len(r["held"]), "caseSha256":digest(r)} for r in rows]
+    return [
+        {
+            "id": r["id"],
+            "split": r["split"],
+            "expression": r["expression"],
+            "public": len(r["public"]),
+            "held": len(r["held"]),
+            "caseSha256": digest(r),
+        }
+        for r in rows
+    ]
 
 
 def frozen(cache):
     rows = build(cache)
-    if manifest(rows) != json.loads((HERE/"panel.json").read_bytes()):
+    if manifest(rows) != json.loads((HERE / "panel.json").read_bytes()):
         raise ValueError("frozen cases changed")
     return rows
 
 
 if __name__ == "__main__":
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("cache",type=Path)
-    print(json.dumps(manifest(build(p.parse_args().cache)),indent=2))
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("cache", type=Path)
+    print(json.dumps(manifest(build(p.parse_args().cache)), indent=2))
