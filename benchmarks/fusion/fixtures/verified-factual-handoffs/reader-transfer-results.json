@@ -1,0 +1,1103 @@
+{
+  "acquisition": {
+    "calls": 384,
+    "elapsed_ns": 690922690670,
+    "length_stops": 0,
+    "output_tokens": 3110,
+    "tokens": 87362
+  },
+  "journal_sha256": "279e8ad405fc518afd2ff6b430650dac1750d4efe645f727a441641d2d1976f2",
+  "panels": {
+    "budgeted-shortlist": {
+      "cases": 96,
+      "direct": {
+        "llama": {
+          "neutral": {
+            "correct": 77,
+            "invalid": 0,
+            "labels": {
+              "C1": 7,
+              "C2": 13,
+              "C3": 10,
+              "C4": 8,
+              "C5": 10,
+              "C6": 20,
+              "C7": 10,
+              "C8": 18
+            },
+            "usage": {
+              "calls": 96,
+              "elapsed_ns": 330047726837,
+              "length_stops": 0,
+              "output_tokens": 768,
+              "tokens": 22175
+            }
+          },
+          "original": {
+            "correct": 73,
+            "invalid": 0,
+            "labels": {
+              "C1": 13,
+              "C2": 13,
+              "C3": 12,
+              "C4": 9,
+              "C5": 9,
+              "C6": 16,
+              "C7": 11,
+              "C8": 13
+            },
+            "usage": {
+              "calls": 96,
+              "elapsed_ns": 270606704745,
+              "length_stops": 0,
+              "output_tokens": 672,
+              "tokens": 21887
+            }
+          },
+          "paired": {
+            "added_deferrals": 0,
+            "case_exact_p": 0.34375,
+            "gained_correct": 7,
+            "gained_wrong": 6,
+            "lost_correct": 3,
+            "name_sign_p": 0.34375,
+            "names_lost": 3,
+            "names_tied": 38,
+            "names_won": 7,
+            "removed_deferrals": 0,
+            "removed_wrong": 10
+          },
+          "transitions": {
+            "C1_to_C1": 7,
+            "C1_to_C4": 1,
+            "C1_to_C5": 2,
+            "C1_to_C6": 2,
+            "C1_to_C8": 1,
+            "C2_to_C2": 12,
+            "C2_to_C6": 1,
+            "C3_to_C3": 10,
+            "C3_to_C6": 1,
+            "C3_to_C8": 1,
+            "C4_to_C2": 1,
+            "C4_to_C4": 7,
+            "C4_to_C8": 1,
+            "C5_to_C5": 8,
+            "C5_to_C8": 1,
+            "C6_to_C6": 16,
+            "C7_to_C7": 10,
+            "C7_to_C8": 1,
+            "C8_to_C8": 13
+          }
+        },
+        "qwen": {
+          "neutral": {
+            "correct": 60,
+            "invalid": 10,
+            "labels": {
+              "C1": 17,
+              "C2": 17,
+              "C3": 15,
+              "C4": 10,
+              "C5": 6,
+              "C6": 8,
+              "C7": 8,
+              "C8": 5,
+              "invalid": 10
+            },
+            "usage": {
+              "calls": 96,
+              "elapsed_ns": 56724008535,
+              "length_stops": 0,
+              "output_tokens": 791,
+              "tokens": 22352
+            }
+          },
+          "original": {
+            "correct": 69,
+            "invalid": 1,
+            "labels": {
+              "C1": 27,
+              "C2": 13,
+              "C3": 14,
+              "C4": 9,
+              "C5": 6,
+              "C6": 6,
+              "C7": 12,
+              "C8": 8,
+              "invalid": 1
+            },
+            "usage": {
+              "calls": 96,
+              "elapsed_ns": 63693009415,
+              "length_stops": 0,
+              "output_tokens": 671,
+              "tokens": 22040
+            }
+          },
+          "paired": {
+            "added_deferrals": 10,
+            "case_exact_p": 0.049041748046875,
+            "gained_correct": 4,
+            "gained_wrong": 8,
+            "lost_correct": 13,
+            "name_sign_p": 0.03515625,
+            "names_lost": 12,
+            "names_tied": 33,
+            "names_won": 3,
+            "removed_deferrals": 1,
+            "removed_wrong": 8
+          },
+          "transitions": {
+            "C1_to_C1": 17,
+            "C1_to_C2": 4,
+            "C1_to_C3": 1,
+            "C1_to_C4": 2,
+            "C1_to_C6": 1,
+            "C1_to_C7": 1,
+            "C1_to_invalid": 1,
+            "C2_to_C2": 12,
+            "C2_to_C8": 1,
+            "C3_to_C3": 14,
+            "C4_to_C4": 8,
+            "C4_to_invalid": 1,
+            "C5_to_C5": 6,
+            "C6_to_C6": 6,
+            "C7_to_C7": 7,
+            "C7_to_invalid": 5,
+            "C8_to_C6": 1,
+            "C8_to_C8": 4,
+            "C8_to_invalid": 3,
+            "invalid_to_C2": 1
+          }
+        }
+      },
+      "fusion_by_llama_then_qwen_arm": {
+        "neutral_neutral": {
+          "proposal_coverage": {
+            "agree_wrong": 10,
+            "both_correct": 56,
+            "both_wrong": 15,
+            "llama_only": 21,
+            "outside_menu": 4,
+            "qwen_only": 4
+          },
+          "routes": {
+            "handoff": {
+              "calls": 139,
+              "correct": 73,
+              "deferred": 0,
+              "elapsed_ns": 203877761328,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 6,
+              "output_tokens": 1135,
+              "rescues_vs_direct_llama": 2,
+              "tokens": 32419,
+              "wrong": 23
+            },
+            "quorum_qwen_first": {
+              "calls": 139,
+              "correct": 68,
+              "deferred": 8,
+              "elapsed_ns": 203877761328,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 11,
+              "output_tokens": 1135,
+              "rescues_vs_direct_llama": 2,
+              "tokens": 32419,
+              "wrong": 20
+            },
+            "qwen_first_agreement": {
+              "calls": 182,
+              "correct": 56,
+              "deferred": 30,
+              "elapsed_ns": 352289607122,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 21,
+              "output_tokens": 1479,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 42379,
+              "wrong": 10
+            }
+          }
+        },
+        "neutral_original": {
+          "proposal_coverage": {
+            "agree_wrong": 10,
+            "both_correct": 66,
+            "both_wrong": 16,
+            "llama_only": 11,
+            "outside_menu": 4,
+            "qwen_only": 3
+          },
+          "routes": {
+            "handoff": {
+              "calls": 136,
+              "correct": 74,
+              "deferred": 0,
+              "elapsed_ns": 201271971084,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 5,
+              "output_tokens": 991,
+              "rescues_vs_direct_llama": 2,
+              "tokens": 31466,
+              "wrong": 22
+            },
+            "quorum_qwen_first": {
+              "calls": 136,
+              "correct": 73,
+              "deferred": 5,
+              "elapsed_ns": 201271971084,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 6,
+              "output_tokens": 991,
+              "rescues_vs_direct_llama": 2,
+              "tokens": 31466,
+              "wrong": 18
+            },
+            "qwen_first_agreement": {
+              "calls": 191,
+              "correct": 66,
+              "deferred": 20,
+              "elapsed_ns": 389997332127,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 11,
+              "output_tokens": 1431,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 44009,
+              "wrong": 10
+            }
+          }
+        },
+        "original_neutral": {
+          "proposal_coverage": {
+            "agree_wrong": 10,
+            "both_correct": 55,
+            "both_wrong": 18,
+            "llama_only": 18,
+            "outside_menu": 4,
+            "qwen_only": 5
+          },
+          "routes": {
+            "handoff": {
+              "calls": 139,
+              "correct": 70,
+              "deferred": 0,
+              "elapsed_ns": 175769645034,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 5,
+              "output_tokens": 1092,
+              "rescues_vs_direct_llama": 2,
+              "tokens": 32290,
+              "wrong": 26
+            },
+            "quorum_qwen_first": {
+              "calls": 139,
+              "correct": 65,
+              "deferred": 12,
+              "elapsed_ns": 175769645034,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 10,
+              "output_tokens": 1092,
+              "rescues_vs_direct_llama": 2,
+              "tokens": 32290,
+              "wrong": 19
+            },
+            "qwen_first_agreement": {
+              "calls": 182,
+              "correct": 55,
+              "deferred": 31,
+              "elapsed_ns": 298963312739,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 18,
+              "output_tokens": 1393,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 42121,
+              "wrong": 10
+            }
+          }
+        },
+        "original_original": {
+          "proposal_coverage": {
+            "agree_wrong": 8,
+            "both_correct": 61,
+            "both_wrong": 15,
+            "llama_only": 12,
+            "outside_menu": 4,
+            "qwen_only": 8
+          },
+          "routes": {
+            "handoff": {
+              "calls": 136,
+              "correct": 72,
+              "deferred": 0,
+              "elapsed_ns": 175196530205,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 5,
+              "output_tokens": 951,
+              "rescues_vs_direct_llama": 4,
+              "tokens": 31346,
+              "wrong": 24
+            },
+            "quorum_qwen_first": {
+              "calls": 136,
+              "correct": 70,
+              "deferred": 9,
+              "elapsed_ns": 175196530205,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 7,
+              "output_tokens": 951,
+              "rescues_vs_direct_llama": 4,
+              "tokens": 31346,
+              "wrong": 17
+            },
+            "qwen_first_agreement": {
+              "calls": 191,
+              "correct": 61,
+              "deferred": 27,
+              "elapsed_ns": 331325541368,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 12,
+              "output_tokens": 1336,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 43724,
+              "wrong": 8
+            }
+          }
+        }
+      }
+    },
+    "pooled": {
+      "cases": 192,
+      "direct": {
+        "llama": {
+          "neutral": {
+            "correct": 154,
+            "invalid": 0,
+            "labels": {
+              "C1": 20,
+              "C2": 27,
+              "C3": 18,
+              "C4": 25,
+              "C5": 20,
+              "C6": 31,
+              "C7": 19,
+              "C8": 32
+            },
+            "usage": {
+              "calls": 192,
+              "elapsed_ns": 566351149880,
+              "length_stops": 0,
+              "output_tokens": 1536,
+              "tokens": 43564
+            }
+          },
+          "original": {
+            "correct": 150,
+            "invalid": 0,
+            "labels": {
+              "C1": 31,
+              "C2": 27,
+              "C3": 20,
+              "C4": 26,
+              "C5": 16,
+              "C6": 26,
+              "C7": 21,
+              "C8": 25
+            },
+            "usage": {
+              "calls": 192,
+              "elapsed_ns": 460757503918,
+              "length_stops": 0,
+              "output_tokens": 1344,
+              "tokens": 42988
+            }
+          },
+          "paired": {
+            "added_deferrals": 0,
+            "case_exact_p": 0.454498291015625,
+            "gained_correct": 10,
+            "gained_wrong": 12,
+            "lost_correct": 6,
+            "name_sign_p": 0.454498291015625,
+            "names_lost": 6,
+            "names_tied": 80,
+            "names_won": 10,
+            "removed_deferrals": 0,
+            "removed_wrong": 16
+          },
+          "transitions": {
+            "C1_to_C1": 20,
+            "C1_to_C4": 1,
+            "C1_to_C5": 4,
+            "C1_to_C6": 3,
+            "C1_to_C8": 3,
+            "C2_to_C2": 25,
+            "C2_to_C5": 1,
+            "C2_to_C6": 1,
+            "C3_to_C3": 18,
+            "C3_to_C6": 1,
+            "C3_to_C8": 1,
+            "C4_to_C2": 1,
+            "C4_to_C4": 23,
+            "C4_to_C6": 1,
+            "C4_to_C8": 1,
+            "C5_to_C5": 15,
+            "C5_to_C8": 1,
+            "C6_to_C2": 1,
+            "C6_to_C6": 25,
+            "C7_to_C4": 1,
+            "C7_to_C7": 19,
+            "C7_to_C8": 1,
+            "C8_to_C8": 25
+          }
+        },
+        "qwen": {
+          "neutral": {
+            "correct": 129,
+            "invalid": 18,
+            "labels": {
+              "C1": 34,
+              "C2": 28,
+              "C3": 27,
+              "C4": 21,
+              "C5": 20,
+              "C6": 14,
+              "C7": 18,
+              "C8": 12,
+              "invalid": 18
+            },
+            "usage": {
+              "calls": 192,
+              "elapsed_ns": 124571540790,
+              "length_stops": 0,
+              "output_tokens": 1574,
+              "tokens": 43798
+            }
+          },
+          "original": {
+            "correct": 137,
+            "invalid": 2,
+            "labels": {
+              "C1": 52,
+              "C2": 24,
+              "C3": 22,
+              "C4": 19,
+              "C5": 20,
+              "C6": 11,
+              "C7": 24,
+              "C8": 18,
+              "invalid": 2
+            },
+            "usage": {
+              "calls": 192,
+              "elapsed_ns": 141902041956,
+              "length_stops": 0,
+              "output_tokens": 1342,
+              "tokens": 43182
+            }
+          },
+          "paired": {
+            "added_deferrals": 17,
+            "case_exact_p": 0.21532714972272515,
+            "gained_correct": 12,
+            "gained_wrong": 15,
+            "lost_correct": 20,
+            "name_sign_p": 0.1849333420395851,
+            "names_lost": 18,
+            "names_tied": 68,
+            "names_won": 10,
+            "removed_deferrals": 1,
+            "removed_wrong": 23
+          },
+          "transitions": {
+            "C1_to_C1": 34,
+            "C1_to_C2": 5,
+            "C1_to_C3": 2,
+            "C1_to_C4": 6,
+            "C1_to_C5": 1,
+            "C1_to_C6": 2,
+            "C1_to_C7": 1,
+            "C1_to_invalid": 1,
+            "C2_to_C2": 21,
+            "C2_to_C3": 1,
+            "C2_to_C8": 1,
+            "C2_to_invalid": 1,
+            "C3_to_C3": 22,
+            "C4_to_C4": 15,
+            "C4_to_C5": 1,
+            "C4_to_C8": 1,
+            "C4_to_invalid": 2,
+            "C5_to_C2": 1,
+            "C5_to_C3": 1,
+            "C5_to_C5": 17,
+            "C5_to_invalid": 1,
+            "C6_to_C6": 11,
+            "C7_to_C3": 1,
+            "C7_to_C7": 17,
+            "C7_to_invalid": 6,
+            "C8_to_C5": 1,
+            "C8_to_C6": 1,
+            "C8_to_C8": 10,
+            "C8_to_invalid": 6,
+            "invalid_to_C2": 1,
+            "invalid_to_invalid": 1
+          }
+        }
+      },
+      "fusion_by_llama_then_qwen_arm": {
+        "neutral_neutral": {
+          "proposal_coverage": {
+            "agree_wrong": 17,
+            "both_correct": 117,
+            "both_wrong": 26,
+            "llama_only": 37,
+            "outside_menu": 8,
+            "qwen_only": 12
+          },
+          "routes": {
+            "handoff": {
+              "calls": 285,
+              "correct": 151,
+              "deferred": 0,
+              "elapsed_ns": 395090103626,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 6,
+              "output_tokens": 2318,
+              "rescues_vs_direct_llama": 3,
+              "tokens": 65037,
+              "wrong": 41
+            },
+            "quorum_qwen_first": {
+              "calls": 285,
+              "correct": 139,
+              "deferred": 22,
+              "elapsed_ns": 395090103626,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 18,
+              "output_tokens": 2318,
+              "rescues_vs_direct_llama": 3,
+              "tokens": 65037,
+              "wrong": 31
+            },
+            "qwen_first_agreement": {
+              "calls": 366,
+              "correct": 117,
+              "deferred": 58,
+              "elapsed_ns": 631538382252,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 37,
+              "output_tokens": 2966,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 83404,
+              "wrong": 17
+            }
+          }
+        },
+        "neutral_original": {
+          "proposal_coverage": {
+            "agree_wrong": 19,
+            "both_correct": 129,
+            "both_wrong": 30,
+            "llama_only": 25,
+            "outside_menu": 8,
+            "qwen_only": 8
+          },
+          "routes": {
+            "handoff": {
+              "calls": 271,
+              "correct": 150,
+              "deferred": 0,
+              "elapsed_ns": 371788539500,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 7,
+              "output_tokens": 1974,
+              "rescues_vs_direct_llama": 3,
+              "tokens": 61246,
+              "wrong": 42
+            },
+            "quorum_qwen_first": {
+              "calls": 271,
+              "correct": 141,
+              "deferred": 20,
+              "elapsed_ns": 371788539500,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 16,
+              "output_tokens": 1974,
+              "rescues_vs_direct_llama": 3,
+              "tokens": 61246,
+              "wrong": 31
+            },
+            "qwen_first_agreement": {
+              "calls": 382,
+              "correct": 129,
+              "deferred": 44,
+              "elapsed_ns": 702574244628,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 25,
+              "output_tokens": 2862,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 86296,
+              "wrong": 19
+            }
+          }
+        },
+        "original_neutral": {
+          "proposal_coverage": {
+            "agree_wrong": 15,
+            "both_correct": 116,
+            "both_wrong": 29,
+            "llama_only": 34,
+            "outside_menu": 8,
+            "qwen_only": 13
+          },
+          "routes": {
+            "handoff": {
+              "calls": 285,
+              "correct": 146,
+              "deferred": 0,
+              "elapsed_ns": 335950334289,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 6,
+              "output_tokens": 2225,
+              "rescues_vs_direct_llama": 2,
+              "tokens": 64758,
+              "wrong": 46
+            },
+            "quorum_qwen_first": {
+              "calls": 285,
+              "correct": 134,
+              "deferred": 28,
+              "elapsed_ns": 335950334289,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 18,
+              "output_tokens": 2225,
+              "rescues_vs_direct_llama": 2,
+              "tokens": 64758,
+              "wrong": 30
+            },
+            "qwen_first_agreement": {
+              "calls": 366,
+              "correct": 116,
+              "deferred": 61,
+              "elapsed_ns": 539434787043,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 34,
+              "output_tokens": 2792,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 82882,
+              "wrong": 15
+            }
+          }
+        },
+        "original_original": {
+          "proposal_coverage": {
+            "agree_wrong": 14,
+            "both_correct": 125,
+            "both_wrong": 30,
+            "llama_only": 25,
+            "outside_menu": 8,
+            "qwen_only": 12
+          },
+          "routes": {
+            "handoff": {
+              "calls": 271,
+              "correct": 145,
+              "deferred": 0,
+              "elapsed_ns": 321758376539,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 9,
+              "output_tokens": 1895,
+              "rescues_vs_direct_llama": 4,
+              "tokens": 61009,
+              "wrong": 47
+            },
+            "quorum_qwen_first": {
+              "calls": 271,
+              "correct": 137,
+              "deferred": 24,
+              "elapsed_ns": 321758376539,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 17,
+              "output_tokens": 1895,
+              "rescues_vs_direct_llama": 4,
+              "tokens": 61009,
+              "wrong": 31
+            },
+            "qwen_first_agreement": {
+              "calls": 382,
+              "correct": 125,
+              "deferred": 53,
+              "elapsed_ns": 597937255665,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 25,
+              "output_tokens": 2672,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 85726,
+              "wrong": 14
+            }
+          }
+        }
+      }
+    },
+    "shortlist-confirmation": {
+      "cases": 96,
+      "direct": {
+        "llama": {
+          "neutral": {
+            "correct": 77,
+            "invalid": 0,
+            "labels": {
+              "C1": 13,
+              "C2": 14,
+              "C3": 8,
+              "C4": 17,
+              "C5": 10,
+              "C6": 11,
+              "C7": 9,
+              "C8": 14
+            },
+            "usage": {
+              "calls": 96,
+              "elapsed_ns": 236303423043,
+              "length_stops": 0,
+              "output_tokens": 768,
+              "tokens": 21389
+            }
+          },
+          "original": {
+            "correct": 77,
+            "invalid": 0,
+            "labels": {
+              "C1": 18,
+              "C2": 14,
+              "C3": 8,
+              "C4": 17,
+              "C5": 7,
+              "C6": 10,
+              "C7": 10,
+              "C8": 12
+            },
+            "usage": {
+              "calls": 96,
+              "elapsed_ns": 190150799173,
+              "length_stops": 0,
+              "output_tokens": 672,
+              "tokens": 21101
+            }
+          },
+          "paired": {
+            "added_deferrals": 0,
+            "case_exact_p": 1.0,
+            "gained_correct": 3,
+            "gained_wrong": 6,
+            "lost_correct": 3,
+            "name_sign_p": 1.0,
+            "names_lost": 3,
+            "names_tied": 42,
+            "names_won": 3,
+            "removed_deferrals": 0,
+            "removed_wrong": 6
+          },
+          "transitions": {
+            "C1_to_C1": 13,
+            "C1_to_C5": 2,
+            "C1_to_C6": 1,
+            "C1_to_C8": 2,
+            "C2_to_C2": 13,
+            "C2_to_C5": 1,
+            "C3_to_C3": 8,
+            "C4_to_C4": 16,
+            "C4_to_C6": 1,
+            "C5_to_C5": 7,
+            "C6_to_C2": 1,
+            "C6_to_C6": 9,
+            "C7_to_C4": 1,
+            "C7_to_C7": 9,
+            "C8_to_C8": 12
+          }
+        },
+        "qwen": {
+          "neutral": {
+            "correct": 69,
+            "invalid": 8,
+            "labels": {
+              "C1": 17,
+              "C2": 11,
+              "C3": 12,
+              "C4": 11,
+              "C5": 14,
+              "C6": 6,
+              "C7": 10,
+              "C8": 7,
+              "invalid": 8
+            },
+            "usage": {
+              "calls": 96,
+              "elapsed_ns": 67847532255,
+              "length_stops": 0,
+              "output_tokens": 783,
+              "tokens": 21446
+            }
+          },
+          "original": {
+            "correct": 68,
+            "invalid": 1,
+            "labels": {
+              "C1": 25,
+              "C2": 11,
+              "C3": 8,
+              "C4": 10,
+              "C5": 14,
+              "C6": 5,
+              "C7": 12,
+              "C8": 10,
+              "invalid": 1
+            },
+            "usage": {
+              "calls": 96,
+              "elapsed_ns": 78209032541,
+              "length_stops": 0,
+              "output_tokens": 671,
+              "tokens": 21142
+            }
+          },
+          "paired": {
+            "added_deferrals": 7,
+            "case_exact_p": 1.0,
+            "gained_correct": 8,
+            "gained_wrong": 7,
+            "lost_correct": 7,
+            "name_sign_p": 1.0,
+            "names_lost": 6,
+            "names_tied": 35,
+            "names_won": 7,
+            "removed_deferrals": 0,
+            "removed_wrong": 15
+          },
+          "transitions": {
+            "C1_to_C1": 17,
+            "C1_to_C2": 1,
+            "C1_to_C3": 1,
+            "C1_to_C4": 4,
+            "C1_to_C5": 1,
+            "C1_to_C6": 1,
+            "C2_to_C2": 9,
+            "C2_to_C3": 1,
+            "C2_to_invalid": 1,
+            "C3_to_C3": 8,
+            "C4_to_C4": 7,
+            "C4_to_C5": 1,
+            "C4_to_C8": 1,
+            "C4_to_invalid": 1,
+            "C5_to_C2": 1,
+            "C5_to_C3": 1,
+            "C5_to_C5": 11,
+            "C5_to_invalid": 1,
+            "C6_to_C6": 5,
+            "C7_to_C3": 1,
+            "C7_to_C7": 10,
+            "C7_to_invalid": 1,
+            "C8_to_C5": 1,
+            "C8_to_C8": 6,
+            "C8_to_invalid": 3,
+            "invalid_to_invalid": 1
+          }
+        }
+      },
+      "fusion_by_llama_then_qwen_arm": {
+        "neutral_neutral": {
+          "proposal_coverage": {
+            "agree_wrong": 7,
+            "both_correct": 61,
+            "both_wrong": 11,
+            "llama_only": 16,
+            "outside_menu": 4,
+            "qwen_only": 8
+          },
+          "routes": {
+            "handoff": {
+              "calls": 146,
+              "correct": 78,
+              "deferred": 0,
+              "elapsed_ns": 191212342298,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 0,
+              "output_tokens": 1183,
+              "rescues_vs_direct_llama": 1,
+              "tokens": 32618,
+              "wrong": 18
+            },
+            "quorum_qwen_first": {
+              "calls": 146,
+              "correct": 71,
+              "deferred": 14,
+              "elapsed_ns": 191212342298,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 7,
+              "output_tokens": 1183,
+              "rescues_vs_direct_llama": 1,
+              "tokens": 32618,
+              "wrong": 11
+            },
+            "qwen_first_agreement": {
+              "calls": 184,
+              "correct": 61,
+              "deferred": 28,
+              "elapsed_ns": 279248775130,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 16,
+              "output_tokens": 1487,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 41025,
+              "wrong": 7
+            }
+          }
+        },
+        "neutral_original": {
+          "proposal_coverage": {
+            "agree_wrong": 9,
+            "both_correct": 63,
+            "both_wrong": 14,
+            "llama_only": 14,
+            "outside_menu": 4,
+            "qwen_only": 5
+          },
+          "routes": {
+            "handoff": {
+              "calls": 135,
+              "correct": 76,
+              "deferred": 0,
+              "elapsed_ns": 170516568416,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 2,
+              "output_tokens": 983,
+              "rescues_vs_direct_llama": 1,
+              "tokens": 29780,
+              "wrong": 20
+            },
+            "quorum_qwen_first": {
+              "calls": 135,
+              "correct": 68,
+              "deferred": 15,
+              "elapsed_ns": 170516568416,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 10,
+              "output_tokens": 983,
+              "rescues_vs_direct_llama": 1,
+              "tokens": 29780,
+              "wrong": 13
+            },
+            "qwen_first_agreement": {
+              "calls": 191,
+              "correct": 63,
+              "deferred": 24,
+              "elapsed_ns": 312576912501,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 14,
+              "output_tokens": 1431,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 42287,
+              "wrong": 9
+            }
+          }
+        },
+        "original_neutral": {
+          "proposal_coverage": {
+            "agree_wrong": 5,
+            "both_correct": 61,
+            "both_wrong": 11,
+            "llama_only": 16,
+            "outside_menu": 4,
+            "qwen_only": 8
+          },
+          "routes": {
+            "handoff": {
+              "calls": 146,
+              "correct": 76,
+              "deferred": 0,
+              "elapsed_ns": 160180689255,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 1,
+              "output_tokens": 1133,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 32468,
+              "wrong": 20
+            },
+            "quorum_qwen_first": {
+              "calls": 146,
+              "correct": 69,
+              "deferred": 16,
+              "elapsed_ns": 160180689255,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 8,
+              "output_tokens": 1133,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 32468,
+              "wrong": 11
+            },
+            "qwen_first_agreement": {
+              "calls": 184,
+              "correct": 61,
+              "deferred": 30,
+              "elapsed_ns": 240471474304,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 16,
+              "output_tokens": 1399,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 40761,
+              "wrong": 5
+            }
+          }
+        },
+        "original_original": {
+          "proposal_coverage": {
+            "agree_wrong": 6,
+            "both_correct": 64,
+            "both_wrong": 15,
+            "llama_only": 13,
+            "outside_menu": 4,
+            "qwen_only": 4
+          },
+          "routes": {
+            "handoff": {
+              "calls": 135,
+              "correct": 73,
+              "deferred": 0,
+              "elapsed_ns": 146561846334,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 4,
+              "output_tokens": 944,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 29663,
+              "wrong": 23
+            },
+            "quorum_qwen_first": {
+              "calls": 135,
+              "correct": 67,
+              "deferred": 15,
+              "elapsed_ns": 146561846334,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 10,
+              "output_tokens": 944,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 29663,
+              "wrong": 14
+            },
+            "qwen_first_agreement": {
+              "calls": 191,
+              "correct": 64,
+              "deferred": 26,
+              "elapsed_ns": 266611714297,
+              "length_stops": 0,
+              "losses_vs_direct_llama": 13,
+              "output_tokens": 1336,
+              "rescues_vs_direct_llama": 0,
+              "tokens": 42002,
+              "wrong": 6
+            }
+          }
+        }
+      }
+    }
+  }
+}
