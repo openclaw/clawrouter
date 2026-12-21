@@ -414,3 +414,17 @@ with_fallback = recover_with_model(examples, lambda: request_formula(examples), 
 ```
 
 For the local CLI, supply a JSON object with an `examples` array and run `python3 scripts/fusion_formula_recovery.py --fit-constants examples.json`. Check the formula on additional rows when using it outside the sample. [Benchmark and prospective evaluation](../benchmarks/fusion/fixtures/formula-recovery/README.md#fit-one-numeric-constant)
+
+
+### Run the model fallback from the CLI
+
+Pass the provider model ID and its Chat Completions base URL with an examples-only JSON file. The CLI tries fixed formulas and bounded calibration locally first. On a miss it sends only the three numeric input/output examples to the selected endpoint. The endpoint must support a JSON Schema response, a completion token limit, temperature and seed. The CLI checks the returned formula against all three rows before delivering it.
+
+```sh
+python3 scripts/fusion_formula_recovery.py examples.json \
+  --model qwen3-coder-next:q4_K_M --base-url http://127.0.0.1:11434/v1
+```
+
+For an authenticated endpoint, add `--api-key-env NAME` to read its bearer key from that environment variable if a request is needed. Use HTTPS for remote bearer authentication. Each run makes at most one model call. The JSON output includes `model_called` and, when the provider reports them, `usage.prompt_tokens` and `usage.completion_tokens`. A clipped or unverified proposal returns `unresolved`. A provider HTTP or completion error exits with status 2.
+
+The local Qwen endpoint was exercised through this CLI on all 24 previously benchmarked DECO workbooks. Nineteen resolved locally. Five requests used 1,359 prompt and 97 completion tokens, recovered one additional workbook, and left four unresolved. The workbook-level outcomes and total usage matched the native inference run. This is an interface parity check on the existing cohort. [DECO benchmark](../benchmarks/fusion/fixtures/formula-recovery/README.md#prospective-comparison-on-the-deco-spreadsheet-corpus)
