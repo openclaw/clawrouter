@@ -81,12 +81,34 @@ def book_case(task, data):
     with closing(Workbook(data)) as book:
         with catch_warnings():
             simplefilter("ignore", UserWarning)
-            expanded = load_workbook(BytesIO(data), data_only=False)
+            expanded = load_workbook(
+                BytesIO(data), read_only=True, data_only=False, keep_links=False
+            )
         try:
             for sheet in book.sheets:
                 cells = book.sheet(sheet)
+                wanted = {
+                    coord
+                    for coord, c in cells.items()
+                    if c.formula is not None and num(c)
+                }
+                if not wanted:
+                    continue
+                # Stream shared-formula expansion without parsing unrelated pivot caches.
+                worksheet = expanded[sheet]
+                worksheet.reset_dimensions()
+                coordinates = [xy(coord) for coord in wanted]
+                formulas = {
+                    c.coordinate: c.value
+                    for row in worksheet.iter_rows(
+                        max_row=max(y for _, y in coordinates),
+                        max_col=max(x for x, _ in coordinates),
+                    )
+                    for c in row
+                    if c.data_type == "f" and c.coordinate in wanted
+                }
                 for coord, cell in cells.items():
-                    if cell.formula is None or not num(cell):
+                    if coord not in formulas:
                         continue
                     col, y = xy(coord)
                     fields = {}
@@ -98,7 +120,7 @@ def book_case(task, data):
                     fields = dict(list(fields.items())[-6:])
                     if not fields:
                         continue
-                    formula = expanded[sheet][coord].value
+                    formula = formulas[coord]
                     expr = row_expression(formula, y)
                     if not expr or not any(
                         re.search(r"\b" + k + r"\b", expr) for k in fields

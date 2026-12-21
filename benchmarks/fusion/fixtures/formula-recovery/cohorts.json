@@ -31,5 +31,16 @@
     "cohort": "dceb726faa3671f1e2fd81c23de9289a538aa8ac1c1cf2e98f49769da3a452c5",
     "decisions": "34376619eca66ea60cd7d6d6fd51afe0f6fd917ae62da82eed3ced646b17432b",
     "visible": "868d458c632d621aa62105e74d8fd5b10f5c2053f4f89de8d2af19ae9bfafa40"
+  },
+  "deco": {
+    "cases": 24,
+    "requests": 10,
+    "stages": [
+      "primary",
+      "peer"
+    ],
+    "cohort": "a6f4b54cf18e66016db4af73f9a0784a94aed7b99f804202d4cb6b999e497fb1",
+    "decisions": "8e39e76c21525d8d3e239b63cdcad8a0baa4a46155bfadc6aec6d1a608c491e0",
+    "visible": "23bb113ff8c73274a35cb75610c0622ce48d33322190612d73e25f349ca9963a"
   }
 }
