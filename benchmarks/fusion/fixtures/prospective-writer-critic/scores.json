@@ -1,0 +1,753 @@
+{
+  "parents": {
+    "indent-string": {
+      "feedback": {
+        "executable": true,
+        "passed": 36,
+        "total": 48
+      },
+      "public": {
+        "executable": true,
+        "passed": 2,
+        "total": 3
+      },
+      "transfer": {
+        "executable": true,
+        "passed": 36,
+        "total": 48
+      },
+      "upstream": {
+        "complete": true,
+        "passed": 14,
+        "total": 15
+      }
+    },
+    "parse-ms": {
+      "feedback": {
+        "executable": true,
+        "passed": 30,
+        "total": 48
+      },
+      "public": {
+        "executable": true,
+        "passed": 2,
+        "total": 3
+      },
+      "transfer": {
+        "executable": true,
+        "passed": 30,
+        "total": 48
+      },
+      "upstream": {
+        "complete": true,
+        "passed": 3,
+        "total": 5
+      }
+    },
+    "round-to": {
+      "feedback": {
+        "executable": true,
+        "passed": 72,
+        "total": 78
+      },
+      "public": {
+        "executable": true,
+        "passed": 2,
+        "total": 3
+      },
+      "transfer": {
+        "executable": true,
+        "passed": 66,
+        "total": 78
+      },
+      "upstream": {
+        "complete": true,
+        "passed": 13,
+        "total": 16
+      }
+    }
+  },
+  "paths": {
+    "indent-string": {
+      "llama": {
+        "before_final": {
+          "feedback": {
+            "executable": true,
+            "passed": 16,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 16,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 6,
+            "total": 15
+          }
+        },
+        "guard_accepts": true,
+        "guarded": {
+          "feedback": {
+            "executable": true,
+            "passed": 16,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 16,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 6,
+            "total": 15
+          }
+        },
+        "guarded_solved": false,
+        "input_tokens": 2484,
+        "logical_reads": 4,
+        "output_tokens": 374,
+        "raw": {
+          "feedback": {
+            "executable": true,
+            "passed": 16,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 16,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 6,
+            "total": 15
+          }
+        },
+        "raw_solved": false,
+        "selected_before_final": "revision"
+      },
+      "mixed": {
+        "before_final": {
+          "feedback": {
+            "executable": true,
+            "passed": 26,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 26,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 6,
+            "total": 15
+          }
+        },
+        "guard_accepts": true,
+        "guarded": {
+          "feedback": {
+            "executable": true,
+            "passed": 26,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 26,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 6,
+            "total": 15
+          }
+        },
+        "guarded_solved": false,
+        "input_tokens": 2743,
+        "logical_reads": 4,
+        "output_tokens": 600,
+        "raw": {
+          "feedback": {
+            "executable": true,
+            "passed": 26,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 26,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 6,
+            "total": 15
+          }
+        },
+        "raw_solved": false,
+        "selected_before_final": "revision"
+      },
+      "qwen": {
+        "before_final": {
+          "feedback": {
+            "executable": false,
+            "passed": 0,
+            "total": 48
+          },
+          "public": {
+            "executable": false,
+            "passed": 0,
+            "total": 3
+          },
+          "transfer": {
+            "executable": false,
+            "passed": 0,
+            "total": 48
+          },
+          "upstream": {
+            "complete": false,
+            "passed": 0,
+            "total": 15
+          }
+        },
+        "guard_accepts": false,
+        "guarded": {
+          "feedback": {
+            "executable": false,
+            "passed": 0,
+            "total": 48
+          },
+          "public": {
+            "executable": false,
+            "passed": 0,
+            "total": 3
+          },
+          "transfer": {
+            "executable": false,
+            "passed": 0,
+            "total": 48
+          },
+          "upstream": {
+            "complete": false,
+            "passed": 0,
+            "total": 15
+          }
+        },
+        "guarded_solved": false,
+        "input_tokens": 2675,
+        "logical_reads": 4,
+        "output_tokens": 284,
+        "raw": {
+          "feedback": {
+            "executable": false,
+            "passed": 0,
+            "total": 48
+          },
+          "public": {
+            "executable": false,
+            "passed": 0,
+            "total": 3
+          },
+          "transfer": {
+            "executable": false,
+            "passed": 0,
+            "total": 48
+          },
+          "upstream": {
+            "complete": false,
+            "passed": 0,
+            "total": 15
+          }
+        },
+        "raw_solved": false,
+        "selected_before_final": "draft"
+      }
+    },
+    "parse-ms": {
+      "llama": {
+        "before_final": {
+          "feedback": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 2,
+            "total": 5
+          }
+        },
+        "guard_accepts": false,
+        "guarded": {
+          "feedback": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 2,
+            "total": 5
+          }
+        },
+        "guarded_solved": false,
+        "input_tokens": 4607,
+        "logical_reads": 4,
+        "output_tokens": 1148,
+        "raw": {
+          "feedback": {
+            "executable": true,
+            "passed": 0,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 0,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 0,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 1,
+            "total": 5
+          }
+        },
+        "raw_solved": false,
+        "selected_before_final": "revision"
+      },
+      "mixed": {
+        "before_final": {
+          "feedback": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 2,
+            "total": 5
+          }
+        },
+        "guard_accepts": false,
+        "guarded": {
+          "feedback": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 2,
+            "total": 5
+          }
+        },
+        "guarded_solved": false,
+        "input_tokens": 5214,
+        "logical_reads": 4,
+        "output_tokens": 1674,
+        "raw": {
+          "feedback": {
+            "executable": false,
+            "passed": 0,
+            "total": 48
+          },
+          "public": {
+            "executable": false,
+            "passed": 0,
+            "total": 3
+          },
+          "transfer": {
+            "executable": false,
+            "passed": 0,
+            "total": 48
+          },
+          "upstream": {
+            "complete": false,
+            "passed": 0,
+            "total": 5
+          }
+        },
+        "raw_solved": false,
+        "selected_before_final": "revision"
+      },
+      "qwen": {
+        "before_final": {
+          "feedback": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 3,
+            "total": 5
+          }
+        },
+        "guard_accepts": false,
+        "guarded": {
+          "feedback": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 30,
+            "total": 48
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 3,
+            "total": 5
+          }
+        },
+        "guarded_solved": false,
+        "input_tokens": 5828,
+        "logical_reads": 4,
+        "output_tokens": 2503,
+        "raw": {
+          "feedback": {
+            "executable": false,
+            "passed": 0,
+            "total": 48
+          },
+          "public": {
+            "executable": false,
+            "passed": 0,
+            "total": 3
+          },
+          "transfer": {
+            "executable": false,
+            "passed": 0,
+            "total": 48
+          },
+          "upstream": {
+            "complete": false,
+            "passed": 0,
+            "total": 5
+          }
+        },
+        "raw_solved": false,
+        "selected_before_final": "parent"
+      }
+    },
+    "round-to": {
+      "llama": {
+        "before_final": {
+          "feedback": {
+            "executable": true,
+            "passed": 72,
+            "total": 78
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 64,
+            "total": 78
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 8,
+            "total": 16
+          }
+        },
+        "guard_accepts": false,
+        "guarded": {
+          "feedback": {
+            "executable": true,
+            "passed": 72,
+            "total": 78
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 64,
+            "total": 78
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 8,
+            "total": 16
+          }
+        },
+        "guarded_solved": false,
+        "input_tokens": 6289,
+        "logical_reads": 4,
+        "output_tokens": 1167,
+        "raw": {
+          "feedback": {
+            "executable": false,
+            "passed": 0,
+            "total": 78
+          },
+          "public": {
+            "executable": false,
+            "passed": 0,
+            "total": 3
+          },
+          "transfer": {
+            "executable": false,
+            "passed": 0,
+            "total": 78
+          },
+          "upstream": {
+            "complete": false,
+            "passed": 0,
+            "total": 16
+          }
+        },
+        "raw_solved": false,
+        "selected_before_final": "revision"
+      },
+      "mixed": {
+        "before_final": {
+          "feedback": {
+            "executable": true,
+            "passed": 72,
+            "total": 78
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 66,
+            "total": 78
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 9,
+            "total": 16
+          }
+        },
+        "guard_accepts": false,
+        "guarded": {
+          "feedback": {
+            "executable": true,
+            "passed": 72,
+            "total": 78
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 66,
+            "total": 78
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 9,
+            "total": 16
+          }
+        },
+        "guarded_solved": false,
+        "input_tokens": 6716,
+        "logical_reads": 4,
+        "output_tokens": 1635,
+        "raw": {
+          "feedback": {
+            "executable": false,
+            "passed": 0,
+            "total": 78
+          },
+          "public": {
+            "executable": false,
+            "passed": 0,
+            "total": 3
+          },
+          "transfer": {
+            "executable": false,
+            "passed": 0,
+            "total": 78
+          },
+          "upstream": {
+            "complete": false,
+            "passed": 0,
+            "total": 16
+          }
+        },
+        "raw_solved": false,
+        "selected_before_final": "revision"
+      },
+      "qwen": {
+        "before_final": {
+          "feedback": {
+            "executable": true,
+            "passed": 72,
+            "total": 78
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 66,
+            "total": 78
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 13,
+            "total": 16
+          }
+        },
+        "guard_accepts": false,
+        "guarded": {
+          "feedback": {
+            "executable": true,
+            "passed": 72,
+            "total": 78
+          },
+          "public": {
+            "executable": true,
+            "passed": 2,
+            "total": 3
+          },
+          "transfer": {
+            "executable": true,
+            "passed": 66,
+            "total": 78
+          },
+          "upstream": {
+            "complete": true,
+            "passed": 13,
+            "total": 16
+          }
+        },
+        "guarded_solved": false,
+        "input_tokens": 7580,
+        "logical_reads": 4,
+        "output_tokens": 2438,
+        "raw": {
+          "feedback": {
+            "executable": false,
+            "passed": 0,
+            "total": 78
+          },
+          "public": {
+            "executable": false,
+            "passed": 0,
+            "total": 3
+          },
+          "transfer": {
+            "executable": false,
+            "passed": 0,
+            "total": 78
+          },
+          "upstream": {
+            "complete": false,
+            "passed": 0,
+            "total": 16
+          }
+        },
+        "raw_solved": false,
+        "selected_before_final": "parent"
+      }
+    }
+  }
+}

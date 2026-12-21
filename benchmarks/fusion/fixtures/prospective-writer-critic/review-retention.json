@@ -1,0 +1,71 @@
+{
+  "indent-string": {
+    "llama": {
+      "retained": false,
+      "rawSolved": false,
+      "selectedSolved": false,
+      "upstreamDelta": 0,
+      "transferDelta": 0
+    },
+    "mixed": {
+      "retained": false,
+      "rawSolved": false,
+      "selectedSolved": false,
+      "upstreamDelta": 0,
+      "transferDelta": 0
+    },
+    "qwen": {
+      "retained": false,
+      "rawSolved": false,
+      "selectedSolved": false,
+      "upstreamDelta": 0,
+      "transferDelta": 0
+    }
+  },
+  "parse-ms": {
+    "llama": {
+      "retained": false,
+      "rawSolved": false,
+      "selectedSolved": false,
+      "upstreamDelta": 0,
+      "transferDelta": 0
+    },
+    "mixed": {
+      "retained": false,
+      "rawSolved": false,
+      "selectedSolved": false,
+      "upstreamDelta": 0,
+      "transferDelta": 0
+    },
+    "qwen": {
+      "retained": false,
+      "rawSolved": false,
+      "selectedSolved": false,
+      "upstreamDelta": 0,
+      "transferDelta": 0
+    }
+  },
+  "round-to": {
+    "llama": {
+      "retained": false,
+      "rawSolved": false,
+      "selectedSolved": false,
+      "upstreamDelta": 0,
+      "transferDelta": 0
+    },
+    "mixed": {
+      "retained": false,
+      "rawSolved": false,
+      "selectedSolved": false,
+      "upstreamDelta": 0,
+      "transferDelta": 0
+    },
+    "qwen": {
+      "retained": false,
+      "rawSolved": false,
+      "selectedSolved": false,
+      "upstreamDelta": 0,
+      "transferDelta": 0
+    }
+  }
+}

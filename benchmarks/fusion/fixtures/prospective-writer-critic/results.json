@@ -1,0 +1,834 @@
+{
+  "cases": {
+    "indent-string": {
+      "llama": {
+        "draft": "d4455a0831bada2fd4f8c650736d210e98ce297b08225a642ac000e3dfa4b649",
+        "final": "c6621c81c50104c5637614022db7d3b2e80478cef74120d60d13487df4c20110",
+        "ids": [
+          "903c16968aa939f6f925864c86a30d9fc8bfe41b0b6362731d81449affe769eb",
+          "aeefd6fd569eb677a2abab53e287895359af3de82b913e9ec14d4707ef90f075",
+          "b897a27b3ae0844d92ecb3a6236597aaccbf26d6ccd7470a126ef4727ef876a0",
+          "7e85e9e64fb63fd53dcc30f26e382e8fd6757be056ebe1890f64c6a85e129259"
+        ],
+        "revision": "2a8e27aca1d44d4c28d04a3e7192b1db01bfbb72b218d8a420acbddb01e4041d",
+        "selected": "revision"
+      },
+      "mixed": {
+        "draft": "d4455a0831bada2fd4f8c650736d210e98ce297b08225a642ac000e3dfa4b649",
+        "final": "29f1fae39b03e5f15391b3ae1644280b826959747a3961759fbf536a63afb144",
+        "ids": [
+          "903c16968aa939f6f925864c86a30d9fc8bfe41b0b6362731d81449affe769eb",
+          "28a18a5bc4524095ce5c4e49c88db25cc4dacc57e15b394864dc6f513921341a",
+          "d0f9e9835a6bfae6371b392c78d7d84bfee5bd8443f0cba942a6d64947d6d890",
+          "c474986693583a52bfae02cc1892823942d4323a54f09cde83a385647d1664ff"
+        ],
+        "revision": "c08a9c8f052641c54b9d8896ce72e3d33afc26b72fc715db5aed5c071c7b0d44",
+        "selected": "revision"
+      },
+      "qwen": {
+        "draft": "6139d42d55ceb6c3400f2f8f5259b35e894dddfc4c834e4df2b67d2acc4bd0ba",
+        "final": "c70fdaa0ed0d3ba50ffacbe9a2ab89447ae8aaed9133a480c759485817659d50",
+        "ids": [
+          "f8cf6638890d2ffd82d9142c2811d7d6c102eb4294b982cd9aa36b63bf0bdef1",
+          "31d1f5fa0e666911ae154f3a113543c2cfb54372bf6bbcf80972e01ba6fbeb1c",
+          "919fa2dc91c54fc3160d09f96f111c31ae5870d843bf43f5aa34ce6f43d33fec",
+          "b0634afa8d241d2cc6f06e4135c72247b0de6a745df4174744d8cbc4ca43f1c0"
+        ],
+        "revision": "49bcfa56fd2289be7cb6da4d909d048c7d3c17b5ff106679efdfcd1d946bdd79",
+        "selected": "draft"
+      }
+    },
+    "parse-ms": {
+      "llama": {
+        "draft": "54dc830954343a24d61c5067472c0eace1eb44b08712aa1c1b9961530d1483ea",
+        "final": "0fe47d4ea1ea097021c19705ab585ae135d5f3c6d16e6fd938d865759eae5763",
+        "ids": [
+          "b172d2e808b0ab49b0723ceae3d3f815fc502f6c5e17b33eed0488c903f991e1",
+          "9ac1ea6fb358b13db2c2a245e4e5a80fb5655c38c1586cb30fd032bf01979bbc",
+          "f4db3a4b87eca974886962c38cc42b4b18a1e7119c18b4cc533a3b92602f63b6",
+          "fc95ed809c24e4fbc09c083f53ebc6298d5b3a9b4ed0234f0c90d303857e2cc7"
+        ],
+        "revision": "8c425fac94e9111b9ed3af811d919166c73dd51a8558f0426aca912495ddea86",
+        "selected": "revision"
+      },
+      "mixed": {
+        "draft": "54dc830954343a24d61c5067472c0eace1eb44b08712aa1c1b9961530d1483ea",
+        "final": null,
+        "ids": [
+          "b172d2e808b0ab49b0723ceae3d3f815fc502f6c5e17b33eed0488c903f991e1",
+          "f589abb38f9249c3e11c292bacd3230af83febc37c03cfb22f044d8ce8857fed",
+          "6148d5467e5973b5a81391e7739bc625f0fddcc2bea1c6d142a03afbf785e0d1",
+          "906f08b26d6577a6c22a37fa31fcb13831512a46de58706647dac7c90448f668"
+        ],
+        "revision": "2ca6b1dc42ca81bd1ad02f394c8daffcb56c90ec87fd1136351fa52f6892b127",
+        "selected": "revision"
+      },
+      "qwen": {
+        "draft": null,
+        "final": null,
+        "ids": [
+          "8ae077d604991011e6c13f9a46cc9a3aa2c60d2f10dceda5e91e8c6b6b3864ac",
+          "60beacf8e49748894335af82b90ac362b3c70047447023f3edbca0bd25eccf21",
+          "30b5de84873ad2a1fbc48de4266acd9f6dea047db7699891b50f77209bab6f6c",
+          "56484c6aa3579cfa38294af4ae4b968b8f76eb5a8da9e1d6692da897dab23789"
+        ],
+        "revision": null,
+        "selected": "parent"
+      }
+    },
+    "round-to": {
+      "llama": {
+        "draft": "75286bf7c7cbb88e8d118f60ee5ddda8f6a855a64d35fc24ae6dc2ad9b32e10f",
+        "final": "88e5df34ab376edc60b6eb135c61af304728be578191f2c3f45a53085fd5868d",
+        "ids": [
+          "cdb7eaad51d46cdf85eb2a1669842a5b40be3f154ccb4657b2ac2a8c8485e695",
+          "e7b1b84f04ee465ef2dac5fbc1b87943c7f4e5d94d2e1d1080bc2060f22b4084",
+          "c1bda81812ffc961f3cbbdaf9b0ad73ad8eb191b83b0816adefb2408863313b8",
+          "4459bf7771ab378e7f862593f5a02322b654685f5f4b427a23af6d9e5d441a2d"
+        ],
+        "revision": "2149917d2f2bfe6e78d7a49bd666191b22082ab63a6330410eb8a1e2158f9dea",
+        "selected": "revision"
+      },
+      "mixed": {
+        "draft": "75286bf7c7cbb88e8d118f60ee5ddda8f6a855a64d35fc24ae6dc2ad9b32e10f",
+        "final": null,
+        "ids": [
+          "cdb7eaad51d46cdf85eb2a1669842a5b40be3f154ccb4657b2ac2a8c8485e695",
+          "c3ba8ca589b6b1f6f950bd87742274c30f8e2e8217e885017f9128682e384230",
+          "28ca84dbd070e3bba8b9d4a04def0e0ce62ad24d8bd6a77ee6bd5876a27dcf0e",
+          "8903f6b89817b27353752f57117fe21ccecf682084f9021fc9a90aa8f83c5ffb"
+        ],
+        "revision": "23225895dfac4339438c28f439d6d0b8a754bfb89f120f966d1616e13b9379f6",
+        "selected": "revision"
+      },
+      "qwen": {
+        "draft": null,
+        "final": null,
+        "ids": [
+          "2eba2281c50ec98d9fa2d9b1cc0fc503ce040981bce643fd6f3798ffa250a8f3",
+          "13512238a5b8ef500ae9942d8c9ab17ca493a93a390b1867bad491353623a054",
+          "9eb5bcbef14a75cda41ee30116dabce033018ca97648821bd629e97de65c4a48",
+          "ab04cd70848a7f44b59e828953fd84325eae92de6e89cd51b8dc04937ba0f61b"
+        ],
+        "revision": null,
+        "selected": "parent"
+      }
+    }
+  },
+  "distinct_calls": 33,
+  "edits": {
+    "0fe47d4ea1ea097021c19705ab585ae135d5f3c6d16e6fd938d865759eae5763": {
+      "edits": [
+        {
+          "first": 7,
+          "last": 7,
+          "replacement": "const scaledNanoseconds = (Number.isSafeInteger(Math.trunc(milliseconds) * 1e6) ? Math.trunc(milliseconds) * 1e6 : (milliseconds % 1000) * 1e6);"
+        },
+        {
+          "first": 18,
+          "last": 18,
+          "replacement": "days: Math.trunc(milliseconds / 86_400_000),"
+        },
+        {
+          "first": 19,
+          "last": 19,
+          "replacement": "hours: Math.trunc((milliseconds % 86_400_000n) / 3_600_000n % 24n),"
+        },
+        {
+          "first": 20,
+          "last": 20,
+          "replacement": "minutes: Math.trunc((milliseconds % 3_600_000n) / 60_000n % 60n),"
+        },
+        {
+          "first": 21,
+          "last": 21,
+          "replacement": "seconds: Math.trunc((milliseconds % 60_000n) / 1000n % 60n),"
+        },
+        {
+          "first": 22,
+          "last": 22,
+          "replacement": "milliseconds: milliseconds % 1000n,"
+        },
+        {
+          "first": 30,
+          "last": 30,
+          "replacement": "days: Math.trunc(Number(milliseconds) / 86_400_000),"
+        },
+        {
+          "first": 31,
+          "last": 31,
+          "replacement": "hours: Math.trunc((Number(milliseconds) % 86_400_000) / 3_600_000 % 24),"
+        }
+      ]
+    },
+    "2149917d2f2bfe6e78d7a49bd666191b22082ab63a6330410eb8a1e2158f9dea": {
+      "edits": [
+        {
+          "first": 5,
+          "last": 10,
+          "replacement": "function removeScalingNoise(value) {\n  const order = Math.log10(Math.abs(value));\n  const significantDigits = Math.min(Math.max(15, Math.ceil(order) + 3), 17);\n  // Use a custom solution to handle decimal scaling and rounding without introducing precision errors\n  const multiplier = 10n ** BigInt(significantDigits);\n  const scaled = BigInt(Math.floor(value * Number(multiplier)));\n  return Number(scaled) / Number(multiplier);\n}"
+        },
+        {
+          "first": 15,
+          "last": 15,
+          "replacement": "const scaledPrecise = removeScalingNoise(number * power);"
+        },
+        {
+          "first": 19,
+          "last": 19,
+          "replacement": "return Math.ceil(scaledPrecise) / power;"
+        },
+        {
+          "first": 23,
+          "last": 23,
+          "replacement": "return Math.floor(scaledPrecise) / power;"
+        },
+        {
+          "first": 27,
+          "last": 27,
+          "replacement": "return Math.trunc(scaledPrecise) / power;"
+        },
+        {
+          "first": 31,
+          "last": 31,
+          "replacement": "return (scaledPrecise >= 0 ? Math.ceil(scaledPrecise) : Math.floor(scaledPrecise)) / power;"
+        },
+        {
+          "first": 44,
+          "last": 44,
+          "replacement": "return Math.round(scaledPrecise) / power;"
+        },
+        {
+          "first": 50,
+          "last": 50,
+          "replacement": "return sign * Math.round(Math.abs(scaledPrecise)) / power;"
+        }
+      ]
+    },
+    "23225895dfac4339438c28f439d6d0b8a754bfb89f120f966d1616e13b9379f6": {
+      "edits": [
+        {
+          "first": 5,
+          "last": 10,
+          "replacement": "function removeScalingNoise(value) {\n  // Use toFixed to eliminate floating-point noise while preserving value\n  const order = Math.log10(Math.abs(value));\n  const significantDigits = Math.min(Math.max(15, Math.ceil(order) + 3), 17);\n  // toFixed returns a string; Number() converts back to number\n  return Number(value.toFixed(significantDigits));\n}"
+        },
+        {
+          "first": 15,
+          "last": 15,
+          "replacement": "const scaledPrecise = removeScalingNoise(number * power);"
+        },
+        {
+          "first": 19,
+          "last": 19,
+          "replacement": "return Math.ceil(scaledPrecise) / power;"
+        },
+        {
+          "first": 23,
+          "last": 23,
+          "replacement": "return Math.floor(scaledPrecise) / power;"
+        },
+        {
+          "first": 27,
+          "last": 27,
+          "replacement": "return Math.trunc(scaledPrecise) / power;"
+        },
+        {
+          "first": 31,
+          "last": 31,
+          "replacement": "return (scaledPrecise >= 0 ? Math.ceil(scaledPrecise) : Math.floor(scaledPrecise)) / power;"
+        },
+        {
+          "first": 44,
+          "last": 44,
+          "replacement": "return Math.round(scaledPrecise) / power;"
+        },
+        {
+          "first": 50,
+          "last": 50,
+          "replacement": "return sign * Math.round(Math.abs(scaledPrecise)) / power;"
+        }
+      ]
+    },
+    "29f1fae39b03e5f15391b3ae1644280b826959747a3961759fbf536a63afb144": {
+      "edits": [
+        {
+          "first": 35,
+          "last": 35,
+          "replacement": "const regex = includeEmptyLines ? /^(?:\\r\\n|\\n|$)/gm : /^(?!\\s*(?:\\r\\n|\\n|$))/gm;"
+        },
+        {
+          "first": 37,
+          "last": 51,
+          "replacement": "  // Split on line endings to handle CRLF properly\n  const lines = string.split(/\\r\\n|\\n/);\n  const indentStr = indent.repeat(count);\n\n  return lines\n    .map((line, i) => {\n      // For includeEmptyLines: indent all lines\n      // For !includeEmptyLines: skip lines that are empty or whitespace-only\n      if (!includeEmptyLines && /^\\s*$/ .test(line)) {\n        return line;\n      }\n      return indentStr + line;\n    })\n    .join('\\r\\n');"
+        }
+      ]
+    },
+    "2a8e27aca1d44d4c28d04a3e7192b1db01bfbb72b218d8a420acbddb01e4041d": {
+      "edits": [
+        {
+          "first": 35,
+          "last": 35,
+          "replacement": "const regex = includeEmptyLines ? /^(?:\\r\\n?|\\n)/gmv : /^(?!(?:\\s|$)\\r\\n?|\\n)/gmv;"
+        },
+        {
+          "first": 40,
+          "last": 40,
+          "replacement": "return string.replace(regex, (match) => indent.repeat(count) + match);"
+        }
+      ]
+    },
+    "2ca6b1dc42ca81bd1ad02f394c8daffcb56c90ec87fd1136351fa52f6892b127": {
+      "edits": [
+        {
+          "first": 18,
+          "last": 18,
+          "replacement": "days: Math.floor(milliseconds / 86_400_000),"
+        },
+        {
+          "first": 19,
+          "last": 19,
+          "replacement": "hours: Math.trunc((milliseconds % 86_400_000) / 3_600_000 % 24),"
+        },
+        {
+          "first": 20,
+          "last": 20,
+          "replacement": "minutes: Math.trunc((milliseconds % 3_600_000) / 60_000 % 60),"
+        },
+        {
+          "first": 21,
+          "last": 21,
+          "replacement": "seconds: Math.trunc((milliseconds % 60_000) / 1000 % 60),"
+        },
+        {
+          "first": 22,
+          "last": 22,
+          "replacement": "milliseconds: Math.trunc(milliseconds % 1000),"
+        },
+        {
+          "first": 30,
+          "last": 30,
+          "replacement": "days: Math.floor(milliseconds / 86_400_000n),"
+        },
+        {
+          "first": 31,
+          "last": 31,
+          "replacement": "hours: Math.trunc((milliseconds % 86_400_000n) / 3_600_000n % 24n),"
+        },
+        {
+          "first": 32,
+          "last": 34,
+          "replacement": "minutes: Math.trunc((milliseconds % 3_600_000n) / 60_000n % 60n),\nseconds: Math.trunc((milliseconds % 60_000n) / 1000n % 60n),\nmilliseconds: milliseconds % 1000n,"
+        }
+      ]
+    },
+    "49bcfa56fd2289be7cb6da4d909d048c7d3c17b5ff106679efdfcd1d946bdd79": {
+      "edits": [
+        {
+          "first": 35,
+          "last": 35,
+          "replacement": "\tconst regex = includeEmptyLines ? /^/gmv : /^(?!\r?\n*$)/gmv;"
+        }
+      ]
+    },
+    "54dc830954343a24d61c5067472c0eace1eb44b08712aa1c1b9961530d1483ea": {
+      "edits": [
+        {
+          "first": 18,
+          "last": 18,
+          "replacement": "days: Math.trunc(Math.floor(milliseconds / 86_400_000)),"
+        },
+        {
+          "first": 19,
+          "last": 19,
+          "replacement": "hours: Math.trunc((milliseconds % 86_400_000) / 3_600_000 % 24),"
+        },
+        {
+          "first": 20,
+          "last": 20,
+          "replacement": "minutes: Math.trunc((milliseconds % 3_600_000) / 60_000 % 60),"
+        },
+        {
+          "first": 21,
+          "last": 21,
+          "replacement": "seconds: Math.trunc((milliseconds % 60_000) / 1000 % 60),"
+        },
+        {
+          "first": 22,
+          "last": 22,
+          "replacement": "milliseconds: Math.trunc(milliseconds % 1000),"
+        },
+        {
+          "first": 30,
+          "last": 30,
+          "replacement": "days: Math.trunc(milliseconds / 86_400_000n),"
+        },
+        {
+          "first": 31,
+          "last": 31,
+          "replacement": "hours: Math.trunc((milliseconds % 86_400_000n) / 3_600_000n % 24n),"
+        },
+        {
+          "first": 32,
+          "last": 34,
+          "replacement": "minutes: Math.trunc((milliseconds % 3_600_000n) / 60_000n % 60n),\nseconds: Math.trunc((milliseconds % 60_000n) / 1000n % 60n),\nmilliseconds: milliseconds % 1000n,"
+        }
+      ]
+    },
+    "6139d42d55ceb6c3400f2f8f5259b35e894dddfc4c834e4df2b67d2acc4bd0ba": {
+      "edits": [
+        {
+          "first": 35,
+          "last": 35,
+          "replacement": "\tconst regex = includeEmptyLines ? /^/gmv : /^(?!\r\n*$)/gmv;"
+        }
+      ]
+    },
+    "75286bf7c7cbb88e8d118f60ee5ddda8f6a855a64d35fc24ae6dc2ad9b32e10f": {
+      "edits": [
+        {
+          "first": 5,
+          "last": 10,
+          "replacement": "function removeScalingNoise(value) {\n  const order = Math.log10(Math.abs(value));\n  const significantDigits = Math.min(Math.max(15, Math.ceil(order) + 3), 17);\n  // Use `BigInt` to avoid floating point noise\n  return Number((BigInt(Math.floor(value * 10n ** significantDigits)) / BigInt(10n ** significantDigits)).toString());\n}"
+        },
+        {
+          "first": 15,
+          "last": 15,
+          "replacement": "const scaledPrecise = removeScalingNoise(number * power);"
+        },
+        {
+          "first": 19,
+          "last": 19,
+          "replacement": "return Math.ceil(scaledPrecise) / power;"
+        },
+        {
+          "first": 23,
+          "last": 23,
+          "replacement": "return Math.floor(scaledPrecise) / power;"
+        },
+        {
+          "first": 27,
+          "last": 27,
+          "replacement": "return Math.trunc(scaledPrecise) / power;"
+        },
+        {
+          "first": 31,
+          "last": 31,
+          "replacement": "return (scaledPrecise >= 0 ? Math.ceil(scaledPrecise) : Math.floor(scaledPrecise)) / power;"
+        },
+        {
+          "first": 44,
+          "last": 44,
+          "replacement": "return Math.round(scaledPrecise) / power;"
+        },
+        {
+          "first": 50,
+          "last": 50,
+          "replacement": "return sign * Math.round(Math.abs(scaledPrecise)) / power;"
+        }
+      ]
+    },
+    "88e5df34ab376edc60b6eb135c61af304728be578191f2c3f45a53085fd5868d": {
+      "edits": [
+        {
+          "first": 9,
+          "last": 9,
+          "replacement": "const multiplier = 10n ** BigInt(Math.max(15, Math.ceil(Math.log10(Math.abs(value))) + 3));"
+        },
+        {
+          "first": 10,
+          "last": 10,
+          "replacement": "const scaled = BigInt(Math.round(value * Number(multiplier)));"
+        },
+        {
+          "first": 37,
+          "last": 37,
+          "replacement": "if (Math.abs(scaledPrecise - Math.trunc(scaledPrecise)) === 0.5 && Math.abs(scaledPrecise - Math.trunc(scaledPrecise)) % 1 === 0) {"
+        },
+        {
+          "first": 51,
+          "last": 51,
+          "replacement": "const sign = Math.sign(scaledPrecise);"
+        },
+        {
+          "first": 61,
+          "last": 61,
+          "replacement": "function round(method, number, precision, { roundingRule = 'toNearestOrAwayFromZero', tieRule = 'toEven' } = {}) {"
+        },
+        {
+          "first": 79,
+          "last": 79,
+          "replacement": "if (Object.is(number, -0) || (precision >= 0 && Number.isInteger(number) && Math.abs(number) <= Number.MAX_SAFE_INTEGER)) {"
+        },
+        {
+          "first": 85,
+          "last": 85,
+          "replacement": "const power = 10n ** BigInt(precision);"
+        },
+        {
+          "first": 87,
+          "last": 87,
+          "replacement": "let result = applyRoundingRule(method, number, Number(power), roundingRule, tieRule);"
+        }
+      ]
+    },
+    "8c425fac94e9111b9ed3af811d919166c73dd51a8558f0426aca912495ddea86": {
+      "edits": [
+        {
+          "first": 18,
+          "last": 18,
+          "replacement": "days: Math.floor(milliseconds / 86_400_000),"
+        },
+        {
+          "first": 19,
+          "last": 19,
+          "replacement": "hours: Math.trunc((milliseconds % 86_400_000) / 3_600_000 % 24),"
+        },
+        {
+          "first": 20,
+          "last": 20,
+          "replacement": "minutes: Math.trunc((milliseconds % 3_600_000) / 60_000 % 60),"
+        },
+        {
+          "first": 21,
+          "last": 21,
+          "replacement": "seconds: Math.trunc((milliseconds % 60_000) / 1000 % 60),"
+        },
+        {
+          "first": 22,
+          "last": 22,
+          "replacement": "milliseconds: Math.trunc(milliseconds % 1000),"
+        },
+        {
+          "first": 30,
+          "last": 30,
+          "replacement": "days: Math.floor(Number(milliseconds) / 86_400_000),"
+        },
+        {
+          "first": 31,
+          "last": 31,
+          "replacement": "hours: Math.trunc((milliseconds % 86_400_000n) / 3_600_000n % 24n),"
+        },
+        {
+          "first": 32,
+          "last": 34,
+          "replacement": "minutes: Math.trunc((milliseconds % 3_600_000n) / 60_000n % 60n),\nseconds: Math.trunc((milliseconds % 60_000n) / 1000n % 60n),\nmilliseconds: milliseconds % 1000n,"
+        }
+      ]
+    },
+    "c08a9c8f052641c54b9d8896ce72e3d33afc26b72fc715db5aed5c071c7b0d44": {
+      "edits": [
+        {
+          "first": 35,
+          "last": 40,
+          "replacement": "const regex = includeEmptyLines ? /^(?:\\r\\n|\\n|$)/gm : /^(?!\\s*(?:\\r\\n|\\n|$))/gm;\n\n\t// Split on line endings to handle CRLF properly\n\tconst lines = string.split(/\\r\\n|\\n/);\n\tconst indentStr = indent.repeat(count);\n\n\treturn lines\n\t\t.map((line, i) => {\n\t\t\t// For includeEmptyLines: indent all lines\n\t\t\t// For !includeEmptyLines: skip lines that are empty or whitespace-only\n\t\t\tif (!includeEmptyLines && /^\\s*$/.test(line)) {\n\t\t\t\treturn line;\n\t\t\t}\n\t\t\treturn indentStr + line;\n\t\t})\n\t\t.join('\\n')\n\t\t.replace(/\\n/g, '\\r\\n');"
+        }
+      ]
+    },
+    "c6621c81c50104c5637614022db7d3b2e80478cef74120d60d13487df4c20110": {
+      "edits": [
+        {
+          "first": 1,
+          "last": 1,
+          "replacement": "export default function indentString(string, count = 1, options = {}) {"
+        },
+        {
+          "first": 2,
+          "last": 2,
+          "replacement": "  const {"
+        },
+        {
+          "first": 3,
+          "last": 3,
+          "replacement": "    indent = ' ',"
+        },
+        {
+          "first": 4,
+          "last": 4,
+          "replacement": "    includeEmptyLines = false,"
+        },
+        {
+          "first": 5,
+          "last": 5,
+          "replacement": "  } = options;"
+        },
+        {
+          "first": 6,
+          "last": 6,
+          "replacement": ""
+        },
+        {
+          "first": 7,
+          "last": 7,
+          "replacement": "  if (typeof string !== 'string') {"
+        },
+        {
+          "first": 8,
+          "last": 10,
+          "replacement": "    throw new TypeError(`Expected \\`input\\` to be a \\`string\\`, got \\`${typeof string}\\``);"
+        }
+      ]
+    },
+    "c70fdaa0ed0d3ba50ffacbe9a2ab89447ae8aaed9133a480c759485817659d50": {
+      "edits": [
+        {
+          "first": 35,
+          "last": 36,
+          "replacement": "  const regex = includeEmptyLines ? /^/gm : /^(?!\n*$)/gm;"
+        }
+      ]
+    },
+    "d4455a0831bada2fd4f8c650736d210e98ce297b08225a642ac000e3dfa4b649": {
+      "edits": []
+    }
+  },
+  "journal_sha256": {
+    "critic": "d4c26532e63c8812b0d4df3c4881337b1bcb0c16c36c1d73f9ad1325d1443e5b",
+    "draft": "b8d8bd7947d91891287281828a3657777f7789a4633e18535a4e88b42b4a6ecd",
+    "final": "ba97f1a4caaa2e3dad5e91cbd363acd5c97317392ead391a7e51deced3fd2a06",
+    "revision": "a269fc24818772d8825f3ff08017173409bcc2c0d7fdf383cfb76b7fe17fc01d"
+  },
+  "models": {
+    "llama3.3:70b-instruct-q4_K_M": "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
+    "qwen3-coder-next:q4_K_M": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"
+  },
+  "new_paid_inference_usd": 0,
+  "registration_sha256": {
+    "PROTOCOL.md": "0c5792a3a1f5ec68f5bc7d02b29f4d60646f0cd9ea1d4b5b4f488f043ac4465f",
+    "corpus.py": "5f1f19c16be32b53ecf175ad7be4ad6e68ac5c126ae244e6b7e62f0972068c81",
+    "run.py": "d5446eada69fa86c393acc293893db69b7dba9de41187f67ee93686bbf282ff8",
+    "sources.json": "2355acb9fb32c20191d0f2fd26eacf631a94a728f8ddf2ecd17499ea52323681"
+  },
+  "usage": {
+    "13512238a5b8ef500ae9942d8c9ab17ca493a93a390b1867bad491353623a054": {
+      "elapsed_ns": 13123307750,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 134,
+      "prompt_tokens": 2272,
+      "stop": "stop"
+    },
+    "28a18a5bc4524095ce5c4e49c88db25cc4dacc57e15b394864dc6f513921341a": {
+      "elapsed_ns": 2163992625,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 134,
+      "prompt_tokens": 680,
+      "stop": "stop"
+    },
+    "28ca84dbd070e3bba8b9d4a04def0e0ce62ad24d8bd6a77ee6bd5876a27dcf0e": {
+      "elapsed_ns": 14023571250,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 399,
+      "prompt_tokens": 2055,
+      "stop": "stop"
+    },
+    "2eba2281c50ec98d9fa2d9b1cc0fc503ce040981bce643fd6f3798ffa250a8f3": {
+      "elapsed_ns": 18320155542,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 768,
+      "prompt_tokens": 1436,
+      "stop": "length"
+    },
+    "30b5de84873ad2a1fbc48de4266acd9f6dea047db7699891b50f77209bab6f6c": {
+      "elapsed_ns": 13242332167,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 768,
+      "prompt_tokens": 2057,
+      "stop": "length"
+    },
+    "31d1f5fa0e666911ae154f3a113543c2cfb54372bf6bbcf80972e01ba6fbeb1c": {
+      "elapsed_ns": 1901508208,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 109,
+      "prompt_tokens": 698,
+      "stop": "stop"
+    },
+    "4459bf7771ab378e7f862593f5a02322b654685f5f4b427a23af6d9e5d441a2d": {
+      "elapsed_ns": 93980220541,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 392,
+      "prompt_tokens": 1346,
+      "stop": "stop"
+    },
+    "56484c6aa3579cfa38294af4ae4b968b8f76eb5a8da9e1d6692da897dab23789": {
+      "elapsed_ns": 21498955209,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 768,
+      "prompt_tokens": 955,
+      "stop": "length"
+    },
+    "60beacf8e49748894335af82b90ac362b3c70047447023f3edbca0bd25eccf21": {
+      "elapsed_ns": 3745812333,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 199,
+      "prompt_tokens": 1826,
+      "stop": "stop"
+    },
+    "6148d5467e5973b5a81391e7739bc625f0fddcc2bea1c6d142a03afbf785e0d1": {
+      "elapsed_ns": 8118760750,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 435,
+      "prompt_tokens": 1731,
+      "stop": "stop"
+    },
+    "7e85e9e64fb63fd53dcc30f26e382e8fd6757be056ebe1890f64c6a85e129259": {
+      "elapsed_ns": 44623545958,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 235,
+      "prompt_tokens": 560,
+      "stop": "stop"
+    },
+    "8903f6b89817b27353752f57117fe21ccecf682084f9021fc9a90aa8f83c5ffb": {
+      "elapsed_ns": 13420936500,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 768,
+      "prompt_tokens": 1436,
+      "stop": "length"
+    },
+    "8ae077d604991011e6c13f9a46cc9a3aa2c60d2f10dceda5e91e8c6b6b3864ac": {
+      "elapsed_ns": 9004390042,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 768,
+      "prompt_tokens": 990,
+      "stop": "length"
+    },
+    "903c16968aa939f6f925864c86a30d9fc8bfe41b0b6362731d81449affe769eb": {
+      "elapsed_ns": 13721490583,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 7,
+      "prompt_tokens": 542,
+      "stop": "stop"
+    },
+    "906f08b26d6577a6c22a37fa31fcb13831512a46de58706647dac7c90448f668": {
+      "elapsed_ns": 13174893417,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 768,
+      "prompt_tokens": 1022,
+      "stop": "length"
+    },
+    "919fa2dc91c54fc3160d09f96f111c31ae5870d843bf43f5aa34ce6f43d33fec": {
+      "elapsed_ns": 1771874083,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 60,
+      "prompt_tokens": 831,
+      "stop": "stop"
+    },
+    "9ac1ea6fb358b13db2c2a245e4e5a80fb5655c38c1586cb30fd032bf01979bbc": {
+      "elapsed_ns": 19095722584,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 42,
+      "prompt_tokens": 1378,
+      "stop": "stop"
+    },
+    "9eb5bcbef14a75cda41ee30116dabce033018ca97648821bd629e97de65c4a48": {
+      "elapsed_ns": 13160819458,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 768,
+      "prompt_tokens": 2438,
+      "stop": "length"
+    },
+    "ab04cd70848a7f44b59e828953fd84325eae92de6e89cd51b8dc04937ba0f61b": {
+      "elapsed_ns": 13765658958,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 768,
+      "prompt_tokens": 1434,
+      "stop": "length"
+    },
+    "aeefd6fd569eb677a2abab53e287895359af3de82b913e9ec14d4707ef90f075": {
+      "elapsed_ns": 9450183416,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 47,
+      "prompt_tokens": 650,
+      "stop": "stop"
+    },
+    "b0634afa8d241d2cc6f06e4135c72247b0de6a745df4174744d8cbc4ca43f1c0": {
+      "elapsed_ns": 1495259125,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 56,
+      "prompt_tokens": 574,
+      "stop": "stop"
+    },
+    "b172d2e808b0ab49b0723ceae3d3f815fc502f6c5e17b33eed0488c903f991e1": {
+      "elapsed_ns": 39886502375,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 358,
+      "prompt_tokens": 877,
+      "stop": "stop"
+    },
+    "b897a27b3ae0844d92ecb3a6236597aaccbf26d6ccd7470a126ef4727ef876a0": {
+      "elapsed_ns": 25610776750,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 85,
+      "prompt_tokens": 732,
+      "stop": "stop"
+    },
+    "c1bda81812ffc961f3cbbdaf9b0ad73ad8eb191b83b0816adefb2408863313b8": {
+      "elapsed_ns": 77861290500,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 366,
+      "prompt_tokens": 1858,
+      "stop": "stop"
+    },
+    "c3ba8ca589b6b1f6f950bd87742274c30f8e2e8217e885017f9128682e384230": {
+      "elapsed_ns": 2159257500,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 121,
+      "prompt_tokens": 1902,
+      "stop": "stop"
+    },
+    "c474986693583a52bfae02cc1892823942d4323a54f09cde83a385647d1664ff": {
+      "elapsed_ns": 4113827167,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 228,
+      "prompt_tokens": 679,
+      "stop": "stop"
+    },
+    "cdb7eaad51d46cdf85eb2a1669842a5b40be3f154ccb4657b2ac2a8c8485e695": {
+      "elapsed_ns": 46088129625,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 347,
+      "prompt_tokens": 1323,
+      "stop": "stop"
+    },
+    "d0f9e9835a6bfae6371b392c78d7d84bfee5bd8443f0cba942a6d64947d6d890": {
+      "elapsed_ns": 4263246541,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 231,
+      "prompt_tokens": 842,
+      "stop": "stop"
+    },
+    "e7b1b84f04ee465ef2dac5fbc1b87943c7f4e5d94d2e1d1080bc2060f22b4084": {
+      "elapsed_ns": 19743071250,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 62,
+      "prompt_tokens": 1762,
+      "stop": "stop"
+    },
+    "f4db3a4b87eca974886962c38cc42b4b18a1e7119c18b4cc533a3b92602f63b6": {
+      "elapsed_ns": 73550578208,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 354,
+      "prompt_tokens": 1454,
+      "stop": "stop"
+    },
+    "f589abb38f9249c3e11c292bacd3230af83febc37c03cfb22f044d8ce8857fed": {
+      "elapsed_ns": 2174337792,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 113,
+      "prompt_tokens": 1584,
+      "stop": "stop"
+    },
+    "f8cf6638890d2ffd82d9142c2811d7d6c102eb4294b982cd9aa36b63bf0bdef1": {
+      "elapsed_ns": 1013170542,
+      "model": "qwen3-coder-next:q4_K_M",
+      "output_tokens": 59,
+      "prompt_tokens": 572,
+      "stop": "stop"
+    },
+    "fc95ed809c24e4fbc09c083f53ebc6298d5b3a9b4ed0234f0c90d303857e2cc7": {
+      "elapsed_ns": 79574521959,
+      "model": "llama3.3:70b-instruct-q4_K_M",
+      "output_tokens": 394,
+      "prompt_tokens": 898,
+      "stop": "stop"
+    }
+  }
+}
