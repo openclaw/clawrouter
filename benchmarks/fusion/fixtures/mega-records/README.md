@@ -34,3 +34,5 @@ echo '{"fields":["title","year"],"records":[{"title":"Arrival","year":2015},{"ti
 ```
 
 The [mixed-panel transfer](transfer.md) applies the strongest development readers to nine additional tasks and separates value corrections from missing-field recovery.
+
+For a preferred incumbent, the optional `read_record(..., policy="corroborated")` replaces its record only when both other readers agree on every requested field. Missing fields cannot corroborate a change. The [matched service-trial study](../tau2-service-trials/README.md) applies this rule to complete proposed action sequences.
