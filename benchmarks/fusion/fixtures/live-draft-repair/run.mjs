@@ -19,6 +19,7 @@ const notes = Object.fromEntries(advisers.map(([arm]) => [arm, new Map()]));
 const receiptFile = path.join(dest, 'receipts.jsonl');
 const inflight = path.join(dest, 'in-flight.json');
 const declined = path.join(dest, 'declined.json');
+const finishSeal = path.join(dest, extension ? 'independent-seal.txt' : 'baseline-seal.txt');
 
 async function present(file) {
   try { await readFile(file); return true; } catch (e) { if (e.code !== 'ENOENT') throw e; return false; }
@@ -100,12 +101,24 @@ async function run() {
       storeArm(item, arm, answer, [review, answer]);
     }
   }
+  if (extension) {
+    for (const item of items) {
+      const r = await generate(models.qwen, [user(item.request)], 144);
+      storeArm(item, 'soloQwen', r, [r]);
+    }
+  }
   const used = new Set(Object.values(arms).flatMap(armsForItem => Object.values(armsForItem).flatMap(a => a.reads.map(r => r.key))));
   assert.equal(used.size, cache.size, 'unexpected stored receipt');
-  if (mode === 'acquire') { console.log('completed', cache.size, 'unique calls'); return; }
+  const receiptSeal = hash([...cache.values()]);
+  if (await present(finishSeal)) assert.equal(await readFile(finishSeal, 'utf8'), receiptSeal);
+  else {
+    assert.equal(mode,'acquire','missing pre-grading completion seal');
+    await writeFile(finishSeal, receiptSeal, { flag:'wx', mode:0o600 });
+  }
+  if (mode === 'acquire') { console.log('completed', cache.size, 'unique calls', receiptSeal); return; }
   const results = items.map(item => {
     const observed = {};
-    for (const arm of ['draft','direct', ...advisers.map(([name]) => name)]) {
+    for (const arm of ['draft','direct', ...advisers.map(([name]) => name), ...(extension ? ['soloQwen'] : [])]) {
       const result = arms[item.id][arm];
       if (!result) { observed[arm] = { format:false, facts:false, joint:false, rows:[], reads:[] }; continue; }
       observed[arm] = { ...grade(result.answer, item), rows:observedRows(result.answer), reads:result.reads.map(r => r.key) };
@@ -113,13 +126,16 @@ async function run() {
     return { id:item.id, ...observed };
   });
   const receipts = [...cache.values()].map(({text, ...r}) => ({ ...r, available:r.done === 'stop' && !!text.trim(), outputHash:hash(text) }));
-  console.log(JSON.stringify({ draftSeal:seal, receiptSeal:hash([...cache.values()]), results, receipts },null,2));
+  const entries = values => values.map(v => '    ' + JSON.stringify(v)).join(',\n');
+  console.log('{\n  "draftSeal": "' + seal + '",\n  "receiptSeal": "' + receiptSeal + '",\n  "results": [\n'
+    + entries(results) + '\n  ],\n  "receipts": [\n' + entries(receipts) + '\n  ]\n}');
 }
 
 if (mode === 'acquire') await mkdir(dest, { recursive:true, mode:0o700 });
 const lock = mode === 'acquire' ? await open(path.join(dest,'acquire.lock'),'wx',0o600) : null;
 try {
   if (lock) await lock.writeFile(String(process.pid));
+  else assert.ok(!(await present(path.join(dest,'acquire.lock'))), 'acquisition still active');
   assert.ok(!(await present(inflight)) && !(await present(declined)), 'unreconciled request or decline');
   if (await present(receiptFile)) {
     for (const line of (await readFile(receiptFile,'utf8')).trimEnd().split('\n')) {
