@@ -77,6 +77,7 @@ def evaluate(payload):
     sys.path.append("/packages")
     import numpy
     import pandas
+    import scipy
 
     if (sys.version_info[:2], numpy.__version__, pandas.__version__) != (
         (3, 10),
@@ -84,6 +85,8 @@ def evaluate(payload):
         "1.5.3",
     ):
         raise ValueError("runtime differs from pinned evaluation")
+    if scipy.__version__ != "1.12.0":
+        raise ValueError("expected scipy 1.12.0")
     warnings.simplefilter("ignore")
     support = {}
     if payload.get("panel") == "origin-transfer":

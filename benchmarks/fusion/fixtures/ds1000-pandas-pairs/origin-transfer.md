@@ -18,3 +18,6 @@ python3 -B -m unittest -q test_pandas.py
 ```
 
 The published grader allows 120 seconds. Each submitted program runs in independent child processes for the full grader and each isolated case, with the same wall-clock limit. A timeout is recorded by case. An abnormal process exit or missing module aborts the grade. The first GPT-4o submission on problem 80 hardcodes nine rows; its loop reaches index eight, where neither branch advances it. This case exercises the wall-clock limit.
+
+
+A sensitivity analysis excludes all 24 tasks on which the upstream `test_string` predicate is shared between the exposed and held execution. On those tasks the full score includes the original code-form constraint. The remaining 135 have separate input/output cases without that shared predicate. This subset was identified from the pinned graders before examining the replication scores.

@@ -247,12 +247,22 @@ if __name__ == "__main__":
         "--panel", choices=("groupby", "origin-transfer"), default="groupby"
     )
     args = parser.parse_args()
-    out = grade(args.cache, payload(args.cache, args.fetch, args.panel))
+    data = payload(args.cache, args.fetch, args.panel)
+    out = grade(args.cache, data)
     report = {**out, **summary(out["rows"])}
     if args.panel == "groupby":
-        sensitivity = summary([r for r in out["rows"] if r["id"] != 135])
-        report["without_case_count_drift"] = {
-            k: {n: v for n, v in p.items() if n != "selected"}
-            for k, p in sensitivity["policies"].items()
-        }
+        field = "without_case_count_drift"
+        eligible = [r for r in out["rows"] if r["id"] != 135]
+    else:
+        field = "without_shared_form_checks"
+        forms = {t["id"] for t in data["tasks"] if "test_string(" in t["context"]}
+        report["shared_form_check_tasks"] = sorted(forms)
+        eligible = [r for r in out["rows"] if r["id"] not in forms]
+        if len(forms) != 24 or len(eligible) != 135:
+            raise ValueError("transfer form-check inventory changed")
+    sensitivity = summary(eligible)
+    report[field] = {
+        k: {n: v for n, v in p.items() if n != "selected"}
+        for k, p in sensitivity["policies"].items()
+    }
     print(json.dumps(report, indent=2, sort_keys=True))

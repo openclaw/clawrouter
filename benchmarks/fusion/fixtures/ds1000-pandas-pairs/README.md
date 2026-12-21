@@ -31,7 +31,10 @@ Use a Linux/arm64-capable Docker engine with the digest in `replay.py`, Node.js,
 
 ```sh
 uv python install --no-bin --install-dir "$cache/runtime" cpython-3.10.22-linux-aarch64-gnu
-uv pip install --target "$cache/packages" --python-version 3.10 --python-platform aarch64-manylinux2014 --only-binary ':all:' --link-mode copy 'numpy==1.26.4' 'pandas==1.5.3' 'python-dateutil==2.9.0.post0' 'pytz==2024.2' 'six==1.16.0'
+uv pip install --target "$cache/packages" --python-version 3.10 --python-platform aarch64-manylinux2014 --only-binary ':all:' --link-mode copy 'numpy==1.26.4' 'pandas==1.5.3' 'scipy==1.12.0' 'python-dateutil==2.9.0.post0' 'pytz==2024.2' 'six==1.16.0'
 python3 -B replay.py "$cache" --fetch | diff - results.json
 python3 -B -m unittest -q test_pandas.py
 ```
+
+
+During transfer validation an explicit missing-module check found that the historical 4o submission on problem 121 imports SciPy. Regrading with upstream SciPy 1.12.0 installed reproduced every original verdict, including that submission's failures. The evaluator now distinguishes missing imports from candidate failures.
