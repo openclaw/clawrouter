@@ -17,8 +17,9 @@ from openpyxl.utils import column_index_from_string, get_column_letter
 sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "sheetxl-workbook-review")
 )
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
 from audit import Verified
-from expressions import matches, parse
+from fusion_formula_recovery import matches, parse
 from workbook import Workbook, xy
 
 

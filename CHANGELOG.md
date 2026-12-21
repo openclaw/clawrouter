@@ -1,5 +1,7 @@
 # Changelog
 
+- Check a proposed numeric formula against known example rows and try a peer formula or local search when it fails.
+
 - Compare two returned Excel workbooks locally and list the first cells that need review.
 
 - Interpret a ranking rule once, compute the ordered rows locally, and flag disagreements between two model interpretations.

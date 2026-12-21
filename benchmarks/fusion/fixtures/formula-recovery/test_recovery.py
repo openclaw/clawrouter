@@ -1,11 +1,32 @@
+import sys
 import unittest
 from decimal import Decimal
+from pathlib import Path
 
-from expressions import compute, matches, parse, search
-from score import choose, perturb
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+from fusion_formula_recovery import compute, matches, parse, search
+from score import choose, delivered_results, perturb
 
 
 class FormulaRecovery(unittest.TestCase):
+    def test_unresolved_not_credited_for_an_accidentally_correct_hidden_row(self):
+        rows = [
+            {
+                "arms": {"primary": {"visible": 0, "held": 2}},
+                "n_held": 2,
+                "selected": {"Qwen + search": "primary"},
+            }
+        ]
+        self.assertEqual(
+            delivered_results(rows),
+            {
+                "delivered": 0,
+                "correct_delivered": 0,
+                "wrong_delivered": 0,
+                "unresolved": 1,
+            },
+        )
+
     def test_exact_literal(self):
         self.assertEqual(
             compute(parse("10000000000000000.0 + 1 - 10000000000000001.0"), {}),

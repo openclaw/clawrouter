@@ -1,0 +1,92 @@
+import json
+import subprocess
+import sys
+import unittest
+from decimal import Inexact, localcontext
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+from fusion_formula_recovery import recover_formula
+
+
+class FormulaCaller(unittest.TestCase):
+    def test_model_preference_and_visible_failure(self):
+        samples = [{"fields": {"B": 3, "A": a}, "value": a * 3} for a in (1, 2, 5)]
+        self.assertEqual(
+            recover_formula("=A*3", samples),
+            {"formula": "=A*3", "status": "model", "model_matches": 3},
+        )
+        self.assertEqual(
+            recover_formula("A+B", samples),
+            {"formula": "A*B", "status": "search", "model_matches": 0},
+        )
+        self.assertEqual(recover_formula(None, samples)["formula"], "A*B")
+
+    def test_peer_is_checked_only_as_the_alternate(self):
+        rows = [{"fields": {"A": a, "B": 3}, "value": a * 3} for a in (1, 2, 5)]
+        self.assertEqual(
+            recover_formula("A+B", rows, peer_formula="B*A")["status"], "peer"
+        )
+        self.assertEqual(
+            recover_formula("A*B", rows, peer_formula="B*A")["status"], "model"
+        )
+        self.assertEqual(
+            recover_formula("A+B", rows, peer_formula=None)["status"], "unresolved"
+        )
+        self.assertEqual(
+            recover_formula("A+B", rows, peer_formula="A-2")["status"], "unresolved"
+        )
+
+    def test_caller_decimal_context_isolated(self):
+        examples = [
+            {"fields": {"A": a}, "value": a + 1}
+            for a in (123456789, 234567890, 345678901)
+        ]
+        with localcontext() as ctx:
+            ctx.prec = 6
+            ctx.traps[Inexact] = True
+            self.assertEqual(recover_formula("A+1", examples)["status"], "model")
+            self.assertEqual(ctx.prec, 6)
+            self.assertTrue(ctx.traps[Inexact])
+
+    def test_abstains_on_unrecovered_operation(self):
+        samples = [{"fields": {"A": a}, "value": a * a + 7} for a in (1, 2, 5)]
+        self.assertEqual(
+            recover_formula("A", samples),
+            {"status": "unresolved", "formula": None, "model_matches": 0},
+        )
+
+    def test_distinct_finite_inputs_and_consistent_fields(self):
+        valid = [{"fields": {"A": a}, "value": a} for a in (1, 2, 3)]
+        for invalid in [
+            valid[:2],
+            [valid[0]] * 3,
+            [*valid[:2], {"fields": {"B": 3}, "value": 3}],
+            [*valid[:2], {"fields": {"A": "NaN"}, "value": 3}],
+            [*valid[:2], {"fields": {"A": True}, "value": 3}],
+        ]:
+            with (
+                self.subTest(invalid=invalid),
+                self.assertRaises((ValueError, TypeError)),
+            ):
+                recover_formula(None, invalid)
+
+    def test_cli_preserves_decimal_input_and_handles_invalid_request(self):
+        with TemporaryDirectory() as tmp:
+            inp = Path(tmp) / "input.json"
+            inp.write_text(
+                '{"formula":"A-B","examples":['
+                '{"fields":{"A":10000000000000001.0,"B":10000000000000000.0},"value":1},'
+                '{"fields":{"A":3,"B":1},"value":2},'
+                '{"fields":{"A":5,"B":1},"value":4}]}'
+            )
+            cmd = [sys.executable, SCRIPTS / "fusion_formula_recovery.py", inp]
+            self.assertEqual(
+                json.loads(subprocess.check_output(cmd))["status"], "model"
+            )
+            inp.write_text('{"examples":[]}')
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("formula and examples", proc.stderr)
