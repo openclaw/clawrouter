@@ -1,0 +1,267 @@
+{
+  "confirmation": {
+    "acquisition": {
+      "calls": 192,
+      "elapsed_ns": 107184289741,
+      "length_stops": 0,
+      "output_tokens": 1554,
+      "tokens": 42456
+    },
+    "cases": 96,
+    "direct_llama_correct": 74,
+    "direct_qwen": {
+      "neutral": {
+        "paired": {
+          "added_deferrals": 0,
+          "case_exact_p": 0.0625,
+          "gained_correct": 5,
+          "gained_wrong": 3,
+          "lost_correct": 0,
+          "name_sign_p": 0.0625,
+          "names_lost": 0,
+          "names_tied": 43,
+          "names_won": 5,
+          "removed_deferrals": 8,
+          "removed_wrong": 0
+        },
+        "strict_correct": 60,
+        "strict_invalid": 8,
+        "with_titles_correct": 65,
+        "with_titles_invalid": 0
+      },
+      "original": {
+        "paired": {
+          "added_deferrals": 0,
+          "case_exact_p": 1.0,
+          "gained_correct": 0,
+          "gained_wrong": 0,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_tied": 48,
+          "names_won": 0,
+          "removed_deferrals": 0,
+          "removed_wrong": 0
+        },
+        "strict_correct": 65,
+        "strict_invalid": 0,
+        "with_titles_correct": 65,
+        "with_titles_invalid": 0
+      }
+    },
+    "fusion_with_original_llama": {
+      "labels": {
+        "handoff": {
+          "calls": 152,
+          "correct": 74,
+          "deferred": 0,
+          "elapsed_ns": 201625311707,
+          "length_stops": 0,
+          "llama_calls": 56,
+          "output_tokens": 1178,
+          "tokens": 33421,
+          "wrong": 22
+        },
+        "quorum": {
+          "calls": 152,
+          "correct": 65,
+          "deferred": 15,
+          "elapsed_ns": 201625311707,
+          "length_stops": 0,
+          "llama_calls": 56,
+          "output_tokens": 1178,
+          "tokens": 33421,
+          "wrong": 16
+        }
+      },
+      "titles": {
+        "handoff": {
+          "calls": 148,
+          "correct": 73,
+          "deferred": 0,
+          "elapsed_ns": 192759978208,
+          "length_stops": 0,
+          "llama_calls": 52,
+          "output_tokens": 1150,
+          "tokens": 32561,
+          "wrong": 23
+        },
+        "quorum": {
+          "calls": 148,
+          "correct": 67,
+          "deferred": 11,
+          "elapsed_ns": 192759978208,
+          "length_stops": 0,
+          "llama_calls": 52,
+          "output_tokens": 1150,
+          "tokens": 32561,
+          "wrong": 18
+        }
+      }
+    },
+    "journal_sha256": "6d38a2f4074670f0b2008f9068511ecbc98e4b1c0c5e176aa83882f678c95c3d",
+    "schema_control": {
+      "correct": 66,
+      "fusion_with_original_llama": {
+        "handoff": {
+          "calls": 147,
+          "correct": 73,
+          "deferred": 0,
+          "elapsed_ns": 179898980994,
+          "length_stops": 0,
+          "llama_calls": 51,
+          "output_tokens": 1125,
+          "tokens": 32348,
+          "wrong": 23
+        },
+        "quorum": {
+          "calls": 147,
+          "correct": 67,
+          "deferred": 11,
+          "elapsed_ns": 179898980994,
+          "length_stops": 0,
+          "llama_calls": 51,
+          "output_tokens": 1125,
+          "tokens": 32348,
+          "wrong": 18
+        }
+      },
+      "generic_json_usage": {
+        "calls": 96,
+        "elapsed_ns": 59461145665,
+        "length_stops": 0,
+        "output_tokens": 786,
+        "tokens": 21237
+      },
+      "invalid": 0,
+      "usage": {
+        "calls": 96,
+        "elapsed_ns": 47723144076,
+        "length_stops": 0,
+        "output_tokens": 768,
+        "tokens": 21219
+      },
+      "vs_strict": {
+        "added_deferrals": 0,
+        "case_exact_p": 0.03125,
+        "gained_correct": 6,
+        "gained_wrong": 2,
+        "lost_correct": 0,
+        "name_sign_p": 0.0625,
+        "names_lost": 0,
+        "names_tied": 43,
+        "names_won": 5,
+        "removed_deferrals": 8,
+        "removed_wrong": 0
+      },
+      "vs_titles": {
+        "added_deferrals": 0,
+        "case_exact_p": 1.0,
+        "gained_correct": 1,
+        "gained_wrong": 0,
+        "lost_correct": 0,
+        "name_sign_p": 1.0,
+        "names_lost": 0,
+        "names_tied": 47,
+        "names_won": 1,
+        "removed_deferrals": 0,
+        "removed_wrong": 1
+      }
+    }
+  },
+  "discovery": {
+    "cases": 192,
+    "direct_llama_correct": 150,
+    "direct_qwen": {
+      "neutral": {
+        "paired": {
+          "added_deferrals": 0,
+          "case_exact_p": 1.52587890625e-05,
+          "gained_correct": 17,
+          "gained_wrong": 1,
+          "lost_correct": 0,
+          "name_sign_p": 3.0517578125e-05,
+          "names_lost": 0,
+          "names_tied": 80,
+          "names_won": 16,
+          "removed_deferrals": 18,
+          "removed_wrong": 0
+        },
+        "strict_correct": 129,
+        "strict_invalid": 18,
+        "with_titles_correct": 146,
+        "with_titles_invalid": 0
+      },
+      "original": {
+        "paired": {
+          "added_deferrals": 0,
+          "case_exact_p": 1.0,
+          "gained_correct": 0,
+          "gained_wrong": 0,
+          "lost_correct": 0,
+          "name_sign_p": 1.0,
+          "names_lost": 0,
+          "names_tied": 96,
+          "names_won": 0,
+          "removed_deferrals": 0,
+          "removed_wrong": 0
+        },
+        "strict_correct": 137,
+        "strict_invalid": 2,
+        "with_titles_correct": 137,
+        "with_titles_invalid": 2
+      }
+    },
+    "fusion_with_original_llama": {
+      "labels": {
+        "handoff": {
+          "calls": 285,
+          "correct": 146,
+          "deferred": 0,
+          "elapsed_ns": 335950334289,
+          "length_stops": 0,
+          "llama_calls": 93,
+          "output_tokens": 2225,
+          "tokens": 64758,
+          "wrong": 46
+        },
+        "quorum": {
+          "calls": 285,
+          "correct": 134,
+          "deferred": 28,
+          "elapsed_ns": 335950334289,
+          "length_stops": 0,
+          "llama_calls": 93,
+          "output_tokens": 2225,
+          "tokens": 64758,
+          "wrong": 30
+        }
+      },
+      "titles": {
+        "handoff": {
+          "calls": 273,
+          "correct": 146,
+          "deferred": 0,
+          "elapsed_ns": 303386966081,
+          "length_stops": 0,
+          "llama_calls": 81,
+          "output_tokens": 2141,
+          "tokens": 62117,
+          "wrong": 46
+        },
+        "quorum": {
+          "calls": 273,
+          "correct": 141,
+          "deferred": 20,
+          "elapsed_ns": 303386966081,
+          "length_stops": 0,
+          "llama_calls": 81,
+          "output_tokens": 2141,
+          "tokens": 62117,
+          "wrong": 31
+        }
+      }
+    },
+    "journal_sha256": "279e8ad405fc518afd2ff6b430650dac1750d4efe645f727a441641d2d1976f2"
+  }
+}
