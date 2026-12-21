@@ -75,6 +75,8 @@ Send `x-clawrouter-fusion-review: draft` with a text conversation containing the
 
 In a panel, the configured advisers review the supplied draft against the conversation and suggest evidence-backed corrections. The final model receives the original messages and any completed reviews. To revise with the original writer, set the final model to the one that produced the supplied draft. A single-model profile with the same body provides a direct self-revision control.
 
+On a [live spreadsheet repair comparison](../benchmarks/fusion/fixtures/live-draft-repair/README.md), both draft-aware critics finished at 1/16 correct imports. Asking Qwen to work independently before Llama revised reached 2/16. Every original Llama draft passed the format check. Score the underlying calculations separately when qualifying a review profile.
+
 Reviewers need the full text within `maxInputChars`, including two UTF-16 units for each system or developer instruction. When it exceeds that allowance, the final model receives the complete original conversation in a single call. A review-enabled panel returns `x-clawrouter-fusion-review: draft`; inspect `x-clawrouter-fusion-adviser-count` for the number of reviews incorporated. Example selection and draft review are separate request options.
 
 Use `x-clawrouter-fusion-review: draft-text` when the final revision request supplies the references to use. The reviewers receive the visible text conversation, including the draft and those references. Earlier tool results are omitted from their input. The final writer retains the original tool calls and all observations. Both modes require completed tool exchanges and report the selected mode in the response when a panel is used.
