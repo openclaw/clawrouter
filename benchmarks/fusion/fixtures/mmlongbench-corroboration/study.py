@@ -29,16 +29,24 @@ PUBLISHED = {"nemotron": 0.695498224145439, "telemm": 0.5853942353942354}
 CONTEXT = ("answer", "answer_format", "evidence_pages", "evidence_sources")
 
 
-def observations(cache):
+def observations(cache, *, documents=None):
     models = {}
     for m, (name, size, digest) in FILES.items():
         raw = (cache / name).read_bytes()
         if len(raw) != size or hashlib.sha1(f"blob {size}\0".encode() + raw).hexdigest() != digest:
             raise ValueError(f"pinned result file mismatch for {m}")
-        selected = [r for r in json.loads(raw) if r["doc_type"] == "Financial report"]
+        archive = json.loads(raw)
+        if documents is None:
+            selected = [r for r in archive if r["doc_type"] == "Financial report"]
+            if len(selected) != 117:
+                raise ValueError("incomplete financial-report results")
+        else:
+            selected = [r for r in archive if r["doc_id"] in documents]
+            if {r["doc_id"] for r in selected} != set(documents):
+                raise ValueError("missing selected documents")
         index = {(r["doc_id"], r["question"]): r for r in selected}
-        if len(selected) != 117 or len(index) != len(selected):
-            raise ValueError(f"incomplete or duplicate financial-report records for {m}")
+        if len(index) != len(selected):
+            raise ValueError(f"duplicate document records for {m}")
         models[m] = index
     base = models[PANEL[0]]
     if any(rows.keys() != base.keys() for rows in models.values()):
@@ -59,7 +67,9 @@ def observations(cache):
         sources = ast.literal_eval(first["evidence_sources"])
         if not isinstance(sources, list) or not all(isinstance(s, str) for s in sources):
             raise ValueError("invalid evidence sources")
-        rows.append(dict(doc=key[0], table="Table" in sources, predictions=predictions, grades=grades))
+        rows.append(dict(doc=key[0], question=key[1], annotation=tuple(first[k] for k in CONTEXT), table="Table" in sources, predictions=predictions, grades=grades))
+    if documents is not None:
+        return rows
     for m, expected in PUBLISHED.items():
         if not math.isclose(mean(r["grades"][m] for r in rows), expected, abs_tol=1e-12, rel_tol=0):
             raise ValueError(f"native financial-report mean mismatch for {m}")
