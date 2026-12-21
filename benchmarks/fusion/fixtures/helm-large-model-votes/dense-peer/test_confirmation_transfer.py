@@ -121,18 +121,21 @@ class ChallengerConfirmationTests(unittest.TestCase):
             "options": ["red", "blue", "green", "gray"],
             "gold": ["A"],
             "subject": "management",
-            "answers": {"claude": "B", "gpt": "A", "llama": "A"},
+            "answers": {"claude": "B", "gpt": "A", "llama": "A", "small": "B"},
         }
         shared = {
             **row,
             "question": "Second problem.",
-            "answers": {"claude": "D", "gpt": "D", "llama": None},
+            "answers": {"claude": "D", "gpt": "D", "llama": None, "small": None},
         }
         journal = Journal()
         result = evaluate([row, shared], journal)
         self.assertEqual(result["judge_usage"], {"calls": 2, "tokens": 28})
         self.assertEqual(result["scores"]["population"]["shared_wrong"], 1)
         self.assertEqual(result["scores"]["disagreements"]["rescued"], 1)
+        self.assertEqual(result["eight_b_gate"]["gpt_calls"], 1)
+        self.assertEqual(result["eight_b_gate"]["judge_calls"], 0)
+        self.assertEqual(result["eight_b_gate"]["lost_vs_ungated"], 1)
         self.assertEqual(result, evaluate([row, shared], journal))
 
     def test_neither_nor_and_function_arguments(self):

@@ -85,10 +85,12 @@ def evaluate(rows, journal):
     by_subject = {}
     switches = Counter()
     usage = Counter()
+    gate = Counter()
     for r in rows:
         a, b = r["answers"]["claude"], r["answers"]["gpt"]
         actual = r["gold"][0]
         decision = one = a
+        calls = []
         if a != b:
             run = confirm_challenger(
                 judge_case(r), MODEL, lambda req: response(journal.ask(req))
@@ -103,6 +105,21 @@ def evaluate(rows, journal):
             usage["calls"] += len(calls)
             for c in calls:
                 usage["tokens"] += c["input_tokens"] + c["output_tokens"]
+        gated = r["answers"]["small"] == a
+        delivered = a if gated else decision
+        gate["small_calls"] += 1
+        gate["claude_calls"] += 1
+        gate["gpt_calls"] += not gated
+        gate["judge_calls"] += 0 if gated else len(calls)
+        gate["judge_tokens"] += (
+            0 if gated else sum(c["input_tokens"] + c["output_tokens"] for c in calls)
+        )
+        gate["correct"] += delivered == actual
+        gate["gated_direct_gpt_correct"] += (a if gated else b) == actual
+        gate["rescued_vs_claude"] += delivered == actual and a != actual
+        gate["spoiled_vs_claude"] += delivered != actual and a == actual
+        gate["gained_vs_ungated"] += delivered == actual and decision != actual
+        gate["lost_vs_ungated"] += delivered != actual and decision == actual
         groups = [scopes["population"], by_subject.setdefault(r["subject"], Counter())]
         if a != b:
             groups.append(scopes["disagreements"])
@@ -125,6 +142,7 @@ def evaluate(rows, journal):
         raise ValueError("receipt count differs from consumed ballots")
     return {
         "scores": scopes,
+        "eight_b_gate": gate,
         "by_subject": by_subject,
         "judgments": switches,
         "judge_usage": usage,
