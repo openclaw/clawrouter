@@ -1,0 +1,37 @@
+{
+  "cases": 96,
+  "journal_sha256": "6a349f626da8be831f31ab0116d8fa4716c7d2d7169600feaf55c0749d388eab",
+  "policy": {
+    "expected_gain": {
+      "agree": {
+        "high": 0.005116959064327485,
+        "invalid": 0.024305555555555556,
+        "low": 0.010802469135802469,
+        "unscorable": 0.024305555555555556
+      },
+      "disagree": {
+        "high": 0.13162878787878787,
+        "invalid": 0.5559895833333334,
+        "low": 0.18799603174603174,
+        "unscorable": 0.23697916666666666
+      }
+    },
+    "median_margin": 6.447674798604567,
+    "version": 1
+  },
+  "summary": {
+    "dense_correct": 74,
+    "different_from_plain": 0,
+    "exact": 88,
+    "invalid": 8,
+    "qwen_correct": 60,
+    "saturated": 0
+  },
+  "usage": {
+    "calls": 96,
+    "elapsed_ns": 35801054752,
+    "length_stops": 0,
+    "output_tokens": 786,
+    "tokens": 21237
+  }
+}

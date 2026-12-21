@@ -1,5 +1,7 @@
 # Changelog
 
+- Allocate a caller-specified number of Llama reads across a local batch using Qwen choice margins and retrieval agreement.
+
 - Let lexical retrieval evidence send an omitted entity directly to a wider Llama reading before requesting a Qwen handoff.
 
 - Group first-stage local entity readings across a batch while returning decisions in input order.

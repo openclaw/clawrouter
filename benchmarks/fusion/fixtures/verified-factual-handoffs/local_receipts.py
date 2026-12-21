@@ -90,7 +90,7 @@ class Journal:
         self.file.flush()
         os.fsync(self.file.fileno())
 
-    def ask(self, req):
+    def ask(self, req, *, project=None):
         k = key(req)
         if k not in self.done:
             if not self.live:
@@ -119,6 +119,8 @@ class Journal:
             }
             if timings := {k: data[k] for k in DURATIONS if k in data}:
                 entry["native_ns"] = timings
+            if project is not None:
+                entry["projection"] = project(data)
             validate_receipt(entry)
             self.append(entry)
             self.done[k] = entry
