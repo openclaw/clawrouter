@@ -1,0 +1,36 @@
+# Link a marked mention to a search candidate
+
+Use the local resolver when a search has already supplied plausible people, places or other entities. Give it the words around the mention, stable candidate IDs, titles and any short descriptions available from the source. The `preferred` ID is the retriever's first choice. The reader sees anonymous labels in the order supplied.
+
+```json
+{
+  "before": "The new album by ",
+  "mention": "Meridian",
+  "after": " was released on vinyl.",
+  "preferred": "museum",
+  "ranking": ["museum", "band"],
+  "candidates": [
+    {"id": "museum", "title": "Meridian Museum", "description": "Regional history museum"},
+    {"id": "band", "title": "Meridian (band)", "description": "Recording and touring group"}
+  ]
+}
+```
+
+From this fixture directory, pass the packet and a private journal path. The result gives the chosen ID, strategy and measured calls and tokens. Each input and strategy can have its own journal. Repeating an acquired and sealed input replays its receipts. The runner checks the model digests for new acquisitions. [Pinned local models](synthesize.py)
+
+```sh
+python3 -B resolve_entity.py acquire packet.json result.jsonl --strategy cross_ranked
+python3 -B resolve_entity.py replay packet.json result.jsonl --strategy cross_ranked --expect-sha256 JOURNAL_DIGEST
+```
+
+- `lead` gives Llama the titles for one reading.
+- `cards` gives Llama the titles and descriptions in reverse order for one reading.
+- `same_cards` and `cross_cards` start with the title-only Llama reading. If it agrees with the upstream choice, return it. Otherwise the same Llama or a Qwen peer receives the candidates in reverse order with descriptions. A valid second answer decides. A malformed second answer preserves the valid lead answer or falls back to the upstream choice.
+- `same_ranked` and `cross_ranked` ask the second reader for a title-only choice on disagreement. The caller supplies an additional `ranking` array containing every candidate ID in retrieval order, preferred first. Among the two proposed answers the resolver returns the higher-ranked valid ID.
+- `same_titles` and `cross_titles` run the same gates and second readers with titles alone.
+
+Each reading needs 2–12 distinguishable choices. A one-reader strategy returns a null ID if the model fails to supply a valid label. The caller owns retrieval and any subsequent clarification. The CLI runs against the existing loopback Ollama endpoint.
+
+## Held-out CLI replay
+
+The packet-driven `cross_ranked` entry point reproduced all 64 held-out decisions from the first ShadowLink study using sealed local receipts. It returned 53 correct links, compared with 49 for direct Llama and 52 for the matched Llama reread. Seventeen passages required a second call. The measured cross-family route used 81 calls and 17,337 tokens. The description-based options are available for comparison. [Paired evidence and limitations](contextual-entity.md)

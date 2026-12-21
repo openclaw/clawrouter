@@ -57,3 +57,5 @@ python3 -m unittest discover -p 'test*.py'
 [Corpus-backed name repair](name-repair.md) tests naturally worded queries, controlled spelling deletions, cross-family rewrite costs and a real false correction.
 
 [Linking ambiguous names](contextual-entity.md) compares 70B-class readers, a matched reread and independent lexical and semantic retrieval evidence on ShadowLink.
+
+[Resolve an ambiguous mention](resolve-entity.md) with a caller-supplied candidate list and a ranked large-model second opinion.
