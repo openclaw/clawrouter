@@ -1,0 +1,52 @@
+{
+  "archiveAnswers": {
+    "4o": "cdc054bf2eb27bbdaa2ee59014440864b829e4645ba3323e56d7acf43ca7c2f3",
+    "turbo": "89f7a7a41ff89ca13d1957892a5865fb33e699dcb8892bbf70a2c0defa799240"
+  },
+  "packages": {
+    "mpmath": "37e0f81c43a3aeffe98d83a0c3b600ce3907987cc3740974d52007a32083015b",
+    "sympy": "fffd65395f7ad0a2f54ade5646151d4926208b07b5b272bc77f32c99f754fd6d"
+  },
+  "request": "40c25e1214c0280f484929e061f550fc30b5e6f7496091d9ae813401dc1dd620",
+  "row": {
+    "id": 348,
+    "origin": 57,
+    "scores": {
+      "4o": {
+        "available": true,
+        "full": false,
+        "held": [
+          false,
+          false
+        ],
+        "public": false
+      },
+      "local": {
+        "available": true,
+        "full": false,
+        "held": [
+          false,
+          false
+        ],
+        "public": true
+      },
+      "reference": {
+        "full": true,
+        "held": [
+          true,
+          true
+        ],
+        "public": true
+      },
+      "turbo": {
+        "available": true,
+        "full": true,
+        "held": [
+          true,
+          true
+        ],
+        "public": true
+      }
+    }
+  }
+}

@@ -63,3 +63,27 @@ test('an ungradable archived dependency stays unknown in the paired comparison',
   assert.deepEqual(report['4o'].repairOnlyFull, []);
   assert.deepEqual(report.turbo.repairOnlyFull, [9]);
 });
+
+test('the optional SymPy result belongs to the same archived answers and selected local artifact', () => {
+  const fixture = new URL('../benchmarks/fusion/fixtures/ds1000-numeric-repair/', import.meta.url);
+  const read = (name) => JSON.parse(readFileSync(new URL(name, fixture)));
+  const extra = read('archive-sympy.json');
+  const archive = read('archive-baselines.json').rows.find((r) => r.id === extra.row.id);
+  const study = read('grades.json').rows.find((r) => r.id === extra.row.id);
+  assert.equal(study.category, 'pass');
+  assert.equal(extra.request, study.scores.anchor.request);
+  for (const model of ['4o', 'turbo']) {
+    assert.equal(extra.archiveAnswers[model], archive.scores[model].answer_sha256);
+  }
+  assert.equal(archive.scores['4o'].status, 'missing_module');
+  assert.equal(archive.scores['4o'].full, null);
+  assert.equal(extra.row.scores.reference.full, true);
+  for (
+    const [verified, original] of [[extra.row.scores.local, study.scores.anchor], [
+      extra.row.scores.turbo,
+      archive.scores.turbo,
+    ]]
+  ) {
+    for (const field of ['full', 'public', 'held']) assert.deepEqual(verified[field], original[field]);
+  }
+});

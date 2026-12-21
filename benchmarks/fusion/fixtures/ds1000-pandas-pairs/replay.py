@@ -121,9 +121,20 @@ def payload(cache, fetch, panel="groupby"):
     }
 
 
-def grade(cache, data, *, runner="judge.py"):
+def grade(cache, data, *, runner="judge.py", extra_packages=()):
     runtime = (cache / "runtime/cpython-3.10.22-linux-aarch64-gnu").resolve(strict=True)
     packages = (cache / "packages").resolve(strict=True)
+    mounts = []
+    source = (HERE / runner).read_text()
+    for package in extra_packages:
+        path = package.resolve(strict=True)
+        if not path.is_dir() or not path.name.isidentifier():
+            raise ValueError("invalid supplemental package directory")
+        mounts.extend(
+            ["--mount", f"type=bind,src={path},dst=/supplement/{path.name},readonly"]
+        )
+    if mounts:
+        source = "import sys\nsys.path.append('/supplement')\n" + source
     opts = [
         "docker",
         "run",
@@ -145,6 +156,7 @@ def grade(cache, data, *, runner="judge.py"):
         f"type=bind,src={runtime},dst=/runtime,readonly",
         "--mount",
         f"type=bind,src={packages},dst=/packages,readonly",
+        *mounts,
         "--entrypoint=/usr/bin/timeout",
         "-i",
         IMAGE,
@@ -153,7 +165,7 @@ def grade(cache, data, *, runner="judge.py"):
         "-I",
         "-S",
         "-c",
-        (HERE / runner).read_text(),
+        source,
     ]
     run = subprocess.run(
         opts,
