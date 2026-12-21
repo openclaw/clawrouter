@@ -11,7 +11,7 @@ Qwen was the stronger standalone local model. A blind Llama fallback added one c
 | Fixed local draws | NumPy full / 54 | SciPy full / 26 | Full / 80 | Calls | Summed local seconds |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Qwen alone | 34 | 10 | 44 | 80 | 191.8 |
-| Llama alone | 18 | 7 | 25 | 80 | 2,665.2 |
+| Llama alone | 18 | 7 | 25 | 80 | 2,665.3 |
 | Qwen then blind Llama | 35 | 10 | 45 | 99 | 907.8 |
 | Llama then blind Qwen | 27 | 8 | 35 | 115 | 2,769.2 |
 
