@@ -1,5 +1,7 @@
 # Changelog
 
+- Run a budgeted peer and optional tiebreaker on existing text with the checked-answer CLI and caller-supplied behavioral probes.
+
 - Let Fusion callers keep a strong draft when its peer fails verification, and require the peer to corroborate a replacement.
 
 - Let Fusion callers see which public checks a draft gained or lost when a cascade accepts or rejects it.

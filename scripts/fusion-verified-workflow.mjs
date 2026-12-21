@@ -401,7 +401,7 @@ export async function runVerifiedWorkflow({ models, invoke, verify, recoverArtif
   return finish(isPassed(restart) ? restart : await attempt('strong-repair', models.repair, restart));
 }
 
-function snapshotPublicChecks(result, requiredKeys) {
+export function snapshotPublicChecks(result, requiredKeys) {
   if (result === null) return null;
   if (!result || typeof result !== 'object' ||
     ![Object.prototype, null].includes(Object.getPrototypeOf(result))) {

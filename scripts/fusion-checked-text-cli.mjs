@@ -7,10 +7,11 @@ import {SpendLedger} from './fusion-agent-benchmark.mjs';
 import {createGatewayCatalogPricing} from './fusion-gateway-pricing.mjs';
 import {createGatewayTransport} from './fusion-gateway-transport.mjs';
 import {createGatewayWorkerInvoker, drainGatewayWorkers} from './fusion-gateway-workers.mjs';
+import {runCheckedPeer} from './fusion-checked-text-peer.mjs';
 import {runPublicCheckCascade} from './fusion-verified-workflow.mjs';
 
 const help = 'node scripts/fusion-checked-text-cli.mjs --config job.json --out new-directory [--catalog catalog.json] [--base-url URL]';
-const fields = new Set(['version', 'answerPath', 'messages', 'fallbackModel', 'maxCompletionTokens', 'budgetMicros', 'verifierModule', 'deadlineMs']);
+const fields = new Set(['version', 'answerPath', 'messages', 'fallbackModel', 'maxCompletionTokens', 'budgetMicros', 'verifierModule', 'deadlineMs', 'corroboration']);
 const text = value => typeof value === 'string' && value.trim().length > 0;
 const fail = code => { throw new Error(code); };
 
@@ -31,11 +32,18 @@ async function readText(path, limit) {
   } finally { await file.close(); }
 }
 
+function ordinaryModel(value) {
+  return text(value) && value.length <= 256 && /^[A-Za-z0-9_.:-]+\/[A-Za-z0-9_./:-]+$/.test(value)
+    && !value.startsWith('clawrouter/');
+}
+
 function validate(job) {
   if (!job || Object.keys(job).some(k => !fields.has(k)) || job.version !== 1
     || !text(job.answerPath) || !text(job.verifierModule) || !job.verifierModule.endsWith('.mjs')
-    || !text(job.fallbackModel) || !/^[A-Za-z0-9_.:-]+\/[A-Za-z0-9_./:-]+$/.test(job.fallbackModel)
-    || job.fallbackModel.length > 256 || job.fallbackModel.startsWith('clawrouter/')
+    || !ordinaryModel(job.fallbackModel)
+    || (job.corroboration !== undefined && (!job.corroboration || Object.keys(job.corroboration).length !== 2
+      || !ordinaryModel(job.corroboration.peerModel) || !Number.isSafeInteger(job.corroboration.probeCount)
+      || job.corroboration.probeCount < 1))
     || !Array.isArray(job.messages) || !job.messages.length || job.messages.some(m => !m
       || Object.keys(m).length !== 2 || !['user', 'assistant', 'developer', 'system'].includes(m.role) || typeof m.content !== 'string')
     || !Number.isSafeInteger(job.maxCompletionTokens) || job.maxCompletionTokens < 1
@@ -55,8 +63,8 @@ export async function runCheckedText({configPath, outputDirectory, catalogPath, 
   const verifierSource = await readText(verifierPath, 524288);
   const verifierUrl = pathToFileURL(verifierPath);
   verifierUrl.searchParams.set('sha256', createHash('sha256').update(verifierSource).digest('hex'));
-  const {verify} = await import(verifierUrl.href);
-  if (typeof verify !== 'function' || await readText(verifierPath, 524288) !== verifierSource) fail('invalid_checked_text_verifier');
+  const {verify, probe} = await import(verifierUrl.href);
+  if (typeof verify !== 'function' || (job.corroboration && typeof probe !== 'function') || await readText(verifierPath, 524288) !== verifierSource) fail('invalid_checked_text_verifier');
 
   const out = resolve(outputDirectory);
   try { await mkdir(out, {mode: 0o700}); }
@@ -74,25 +82,31 @@ export async function runCheckedText({configPath, outputDirectory, catalogPath, 
   const timer = setTimeout(() => deadline.abort(), job.deadlineMs ?? 900000);
   try {
     await ledger.persist();
-    const result = await runPublicCheckCascade({
-      artifact: original, models: [job.fallbackModel], deadlineMs: job.deadlineMs,
-      signal: signal ? AbortSignal.any([signal, deadline.signal]) : deadline.signal, reportCheckChanges: true,
-      verify: ({artifact, signal}) => verify(artifact, {signal}),
-      async invoke({model, signal}) {
+    const activeSignal = signal ? AbortSignal.any([signal, deadline.signal]) : deadline.signal;
+    let pricing;
+    async function generate({phase = 'fallback', model, signal}) {
+      if (!pricing) {
         if (!text(catalogPath)) fail('checked_text_catalog_required');
         const catalog = JSON.parse(await readText(catalogPath, 16777216));
-        const pricing = createGatewayCatalogPricing({catalog, models: [model]});
-        const field = pricing.pins[0].outputTokenLimit?.field;
-        const transport = createGatewayTransport({baseUrl, apiKey, fetcher, outputTokenField: field ?? 'max_completion_tokens'});
-        const invoke = createGatewayWorkerInvoker({transport, ledger, trialId: 'text-fallback', quote: pricing.quote, estimate: pricing.estimate});
-        signal.throwIfAborted();
-        const group = await invoke([{id: 'fallback', body: {model, messages: job.messages, max_completion_tokens: job.maxCompletionTokens}}], {signal});
-        const receipt = group.receipts[0].receipt;
-        return {artifact: receipt.disposition === 'complete' ? receipt.content : null, costMicros: group.costMicros};
-      },
-    });
+        const models = job.corroboration ? [...new Set([job.corroboration.peerModel, job.fallbackModel])] : [job.fallbackModel];
+        pricing = createGatewayCatalogPricing({catalog, models});
+      }
+      const field = pricing.pins.find(pin => pin.model === model).outputTokenLimit?.field;
+      const transport = createGatewayTransport({baseUrl, apiKey, fetcher, outputTokenField: field ?? 'max_completion_tokens'});
+      const invoke = createGatewayWorkerInvoker({transport, ledger, trialId: 'text-fallback', quote: pricing.quote, estimate: pricing.estimate});
+      signal.throwIfAborted();
+      const group = await invoke([{id: phase, body: {model, messages: job.messages, max_completion_tokens: job.maxCompletionTokens}}], {signal});
+      const receipt = group.receipts[0].receipt;
+      return {artifact: receipt.disposition === 'complete' ? receipt.content : null, costMicros: group.costMicros};
+    }
+    const result = job.corroboration
+      ? await runCheckedPeer({original, job, verify, probe, generate, signal:activeSignal})
+      : await runPublicCheckCascade({
+        artifact: original, models: [job.fallbackModel], deadlineMs: job.deadlineMs, signal:activeSignal,
+        reportCheckChanges: true, verify: ({artifact, signal}) => verify(artifact,{signal}), invoke: generate,
+      });
     const {artifact, ...selection} = result;
-    const passed = Object.values(result.checks).every(Boolean);
+    const passed = result.passed ?? Object.values(result.checks).every(Boolean);
     await save('answer.txt', artifact);
     await save('result.json', JSON.stringify({passed, ...selection}) + '\n');
     return {passed, selectedAttempt: result.selectedAttempt, fallbackCalls: result.steps.length, estimatedFallbackCostMicros: result.costMicros};
