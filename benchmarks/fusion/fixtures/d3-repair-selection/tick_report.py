@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import drafts
-from cases import HERE, execute, grade, source
+from cases import HERE, execute_cases, grade, source
 from tick_feedback import requests_for, wrapped
 
 sys.path.insert(0, str(HERE.parent / "large-writer-critic"))
@@ -35,14 +35,17 @@ def probe(code, inputs):
     module = (
         wrapped(code)
         + """
+function observe(fn) {
+  try { return {value: fn()}; } catch { return {error: true}; }
+}
 export default function(start, stop, count) {
-  return [d.default(start,stop,count),
-          d.tickIncrement(Math.min(start,stop),Math.max(start,stop),count),
-          d.tickStep(start,stop,count)];
+  return [observe(() => d.default(start,stop,count)),
+          observe(() => d.tickIncrement(Math.min(start,stop),Math.max(start,stop),count)),
+          observe(() => d.tickStep(start,stop,count))];
 }
 """
     )
-    return execute(module, inputs, "esm") or [None] * len(inputs)
+    return execute_cases(module, inputs)
 
 
 def evaluate(cache):
@@ -60,27 +63,44 @@ def evaluate(cache):
     tests = source(cache, "ticks", "tests")
     inputs = transfer_inputs()
     expected = probe(fixed, inputs)
-    if not all(
-        isinstance(v, dict)
-        and isinstance(v.get("value"), list)
-        and len(v["value"]) == 3
-        and isinstance(v["value"][0], list)
-        and all(
-            type(x) in (int, float) and math.isfinite(x)
-            for x in [*v["value"][0], *v["value"][1:]]
-        )
-        for v in expected
-    ):
-        raise ValueError("upstream fix unavailable")
+    for row in expected:
+        values = row["value"] if isinstance(row, dict) else None
+        if (
+            not isinstance(values, list)
+            or len(values) != 3
+            or any(not isinstance(v, dict) or "value" not in v for v in values)
+        ):
+            raise ValueError("upstream fix unavailable")
+        ticks, inc, step = (v["value"] for v in values)
+        if not isinstance(ticks, list) or not all(
+            type(x) in (int, float) and math.isfinite(x) for x in [*ticks, inc, step]
+        ):
+            raise ValueError("invalid upstream tick values")
     results = {}
 
     def line(label, code, receipts):
         existing = grade(code, "ticks", tests)
         actual = probe(code, inputs)
-        n = sum(same_json(a, b) for a, b in zip(actual, expected, strict=True))
+        matches = []
+        for row, ref in zip(actual, expected, strict=True):
+            values = row.get("value") if isinstance(row, dict) else None
+            matches.append(
+                [same_json(a, b) for a, b in zip(values, ref["value"], strict=True)]
+                if isinstance(values, list) and len(values) == 3
+                else [False] * 3
+            )
+        n = sum(all(m) for m in matches)
         results[label] = {
             **existing,
             "transfer": n,
+            "by_export": dict(
+                zip(
+                    ("ticks", "tickIncrement", "tickStep"),
+                    map(sum, zip(*matches, strict=True)),
+                    strict=True,
+                )
+            ),
+            "failed_transfer_indices": [i for i, m in enumerate(matches) if not all(m)],
             "solved": all(existing["public"])
             and all(existing["upstream"].values())
             and n == len(inputs),
