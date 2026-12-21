@@ -37,3 +37,5 @@ uv run --no-project --with pyarrow==26.0.0 python -B replay.py "$CACHE" --fit-on
 uv run --no-project --with pyarrow==26.0.0 python -B replay.py "$CACHE" | diff - results.json
 python3 -B -m unittest -q
 ```
+
+[Unchanged weights on ARC-Challenge](arc-transfer.md) scored 820/1,172 when the readers scored whole answer strings. A length-normalized single reader scored 852.

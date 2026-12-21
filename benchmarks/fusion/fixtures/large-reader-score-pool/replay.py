@@ -21,7 +21,7 @@ OPTIONS = range(4)
 
 
 def winner(values):
-    return max(OPTIONS, key=values.__getitem__)
+    return max(range(len(values)), key=values.__getitem__)
 
 
 def probabilities(scores):
@@ -33,11 +33,16 @@ def decisions(vectors):
     probs = []
     ranks = []
     votes = []
+    width = len(vectors[0])
     for scores in vectors:
-        if len(scores) != 4 or not all(
-            type(v) in (float, int) and math.isfinite(v) and v <= 0 for v in scores
+        if (
+            width < 2
+            or len(scores) != width
+            or not all(
+                type(v) in (float, int) and math.isfinite(v) and v <= 0 for v in scores
+            )
         ):
-            raise ValueError("expected four finite continuation log likelihoods")
+            raise ValueError("expected aligned finite continuation log likelihoods")
         votes.append(winner(scores))
         probs.append(probabilities(scores))
         # The mean position of tied options is 1 + larger + (equal - 1)/2.
