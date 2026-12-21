@@ -1,6 +1,6 @@
 # Can a second frontier model repair the wrong cells?
 
-GPT-5, Claude Sonnet 4, and Qwen3-235B-A22B answered the same 400 ARC-AGI-1 evaluation puzzles in LLMRouterBench. All 1,200 recorded prompts contained the official demonstration grids and the correct test inputs in order. The 419 test outputs matched the official keys across models. This is a separate archive and benchmark edition from the [ARC-AGI-2 study](README.md). [LLMRouterBench evaluations](https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c589e82f7972c91ffa8de9ca89f85) · [Official tasks](https://github.com/fchollet/ARC-AGI/tree/399030444e0ab0cc8b4e199870fb20b863846f34/data/evaluation)
+GPT-5, Claude Sonnet 4, and Qwen3-235B-A22B have request records for the same 400 ARC-AGI-1 evaluation puzzles in LLMRouterBench. All 1,200 recorded prompts contained the official demonstration grids and the correct test inputs in order. The 419 test outputs matched the official keys across models. This is a separate archive and benchmark edition from the [ARC-AGI-2 study](README.md). [LLMRouterBench evaluations](https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c589e82f7972c91ffa8de9ca89f85) · [Official tasks](https://github.com/fchollet/ARC-AGI/tree/399030444e0ab0cc8b4e199870fb20b863846f34/data/evaluation)
 
 If all demonstrations preserve shape, inspect each input color present in at least two examples. Keep a color rule only if **every** occurrence in the demonstrations maps to the same output color at the same coordinate. A witness is requested when a valid, same-shaped lead answer violates a rule. In a cell repair, change only cells where the independent witness also predicts the prescribed color. The witness saw the puzzle, with no access to the lead answer. Count one call per puzzle, including puzzles with multiple test boards.
 
@@ -24,3 +24,5 @@ Place the pinned LLMRouterBench file `bench-release.tar.gz` and the pinned offic
 python3 cell_repair.py "$CACHE"
 python3 -m unittest discover -p 'test_cell_repair.py'
 ```
+
+[Source failure analysis](source-failures.md) separates formatting failures from collector errors and measures both directions of a validity-triggered handoff.

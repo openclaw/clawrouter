@@ -1,0 +1,648 @@
+{
+  "source": {
+    "qwen3-235b-a22b-2507": {
+      "response": {
+        "puzzles": 358,
+        "boards": 373,
+        "invalid_boards": 71
+      },
+      "collector_error": {
+        "puzzles": 42,
+        "boards": 46,
+        "invalid_boards": 46
+      }
+    },
+    "claude-sonnet-4": {
+      "response": {
+        "puzzles": 400,
+        "boards": 419,
+        "invalid_boards": 7
+      }
+    },
+    "gpt-5": {
+      "response": {
+        "puzzles": 396,
+        "boards": 415,
+        "invalid_boards": 15,
+        "row_stream_boards": 1,
+        "row_stream_exact": 0
+      },
+      "empty_no_output_tokens": {
+        "puzzles": 4,
+        "boards": 4,
+        "invalid_boards": 4
+      }
+    }
+  },
+  "pairs": {
+    "qwen3-235b-a22b-2507/gpt-5": {
+      "all": {
+        "lead": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 117,
+          "boards": 419,
+          "exact_boards": 112,
+          "puzzles": 400,
+          "recorded_requests": 400,
+          "collector_errors": 42,
+          "tokens": 2351794,
+          "puzzle_balanced_pct": 25.5,
+          "recorded_cost_usd": "0.86321970"
+        },
+        "peer": {
+          "rescues": 130,
+          "losses": 18,
+          "invalid_boards": 19,
+          "boards": 419,
+          "exact_boards": 224,
+          "puzzles": 400,
+          "recorded_requests": 400,
+          "collector_errors": 0,
+          "tokens": 6460935,
+          "puzzle_balanced_pct": 52.125,
+          "recorded_cost_usd": "52.5968430"
+        },
+        "lead_row_stream": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 117,
+          "boards": 419,
+          "exact_boards": 112,
+          "puzzles": 400,
+          "recorded_requests": 400,
+          "collector_errors": 42,
+          "tokens": 2351794,
+          "puzzle_balanced_pct": 25.5,
+          "recorded_cost_usd": "0.86321970"
+        },
+        "replace_bundle": {
+          "rescues": 40,
+          "losses": 0,
+          "invalid_boards": 7,
+          "boards": 419,
+          "exact_boards": 152,
+          "puzzles": 400,
+          "recorded_requests": 510,
+          "collector_errors": 42,
+          "tokens": 4428274,
+          "puzzle_balanced_pct": 34.375,
+          "recorded_cost_usd": "17.67556420"
+        },
+        "fill_missing_boards": {
+          "rescues": 40,
+          "losses": 0,
+          "invalid_boards": 7,
+          "boards": 419,
+          "exact_boards": 152,
+          "puzzles": 400,
+          "recorded_requests": 510,
+          "collector_errors": 42,
+          "tokens": 4428274,
+          "puzzle_balanced_pct": 34.375,
+          "recorded_cost_usd": "17.67556420"
+        }
+      },
+      "both_returned_text": {
+        "lead": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 70,
+          "boards": 370,
+          "exact_boards": 111,
+          "puzzles": 355,
+          "recorded_requests": 355,
+          "collector_errors": 0,
+          "tokens": 2333065,
+          "puzzle_balanced_pct": 28.4507,
+          "recorded_cost_usd": "0.85643213"
+        },
+        "peer": {
+          "rescues": 119,
+          "losses": 17,
+          "invalid_boards": 14,
+          "boards": 370,
+          "exact_boards": 213,
+          "puzzles": 355,
+          "recorded_requests": 355,
+          "collector_errors": 0,
+          "tokens": 5604877,
+          "puzzle_balanced_pct": 56.0563,
+          "recorded_cost_usd": "45.5614630"
+        },
+        "lead_row_stream": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 70,
+          "boards": 370,
+          "exact_boards": 111,
+          "puzzles": 355,
+          "recorded_requests": 355,
+          "collector_errors": 0,
+          "tokens": 2333065,
+          "puzzle_balanced_pct": 28.4507,
+          "recorded_cost_usd": "0.85643213"
+        },
+        "replace_bundle": {
+          "rescues": 29,
+          "losses": 0,
+          "invalid_boards": 4,
+          "boards": 370,
+          "exact_boards": 140,
+          "puzzles": 355,
+          "recorded_requests": 422,
+          "collector_errors": 0,
+          "tokens": 3555907,
+          "puzzle_balanced_pct": 35.7746,
+          "recorded_cost_usd": "10.63339663"
+        },
+        "fill_missing_boards": {
+          "rescues": 29,
+          "losses": 0,
+          "invalid_boards": 4,
+          "boards": 370,
+          "exact_boards": 140,
+          "puzzles": 355,
+          "recorded_requests": 422,
+          "collector_errors": 0,
+          "tokens": 3555907,
+          "puzzle_balanced_pct": 35.7746,
+          "recorded_cost_usd": "10.63339663"
+        }
+      },
+      "collector_or_empty_in_pair": {
+        "lead": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 47,
+          "boards": 49,
+          "exact_boards": 1,
+          "puzzles": 45,
+          "recorded_requests": 45,
+          "collector_errors": 42,
+          "tokens": 18729,
+          "puzzle_balanced_pct": 2.2222,
+          "recorded_cost_usd": "0.00678757"
+        },
+        "peer": {
+          "rescues": 11,
+          "losses": 1,
+          "invalid_boards": 5,
+          "boards": 49,
+          "exact_boards": 11,
+          "puzzles": 45,
+          "recorded_requests": 45,
+          "collector_errors": 0,
+          "tokens": 856058,
+          "puzzle_balanced_pct": 21.1111,
+          "recorded_cost_usd": "7.0353800"
+        },
+        "lead_row_stream": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 47,
+          "boards": 49,
+          "exact_boards": 1,
+          "puzzles": 45,
+          "recorded_requests": 45,
+          "collector_errors": 42,
+          "tokens": 18729,
+          "puzzle_balanced_pct": 2.2222,
+          "recorded_cost_usd": "0.00678757"
+        },
+        "replace_bundle": {
+          "rescues": 11,
+          "losses": 0,
+          "invalid_boards": 3,
+          "boards": 49,
+          "exact_boards": 12,
+          "puzzles": 45,
+          "recorded_requests": 88,
+          "collector_errors": 42,
+          "tokens": 872367,
+          "puzzle_balanced_pct": 23.3333,
+          "recorded_cost_usd": "7.04216757"
+        },
+        "fill_missing_boards": {
+          "rescues": 11,
+          "losses": 0,
+          "invalid_boards": 3,
+          "boards": 49,
+          "exact_boards": 12,
+          "puzzles": 45,
+          "recorded_requests": 88,
+          "collector_errors": 42,
+          "tokens": 872367,
+          "puzzle_balanced_pct": 23.3333,
+          "recorded_cost_usd": "7.04216757"
+        }
+      }
+    },
+    "gpt-5/qwen3-235b-a22b-2507": {
+      "all": {
+        "lead": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 19,
+          "boards": 419,
+          "exact_boards": 224,
+          "puzzles": 400,
+          "recorded_requests": 400,
+          "collector_errors": 0,
+          "tokens": 6460935,
+          "puzzle_balanced_pct": 52.125,
+          "recorded_cost_usd": "52.5968430"
+        },
+        "peer": {
+          "rescues": 18,
+          "losses": 130,
+          "invalid_boards": 117,
+          "boards": 419,
+          "exact_boards": 112,
+          "puzzles": 400,
+          "recorded_requests": 400,
+          "collector_errors": 42,
+          "tokens": 2351794,
+          "puzzle_balanced_pct": 25.5,
+          "recorded_cost_usd": "0.86321970"
+        },
+        "lead_row_stream": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 18,
+          "boards": 419,
+          "exact_boards": 224,
+          "puzzles": 400,
+          "recorded_requests": 400,
+          "collector_errors": 0,
+          "tokens": 6460935,
+          "puzzle_balanced_pct": 52.125,
+          "recorded_cost_usd": "52.5968430"
+        },
+        "replace_bundle": {
+          "rescues": 2,
+          "losses": 0,
+          "invalid_boards": 7,
+          "boards": 419,
+          "exact_boards": 226,
+          "puzzles": 400,
+          "recorded_requests": 419,
+          "collector_errors": 2,
+          "tokens": 6593848,
+          "puzzle_balanced_pct": 52.625,
+          "recorded_cost_usd": "52.64121665"
+        },
+        "fill_missing_boards": {
+          "rescues": 2,
+          "losses": 0,
+          "invalid_boards": 7,
+          "boards": 419,
+          "exact_boards": 226,
+          "puzzles": 400,
+          "recorded_requests": 419,
+          "collector_errors": 2,
+          "tokens": 6593848,
+          "puzzle_balanced_pct": 52.625,
+          "recorded_cost_usd": "52.64121665"
+        }
+      },
+      "both_returned_text": {
+        "lead": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 14,
+          "boards": 370,
+          "exact_boards": 213,
+          "puzzles": 355,
+          "recorded_requests": 355,
+          "collector_errors": 0,
+          "tokens": 5604877,
+          "puzzle_balanced_pct": 56.0563,
+          "recorded_cost_usd": "45.5614630"
+        },
+        "peer": {
+          "rescues": 17,
+          "losses": 119,
+          "invalid_boards": 70,
+          "boards": 370,
+          "exact_boards": 111,
+          "puzzles": 355,
+          "recorded_requests": 355,
+          "collector_errors": 0,
+          "tokens": 2333065,
+          "puzzle_balanced_pct": 28.4507,
+          "recorded_cost_usd": "0.85643213"
+        },
+        "lead_row_stream": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 13,
+          "boards": 370,
+          "exact_boards": 213,
+          "puzzles": 355,
+          "recorded_requests": 355,
+          "collector_errors": 0,
+          "tokens": 5604877,
+          "puzzle_balanced_pct": 56.0563,
+          "recorded_cost_usd": "45.5614630"
+        },
+        "replace_bundle": {
+          "rescues": 1,
+          "losses": 0,
+          "invalid_boards": 4,
+          "boards": 370,
+          "exact_boards": 214,
+          "puzzles": 355,
+          "recorded_requests": 369,
+          "collector_errors": 0,
+          "tokens": 5719061,
+          "puzzle_balanced_pct": 56.338,
+          "recorded_cost_usd": "45.59904908"
+        },
+        "fill_missing_boards": {
+          "rescues": 1,
+          "losses": 0,
+          "invalid_boards": 4,
+          "boards": 370,
+          "exact_boards": 214,
+          "puzzles": 355,
+          "recorded_requests": 369,
+          "collector_errors": 0,
+          "tokens": 5719061,
+          "puzzle_balanced_pct": 56.338,
+          "recorded_cost_usd": "45.59904908"
+        }
+      },
+      "collector_or_empty_in_pair": {
+        "lead": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 5,
+          "boards": 49,
+          "exact_boards": 11,
+          "puzzles": 45,
+          "recorded_requests": 45,
+          "collector_errors": 0,
+          "tokens": 856058,
+          "puzzle_balanced_pct": 21.1111,
+          "recorded_cost_usd": "7.0353800"
+        },
+        "peer": {
+          "rescues": 1,
+          "losses": 11,
+          "invalid_boards": 47,
+          "boards": 49,
+          "exact_boards": 1,
+          "puzzles": 45,
+          "recorded_requests": 45,
+          "collector_errors": 42,
+          "tokens": 18729,
+          "puzzle_balanced_pct": 2.2222,
+          "recorded_cost_usd": "0.00678757"
+        },
+        "lead_row_stream": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 5,
+          "boards": 49,
+          "exact_boards": 11,
+          "puzzles": 45,
+          "recorded_requests": 45,
+          "collector_errors": 0,
+          "tokens": 856058,
+          "puzzle_balanced_pct": 21.1111,
+          "recorded_cost_usd": "7.0353800"
+        },
+        "replace_bundle": {
+          "rescues": 1,
+          "losses": 0,
+          "invalid_boards": 3,
+          "boards": 49,
+          "exact_boards": 12,
+          "puzzles": 45,
+          "recorded_requests": 50,
+          "collector_errors": 2,
+          "tokens": 874787,
+          "puzzle_balanced_pct": 23.3333,
+          "recorded_cost_usd": "7.04216757"
+        },
+        "fill_missing_boards": {
+          "rescues": 1,
+          "losses": 0,
+          "invalid_boards": 3,
+          "boards": 49,
+          "exact_boards": 12,
+          "puzzles": 45,
+          "recorded_requests": 50,
+          "collector_errors": 2,
+          "tokens": 874787,
+          "puzzle_balanced_pct": 23.3333,
+          "recorded_cost_usd": "7.04216757"
+        }
+      }
+    },
+    "gpt-5/claude-sonnet-4": {
+      "all": {
+        "lead": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 19,
+          "boards": 419,
+          "exact_boards": 224,
+          "puzzles": 400,
+          "recorded_requests": 400,
+          "collector_errors": 0,
+          "tokens": 6460935,
+          "puzzle_balanced_pct": 52.125,
+          "recorded_cost_usd": "52.5968430"
+        },
+        "peer": {
+          "rescues": 17,
+          "losses": 140,
+          "invalid_boards": 7,
+          "boards": 419,
+          "exact_boards": 101,
+          "puzzles": 400,
+          "recorded_requests": 400,
+          "collector_errors": 0,
+          "tokens": 1896727,
+          "puzzle_balanced_pct": 23.125,
+          "recorded_cost_usd": "11.904189"
+        },
+        "lead_row_stream": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 18,
+          "boards": 419,
+          "exact_boards": 224,
+          "puzzles": 400,
+          "recorded_requests": 400,
+          "collector_errors": 0,
+          "tokens": 6460935,
+          "puzzle_balanced_pct": 52.125,
+          "recorded_cost_usd": "52.5968430"
+        },
+        "replace_bundle": {
+          "rescues": 4,
+          "losses": 0,
+          "invalid_boards": 0,
+          "boards": 419,
+          "exact_boards": 228,
+          "puzzles": 400,
+          "recorded_requests": 419,
+          "collector_errors": 0,
+          "tokens": 6603384,
+          "puzzle_balanced_pct": 53.125,
+          "recorded_cost_usd": "53.4264180"
+        },
+        "fill_missing_boards": {
+          "rescues": 4,
+          "losses": 0,
+          "invalid_boards": 0,
+          "boards": 419,
+          "exact_boards": 228,
+          "puzzles": 400,
+          "recorded_requests": 419,
+          "collector_errors": 0,
+          "tokens": 6603384,
+          "puzzle_balanced_pct": 53.125,
+          "recorded_cost_usd": "53.4264180"
+        }
+      },
+      "both_returned_text": {
+        "lead": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 15,
+          "boards": 415,
+          "exact_boards": 224,
+          "puzzles": 396,
+          "recorded_requests": 396,
+          "collector_errors": 0,
+          "tokens": 6455932,
+          "puzzle_balanced_pct": 52.6515,
+          "recorded_cost_usd": "52.5968430"
+        },
+        "peer": {
+          "rescues": 17,
+          "losses": 140,
+          "invalid_boards": 7,
+          "boards": 415,
+          "exact_boards": 101,
+          "puzzles": 396,
+          "recorded_requests": 396,
+          "collector_errors": 0,
+          "tokens": 1873868,
+          "puzzle_balanced_pct": 23.3586,
+          "recorded_cost_usd": "11.754468"
+        },
+        "lead_row_stream": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 14,
+          "boards": 415,
+          "exact_boards": 224,
+          "puzzles": 396,
+          "recorded_requests": 396,
+          "collector_errors": 0,
+          "tokens": 6455932,
+          "puzzle_balanced_pct": 52.6515,
+          "recorded_cost_usd": "52.5968430"
+        },
+        "replace_bundle": {
+          "rescues": 4,
+          "losses": 0,
+          "invalid_boards": 0,
+          "boards": 415,
+          "exact_boards": 228,
+          "puzzles": 396,
+          "recorded_requests": 411,
+          "collector_errors": 0,
+          "tokens": 6575522,
+          "puzzle_balanced_pct": 53.6616,
+          "recorded_cost_usd": "53.2766970"
+        },
+        "fill_missing_boards": {
+          "rescues": 4,
+          "losses": 0,
+          "invalid_boards": 0,
+          "boards": 415,
+          "exact_boards": 228,
+          "puzzles": 396,
+          "recorded_requests": 411,
+          "collector_errors": 0,
+          "tokens": 6575522,
+          "puzzle_balanced_pct": 53.6616,
+          "recorded_cost_usd": "53.2766970"
+        }
+      },
+      "collector_or_empty_in_pair": {
+        "lead": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 4,
+          "boards": 4,
+          "exact_boards": 0,
+          "puzzles": 4,
+          "recorded_requests": 4,
+          "collector_errors": 0,
+          "tokens": 5003,
+          "puzzle_balanced_pct": 0.0,
+          "recorded_cost_usd": "0.0"
+        },
+        "peer": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 0,
+          "boards": 4,
+          "exact_boards": 0,
+          "puzzles": 4,
+          "recorded_requests": 4,
+          "collector_errors": 0,
+          "tokens": 22859,
+          "puzzle_balanced_pct": 0.0,
+          "recorded_cost_usd": "0.149721"
+        },
+        "lead_row_stream": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 4,
+          "boards": 4,
+          "exact_boards": 0,
+          "puzzles": 4,
+          "recorded_requests": 4,
+          "collector_errors": 0,
+          "tokens": 5003,
+          "puzzle_balanced_pct": 0.0,
+          "recorded_cost_usd": "0.0"
+        },
+        "replace_bundle": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 0,
+          "boards": 4,
+          "exact_boards": 0,
+          "puzzles": 4,
+          "recorded_requests": 8,
+          "collector_errors": 0,
+          "tokens": 27862,
+          "puzzle_balanced_pct": 0.0,
+          "recorded_cost_usd": "0.149721"
+        },
+        "fill_missing_boards": {
+          "rescues": 0,
+          "losses": 0,
+          "invalid_boards": 0,
+          "boards": 4,
+          "exact_boards": 0,
+          "puzzles": 4,
+          "recorded_requests": 8,
+          "collector_errors": 0,
+          "tokens": 27862,
+          "puzzle_balanced_pct": 0.0,
+          "recorded_cost_usd": "0.149721"
+        }
+      }
+    }
+  }
+}
