@@ -259,6 +259,8 @@ in the benchmark require a caller-side agent and are not deployed by selecting
 
 ## Evaluation is separate
 
+[Read a chart with an extracted table](fusion-chart-reader.md) shows how a caller can share image evidence across several questions.
+
 [Benchmark procedures](fusion-benchmark.md), [repository tasks](fusion-workloads.md)
 and [scoring](fusion-evaluation.md) are caller-side tools. They neither select
 production models nor authorize extra inference. Historical experiments are
