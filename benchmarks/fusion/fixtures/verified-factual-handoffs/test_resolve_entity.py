@@ -107,7 +107,9 @@ class ResolveEntityTest(unittest.TestCase):
                         for x in (label, second)
                     ]
                 )
-                value, used = resolve(self.p, strategy, stages, lambda _: next(answers))
+                value, used = resolve(
+                    self.p, strategy, stages, lambda _, replies=answers: next(replies)
+                )
                 self.assertEqual((value, len(used)), (expected, 2))
 
     def test_invalid_first_defers_without_a_second_call_or_preference(self):

@@ -42,12 +42,11 @@ def validate(packet, *, require_preferred=True):
         if c["id"] in ids or not isinstance(c.get("description", ""), str):
             raise ValueError("duplicate ID or invalid description")
         ids.add(c["id"])
-    if require_preferred or "preferred" in packet:
-        if (
-            not isinstance(packet.get("preferred"), str)
-            or packet["preferred"] not in ids
-        ):
-            raise ValueError("preferred must identify a supplied candidate")
+    preferred = packet.get("preferred")
+    if (require_preferred or "preferred" in packet) and (
+        not isinstance(preferred, str) or preferred not in ids
+    ):
+        raise ValueError("preferred must identify a supplied candidate")
 
 
 def make_request(packet, family, *, reverse=False, cards=False):
