@@ -52,6 +52,9 @@ def start_case(context, code):
             ns["test_execution"](code)
             if "test_string" in ns:
                 ns["test_string"](code)
+        except ModuleNotFoundError:
+            # A missing runtime dependency needs investigation before grading.
+            os._exit(2)
         except BaseException:  # noqa: BLE001 -- any candidate exception fails its case
             os._exit(1)
         os._exit(0)
@@ -63,6 +66,8 @@ def case_outcome(pid):
     exitcode = os.waitstatus_to_exitcode(status)
     if exitcode == -signal.SIGALRM:
         return "timeout"
+    if exitcode == 2:
+        raise RuntimeError("missing module in execution environment")
     if exitcode not in (0, 1):
         raise RuntimeError(f"graded child terminated with status {exitcode}")
     return "pass" if exitcode == 0 else "fail"
