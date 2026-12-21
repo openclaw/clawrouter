@@ -363,6 +363,8 @@ In the [strength replay](../benchmarks/fusion/fixtures/judgebench-knowledge-orde
 
 For an entity-linking task with a supplied candidate list, the [local packet resolver](../benchmarks/fusion/fixtures/verified-factual-handoffs/resolve-entity.md) can use one Llama reader or reserve a fixed number of Llama reads across a Qwen-first batch. The [held comparison](../benchmarks/fusion/fixtures/verified-factual-handoffs/choice-margin-transfer.md) reports correct links, per-model reads and measured batch time against direct Llama.
 
+On a separate 66-passage panel, giving Llama independent Wikipedia category labels improved direct linking from 52 to 55 correct. Both Qwen-first handoffs scored 53. The [category evidence comparison](../benchmarks/fusion/fixtures/verified-factual-handoffs/category-handoff.md) reports matched blank-card controls, calls and token counts.
+
 ## Evaluation is separate
 
 [Read a chart with an extracted table](fusion-chart-reader.md) shows how a caller can share image evidence across several questions.
