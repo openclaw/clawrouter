@@ -82,9 +82,8 @@ test('non-enumerable named checks participate and accessor evidence is rejected'
 });
 
 test('a recorded first-index repair reports the trade and the accepted fallback', async () => {
-  const { readFile } = await import('node:fs/promises');
   const url = new URL('../benchmarks/fusion/fixtures/quixbugs-public-checks/scores.json', import.meta.url);
-  const { candidates } = JSON.parse(await readFile(url, 'utf8')).find_first_in_sorted;
+  const { candidates } = JSON.parse(readFileSync(url, 'utf8')).find_first_in_sorted;
   const labels = ['first/llama', 'second/qwen'];
   const options = {
     artifact: 'parent', models: ['llama', 'qwen'],
