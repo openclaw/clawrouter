@@ -46,3 +46,5 @@ Omit `--fetch` when reusing the release cache. The output contains the exact sys
 [Threshold decisions and reader order](threshold.md) measures how often two published probabilities already settle the three-reader decision at 0.5, including missed positives and a single-reader baseline.
 
 [Bounded December probabilities](bounded.md) adds Gemini 4 Neon and tests how many system forecasts a declared maximum deviation from the full numeric panel saves.
+
+[Calibrated frontier forecasts on economic series](fred-calibration.md) measures how much combining GPT and Claude adds beyond calibrating either system individually.
