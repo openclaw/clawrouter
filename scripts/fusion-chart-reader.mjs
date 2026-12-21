@@ -1,5 +1,6 @@
 const readerInstruction = 'Answer the question about the original chart. When an extracted table is supplied, use it as a reading aid. Check labels, units and values against the image. The table may contain transcription errors.';
 const extractionInstruction = 'Transcribe the chart as a plain text table. Include the title, row and column labels, legend, units and visible values. Mark unreadable cells as unknown. Return the table alone.';
+const scoutInstruction = 'Locate the evidence needed to answer the question in the original figure. Identify the relevant panels by title, label or position and the specific series, legend, axes and units to inspect. Describe only what is visible, mark uncertainty, and leave the final answer to the reader.';
 
 function nonblank(value, name) {
   if (typeof value !== 'string' || !value.trim()) throw new TypeError(`Provide nonempty ${name}.`);
@@ -10,15 +11,20 @@ function imagePart(imageUrl) {
   return { type: 'image_url', image_url: { url: nonblank(imageUrl, 'image URL') } };
 }
 
-export function chartQuestionRequest({ model, imageUrl, question, table }) {
+export function chartQuestionRequest({ model, imageUrl, question, table, panelNotes }) {
   const content = [];
   if (table !== undefined) {
     content.push({ type: 'text', text: 'Machine-extracted chart table:\n' + nonblank(table, 'table') });
   }
+  let instruction = readerInstruction;
+  if (panelNotes !== undefined) {
+    content.push({ type: 'text', text: 'Suggested panel evidence:\n' + nonblank(panelNotes, 'panel notes') });
+    instruction += ' Use the panel notes to locate relevant details and verify them against the original image.';
+  }
   content.push(imagePart(imageUrl), { type: 'text', text: nonblank(question, 'question') });
   return {
     model: nonblank(model, 'answer model'),
-    messages: [{ role: 'system', content: readerInstruction }, { role: 'user', content }],
+    messages: [{ role: 'system', content: instruction }, { role: 'user', content }],
   };
 }
 
@@ -32,8 +38,26 @@ export function chartTableRequest({ model, imageUrl }) {
   };
 }
 
+export function chartPanelRequest({ model, imageUrl, question }) {
+  return {
+    model: nonblank(model, 'scout model'),
+    messages: [
+      { role: 'system', content: scoutInstruction },
+      { role: 'user', content: [imagePart(imageUrl), { type: 'text', text: nonblank(question, 'question') }] },
+    ],
+  };
+}
+
+function evidenceText(response, stage, name) {
+  const choice = response?.choices?.[0];
+  if (choice?.finish_reason !== 'stop' || choice.message?.refusal || choice.message?.tool_calls?.length) {
+    throw new Error(`${stage} did not finish with a text answer.`);
+  }
+  return nonblank(choice.message?.content, name);
+}
+
 /** One reader per source image. complete accepts a non-streaming Chat Completions request. */
-export function createChartReader({ model, imageUrl, complete, table, extractTable, extractorModel }) {
+export function createChartReader({ model, imageUrl, complete, table, extractTable, extractorModel, scoutModel }) {
   nonblank(model, 'answer model');
   nonblank(imageUrl, 'image URL');
   if (typeof complete !== 'function') throw new TypeError('Provide a chat completion function.');
@@ -43,15 +67,12 @@ export function createChartReader({ model, imageUrl, complete, table, extractTab
   if (table !== undefined) nonblank(table, 'table');
   if (extractTable !== undefined && typeof extractTable !== 'function') throw new TypeError('Provide a table extractor function.');
   if (extractorModel !== undefined) nonblank(extractorModel, 'extractor model');
+  if (scoutModel !== undefined) nonblank(scoutModel, 'scout model');
 
   async function extract() {
     if (extractTable) return nonblank(await extractTable(imageUrl), 'extracted table');
     const response = await complete(chartTableRequest({ model: extractorModel, imageUrl }));
-    const choice = response?.choices?.[0];
-    if (choice?.finish_reason !== 'stop' || choice.message?.refusal || choice.message?.tool_calls?.length) {
-      throw new Error('Chart table extraction did not finish with a text answer.');
-    }
-    return nonblank(choice.message?.content, 'extracted table');
+    return evidenceText(response, 'Chart table extraction', 'extracted table');
   }
 
   let extraction;
@@ -65,6 +86,11 @@ export function createChartReader({ model, imageUrl, complete, table, extractTab
       });
       evidence = await extraction;
     }
-    return complete(chartQuestionRequest({ model, imageUrl, question, table: evidence }));
+    let panelNotes;
+    if (scoutModel !== undefined) {
+      const response = await complete(chartPanelRequest({ model: scoutModel, imageUrl, question }));
+      panelNotes = evidenceText(response, 'Chart panel scout', 'panel notes');
+    }
+    return complete(chartQuestionRequest({ model, imageUrl, question, table: evidence, panelNotes }));
   };
 }

@@ -1,5 +1,7 @@
 # Changelog
 
+- Let a second vision model locate the relevant panels for each chart question and pass its notes to the answer model alongside the original figure.
+
 - Reuse an extracted chart table across questions while giving the answer model the original image.
 
 - Let the Fusion translation review example check both incumbent scores before generating a challenger.
