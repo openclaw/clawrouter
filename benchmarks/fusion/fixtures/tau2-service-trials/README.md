@@ -34,3 +34,5 @@ Place the six JSON files named in `paper-files.json` under CACHE. Run from the r
 python3 -B benchmarks/fusion/fixtures/tau2-service-trials/study.py CACHE
 python3 -B -m unittest discover -s benchmarks/fusion/fixtures/tau2-service-trials
 ```
+
+The [397B and frontier transfer](frontier.md) repeats this comparison with three different checkpoints and checks all 24 trial assignments.

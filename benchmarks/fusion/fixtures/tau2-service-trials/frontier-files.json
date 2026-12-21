@@ -1,0 +1,38 @@
+{
+  "claude-opus-4-5_high_airline_gpt-5.2_4trials.json": {
+    "bytes": 19870992,
+    "etag": "490cf344a73fac09c128be1cf90ca134-3",
+    "sha256": "babe71cb463bca64030a91df24431cc6e1df799292dec6b8981618f286f2dc5c",
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-opus-4-5_sierra_2026-02-26/trajectories/claude-opus-4-5_high_airline_gpt-5.2_4trials.json"
+  },
+  "claude-opus-4-5_high_retail_gpt-5.2_4trials.json": {
+    "bytes": 39799893,
+    "etag": "75564924d8a968d189bca447b3d9aeb0-5",
+    "sha256": "7c6dd82999786546c57605ac4b3becfc9d11ac5c86a65e460983c8efc55de343",
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-opus-4-5_sierra_2026-02-26/trajectories/claude-opus-4-5_high_retail_gpt-5.2_4trials.json"
+  },
+  "gpt-5.2_high_airline_gpt-5.2_4trials.json": {
+    "bytes": 13809245,
+    "etag": "84a7fd1e9c791821bc70894c1de924d2-2",
+    "sha256": "308a133d880def1326ea60a2e0a946e0992c2f9e54b8e4711c2947f24b26c9fb",
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2_sierra_2026-02-26/trajectories/gpt-5.2_high_airline_gpt-5.2_4trials.json"
+  },
+  "gpt-5.2_high_retail_gpt-5.2_4trials.json": {
+    "bytes": 31759718,
+    "etag": "0d2e431a3631d82e809bc1879ffbb484-4",
+    "sha256": "76ad0d0a0c9b7f96cd07e8ab7efda68a266ef6d9fda74620abdad57de64e0449",
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2_sierra_2026-02-26/trajectories/gpt-5.2_high_retail_gpt-5.2_4trials.json"
+  },
+  "qwen3.5-397b-a17b_enabled_airline_gpt-5.2_4trials.json": {
+    "bytes": 30157029,
+    "etag": "55768582cf547879d8714f1437672684-4",
+    "sha256": "5e549cedda2cc7bc338aa0efe0dcf86a552592f0c06caf1c92d0a342aed75a89",
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/trajectories/qwen3.5-397b-a17b_enabled_airline_gpt-5.2_4trials.json"
+  },
+  "qwen3.5-397b-a17b_enabled_retail_gpt-5.2_4trials.json": {
+    "bytes": 44286566,
+    "etag": "6b3f711095ae02fefb65c0572243a839-6",
+    "sha256": "1588f0835fe03a1bfb7addbe676d03b73a995fcbd544c50256f9b20e0bf5790b",
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/trajectories/qwen3.5-397b-a17b_enabled_retail_gpt-5.2_4trials.json"
+  }
+}
