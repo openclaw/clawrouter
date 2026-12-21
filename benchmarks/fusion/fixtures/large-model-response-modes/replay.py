@@ -13,6 +13,7 @@ from pathlib import Path
 import duckdb
 
 SOURCE_HASH = "bdea01c02d48a077f78c369ab0b1f17b12e1fb28fdd3bc1cfa5271a652054f96"
+TRANSFER_HASH = "947168399dd431022e5604a795f70808efc61bf7b7f8c794718139c588efb0f0"
 TASKS = ("boolq", "commonsense_qa", "hellaswag", "natural_qa", "squad", "trivia_qa")
 FAMILIES = ("deepseek-r1", "mixtral-8x22b-instruct-v0.1", "palmyra-creative-122b")
 ARMS = tuple(arm for family in FAMILIES for arm in (family, family + "_think"))
@@ -50,8 +51,8 @@ def multiple_answers(task, response):
     return len(set(labels)) > 1
 
 
-def read_archive(path):
-    if hashlib.sha256(path.read_bytes()).hexdigest() != SOURCE_HASH:
+def read_archive(path, checksum, prior_keys=frozenset()):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != checksum:
         raise ValueError("release checksum mismatch")
     with duckdb.connect() as connection:
         records = connection.execute(
@@ -85,13 +86,15 @@ def read_archive(path):
     tasks = {task: {} for task in TASKS}
     excluded = Counter()
     for (task, qid), arms in groups.items():
-        if set(arms) != set(ARMS):
+        if qid in prior_keys:
+            excluded["seen_in_first_shard"] += 1
+        elif set(arms) != set(ARMS):
             excluded["incomplete_panel"] += 1
         elif None in arms.values():
             excluded["invalid_score_or_response"] += 1
         else:
             tasks[task][qid] = arms
-    return tasks, dict(excluded), len(records)
+    return tasks, dict(excluded), len(records), set(owners)
 
 
 def split(tasks):
@@ -188,10 +191,17 @@ def compare(held, first, second):
     }
 
 
-def report(path):
-    tasks, excluded, records = read_archive(path)
+def report(path, transfer=None):
+    tasks, excluded, records, prior = read_archive(path, SOURCE_HASH)
     calibration, held = split(tasks)
     policies = fit(calibration)
+    checksum = SOURCE_HASH
+    if transfer is not None:
+        checksum = TRANSFER_HASH
+        new_tasks, excluded, records, _ = read_archive(transfer, checksum, prior)
+        if not all(new_tasks.values()):
+            raise ValueError("missing complete transfer workload")
+        held = {t: [rows[qid] for qid in sorted(rows)] for t, rows in new_tasks.items()}
     routes = {name: evaluate(held, choices) for name, choices in policies.items()}
     flags = {}
     for task in ("boolq", "commonsense_qa", "hellaswag"):
@@ -205,7 +215,8 @@ def report(path):
                 ),
             }
     return {
-        "source_sha256": SOURCE_HASH,
+        "source_sha256": checksum,
+        "fit_source_sha256": SOURCE_HASH,
         "archive_rows_in_scope": records,
         "excluded_questions": excluded,
         "calibration_questions": sum(map(len, calibration.values())),
@@ -223,6 +234,7 @@ def report(path):
                 "single_family_mode",
                 "r1_mode",
                 "family_direct_only",
+                "deepseek-r1_think",
             )
         },
         "source_metric_audit": flags,
@@ -232,5 +244,10 @@ def report(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parquet", type=Path)
+    parser.add_argument(
+        "--transfer",
+        type=Path,
+        help="Evaluate the frozen policies on a disjoint archive shard.",
+    )
     args = parser.parse_args()
-    print(json.dumps(report(args.parquet), indent=2))
+    print(json.dumps(report(args.parquet, args.transfer), indent=2))
