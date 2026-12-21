@@ -25,3 +25,5 @@ Use the [existing cache layout](DEFERRED.md) and add the pinned full-test Parque
 ```sh
 uv run --no-project --with duckdb==2.0.1 python agreement_audit.py "$CACHE"
 ```
+
+To check the public free-text planner and its sparse apply phase against every archived decision, run `python check_agreement_cli.py "$CACHE"` in this directory with DuckDB available.

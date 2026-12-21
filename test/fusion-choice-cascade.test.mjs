@@ -88,3 +88,37 @@ test('third priority plans and applies every tie and abstention combination', as
     assert.equal(invalid.stdout, '');
   }
 });
+
+test('free-text review reopens uncertain agreements and accounts for each requested reviewer', async t => {
+  const [pairs, thirds] = await files(t);
+  const flags = ['--review-mentioned-options', '--tie-break', 'third'];
+  const inputs = [
+    { id: 'override', first: 'Maybe (B), final (a).', second: '(A)', third: '(B)', answer: 'B', used: 3 },
+    { id: 'retain', first: '(A)', second: '(B) then (A)', third: 'abstain', answer: 'A', used: 3 },
+    { id: 'settled', first: '(Z) then (A), still (A)', second: '(A)', answer: 'A', used: 2 },
+    { id: 'split', first: '(A)', second: '(B)', third: '(C)', answer: 'C', used: 3 },
+    { id: 'invalid-last', first: '(A) then (Z)', second: null, third: '(B)', answer: 'B', used: 3 },
+    { id: 'numbers', option_labels: ['1', '2', '3'], first: '(1)', second: '(3), then (1)', third: '( 2 )', answer: '2', used: 3 },
+  ];
+  await writeFile(pairs, jsonl(inputs.map(({ id, option_labels, first, second }) => ({ id, option_count: 3, option_labels, first, second }))));
+  const plan = run('plan', pairs, ...flags);
+  assert.equal(plan.status, 0, plan.stderr);
+  const requested = inputs.filter(r => r.used === 3);
+  assert.deepEqual(JSON.parse(plan.stdout), requested.map(r => r.id));
+  await writeFile(thirds, jsonl(requested.map(({ id, third }) => ({ id, third }))));
+  const applied = run('apply', pairs, thirds, ...flags);
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.deepEqual(applied.stdout.trim().split('\n').map(JSON.parse), inputs.map(({ id, answer, used }) => ({ id, answer, votes_used: used })));
+  await writeFile(thirds, jsonl(requested.slice(1)));
+  const missing = run('apply', pairs, thirds, ...flags);
+  assert.equal(missing.status, 1);
+  assert.equal(missing.stdout, '');
+});
+
+test('free-text mode rejects ambiguous option labels', async t => {
+  const [pairs] = await files(t);
+  for (const option_labels of [['A', 'A'], ['A', 2], ['AB', 'C'], ['A']]) {
+    await writeFile(pairs, jsonl([{ id: 'q', option_count: 2, option_labels, first: '(A)', second: '(B)' }]));
+    assert.equal(run('plan', pairs, '--review-mentioned-options').status, 1);
+  }
+});

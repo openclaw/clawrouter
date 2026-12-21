@@ -51,6 +51,23 @@ node scripts/fusion-choice-cascade.mjs plan pairs.jsonl --tie-break third
 node scripts/fusion-choice-cascade.mjs apply pairs.jsonl thirds.jsonl --tie-break third
 ```
 
+## Review agreeing free-text answers
+
+Pass `--review-mentioned-options` to both phases when the workers answer in prose and put their final label in parentheses. The parser takes the last parenthesized single ASCII letter or digit, ignoring case. A missing label or a final label outside the allowed options counts as an abstention. By default the options start at A. To preserve original labels such as `1` through `4`, supply an `option_labels` array of distinct uppercase letters or digits matching `option_count`.
+
+For example, this pair agrees on B after the first worker also considered A.
+
+```json
+{"id":"q1","option_count":3,"first":"I considered (A). My answer is (B).","second":"My answer is (B)."}
+```
+
+The plan requests `q1`. With `{"id":"q1","third":"My answer is (C)."}` in the sparse review file, apply delivers C with `votes_used: 3`. If the reviewer abstains, apply keeps B and still counts three calls. An agreement with no competing allowed mention uses two calls. Other cases follow the configured tie rule. These commands reproduce the [archived Palmyra review policy](../large-model-response-modes/AGREEMENTS.md).
+
+```sh
+node scripts/fusion-choice-cascade.mjs plan pairs.jsonl --review-mentioned-options --tie-break third
+node scripts/fusion-choice-cascade.mjs apply pairs.jsonl thirds.jsonl --review-mentioned-options --tie-break third
+```
+
 ## Reproduce the benchmark
 
 Run `python3 score.py` here for the calibration order, all individual and fused scores, and switches by subject. The scorer uses the standard library. For the secondary weighted vote, calibration adds one correct and one incorrect pseudo-observation per model and subject, conditional on valid responses. A vote with estimated odds `p / (1-p)` gets weight `log((K-1) * p / (1-p))` for a question with K options. Ties follow the calibrated model order.

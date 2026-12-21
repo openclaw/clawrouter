@@ -1,5 +1,7 @@
 # Changelog
 
+- Let the choice cascade request a review when two free-text answers agree after considering different options.
+
 - Let an individual fixed-choice voter use a different instruction when a model is called again to settle a disagreement.
 
 - Let the fixed-choice cascade give a third model the deciding vote on ties.
