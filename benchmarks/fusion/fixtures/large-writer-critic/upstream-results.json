@@ -1,0 +1,137 @@
+{
+  "camelcase_upstream": {
+    "llama3.3:70b-instruct-q4_K_M": {
+      "cross_critic": {
+        "raw": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        },
+        "selected": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        }
+      },
+      "draft": {
+        "raw": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        },
+        "selected": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        }
+      },
+      "evidence_only": {
+        "raw": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        },
+        "selected": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        }
+      },
+      "peer_takes_over": {
+        "raw": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        },
+        "selected": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        }
+      },
+      "same_critic": {
+        "raw": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        },
+        "selected": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        }
+      }
+    },
+    "qwen3-coder-next:q4_K_M": {
+      "cross_critic": {
+        "raw": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        },
+        "selected": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        }
+      },
+      "draft": {
+        "raw": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        },
+        "selected": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        }
+      },
+      "evidence_only": {
+        "raw": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        },
+        "selected": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        }
+      },
+      "peer_takes_over": {
+        "raw": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        },
+        "selected": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        }
+      },
+      "same_critic": {
+        "raw": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        },
+        "selected": {
+          "complete": false,
+          "passed": 0,
+          "total": 34
+        }
+      }
+    }
+  },
+  "checked_arms": 40,
+  "checked_blocks": 8,
+  "fixed_passed": 34,
+  "parent": {
+    "complete": true,
+    "passed": 33,
+    "total": 34
+  },
+  "source_sha256": "2fd27f49eecd165f23c1f6865d702a8d96f7e1e841fc3a1eee4c1866abec6465"
+}
