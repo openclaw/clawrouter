@@ -1,5 +1,7 @@
 # Changelog
 
+- Keep a strong reviewer preference after one call and consult a second reviewer on a slight preference or tie.
+
 - Let callers review two alternatives in both presentation orders and consult a peer when the primary decisions conflict.
 
 - Review two pending responses against the same conversation before choosing what to show the user.

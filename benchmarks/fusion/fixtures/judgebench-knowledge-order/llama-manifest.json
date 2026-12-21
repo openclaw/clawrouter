@@ -1,0 +1,10 @@
+{
+  "outputs/dataset=judgebench,response_model=claude-3-5-sonnet-20240620,judge_name=arena_hard,judge_model=meta-llama_Meta-Llama-3.1-70B-Instruct.jsonl": {
+    "sha": "0fe1fa96e353e4ad13f035018a1dc943a5551aa4",
+    "size": 4603025
+  },
+  "outputs/dataset=judgebench,response_model=gpt-4o-2024-05-13,judge_name=arena_hard,judge_model=meta-llama_Meta-Llama-3.1-70B-Instruct.jsonl": {
+    "sha": "ff4ce49c77bda4d991be269bf8159111224ba649",
+    "size": 8114787
+  }
+}
