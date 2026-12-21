@@ -1,6 +1,6 @@
 # Check an existing text answer
 
-Run a trusted acceptance check on a text file. In its default mode, when every check passes the CLI returns the original file's content and makes zero model calls. When a check fails it can spend a configured amount on one additional answer from an ordinary chat model in your ClawRouter catalog. Supply the messages you want that model to answer. The original answer and checker output stay local unless you put them in the messages yourself.
+Run a trusted acceptance check on a text file. In its default mode, when every check passes the CLI returns the original file's content and makes zero model calls. When a check fails it can spend a configured amount on one additional answer from an ordinary chat model in your ClawRouter catalog. Supply the messages you want that model to answer. In this default mode only the configured messages go to the model.
 
 For example, an importer expects a JSON object containing a currency and an integer amount in cents. Save this verifier as `verify.mjs`:
 
@@ -71,3 +71,24 @@ export function probe(text) {
 Supply a matching `verify` for the sorting-rule shape and your public examples, and put that task in `messages`. Only the configured messages go to the models. Probe vectors stay local. Both model IDs must have eligible ordinary chat offers in the supplied catalog. Each dispatched leg reserves against the same budget, and a settled peer charge counts against the tiebreaker's available budget. If a reservation fails, the CLI stops and leaves the ledger for inspection.
 
 In corroborated mode, `fallbackCalls` counts the additional gateway requests, including the peer. `selectedAttempt` is 0 for the saved answer or 2 for the corroborated tiebreaker. The result records public checks, probe completion and comparison mismatch counts. See the [measured R1/Claude/R1 call and quality tradeoff](fusion-agreement-cascade.md).
+
+## Repair a failed answer with a public example
+
+Set `repairModel` to let a model see the original answer and one public example after verification fails. Omit `fallbackModel` for a single repair attempt. To allow one further independent answer when the repair still fails any checks, set `fallbackModel` as well. Each model call requires a separate reservation within the job budget.
+
+For the importer above, the following verifier export illustrates the three strings the repair model will receive. Construct these strings from data approved for that model. Only the original job messages go to the final independent writer. Repair and corroboration are separate job modes.
+
+```js
+export function repairFeedback(text, {signal}) {
+  signal.throwIfAborted();
+  return {
+    input: 'USD 12.50',
+    expected: '{"currency":"USD","amountCents":1250}',
+    actual: [...text].slice(0, 800).join(''),
+  };
+}
+```
+
+The record must have exactly `input`, `expected` and `actual`, each a string of at most 800 Unicode code points. The CLI calls this export only after the original fails. It appends the failed answer and these values to the last user message, or adds a user turn if the last role differs. Use optional `repairInstruction` for a final output-format instruction, for example `"Return only the Python code for the requested solution."`. A repair that gains a public pass and preserves earlier passes becomes the incumbent. An optional final writer must improve on that incumbent to replace it. The ledger and result omit the repair prompt and the three feedback values.
+
+On a 40-problem Pandas panel this approach solved 23 held tasks at 60 calls, versus 18 for blind Qwen and 20 for blind Llama. Escalating the remaining 13 public failures to Llama solved one more. [Benchmark protocol and replay](../benchmarks/fusion/fixtures/ds1000-pandas-pairs/checked-repair.md)
