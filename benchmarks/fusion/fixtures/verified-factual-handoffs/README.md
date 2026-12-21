@@ -64,6 +64,8 @@ python3 -m unittest discover -p 'test*.py'
 
 [Candidate descriptions and transfer](entity-cards.md) compares full and empty descriptions with identical prompts and summarizes forced-choice accuracy on 274 fresh passages.
 
+[Category-grounded handoffs](category-handoff.md) compares independent Wikipedia evidence across Qwen-first routing, a same-family reread and direct Llama on identical menus.
+
 [Confirmation after top-eight retrieval](shortlist-confirmation.md) compares model call orders, includes retrieval misses and measures when a second reading changes a link.
 
 [Budgeted entity resolution](budgeted-shortlist.md) tests which passages benefit from a fixed batch of heavyweight reads.
