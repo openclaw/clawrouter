@@ -1,5 +1,7 @@
 # Changelog
 
+- Let the local entity resolver widen its candidate list when either lexical ranker supports a lower-ranked entity.
+
 - Let a supplied retrieval choice and two model votes resolve a fixed-choice request, deferring when no two agree.
 
 - Let the local entity resolver defer a link when two readings disagree about its intended meaning.
