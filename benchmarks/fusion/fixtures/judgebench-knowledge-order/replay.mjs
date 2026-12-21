@@ -1,72 +1,17 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { reviewPendingChoices, reviewPendingChoicesByStrength } from '../../../../scripts/fusion-action-review.mjs';
+import { archiveReader, Claude, flip, GPT, Llama, panel, readStrength, readVote, verifyPair } from './archive.mjs';
 
 const [root, cohort = "initial", mode = "binary"] = process.argv.slice(2);
 if (!root) throw new Error('Usage: node replay.mjs /path/to/JudgeBench [initial|confirmation]');
 assert.ok(['binary', 'strength'].includes(mode), 'unknown replay mode');
-const manifest = JSON.parse(await readFile(new URL('manifest.json', import.meta.url)));
-if (mode === 'strength') Object.assign(manifest, JSON.parse(await readFile(new URL('llama-manifest.json', import.meta.url))));
-const Llama = 'meta-llama_Meta-Llama-3.1-70B-Instruct';
-const GPT = 'gpt-4o-2024-05-13', Claude = 'claude-3-5-sonnet-20240620';
+const records = await archiveReader(root, mode === 'strength');
 const cohorts = { initial: ['business', 'economics', 'history', 'philosophy', 'psychology'], confirmation: ['law', 'other'] };
 if (!Object.hasOwn(cohorts, cohort)) throw new Error('Unknown cohort');
 const subjects = new Set(cohorts[cohort].map(s => 'mmlu-pro-' + s));
-const choices = new Map([['A>B', 0], ['B>A', 1], ['A=B', null], [null, null]]);
-const flip = index => index === null ? null : 1 - index;
-const choice = text => ({ finish_reason: 'stop', message: { role: 'assistant', content: text } });
-
-async function records(file) {
-  const bytes = await readFile(path.join(root, file));
-  const sha = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
-  assert.deepEqual(manifest[file], { size: bytes.length, sha });
-  return bytes.toString('utf8').trimEnd().split('\n').map(line => JSON.parse(line));
-}
-
-function readVote(judgment) {
-  const raw = judgment === null ? null : judgment.decision;
-  assert.ok(choices.has(raw), 'unexpected saved verdict');
-  return choices.get(raw);
-}
-
-function readStrength(record) {
-  const matches = new Set(Array.from(record.judgment.response.matchAll(/\[\[([AB<>=]+)\]\]/g), m => m[1]));
-  assert.equal(matches.size, 1, 'ambiguous saved rank');
-  const [raw] = matches;
-  assert.equal(raw.replace('>>', '>'), record.decision);
-  if (raw === 'A=B') return 'insufficient';
-  assert.ok(['A>B', 'A>>B', 'B>A', 'B>>A'].includes(raw));
-  return (raw.includes('>>') ? 'strong_' : 'slight_') + raw[0];
-}
-
 function both(first, reverse) {
   if (first === null) return reverse;
   if (reverse === null || first === reverse) return first;
   return null;
-}
-
-// Carry only opaque alternatives through the real caller helper. Its layout selects the saved vote.
-async function panel(votes, primary, peer, mirrored, strength = false) {
-  let calls = 0;
-  const run = strength ? reviewPendingChoicesByStrength : reviewPendingChoices;
-  const result = await run({
-    conversation: 'The two saved responses refer to one case.',
-    candidates: ['first', 'second'].map(choice), firstPresentedIndex: Number(mirrored),
-    reviewers: [primary, peer], checkOrder: !strength,
-    complete(body) {
-      const { A, B } = JSON.parse(body.messages[1].content);
-      assert.deepEqual([A.text, B.text].sort(), ['first', 'second']);
-      calls++;
-      assert.equal(body.model, calls === (strength ? 2 : 3) ? peer : primary);
-      const position = A.text === 'first' ? 0 : 1;
-      const vote = votes[body.model][position];
-      const label = strength ? vote : (['A', 'B'][vote] ?? 'insufficient');
-      return { choices: [choice(JSON.stringify({ choice: label }))] };
-    },
-  });
-  return { decision: result.index, calls: result.calls, peerCalls: Number(calls === (strength ? 2 : 3)) };
 }
 
 const questions = new Set();
@@ -93,11 +38,8 @@ for (const author of [Claude, GPT]) {
     const votes = {}, grades = {};
     for (const model of models) {
       const row = judges[model][i];
-      assert.equal(row.judge_name, 'arena_hard');
-      for (const key of Object.keys(data)) assert.deepEqual(row[key], data[key], 'mismatched source ' + key);
-      assert.equal(row.judgments.length, 2);
+      verifyPair(row, data, model);
       assert.ok(row.judgments.every(j => j && j.decision != null), 'missing saved judgment cannot stand in for explicit insufficiency');
-      for (const j of row.judgments) assert.equal(j.judgment.judge_model, model.replace('meta-llama_', 'meta-llama/'));
       votes[model] = row.judgments.map(readVote);
       if (mode === 'strength') grades[model] = row.judgments.map(readStrength);
     }

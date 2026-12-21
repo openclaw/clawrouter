@@ -66,3 +66,20 @@ To reproduce, add the two pinned objects in `llama-manifest.json` to the six abo
 node replay.mjs /path/to/JudgeBench initial strength
 node replay.mjs /path/to/JudgeBench confirmation strength
 ```
+
+## Prospectively assigned presentations on 44 unseen pairs
+
+The strength rule was fixed before reading the health and physics judgments. We used all 11 pairs for each subject and response author. All 39 distinct normalized questions are absent from the 133 previously scored questions. These are new tasks from the same public release. A fixed, outcome-blind assignment showed the original first candidate on 20 rows and the second candidate on 24. Each comparison used the same assignment.
+
+| Policy | Health / 22 | Physics / 22 | Total / 44 | Judgments | Wins / losses vs Claude reread |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Single Claude | 14 | 17 | 31 | 44 | 1 / 0 |
+| Single GPT-4o | 17 | 16 | 33 | 44 | 6 / 3 |
+| Single Llama 3.1 70B | 16 | 16 | 32 | 44 | 6 / 4 |
+| Claude reread | 13 | 17 | 30 | 63 | 0 / 0 |
+| Claude with GPT-4o | 14 | 17 | 31 | 63 | 2 / 1 |
+| Claude with Llama 3.1 70B | 16 | 17 | 33 | 63 | 3 / 0 |
+
+The 70B peer recovered two cases over Claude alone and three over its matched reread. Single GPT-4o matched the 70B panel under the assigned schedule. Looking across fixed presentations after scoring, reversed GPT-4o was the best one-call option at 35/44. One primary judgment explicitly abstained. Every consulted response was available. All three two-slot arms triggered a second judgment on the same 19 rows. There are no observed token or billing records.
+
+A paired 10,000-draw question-cluster bootstrap put the 95% interval for improvement over Claude rereading at 0 to +15.0 percentage points for Llama and −6.7 to +13.3 for GPT. This is a small transfer set. Run `node seeded-holdout.mjs /path/to/JudgeBench` for per-arm coverage, paired wins and losses, single-model controls in both orders and the frozen assignment digest. The script verifies the schedule and question separation before opening the judge files; the seed and stratification are fixed in source.
