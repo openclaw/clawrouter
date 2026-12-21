@@ -1,6 +1,6 @@
 import unittest
 
-from qampari import arm_notes, evaluate, record_arm, split_docs
+from qampari import arm_notes, evaluate, positive_docs, record_arm, split_docs
 from synthesize import WRITER, validate_receipt
 
 
@@ -21,6 +21,24 @@ class ListEvidenceTests(unittest.TestCase):
         self.assertEqual(
             evaluate('{"S1":"Mozart","S1":"Mozart"}', docs, gold), (set(), 1, 1)
         )
+
+    def test_passage_with_two_eligible_entities_cannot_be_an_exclusive_source(self):
+        titles = ["Dawn", "Noon", "Dusk", "Midnight"]
+        answers = [
+            {
+                "aid": t,
+                "answer_text": t,
+                "aliases": [],
+                "proof": [
+                    {"proof_text": f"The composer wrote the well known piece {t}."}
+                ],
+            }
+            for t in titles
+        ]
+        row = {"qid": "example", "answer_list": answers}
+        self.assertEqual(len(positive_docs(row)), 4)
+        answers[0]["proof"][0]["proof_text"] += " The same composer also wrote Noon."
+        self.assertEqual(positive_docs(row), {})
 
     def test_same_allowance_and_split_swap(self):
         docs = dict.fromkeys(["S4", "S2", "S1", "S3"])

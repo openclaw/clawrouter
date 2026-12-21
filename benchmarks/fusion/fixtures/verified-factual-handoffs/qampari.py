@@ -58,13 +58,20 @@ def positive_docs(row):
     answers = row["answer_list"]
     if not 4 <= len(answers) <= 10 or len({a["aid"] for a in answers}) != len(answers):
         return {}
+    groups = {
+        a["aid"]: {norm(s) for s in (a["answer_text"], *a["aliases"])} - {""}
+        for a in answers
+    }
     gold = {}
     for answer in answers:
-        aliases = {norm(s) for s in (answer["answer_text"], *answer["aliases"])} - {""}
+        aliases = groups[answer["aid"]]
+        others = set.union(*(v for k, v in groups.items() if k != answer["aid"]))
         passages = [
             p["proof_text"]
             for p in answer["proof"]
-            if 30 <= len(p["proof_text"]) <= 1300 and mentions(p["proof_text"], aliases)
+            if 30 <= len(p["proof_text"]) <= 1300
+            and mentions(p["proof_text"], aliases)
+            and not mentions(p["proof_text"], others)
         ]
         if not passages:
             return {}
