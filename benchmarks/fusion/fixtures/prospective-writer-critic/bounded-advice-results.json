@@ -1,0 +1,244 @@
+{
+  "cases": {
+    "indent-string": {
+      "llama": {
+        "delta": [
+          [
+            39,
+            41,
+            "\treturn string.replace(regex, (match, offset, original) => {\n\t\t// Check if this match is at the start of a line that is empty (including just line endings)\n\t\t// For empty lines, we need to preserve CRLF endings by inserting indent before \\r\\n without inserting between \\r and \\n\n\t\tif (includeEmptyLines) {\n\t\t\t// Determine what comes after this position\n\t\t\tconst afterMatch = original.slice(offset + match.length);\n\t\t\t// If the next character is \\n (meaning this is an empty line ending with \\r\\n or just \\n)\n\t\t\tif (afterMatch.startsWith('\\n')) {\n\t\t\t\t// Preserve CRLF: if there's \\r before \\n, keep it intact\n\t\t\t\tif (offset > 0 && original[offset - 1] === '\\r') {\n\t\t\t\t\treturn '\\r\\n' + indent.repeat(count);\n\t\t\t\t} else {\n\t\t\t\t\treturn '\\n' + indent.repeat(count);\n\t\t\t\t}\n\t\t\t}\n\t\t\t// If the match is at the very end of string and it's an empty line\n\t\t\tif (offset === original.length) {\n\t\t\t\treturn indent.repeat(count);\n\t\t\t}\n\t\t}\n\t\t\n\t\t// For non-empty lines or non-empty-line handling, use standard replacement\n\t\t// eslint-disable-next-line unicorn/no-unsafe-string-replacement\n\t\treturn indent.repeat(count);\n\t});\n}"
+          ]
+        ],
+        "editor": {
+          "elapsed_ns": 10016145917,
+          "model": "qwen3-coder-next:q4_K_M",
+          "output_tokens": 581,
+          "prompt_tokens": 683,
+          "stop": "stop"
+        },
+        "editor_request": "cf23cef4dcff4c28daceb80b2356312b361d2e8b147507cd9b06cfd97aa53304",
+        "plan": "Implementation Plan:\nTo repair the JavaScript module, we need to modify the `replace` method to preserve CRLF line endings when indenting empty lines. We can achieve this by using a callback function in the `replace` method to check if the matched line is empty and if so, append the indent to the line without modifying the line ending.\n\nSemantic Change:\nThe exact semantic change is in the way empty lines are indented. Previously, the module would insert the indent before the line feed, resulting in a modified line ending. The new implementation will preserve the original line ending by appending the indent to the line without inserting characters between the carriage return and line feed.\n\nPreserving Existing Behavior:\nTo preserve existing behavior, we need to ensure that the new implementation still handles non-empty lines correctly and that the indent is repeated the correct number of times. We also need to maintain the published behavior of expanding `$` sequences in the indent string as a pattern instead of inserting them literally. \n\nHere is the modified `replace` line:\n```javascript\nreturn string.replace(regex, (match) => indent.repeat(count) + (match === '\\r\\n' ? '\\r\\n' : match));\n```\nHowever, the above approach does not fully address the issue as it only checks for the",
+        "planner_request": "aeee882acf294a8013276ab2f9890e4106b7189a076cddf05524d2d48e790b2a",
+        "source_sha256": "77a93d88477a11a88bd8de306f280381d0aa793e899b82ea7b24b8752f22c7f6"
+      },
+      "qwen": {
+        "delta": [
+          [
+            34,
+            35,
+            "\tconst regex = includeEmptyLines ? /(?<=^|\\r\\n)/gmv : /^(?!\\s*$)/gmv;\n"
+          ],
+          [
+            40,
+            41,
+            "}"
+          ]
+        ],
+        "editor": {
+          "elapsed_ns": 5722221000,
+          "model": "qwen3-coder-next:q4_K_M",
+          "output_tokens": 309,
+          "prompt_tokens": 682,
+          "stop": "stop"
+        },
+        "editor_request": "4d5d382976b41003f2afd44be3baf7f88cb2448b33bae004ee51b34d1ab2ce60",
+        "plan": "**Implementation Plan**\n\n**Semantic Change Required:**  \nWhen `includeEmptyLines` is `true`, the current regex `^/gmv` matches *every* line\u2014including those that are truly empty (e.g., between `\\r\\n` and next line)\u2014but **does not preserve CRLF line endings correctly** when indenting empty lines. Specifically, `string.replace(regex, indent.repeat(count))` inserts the indent *after* `\\r`, before `\\n`, breaking the CRLF pair (e.g., `\\r` + indent + `\\n` becomes `\\r \\n`, but the requirement is to keep `\\r\\n` intact and insert indent *before* `\\r` on the line, i.e., ` indent\\r\\n`).\n\nThe fix must ensure:\n- For lines ending in `\\r\\n`, the indent is inserted *before* the `\\r`, not between `\\r` and `\\n`.\n- Empty lines (e.g., `\"\"` between `\\r\\n` and `\\r\\n`) are indented *only if* `includeEmptyLines` is `true`, and their `\\r\\n` remains unaltered.\n\n**How to Preserve Existing Behavior:**\n- Keep all validation logic unchanged.\n- Keep `count === 0`",
+        "planner_request": "0408169eef32331dbd854b01d1c828e85be22620be32f3e987cc7ba03d4c02ef",
+        "source_sha256": "51d04c8655e5e5934a3802a8ebb37d670f2bea5f553c2d08f8049ec9c4b0176f"
+      }
+    },
+    "parse-ms": {
+      "llama": {
+        "delta": [
+          [
+            5,
+            16,
+            "\t// Calculate total days first\n\tconst days = Math.trunc(milliseconds / 86_400_000);\n\t\n\t// Calculate remaining milliseconds after removing full days\n\tlet remaining = milliseconds - days * 86_400_000;\n\t\n\t// Extract time components from remaining milliseconds\n\tconst hours = Math.trunc(remaining / 3_600_000);\n\tremaining -= hours * 3_600_000;\n\t\n\tconst minutes = Math.trunc(remaining / 60_000);\n\tremaining -= minutes * 60_000;\n\t\n\tconst seconds = Math.trunc(remaining / 1000);\n\tremaining -= seconds * 1000;\n\t\n\tconst millisecondsPart = Math.trunc(remaining);\n\t\n\t// Calculate sub-millisecond parts from the remaining fractional milliseconds\n\t// Use high precision to avoid rounding errors in the fractional part\n\tconst fractionalMs = remaining - millisecondsPart;\n\tconst totalNanoseconds = Math.trunc(fractionalMs * 1e6);\n\t\n\t// Handle negative fractional parts correctly\n\tconst microseconds = Math.trunc(totalNanoseconds / 1000);\n\tconst nanoseconds = totalNanoseconds % 1000;\n\t\n"
+          ],
+          [
+            17,
+            24,
+            "\t\tdays: days,\n\t\thours: hours,\n\t\tminutes: minutes,\n\t\tseconds: seconds,\n\t\tmilliseconds: millisecondsPart,\n\t\tmicroseconds: microseconds,\n\t\tnanoseconds: nanoseconds,\n"
+          ]
+        ],
+        "editor": {
+          "elapsed_ns": 18936784917,
+          "model": "qwen3-coder-next:q4_K_M",
+          "output_tokens": 605,
+          "prompt_tokens": 1061,
+          "stop": "stop"
+        },
+        "editor_request": "2efd9c5a3f2132f3e0fef4046cce795a12cb01454623522f816971957cebe083",
+        "plan": "Implementation Plan:\nTo repair the JavaScript module, we need to modify the `parseNumber` function to preserve the exact sub-day units when decomposing a large finite millisecond Number. The main issue is that the current implementation loses low digits when dividing before taking the remainder. \n\nTo fix this, we can use the following approach:\n1. Calculate the total number of days, hours, minutes, and seconds using integer division.\n2. Calculate the remaining milliseconds after subtracting the total number of days, hours, minutes, and seconds.\n3. Use the remaining milliseconds to calculate the sub-millisecond parts (microseconds and nanoseconds).\n\nThe exact semantic change is in the way we calculate the sub-millisecond parts. Instead of scaling the value to nanoseconds and then taking the remainder, we will calculate the remaining milliseconds and use that to calculate the sub-millisecond parts.\n\nTo preserve the existing behavior, we need to ensure that the new implementation still handles signed and fractional numbers correctly, and that it still works with BigInt inputs.\n\nHere is the modified `parseNumber` function:\n```javascript\nfunction parseNumber(milliseconds) {\n    const totalDays = Math.trunc(milliseconds / 86_400_000);\n    const remainingMilliseconds = milliseconds - totalDays * 86_400_",
+        "planner_request": "866fc04dd3ff2e99ae1c6a79d4f8cac62eb05e61f6097d83e767f067d5cb8c20",
+        "source_sha256": "52c4d8fb039f25d2717eb5dd4e433c6460f0b1ccd55b39fa5792c9b2b2fa354c"
+      },
+      "qwen": {
+        "delta": [
+          [
+            4,
+            4,
+            "// Constants for time unit conversions in milliseconds\nconst MS_PER_DAY = 86_400_000;\nconst MS_PER_HOUR = 3_600_000;\nconst MS_PER_MINUTE = 60_000;\nconst MS_PER_SECOND = 1_000;\n\n"
+          ],
+          [
+            5,
+            9,
+            "\t// Handle sign and floor division for days (floor division for negatives)\n\tconst sign = Math.sign(milliseconds);\n\tconst absMilliseconds = Math.abs(milliseconds);\n\t\n\t// Compute days using floor division (for negative values, Math.floor is needed)\n\tconst days = sign >= 0 \n\t\t? Math.floor(absMilliseconds / MS_PER_DAY) \n\t\t: -Math.floor(absMilliseconds / MS_PER_DAY);\n\t\n\t// Compute remainder after days to get sub-day part\n\tconst remainderAfterDays = milliseconds - days * MS_PER_DAY;\n\t\n\t// Extract sub-day units using exact integer arithmetic (no floating point division)\n\tconst hours = Math.trunc(remainderAfterDays / MS_PER_HOUR);\n\tconst remainderAfterHours = remainderAfterDays - hours * MS_PER_HOUR;\n\t\n\tconst minutes = Math.trunc(remainderAfterHours / MS_PER_MINUTE);\n\tconst remainderAfterMinutes = remainderAfterHours - minutes * MS_PER_MINUTE;\n\t\n\tconst seconds = Math.trunc(remainderAfterMinutes / MS_PER_SECOND);\n\tconst remainderAfterSeconds = remainderAfterMinutes - seconds * MS_PER_SECOND;\n\t\n\tconst millisecondsPart = Math.trunc(remainderAfterSeconds);\n\t\n\t// Handle fractional milliseconds for microseconds and nanoseconds\n\t// Use the original value to get fractional part\n\tconst fractionalPart = milliseconds - Math.trunc(milliseconds);\n\t\n\t// Convert fractional milliseconds to nanoseconds\n\t// fractionalPart is in milliseconds, so multiply by 1e6 to get nanoseconds\n\tconst totalNanoseconds = Math.trunc(fractionalPart * 1_000_000);\n\t\n\t// Adjust for floating point errors using epsilon\n\tconst adjustedNanoseconds = Math.min(\n"
+          ],
+          [
+            11,
+            12,
+            "\t\t\tMath.trunc(totalNanoseconds + (Math.sign(fractionalPart) * SCALING_EPSILON)),\n"
+          ],
+          [
+            15,
+            16,
+            "\t\n\tconst microseconds = Math.trunc(adjustedNanoseconds / 1000);\n\tconst nanoseconds = adjustedNanoseconds % 1000;\n\t\n"
+          ],
+          [
+            17,
+            24,
+            "\t\tdays: days,\n\t\thours: hours,\n\t\tminutes: minutes,\n\t\tseconds: seconds,\n\t\tmilliseconds: millisecondsPart,\n\t\tmicroseconds: microseconds,\n\t\tnanoseconds: nanoseconds,\n"
+          ],
+          [
+            28,
+            28,
+            "\t// BigInt division and remainder operations are exact\n\tconst days = milliseconds / 86_400_000n;\n\tconst remainderAfterDays = milliseconds % 86_400_000n;\n\t\n\tconst hours = remainderAfterDays / 3_600_000n;\n\tconst remainderAfterHours = remainderAfterDays % 3_600_000n;\n\t\n\tconst minutes = remainderAfterHours / 60_000n;\n\tconst remainderAfterMinutes = remainderAfterHours % 60_000n;\n\t\n\tconst seconds = remainderAfterMinutes / 1000n;\n\tconst remainderAfterSeconds = remainderAfterMinutes % 1000n;\n\t\n\tconst millisecondsPart = remainderAfterSeconds;\n\t\n"
+          ],
+          [
+            29,
+            34,
+            "\t\tdays: days,\n\t\thours: hours,\n\t\tminutes: minutes,\n\t\tseconds: seconds,\n\t\tmilliseconds: millisecondsPart,\n"
+          ]
+        ],
+        "editor": {
+          "elapsed_ns": 16318500375,
+          "model": "qwen3-coder-next:q4_K_M",
+          "output_tokens": 942,
+          "prompt_tokens": 1053,
+          "stop": "stop"
+        },
+        "editor_request": "c235b83d048c49aa910a1dd112dbf3dbe2cfbc549f62d5c2abf432ae1f3f234c",
+        "plan": "**Implementation Plan**\n\n**Problem**:  \nThe current `parseNumber` function loses precision when decomposing large millisecond values (e.g., `1e22`) because it performs floating-point division *before* taking remainders. This causes rounding errors in sub-day units (hours, minutes, etc.), even though the input is an exact integer.\n\n**Semantic Change Required**:  \nFor **number inputs**, decompose the *integer part* of the millisecond value using **exact integer arithmetic** (no floating-point division), and only use floating-point scaling for the *fractional part* (if any). This ensures sub-day units are exact for all finite integer millisecond values, matching the BigInt behavior.\n\n**Preserve Existing Behavior**:\n- Keep signedness and fractional handling (e.g., `-1.5` \u2192 `-1 day, 23:59:59.500`).\n- Keep `days` as a *floor* division (not truncation) for negative values (i.e., `days = floor(ms / 86_400_000)`).\n- Keep `microseconds`/`nanoseconds` derived from the fractional millisecond part (via scaling to nanoseconds), but only *",
+        "planner_request": "91f106c1d1cf70e93594c351a1b91331aecdbd79e301d0c2d9449a81b8d1751f",
+        "source_sha256": "24c485f4501dbb4171c0304df46f500cc170d5990c72b811f9929ef5f4384407"
+      }
+    },
+    "round-to": {
+      "llama": {
+        "delta": [
+          [
+            0,
+            0,
+            "// Use decimal.js for arbitrary-precision arithmetic\nimport Decimal from 'decimal.js';\n\n"
+          ],
+          [
+            12,
+            12,
+            "\t// Convert to Decimal for precise arithmetic\n\tconst decimalNumber = new Decimal(number);\n\tconst decimalPower = new Decimal(power);\n\t\n\t// Scale the number precisely\n\tconst scaledPrecise = decimalNumber.times(decimalPower);\n\t\n"
+          ],
+          [
+            14,
+            16,
+            ""
+          ],
+          [
+            18,
+            19,
+            "\t\t\t\treturn scaledPrecise.ceil().dividedBy(power).toNumber();\n"
+          ],
+          [
+            22,
+            23,
+            "\t\t\t\treturn scaledPrecise.floor().dividedBy(power).toNumber();\n"
+          ],
+          [
+            26,
+            27,
+            "\t\t\t\treturn scaledPrecise.truncated().dividedBy(power).toNumber();\n"
+          ],
+          [
+            30,
+            31,
+            "\t\t\t\treturn scaledPrecise.isNegative() ? scaledPrecise.floor().dividedBy(power).toNumber() : scaledPrecise.ceil().dividedBy(power).toNumber();\n"
+          ],
+          [
+            35,
+            41,
+            "\t\t\t\t// Use Decimal's built-in rounding to handle precision correctly\n\t\t\t\tconst rounded = scaledPrecise.round(0, Decimal.ROUND_HALF_EVEN);\n\t\t\t\treturn rounded.dividedBy(power).toNumber();\n\t\t\t}\n"
+          ],
+          [
+            42,
+            44,
+            "\t\t\tcase 'toNearestOrAwayFromZero': {\n\t\t\t\t// Traditional rounding - away from zero for 0.5\n\t\t\t\tconst rounded = scaledPrecise.round(0, Decimal.ROUND_HALF_UP);\n\t\t\t\treturn rounded.dividedBy(power).toNumber();\n"
+          ],
+          [
+            47,
+            50,
+            "\t\t\t\t// Fallback to traditional rounding\n\t\t\t\tconst rounded = scaledPrecise.round(0, Decimal.ROUND_HALF_UP);\n\t\t\t\treturn rounded.dividedBy(power).toNumber();\n"
+          ],
+          [
+            55,
+            56,
+            "\tif (method === 'ceil') {\n\t\treturn scaledPrecise.ceil().dividedBy(power).toNumber();\n\t} else if (method === 'floor') {\n\t\treturn scaledPrecise.floor().dividedBy(power).toNumber();\n\t}\n\t\n\t// Default to round\n\tconst rounded = scaledPrecise.round(0, Decimal.ROUND_HALF_UP);\n\treturn rounded.dividedBy(power).toNumber();\n"
+          ]
+        ],
+        "editor": {
+          "elapsed_ns": 19006455792,
+          "model": "qwen3-coder-next:q4_K_M",
+          "output_tokens": 1051,
+          "prompt_tokens": 1319,
+          "stop": "stop"
+        },
+        "editor_request": "325b097752674ab2d9d5d63be68ed144fa3094f9e9ccd3511386ee6b1246e93a",
+        "plan": "Implementation Plan\n====================\nTo fix the incorrect decimal rounding caused by inexact scaling at large magnitudes or extreme precisions, we need to modify the `removeScalingNoise` function to use a more precise method for removing floating-point noise. \n\n1. **Use a library that supports arbitrary-precision arithmetic**, such as `decimal.js`, to avoid the limitations of JavaScript's built-in floating-point numbers.\n2. **Replace the `removeScalingNoise` function** with a new implementation that uses the chosen library to scale the value and remove noise.\n3. **Preserve existing behavior** by keeping the same validation and ordinary rounding behavior.\n4. **Respect the chosen rounding method and tie rule** by using the library's built-in rounding functions.\n\nExact Semantic Change\n---------------------\nThe exact semantic change is the replacement of the `removeScalingNoise` function with a new implementation that uses a library that supports arbitrary-precision arithmetic. This change will ensure that the scaling and rounding operations are performed accurately, without introducing floating-point noise.\n\nPreserving Existing Behavior\n---------------------------\nTo preserve existing behavior, we need to ensure that the new implementation:\n\n* Keeps the same validation and error handling as the original code.\n* Uses the same rounding methods and tie rules as the original code.\n*",
+        "planner_request": "7165b87a49cf0431fa830ff969bb9dbcfe76097ad4dc876a253884520f76b8fc",
+        "source_sha256": "9b597a493ea00941915d74dd95c694ff4bc114d6d697561752478867ac95579a"
+      },
+      "qwen": {
+        "delta": [
+          [
+            0,
+            4,
+            "// Helper to convert a number to its decimal string representation without scientific notation\nfunction toDecimalString(num) {\n\tif (!Number.isFinite(num)) return String(num);\n\tif (num === 0) return '0';\n\t\n\tconst sign = num < 0 ? '-' : '';\n\tnum = Math.abs(num);\n\t\n\t// Split into integer and fractional parts\n\tconst [integerPart, fractionalPart] = num.toString().split('.');\n\t\n\t// Remove trailing zeros from fractional part\n\tconst fractionalStr = fractionalPart ? fractionalPart.replace(/0+$/, '') : '';\n\t\n\treturn sign + integerPart + (fractionalStr ? '.' + fractionalStr : '');\n}\n\n// Shift decimal point left or right by n places using string manipulation\nfunction shiftDecimal(str, shift) {\n\tif (str === '0' || str === '-0') return str;\n\t\n\tconst isNegative = str.startsWith('-');\n\tif (isNegative) str = str.slice(1);\n\t\n\tconst [integerPart, fractionalPart = ''] = str.split('.');\n\t\n\tif (shift >= 0) {\n\t\t// Shift right: move decimal point right\n\t\tconst totalDigits = integerPart + fractionalPart;\n\t\tif (shift >= fractionalPart.length) {\n\t\t\t// Need to add zeros at the end\n\t\t\tconst zerosToAdd = shift - fractionalPart.length;\n\t\t\treturn (isNegative ? '-' : '') + totalDigits + '0'.repeat(zerosToAdd);\n\t\t} else {\n\t\t\t// Split within the fractional part\n\t\t\tconst newInteger = integerPart + fractionalPart.slice(0, shift);\n\t\t\tconst newFractional = fractionalPart.slice(shift);\n\t\t\treturn (isNegative ? '-' : '') + newInteger + (newFractional ? '.' + newFractional : '');\n\t\t}\n\t} else {\n\t\t// Shift left: move decimal point left\n\t\tconst absShift = -shift;\n\t\tif (absShift >= integerPart.length) {\n\t\t\t// Need to add leading zeros\n\t\t\tconst zerosToAdd = absShift - integerPart.length;\n\t\t\tconst newFractional = '0'.repeat(zerosToAdd + 1) + integerPart + fractionalPart;\n\t\t\treturn (isNegative ? '-' : '') + '0.' + newFractional.replace(/^0+/, '');\n\t\t} else {\n\t\t\t// Split within the integer part\n\t\t\tconst newInteger = integerPart.slice(0, integerPart.length - absShift);\n\t\t\tconst newFractional = integerPart.slice(integerPart.length - absShift) + fractionalPart;\n\t\t\treturn (isNegative ? '-' : '') + (newInteger || '0') + (newFractional ? '.' + newFractional : '');\n\t\t}\n\t}\n}\n\n// Remove floating-point noise by converting to string and back\n"
+          ],
+          [
+            5,
+            9,
+            "\t// Convert to decimal string to avoid scientific notation and floating-point artifacts\n\tconst decimalStr = toDecimalString(value);\n\t\n\t// Parse back to number - this preserves the exact decimal representation\n\treturn Number(decimalStr);\n"
+          ],
+          [
+            14,
+            15,
+            "\t\t// Convert to string, shift decimal, and parse back to avoid floating-point noise\n\t\tconst numberStr = toDecimalString(number);\n\t\tconst scaledStr = shiftDecimal(numberStr, Math.floor(Math.log10(power)));\n\t\tconst scaledPrecise = removeScalingNoise(Number(scaledStr));\n"
+          ],
+          [
+            55,
+            56,
+            "\treturn Math[method](removeScalingNoise(Number(shiftDecimal(toDecimalString(number), Math.floor(Math.log10(power)))))) / power;\n"
+          ]
+        ],
+        "editor": {
+          "elapsed_ns": 25827187042,
+          "model": "qwen3-coder-next:q4_K_M",
+          "output_tokens": 1452,
+          "prompt_tokens": 1320,
+          "stop": "stop"
+        },
+        "editor_request": "88abd08ef7f1d3cba8b3367f983d5a86e7a0b47e921708980a9a0b7bc3b98d93",
+        "plan": "**Implementation Plan**\n\n**Problem**: The current `removeScalingNoise()` function uses `toPrecision()` on `number * power`, which introduces floating-point noise at large magnitudes or extreme precisions. This causes incorrect rounding, especially when the scaled value is already exact (e.g., `-273.29` at precision `12` should remain unchanged, but noise may alter it).\n\n**Root Cause**: Scaling by `10^precision` via `number * power` is inexact for many values (e.g., decimal fractions like `0.29`), and `toPrecision()` only *partially* mitigates this\u2014failing when the scaled value has many digits or is very large/small.\n\n**Semantic Change Required**  \n\u2192 **Replace scaling via multiplication with *string-based decimal shifting*** to avoid binary floating-point noise entirely.  \n\u2192 **Preserve exactness of already-aligned values** (e.g., `-273.29` at precision `1` or `12` should be unchanged).  \n\u2192 **Keep all rounding rules and validation behavior identical**, including tie-breaking and `-0` handling.\n\n**How to Fix (Concise Steps)**  \n1. **For scaling**:  \n   - Convert `",
+        "planner_request": "c48e5a5d4044516b4390e6504e45d8bb05c1db1cffb839358eeef7a9339748d8",
+        "source_sha256": "f949cf2ea8bd555ca32d4de5756531801a645aa0ff1b07b27ae1237db0dfc0be"
+      }
+    }
+  },
+  "editor_seal": "a1fa37b1f50840a113b0c7c423968b9c687a470d5246994cf73f4071d79c1dba",
+  "models": {
+    "llama3.3:70b-instruct-q4_K_M": "a6eb4748fd2990ad2952b2335a95a7f952d1a06119a0aa6a2df6cd052a93a3fa",
+    "qwen3-coder-next:q4_K_M": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074"
+  },
+  "planner_seals": [
+    "eeb1955717ab0d990dd8ed4ccbc1ad1d8fcc63514d66564406c3ef6e9aa174ba",
+    "377c320f6c41fcb4e1fef052888bebbf8c15c2bae6aea323be1db861b852cee9"
+  ]
+}
