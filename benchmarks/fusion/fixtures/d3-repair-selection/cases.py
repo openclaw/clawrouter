@@ -90,6 +90,23 @@ def registered(source_text, name, tests):
     )
 
 
+def execute_cases(module, inputs):
+    """Keep outcomes from other inputs when a bounded process fails on one case."""
+    if module is None or not inputs:
+        return [None] * len(inputs)
+
+    def split(batch):
+        out = execute(module, batch, "esm")
+        if out is not None:
+            return out
+        if len(batch) == 1:
+            return [None]
+        mid = len(batch) // 2
+        return split(batch[:mid]) + split(batch[mid:])
+
+    return split(inputs)
+
+
 def grade(code, name, tests):
     group_names = re.findall(r'^(?:tape|it)\("([^"]+)"', tests, re.MULTILINE)
     if not group_names:
@@ -97,19 +114,8 @@ def grade(code, name, tests):
     n = len(PROBES[name])
     module = registered(code, name, tests) if code else None
 
-    def part(indices):
-        if not indices or module is None:
-            return [False] * len(indices)
-        actual = execute(module, [[i] for i in indices], "esm")
-        if actual is None:
-            if len(indices) == 1:
-                return [False]
-            # A time-limited case must not suppress unrelated verdicts.
-            mid = len(indices) // 2
-            return part(indices[:mid]) + part(indices[mid:])
-        return [r == {"value": True} for r in actual]
-
-    checks = part(list(range(n + len(group_names))))
+    results = execute_cases(module, [[i] for i in range(n + len(group_names))])
+    checks = [r == {"value": True} for r in results]
     return {
         "public": checks[:n],
         "upstream": dict(zip(group_names, checks[n:], strict=True)),

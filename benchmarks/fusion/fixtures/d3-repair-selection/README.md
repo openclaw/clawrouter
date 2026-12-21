@@ -37,3 +37,5 @@ Both gates selected complete first drafts on count and cross. Every first and se
 | Qwen → Llama | 2 | 22 | 4 | 1,827 / 2,233 |
 
 The two- and five-check gates had identical dispatch, selections and scores on every task. The Llama guard retained the original ticks implementation, preserving one additional upstream group compared with its first draft. All 12 acquisition calls completed with 4,550 input and 5,463 output tokens and zero paid API spend. The count and cross repairs show both direct writers can fix these real defects. The ticks miss is a limit of the observed draft pool, which a stronger selector alone cannot repair. [Native source deltas and usage](drafts.json) · [Per-group grades and every decision](scores.json)
+
+[Matched revisions with concrete public counterexamples](tick-feedback.md) test the remaining ticks failure from the original and both first drafts, with 84 additional full-export transfer inputs.

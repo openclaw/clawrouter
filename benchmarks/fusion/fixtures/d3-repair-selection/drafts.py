@@ -29,7 +29,10 @@ def requests(cache):
 
 
 def acquire(cache, mode):
-    jobs = requests(cache)
+    return collect_requests(cache, mode, requests(cache), "d3-drafts.jsonl")
+
+
+def collect_requests(cache, mode, jobs, journal_name):
     rows = {key(req): req for req in jobs.values()}
 
     def collect(items, journal):
@@ -70,7 +73,7 @@ def acquire(cache, mode):
         "models": PINS,
         **checked_run(
             rows,
-            cache / "d3-drafts.jsonl",
+            cache / journal_name,
             mode,
             models=tuple(FAMILIES.values()),
             evaluate=collect,
