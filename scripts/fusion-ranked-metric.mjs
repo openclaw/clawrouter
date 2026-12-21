@@ -43,7 +43,9 @@ export async function requestMetricPlan({ model, instruction, columns, complete,
   if (parsed.plan === null) return {status:'unsupported'};
   if (unitOperand === 'one' && exactKeys(parsed.plan, properties)) {
     for (const key of ['numerator','denominator']) {
-      if (parsed.plan[key] === 1) parsed.plan[key] = null;
+      const value = parsed.plan[key];
+      if (value === 1) parsed.plan[key] = null;
+      else if (typeof value !== 'string' || !allowed.has(value)) return { status:'unavailable' };
     }
   }
   if (!validPlan(parsed.plan, key => allowed.has(key))) return {status:'unavailable'};
