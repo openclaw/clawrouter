@@ -1,0 +1,158 @@
+{
+  "acquisition": {
+    "calls": 104,
+    "elapsed_ns": 234530658209,
+    "length_stops": 0,
+    "output_tokens": 780,
+    "tokens": 15108
+  },
+  "arms": {
+    "C1": {
+      "correct": 75,
+      "labels": {
+        "C1": 43,
+        "C2": 9
+      },
+      "pairs": {
+        "any_invalid": 0,
+        "fewer_C1": 0,
+        "more_C1": 0,
+        "order_changed_entity": 19,
+        "same_C1_count": 26
+      },
+      "serving": {
+        "calls": 229,
+        "elapsed_ns": 394188504407,
+        "length_stops": 0,
+        "output_tokens": 1603,
+        "tokens": 47174
+      },
+      "vs_lead": {
+        "added_deferrals": 0,
+        "case_exact_p": 1.0,
+        "gained_correct": 1,
+        "gained_wrong": 1,
+        "lost_correct": 0,
+        "name_sign_p": 1.0,
+        "names_lost": 0,
+        "names_tied": 47,
+        "names_won": 1,
+        "removed_deferrals": 0,
+        "removed_wrong": 2
+      },
+      "vs_original_labels": {
+        "C1_to_C1": 43,
+        "C2_to_C2": 9
+      }
+    },
+    "C2": {
+      "correct": 75,
+      "labels": {
+        "C1": 18,
+        "C2": 34
+      },
+      "pairs": {
+        "any_invalid": 0,
+        "fewer_C1": 20,
+        "more_C1": 0,
+        "order_changed_entity": 8,
+        "same_C1_count": 6
+      },
+      "serving": {
+        "calls": 230,
+        "elapsed_ns": 401452859993,
+        "length_stops": 0,
+        "output_tokens": 1610,
+        "tokens": 47324
+      },
+      "vs_lead": {
+        "added_deferrals": 0,
+        "case_exact_p": 1.0,
+        "gained_correct": 3,
+        "gained_wrong": 4,
+        "lost_correct": 2,
+        "name_sign_p": 1.0,
+        "names_lost": 2,
+        "names_tied": 43,
+        "names_won": 3,
+        "removed_deferrals": 0,
+        "removed_wrong": 5
+      },
+      "vs_original_labels": {
+        "C1_to_C1": 18,
+        "C1_to_C2": 25,
+        "C2_to_C2": 9
+      }
+    },
+    "neutral": {
+      "correct": 75,
+      "labels": {
+        "C1": 34,
+        "C2": 18
+      },
+      "pairs": {
+        "any_invalid": 0,
+        "fewer_C1": 9,
+        "more_C1": 0,
+        "order_changed_entity": 12,
+        "same_C1_count": 17
+      },
+      "serving": {
+        "calls": 229,
+        "elapsed_ns": 399836857619,
+        "length_stops": 0,
+        "output_tokens": 1640,
+        "tokens": 47322
+      },
+      "vs_lead": {
+        "added_deferrals": 0,
+        "case_exact_p": 1.0,
+        "gained_correct": 2,
+        "gained_wrong": 3,
+        "lost_correct": 1,
+        "name_sign_p": 1.0,
+        "names_lost": 1,
+        "names_tied": 45,
+        "names_won": 2,
+        "removed_deferrals": 0,
+        "removed_wrong": 4
+      },
+      "vs_original_labels": {
+        "C1_to_C1": 34,
+        "C1_to_C2": 9,
+        "C2_to_C2": 9
+      }
+    }
+  },
+  "cases": 96,
+  "disputes": 26,
+  "journal_sha256": "f86c99a6584ad7f36271c1d237ca4c154ec7cb4054d84a6d7d2c8e29fb481c50",
+  "vs_original_choices": {
+    "C2": {
+      "added_deferrals": 0,
+      "case_exact_p": 1.0,
+      "gained_correct": 2,
+      "gained_wrong": 3,
+      "lost_correct": 2,
+      "name_sign_p": 1.0,
+      "names_lost": 2,
+      "names_tied": 44,
+      "names_won": 2,
+      "removed_deferrals": 0,
+      "removed_wrong": 3
+    },
+    "neutral": {
+      "added_deferrals": 0,
+      "case_exact_p": 1.0,
+      "gained_correct": 1,
+      "gained_wrong": 2,
+      "lost_correct": 1,
+      "name_sign_p": 1.0,
+      "names_lost": 1,
+      "names_tied": 46,
+      "names_won": 1,
+      "removed_deferrals": 0,
+      "removed_wrong": 2
+    }
+  }
+}
