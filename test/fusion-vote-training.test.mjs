@@ -59,3 +59,17 @@ test('CLI writes a private policy once and refuses to overwrite it', async () =>
     assert.match(rejected.stderr, /fusion_vote_training_failed/); assert.equal(await readFile(outputPath, 'utf8'), saved);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
+
+test('a fitted policy binds worker instructions without saving their text', async () => {
+  const input = training();
+  input.workers[0].instruction = 'Check the arithmetic before choosing.';
+  const policy = await trainVotePolicy(input);
+  assert.match(policy.panel.workers[0].instructionSha256, /^[0-9a-f]{64}$/);
+  assert.ok(!JSON.stringify(policy).includes('Check the arithmetic'));
+  await createVotePolicy(input, JSON.parse(JSON.stringify(policy)));
+  input.workers[0].instruction = 'Check the units before choosing.';
+  await assert.rejects(createVotePolicy(input, policy), /vote_policy_panel_mismatch/);
+  delete input.workers[0].instruction;
+  input.workers[0].instructionSha256 = policy.panel.workers[0].instructionSha256;
+  await assert.rejects(createVotePolicy(input, policy), /vote_policy_panel_mismatch/);
+});

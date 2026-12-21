@@ -2,9 +2,10 @@ import { open } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runExactVote } from './fusion-exact-vote.mjs';
-import { createVotePolicy } from './fusion-vote-policy.mjs';
+import { createVotePolicy, validateVoteInstruction } from './fusion-vote-policy.mjs';
 
 const responseLimit = 128 * 1024;
+const labelInstruction = 'Choose one allowed answer label, or null to abstain. Return only the requested JSON object.';
 const failures = new Set(['vote_http_error', 'vote_response_limit', 'vote_invalid_response', 'vote_incomplete_response', 'vote_selection_failed']);
 
 async function readResponse(response) {
@@ -49,6 +50,11 @@ export async function runFusionVote(input, { endpoint, apiKey, signal, fetcher =
   if ([...models.values()].some(model => typeof model !== 'string' || !model.length || model.length > 256 || /\s|[\x00-\x1f\x7f]/.test(model))) {
     throw new Error('invalid_vote_model');
   }
+  const systemMessages = new Map();
+  for (const worker of input.workers) {
+    const instruction = validateVoteInstruction(worker?.instruction);
+    systemMessages.set(worker?.id, instruction === undefined ? labelInstruction : instruction + '\n' + labelInstruction);
+  }
   // Validate the complete panel before dispatching any billable request.
   await runExactVote(panel, async () => null);
   const deadline = AbortSignal.any([AbortSignal.timeout(deadlineMs), ...(signal ? [signal] : [])]);
@@ -67,7 +73,7 @@ export async function runFusionVote(input, { endpoint, apiKey, signal, fetcher =
         const response = await fetcher(url.href, { method: 'POST', redirect: 'error', signal: requestSignal,
           headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
           body: JSON.stringify({ model: call.model, stream: false, temperature: 0, max_tokens: 256,
-            messages: [{ role: 'system', content: 'Choose one allowed answer label, or null to abstain. Return only the requested JSON object.' }, { role: 'user', content: prompt }],
+            messages: [{ role: 'system', content: systemMessages.get(id) }, { role: 'user', content: prompt }],
             response_format: { type: 'json_schema', json_schema: { name: 'fusion_choice', strict: true,
               schema: { type: 'object', properties: { answer: { type: ['string', 'null'], enum: [...panel.choices, null] } },
                 required: ['answer'], additionalProperties: false } } } }) });

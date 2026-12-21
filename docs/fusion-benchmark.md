@@ -265,6 +265,16 @@ the input adds a `prompt` string. For example:
 }
 ```
 
+A worker can supply an optional `instruction` string (up to 4,096 UTF-8
+bytes). The client adds it ahead of the shared JSON response instruction for
+that worker. For example, set the second and third workers to the same model,
+set their three priorities to 1, 2 and 0 in call order, and add
+`"instruction": "Compare the options and check the most plausible alternative."`
+to the third worker. With three equal votes, two matching early choices settle
+the decision before the third request. Each worker sees the same original
+question. Trained scheduling policies bind the exact instruction by SHA-256.
+Changing a worker's instruction requires a matching policy.
+
 Set `CLAWROUTER_API_KEY` for the selected endpoint, then run:
 
 ```sh

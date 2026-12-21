@@ -1,5 +1,7 @@
 # Changelog
 
+- Let an individual fixed-choice voter use a different instruction when a model is called again to settle a disagreement.
+
 - Let the fixed-choice cascade give a third model the deciding vote on ties.
 
 - Let the formula CLI try one OpenAI-compatible model after local recovery misses and report its token usage.
