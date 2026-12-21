@@ -62,7 +62,13 @@ for (const author of authors) {
     for (const model of models) {
       const record = archive.get(model)[i];
       verifyPair(record, sample, model);
-      grades[model] = record.judgments.map(j => j?.decision == null ? null : readStrength(j));
+      grades[model] = record.judgments.map((j, order) => {
+        if (j?.decision == null) return null;
+        const prompt = j.judgment.prompt;
+        const a = prompt.indexOf(sample.response_A), b = prompt.indexOf(sample.response_B);
+        assert.ok(a >= 0 && b >= 0 && (order === 0 ? a < b : b < a), 'recorded presentation mismatch');
+        return readStrength(j);
+      });
       for (const [name, first] of Object.entries({ assigned: start, original: 0, reversed: 1, opposite: 1 - start })) {
         choices[shortNames.get(model) + '_' + name] = direct(grades[model][first], first);
       }
