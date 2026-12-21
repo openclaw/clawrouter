@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import quote
 
 REPO = "sheetxl/benchmarks-spreadsheetbench"
 REV = "45abb2aeb059e42f44885ffb90b2ba722301b2c4"
@@ -56,26 +57,30 @@ def write_cache(path, data):
         tmp.unlink(missing_ok=True)
 
 
-def inventory(root):
-    path = root / "tree.json"
+def inventory(root, repo=REPO, revision=REV):
+    path = root / (
+        "tree.json" if (repo, revision) == (REPO, REV) else f"tree-{revision}.json"
+    )
     if not path.exists():
         write_cache(
             path,
-            fetch(f"https://api.github.com/repos/{REPO}/git/trees/{REV}?recursive=1"),
+            fetch(
+                f"https://api.github.com/repos/{repo}/git/trees/{revision}?recursive=1"
+            ),
         )
     tree = json.loads(path.read_bytes())
-    if tree["sha"] != REV or tree["truncated"]:
-        raise ValueError("Wrong or incomplete SheetXL source tree")
+    if tree["sha"] != revision or tree["truncated"]:
+        raise ValueError("Wrong or incomplete source tree")
     return {v["path"]: v for v in tree["tree"] if v["type"] == "blob"}
 
 
-def source_file(root, tree, name, kind, suffix):
+def source_file(root, tree, name, kind, suffix, raw=RAW):
     obj = tree[name]
     path = root / (kind + "-" + obj["sha"] + suffix)
     if path.exists():
         data = path.read_bytes()
     else:
-        data = fetch(RAW + name)
+        data = fetch(raw + quote(name))
         if len(data) != obj["size"] or git_blob(data) != obj["sha"]:
             raise ValueError("Downloaded blob mismatch for " + name)
         write_cache(path, data)
