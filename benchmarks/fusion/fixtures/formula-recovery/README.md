@@ -104,3 +104,22 @@ Run the replay against the original sealed cohorts and compare its output with [
 ```sh
 python3 intervention.py "$CONF" "$TRANSFER"
 ```
+
+## Does asking for one more labeled row resolve disagreement?
+
+Starting with the three original examples and three previously acquired model proposals per workbook, we compared a fixed candidate pool alone, one more known output on the first hash-ordered row, and one more known output on the row splitting the most pairs of candidate predictions. Each four-example arm pays one label per workbook. The query pool uses the first half of withheld rows, up to eight, from the frozen order. Every arm receives the same untouched final rows for grading. Local arithmetic formulas precede Qwen, Llama and the Qwen retry. When no candidate fits the available observations, each arm can request one fresh Llama 3.3 70B formula. Identical requests are shared across arms. The source cohorts had previously been graded; the repair calls and row-selection protocol are new.
+
+| Cohort | Workbooks with multiple query rows | Active choice different from hash-order control | Final rows | Correct / wrong / unresolved, all arms |
+| --- | ---: | ---: | ---: | --- |
+| Pilot | 11/13 | 0 | 450 | 8 / 0 / 5 |
+| Transfer | 16/21 | 0 | 249 | 16 / 1 / 4 |
+
+At least two candidate predictions disagreed on a query input in five pilot and three transfer workbooks. In each case the first query row attained the maximum score. The selectors therefore exposed identical inputs, so this dataset cannot separate their performance. The matched experiment can compare three versus four examples. Each required nine incremental repairs. The three-example arm used 1,944 tokens, and each four-example arm used 2,166. None rescued a workbook. Across all arms we acquired 18 distinct new calls with 4,110 tokens. The pre-existing shared pool cost 102 calls and 26,825 tokens.
+
+Generate the frozen decisions and visible miss-only packets in a new directory, acquire the local calls once, and compare the resulting summary with [the measured output](extra-row-observations.json). The optional evidence file contains per-workbook normalized grades and request hashes.
+
+```sh
+python3 extra_row.py prepare "$CONF" "$TRANSFER" "$EXTRA"
+node infer.mjs acquire "$EXTRA" extra-row
+python3 extra_row.py score "$CONF" "$TRANSFER" "$EXTRA"
+```

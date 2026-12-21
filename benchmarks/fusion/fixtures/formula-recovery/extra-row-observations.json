@@ -1,0 +1,132 @@
+{
+  "seal": "624daea74ec254902207fa0bc541604adeb29965bccab3823175c13e4dd59396",
+  "rows_digest": "51f546d8cd6193528083be56db39138b41459f1429923289d86c9efd812c794d",
+  "actual_new_calls": 18,
+  "actual_new_tokens": 4110,
+  "cohorts": {
+    "pilot": {
+      "cases": 13,
+      "any_query_disagreement": 5,
+      "multiple_query_rows": 11,
+      "different_queries": 0,
+      "final_rows": 450,
+      "arms": {
+        "three": {
+          "initial": {
+            "correct": 8,
+            "unresolved": 5
+          },
+          "outcome": {
+            "correct": 8,
+            "unresolved": 5
+          },
+          "calls": 5,
+          "tokens": 1060
+        },
+        "random": {
+          "initial": {
+            "correct": 8,
+            "unresolved": 5
+          },
+          "outcome": {
+            "correct": 8,
+            "unresolved": 5
+          },
+          "calls": 5,
+          "tokens": 1176
+        },
+        "active": {
+          "initial": {
+            "correct": 8,
+            "unresolved": 5
+          },
+          "outcome": {
+            "correct": 8,
+            "unresolved": 5
+          },
+          "calls": 5,
+          "tokens": 1176
+        }
+      },
+      "changes": {
+        "three_to_random": {
+          "rescues": 0,
+          "harms": 0
+        },
+        "three_to_active": {
+          "rescues": 0,
+          "harms": 0
+        },
+        "random_to_active": {
+          "rescues": 0,
+          "harms": 0
+        }
+      }
+    },
+    "transfer": {
+      "cases": 21,
+      "any_query_disagreement": 3,
+      "multiple_query_rows": 16,
+      "different_queries": 0,
+      "final_rows": 249,
+      "arms": {
+        "three": {
+          "initial": {
+            "correct": 16,
+            "unresolved": 4,
+            "wrong": 1
+          },
+          "outcome": {
+            "correct": 16,
+            "unresolved": 4,
+            "wrong": 1
+          },
+          "calls": 4,
+          "tokens": 884
+        },
+        "random": {
+          "initial": {
+            "correct": 16,
+            "unresolved": 4,
+            "wrong": 1
+          },
+          "outcome": {
+            "correct": 16,
+            "unresolved": 4,
+            "wrong": 1
+          },
+          "calls": 4,
+          "tokens": 990
+        },
+        "active": {
+          "initial": {
+            "correct": 16,
+            "unresolved": 4,
+            "wrong": 1
+          },
+          "outcome": {
+            "correct": 16,
+            "unresolved": 4,
+            "wrong": 1
+          },
+          "calls": 4,
+          "tokens": 990
+        }
+      },
+      "changes": {
+        "three_to_random": {
+          "rescues": 0,
+          "harms": 0
+        },
+        "three_to_active": {
+          "rescues": 0,
+          "harms": 0
+        },
+        "random_to_active": {
+          "rescues": 0,
+          "harms": 0
+        }
+      }
+    }
+  }
+}

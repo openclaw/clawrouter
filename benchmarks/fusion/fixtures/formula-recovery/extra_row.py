@@ -29,12 +29,15 @@ def disagrees(a, b):
 def choose_row(expressions, fields):
     """Rank query inputs without access to any of their target values."""
     vectors = {tuple(compute(node, row) for row in fields) for node in expressions}
-    vectors.discard((None,) * len(fields))
     scores = [
         sum(disagrees(a, b) for a, b in itertools.combinations(predictions, 2))
         for predictions in zip(*vectors)
     ]
-    return max(range(len(fields)), key=scores.__getitem__) if scores else 0
+    return (
+        (max(range(len(fields)), key=scores.__getitem__), max(scores))
+        if scores
+        else (0, 0)
+    )
 
 
 def fits(node, examples):
@@ -52,7 +55,7 @@ def plan_case(case, attempts):
     pool, final = case["held"][:split], case["held"][split:]
     assert pool and final
     nodes = [n for _, n in viable] or [parse(expr) for expr in proposed]
-    active = choose_row(nodes, [r["fields"] for r in pool])
+    active, disagreements = choose_row(nodes, [r["fields"] for r in pool])
     decisions = {}
     for arm, index in zip(ARMS, (None, 0, active), strict=True):
         observed = original if index is None else [*original, pool[index]]
@@ -65,7 +68,7 @@ def plan_case(case, attempts):
             None,
         )
         decisions[arm] = {"index": index, "formula": selected, "examples": observed}
-    return decisions, len(pool), final
+    return decisions, len(pool), final, disagreements
 
 
 def build(pilot, transfer):
@@ -75,7 +78,9 @@ def build(pilot, transfer):
         data, attempts, seal = load_trials(folder, name)
         assert seal == prior[name]["receipts"]
         for case in data:
-            decisions, size, final = plan_case(case, attempts[case["id"]])
+            decisions, size, final, disagreements = plan_case(
+                case, attempts[case["id"]]
+            )
             for decision in decisions.values():
                 if decision["formula"] is None:
                     packet = {"examples": decision["examples"]}
@@ -87,6 +92,7 @@ def build(pilot, transfer):
                     "cohort": name,
                     "id": case["id"],
                     "pool": size,
+                    "disagreement": disagreements,
                     "decisions": decisions,
                     "final": final,
                 }
@@ -181,6 +187,7 @@ def measure(cases, queue, destination):
                 "id": case["id"],
                 "pool": case["pool"],
                 "final_rows": len(final),
+                "disagreement": case["disagreement"],
                 "arms": result,
             }
         )
@@ -221,6 +228,7 @@ def report(study):
             }
         result[cohort] = {
             "cases": len(rows),
+            "any_query_disagreement": sum(r["disagreement"] > 0 for r in rows),
             "multiple_query_rows": sum(r["pool"] > 1 for r in rows),
             "different_queries": sum(r["arms"]["active"]["index"] != 0 for r in rows),
             "final_rows": sum(r["final_rows"] for r in rows),
@@ -247,6 +255,8 @@ if __name__ == "__main__":
                 json.dump(study, f, indent=2)
                 f.write("\n")
         result = {
+            "seal": study["seal"],
+            "rows_digest": digest(study["rows"]),
             "actual_new_calls": study["actual_new_calls"],
             "actual_new_tokens": study["actual_new_tokens"],
             "cohorts": report(study),
