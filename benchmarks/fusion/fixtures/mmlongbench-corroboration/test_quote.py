@@ -22,6 +22,8 @@ class QuoteTests(unittest.TestCase):
         passage = [" parisian tuition waiver 2025 yes failed to extract "]
         for value in ["Paris", "2025", "yes", "Failed to extract", "tuition waiver", "['Paris']"]:
             self.assertFalse(witness(value, set(words("tuition waiver")), passage))
+        for value in ["12.5", "1,000", "−12.5", "1e3", "1 000", ".25"]:
+            self.assertFalse(witness(value, set(), [" " + " ".join(words(value)) + " "]))
         self.assertTrue(witness("Tuition Waiver", set(words("Which benefit?")), passage))
 
     def test_empty_or_weakly_related_pages_produce_no_passage(self):

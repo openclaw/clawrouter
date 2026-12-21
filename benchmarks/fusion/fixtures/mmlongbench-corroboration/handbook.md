@@ -1,6 +1,6 @@
 # Does a quote on a relevant page justify replacing the 120B reader?
 
-On 71 questions from university handbooks and prospectuses, requiring a peer answer to appear in a retrieved passage **tied Nemotron 120B at 66.98%**. It spent 152 reader responses versus 71 for Nemotron. The same plain peer vote previously tested on [financial reports](README.md) scored **69.14%** in 178 responses. That gain came from two wins and two losses of different sizes. Earlier, voting had lost 0.18 percentage points on financial reports.
+On 71 questions from university handbooks and prospectuses, requiring a peer answer to appear in a retrieved passage **tied Nemotron 120B at 66.98%**. It spent 154 reader responses versus 71 for Nemotron. The same plain peer vote previously tested on [financial reports](README.md) scored **69.14%** in 178 responses. That gain came from two wins and two losses of different sizes. Earlier, voting had lost 0.18 percentage points on financial reports.
 
 | Method | Mean native credit | Reader responses |
 | --- | ---: | ---: |
@@ -9,8 +9,8 @@ On 71 questions from university handbooks and prospectuses, requiring a peer ans
 | TeleMM2.0 | 58.21% | 71 |
 | GPT-4o | 49.53% | 71 |
 | Peer vote | 69.14% | 178 |
-| Retrieved-passage mention | 66.98% | 152 |
-| Mention anywhere in the document | 65.57% | 165 |
+| Retrieved-passage mention | 66.98% | 154 |
+| Mention anywhere in the document | 65.57% | 167 |
 
 The retrieved-passage policy substituted three peer answers. One gained credit, one lost credit and one tied. Looking for a mention anywhere in the document substituted two answers and lost credit on one. Finding a phrase in a handbook is a weak test of whether it answers a specific question.
 

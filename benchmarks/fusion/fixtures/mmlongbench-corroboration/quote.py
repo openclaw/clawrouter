@@ -47,6 +47,9 @@ class PassageIndex:
 def witness(value, question_terms, passages):
     if not isinstance(value, str) or len(value.strip()) > 96 or value.lstrip().startswith("["):
         return False
+    scalar = unicodedata.normalize("NFKC", value).strip().casefold()
+    if re.fullmatch(r"[+−-]?(?:\d+(?:[.,'\s]\d+)*|[.,]\d+)(?:e[+−-]?\d+)?", scalar):
+        return False
     tokens = words(value)
     if not tokens or set(tokens) <= question_terms:
         return False
