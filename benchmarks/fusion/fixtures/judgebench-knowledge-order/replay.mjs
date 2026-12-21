@@ -49,12 +49,12 @@ function both(first, reverse) {
 
 // Carry only opaque alternatives through the real caller helper. Its layout selects the saved vote.
 async function panel(votes, primary, peer, mirrored, strength = false) {
-  const ids = mirrored ? ['second', 'first'] : ['first', 'second'];
   let calls = 0;
   const run = strength ? reviewPendingChoicesByStrength : reviewPendingChoices;
   const result = await run({
     conversation: 'The two saved responses refer to one case.',
-    candidates: ids.map(choice), reviewers: [primary, peer], checkOrder: !strength,
+    candidates: ['first', 'second'].map(choice), firstPresentedIndex: Number(mirrored),
+    reviewers: [primary, peer], checkOrder: !strength,
     complete(body) {
       const { A, B } = JSON.parse(body.messages[1].content);
       assert.deepEqual([A.text, B.text].sort(), ['first', 'second']);
@@ -66,7 +66,7 @@ async function panel(votes, primary, peer, mirrored, strength = false) {
       return { choices: [choice(JSON.stringify({ choice: label }))] };
     },
   });
-  return { decision: mirrored ? flip(result.index) : result.index, calls: result.calls, peerCalls: Number(calls === (strength ? 2 : 3)) };
+  return { decision: result.index, calls: result.calls, peerCalls: Number(calls === (strength ? 2 : 3)) };
 }
 
 const questions = new Set();

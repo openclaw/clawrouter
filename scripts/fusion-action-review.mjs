@@ -64,7 +64,7 @@ export function reviewPendingChoicesByStrength(options) {
 }
 
 async function reviewChoices({
-  conversation, functions = [], candidates, reviewers, complete, maxInputChars = 24000, checkOrder = false,
+  conversation, functions = [], candidates, reviewers, complete, maxInputChars = 24000, checkOrder = false, firstPresentedIndex = 0,
 }, byStrength) {
   if (!nonblank(conversation) || !Array.isArray(candidates) || candidates.length !== 2) {
     throw new TypeError('Supply one shared conversation and exactly two choices.');
@@ -80,8 +80,9 @@ async function reviewChoices({
     }
     return { name: fn.name, description: fn.description, parameters: fn.parameters };
   });
-  const [A, B] = Array.from(candidates, proposal);
-  if (isDeepStrictEqual(comparable(A), comparable(B))) throw new TypeError('Provide two distinct proposals.');
+  if (firstPresentedIndex !== 0 && firstPresentedIndex !== 1) throw new TypeError('The first presented index must be 0 or 1.');
+  const proposals = Array.from(candidates, proposal);
+  if (isDeepStrictEqual(comparable(proposals[0]), comparable(proposals[1]))) throw new TypeError('Provide two distinct proposals.');
   if (typeof checkOrder !== 'boolean' || (checkOrder && reviewers.length !== 2)) {
     throw new TypeError('Checking both orders requires two reviewer models.');
   }
@@ -90,9 +91,10 @@ async function reviewChoices({
   }
   const instruction = byStrength ? strengthInstruction : binaryInstruction;
   const [primary, peer] = reviewers;
-  const content = JSON.stringify({ conversation, functions: catalog, A, B });
+  const render = index => JSON.stringify({ conversation, functions: catalog, A: proposals[index], B: proposals[1 - index] });
+  const content = render(firstPresentedIndex);
   if (instruction.length + content.length > maxInputChars) throw new RangeError('Complete review exceeds the input character budget.');
-  const reversed = (checkOrder || byStrength) ? JSON.stringify({ conversation, functions: catalog, A: B, B: A }) : null;
+  const reversed = (checkOrder || byStrength) ? render(1 - firstPresentedIndex) : null;
   let calls = 0;
   async function ask(model, reverse = false) {
     calls++;
@@ -100,8 +102,8 @@ async function reviewChoices({
       { role: 'system', content: instruction }, { role: 'user', content: reverse ? reversed : content },
     ] }), byStrength ? strengthChoices : binaryChoices);
     if (choice !== 'unavailable' && choice !== 'insufficient') {
-      const originalFirst = reverse ? 'B' : 'A';
-      const index = choice.at(-1) === originalFirst ? 0 : 1;
+      const displayedA = reverse ? 1 - firstPresentedIndex : firstPresentedIndex;
+      const index = choice.endsWith('A') ? displayedA : 1 - displayedA;
       const result = { status: 'selected', index, model };
       if (byStrength) result.strength = choice.startsWith('strong_') ? 'strong' : 'slight';
       return result;

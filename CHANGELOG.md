@@ -1,5 +1,7 @@
 # Changelog
 
+- Choose the first proposal shown to a Fusion reviewer while keeping the selected index in the original array.
+
 - Keep a strong reviewer preference after one call and consult a second reviewer on a slight preference or tie.
 
 - Let callers review two alternatives in both presentation orders and consult a peer when the primary decisions conflict.

@@ -150,3 +150,29 @@ test('strength and binary verdicts have separate contracts; a failed peer termin
     { status: 'unavailable', index: null, model: 'solo', calls: 2 });
   await assert.rejects(reviewPendingChoicesByStrength({ ...base, checkOrder: true, complete: () => assert.fail() }), TypeError);
 });
+
+test('the first presentation can change without reordering the caller’s candidates', async () => {
+  const cases = [
+    [reviewPendingChoices, false, ['B'], [1], 0],
+    [reviewPendingChoices, false, ['insufficient', 'A'], [1, 1], 1],
+    [reviewPendingChoices, true, ['A', 'B'], [1, 0], 1],
+    [reviewPendingChoices, true, ['A', 'A', 'B'], [1, 0, 1], 0],
+    [reviewPendingChoicesByStrength, false, ['strong_A'], [1], 1],
+    [reviewPendingChoicesByStrength, false, ['slight_A', 'strong_A'], [1, 0], 0],
+  ];
+  const original = structuredClone(base.candidates);
+  for (const [run, checkOrder, labels, expectedOrder, expectedIndex] of cases) {
+    const seen = [];
+    const result = await run({ ...base, checkOrder, firstPresentedIndex: 1, complete(body) {
+      const data = JSON.parse(body.messages[1].content);
+      seen.push(data.A.calls ? 1 : 0);
+      return response(labels[seen.length - 1]);
+    } });
+    assert.deepEqual(seen, expectedOrder);
+    assert.equal(result.index, expectedIndex);
+    assert.deepEqual(base.candidates, original);
+  }
+  for (const invalid of [true, '1', -1, 2, null]) {
+    await assert.rejects(reviewPendingChoicesByStrength({ ...base, firstPresentedIndex: invalid, complete: () => assert.fail() }), TypeError);
+  }
+});
