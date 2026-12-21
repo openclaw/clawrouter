@@ -1,0 +1,681 @@
+{
+  "journal_sha256": "39c0569642799e16ca90e3a6262a43abba6bd4c3474e88cdedc78e13d9952357",
+  "questions": 12,
+  "direct_opportunity": {
+    "qwen_only_facts": 7,
+    "llama_only_facts": 0,
+    "facts_both_missed": 12,
+    "either_whole_answer_complete": 8,
+    "one_answer_has_all_facts_ignoring_extras": 8,
+    "union_has_all_facts_ignoring_extras": 8,
+    "requires_facts_from_both": 0
+  },
+  "arms": {
+    "qwen_direct": {
+      "calls": 12,
+      "tokens": 8186,
+      "output_tokens": 684,
+      "elapsed_ns": 21464292125,
+      "length_stops": 0,
+      "gold": 76,
+      "correct": 64,
+      "wrong": 1,
+      "malformed": 0,
+      "complete": 8,
+      "precision": 0.98462,
+      "recall": 0.84211,
+      "f1": 0.9078
+    },
+    "qwen_revision": {
+      "calls": 24,
+      "tokens": 18277,
+      "output_tokens": 1353,
+      "elapsed_ns": 52398622917,
+      "length_stops": 0,
+      "gold": 76,
+      "correct": 64,
+      "wrong": 1,
+      "malformed": 0,
+      "complete": 8,
+      "precision": 0.98462,
+      "recall": 0.84211,
+      "f1": 0.9078
+    },
+    "peer_fill": {
+      "calls": 24,
+      "tokens": 16073,
+      "output_tokens": 1326,
+      "elapsed_ns": 185057996082,
+      "length_stops": 0,
+      "gold": 76,
+      "correct": 64,
+      "wrong": 1,
+      "malformed": 0,
+      "complete": 8,
+      "precision": 0.98462,
+      "recall": 0.84211,
+      "f1": 0.9078
+    },
+    "revision_fill": {
+      "calls": 24,
+      "tokens": 18277,
+      "output_tokens": 1353,
+      "elapsed_ns": 52398622917,
+      "length_stops": 0,
+      "gold": 76,
+      "correct": 64,
+      "wrong": 1,
+      "malformed": 0,
+      "complete": 8,
+      "precision": 0.98462,
+      "recall": 0.84211,
+      "f1": 0.9078
+    }
+  },
+  "cases": [
+    {
+      "question_id": "678__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S1",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S1",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": false
+        }
+      }
+    },
+    {
+      "question_id": "680__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S2"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S2"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S2"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S2"
+          ],
+          "wrong": 0,
+          "complete": false
+        }
+      }
+    },
+    {
+      "question_id": "893__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S2",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S9"
+          ],
+          "wrong": 1,
+          "complete": false
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S2",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S9"
+          ],
+          "wrong": 1,
+          "complete": false
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S2",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S9"
+          ],
+          "wrong": 1,
+          "complete": false
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S10",
+            "S11",
+            "S2",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S9"
+          ],
+          "wrong": 1,
+          "complete": false
+        }
+      }
+    },
+    {
+      "question_id": "870__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S11",
+            "S12",
+            "S3",
+            "S5",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S11",
+            "S12",
+            "S3",
+            "S5",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S11",
+            "S12",
+            "S3",
+            "S5",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S11",
+            "S12",
+            "S3",
+            "S5",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": false
+        }
+      }
+    },
+    {
+      "question_id": "554__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S5",
+            "S6",
+            "S7",
+            "S8"
+          ],
+          "wrong": 0,
+          "complete": true
+        }
+      }
+    },
+    {
+      "question_id": "789__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        }
+      }
+    },
+    {
+      "question_id": "1356__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        }
+      }
+    },
+    {
+      "question_id": "930__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S1",
+            "S2",
+            "S4",
+            "S6",
+            "S7"
+          ],
+          "wrong": 0,
+          "complete": true
+        }
+      }
+    },
+    {
+      "question_id": "917__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        }
+      }
+    },
+    {
+      "question_id": "864__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        }
+      }
+    },
+    {
+      "question_id": "585__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "wrong": 0,
+          "complete": true
+        }
+      }
+    },
+    {
+      "question_id": "558__wikidata_simple__dev",
+      "outcomes": {
+        "qwen_direct": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S2",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "qwen_revision": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S2",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "peer_fill": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S2",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        },
+        "revision_fill": {
+          "correct_sources": [
+            "S1",
+            "S10",
+            "S2",
+            "S4",
+            "S5",
+            "S7",
+            "S8",
+            "S9"
+          ],
+          "wrong": 0,
+          "complete": true
+        }
+      }
+    }
+  ]
+}

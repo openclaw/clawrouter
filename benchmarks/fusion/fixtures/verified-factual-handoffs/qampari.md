@@ -31,3 +31,25 @@ A journal records the request hash before sending each call and its returned mod
 
 
 A separate comparison registered during acquisition uses only the sealed receipts. Keep the direct Qwen answer and fill a missing or null source slot only when another full-context answer suggests a nonempty, contiguous name in that passage. Compare independent Llama suggestions with Qwen's own private revision. Both policies charge two calls with the same output allowance. The gold keys never enter the policy. The replay also computes the maximum coverage obtainable from the two direct responses if an evaluator could keep exactly their correct fields. It distinguishes complementary facts from cases where simply dropping an extra wrong field would suffice. Add `--gap-fill` to the offline replay command for this comparison.
+
+## Development outcome
+
+| Route | Complete / 12 | Correctly cited / 76 | Wrong proposals | Calls | Total tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen direct | 8 | 64 | 1 | 12 | 8,186 |
+| Llama direct | 7 | 57 | 2 | 12 | 7,887 |
+| Qwen private revision | 8 | 64 | 1 | 24 | 18,277 |
+| All-Qwen readers and writer | 7 | 56 | 8 | 36 | 19,821 |
+| All-Llama readers and writer | 7 | 57 | 6 | 36 | 19,251 |
+| Mixed readers, Qwen writer | 8 | 63 | 0 | 36 | 19,713 |
+| Two Qwen reads, scored as disjoint maps | 9 | 70 | 2 | 24 | 9,345 |
+| Two Llama reads, scored as disjoint maps | 8 | 64 | 7 | 24 | 9,076 |
+| Mixed reads, scored as disjoint maps | 9 | 67 | 4 | 24 | 9,229 |
+
+The mixed writer completed exactly the same eight questions as direct Qwen. Against the all-Qwen writer it gained one complete list with no losses. On that question both Qwen readers had every correct title. The all-Qwen writer put all eight titles in the JSON keys and their source identifiers in the values, reversing the requested contract. The mixed condition preserved the requested direction. On a different question the mixed writer omitted one title the all-Qwen writer retained. The difference in completed lists cannot establish an advantage in factual knowledge.
+
+Scoring the two Qwen reads without a writer gained six facts compared with direct Qwen. Five came from one question; the other gain completed a previously incomplete list. The route produced one more wrong proposal overall. The shard totals retain any invalid fields or malformed shard as errors. A serving implementation still needs to return one valid object or fall back. This result motivates a separate test of that decision.
+
+In the two-call gap-fill comparison, both providers of additional names reproduced direct Qwen's 64 facts and one error. Seven facts appeared only in the direct Qwen response, none only in direct Llama, and both missed twelve. Even choosing correct fields with hindsight could complete only the original eight lists from those full-context responses.
+
+All 120 unique local requests completed with 75,720 tokens, no length stops and zero new paid inference. The journal SHA-256 is `39c0569642799e16ca90e3a6262a43abba6bd4c3474e88cdedc78e13d9952357`. The sealed replay reproduced the original primary output byte for byte. [Primary metrics and paired outcomes](qampari-results.json) · [Two-call gap-fill and coverage](qampari-gap-results.json)
