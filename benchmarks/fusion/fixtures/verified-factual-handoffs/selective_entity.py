@@ -7,7 +7,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from contextual_entity import FAMILIES, parse, rank, request
+from contextual_entity import FAMILIES, fallback_to_archive, parse, rank, request
 from contextual_entity import evaluate as evaluate_calibration
 from qampari import cost, hashed
 from shadowlink import select
@@ -117,6 +117,40 @@ def summarize(rows):
     }
 
 
+def transfer(cases, batch, tags, method):
+    metrics = {arm: Counter() for arm in ("lead", "same", "cross", "archive")}
+    paired = {arm: Counter(wins=0, losses=0) for arm in ("lead", "same", "archive")}
+    groups = {arm: Counter() for arm in metrics}
+    for i, c in enumerate(cases):
+        order, _ = rank(c, method)
+        first, r = batch[tags[0], i]
+        choices = {"lead": first, "archive": order[0]}
+        metrics["lead"].update(cost([r]))
+        for arm, tag in zip(("same", "cross"), tags[1:], strict=True):
+            second, read = batch[tag, i]
+            if first == order[0]:
+                choices[arm] = first
+                metrics[arm].update(cost([r]))
+            else:
+                choices[arm] = fallback_to_archive(first, second, order)
+                metrics[arm].update(cost([r, read]))
+        correct = {arm: x == c.gold for arm, x in choices.items()}
+        for arm, ok in correct.items():
+            metrics[arm]["correct"] += ok
+            groups[arm][c.name] += ok
+        for base, n in paired.items():
+            n["wins"] += correct["cross"] and not correct[base]
+            n["losses"] += correct[base] and not correct["cross"]
+    for base, n in paired.items():
+        ds = [score - groups[base][name] for name, score in groups["cross"].items()]
+        n.update(
+            names_gained=sum(d > 0 for d in ds),
+            names_lost=sum(d < 0 for d in ds),
+            names_tied=ds.count(0),
+        )
+    return {"cases": len(cases), "metrics": metrics, "cross_vs": paired}
+
+
 def evaluate(data, journal):
     pairs, lead, method = data
     other = next(f for f in FAMILIES if f != lead)
@@ -154,6 +188,7 @@ def evaluate(data, journal):
             usage[arm].update(cost([r, *second]))
     return {
         "groups": [hashed("group", pair[0].name) for pair in chosen],
+        "ranked_proposal_transfer": transfer(cases, batch, tags, method),
         "lead": lead,
         "archive_ranker": method,
         "usage": usage,
