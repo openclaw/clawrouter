@@ -1,0 +1,2546 @@
+{
+  "journal_sha256": "56d67f11c9b5245afa950fb2911717f2b11ee1a99c6fa41b9da281930c73b2ca",
+  "acquisition": {
+    "calls": 50,
+    "tokens": 5092,
+    "output_tokens": 659,
+    "elapsed_ns": 103183544289,
+    "length_stops": 0
+  },
+  "splits": {
+    "dev": {
+      "passages": 17416,
+      "questions": 12,
+      "arms": {
+        "qwen": {
+          "invalid_queries": 0,
+          "entities": 75,
+          "gold": 76,
+          "complete": 11,
+          "selected_proofs": 75,
+          "calls": 12,
+          "tokens": 1213,
+          "output_tokens": 168,
+          "elapsed_ns": 13926304415,
+          "length_stops": 0
+        },
+        "llama": {
+          "invalid_queries": 0,
+          "entities": 72,
+          "gold": 76,
+          "complete": 11,
+          "selected_proofs": 72,
+          "calls": 12,
+          "tokens": 1214,
+          "output_tokens": 145,
+          "elapsed_ns": 41834820543,
+          "length_stops": 0
+        },
+        "original": {
+          "entities": 75,
+          "gold": 76,
+          "complete": 11,
+          "selected_proofs": 75
+        },
+        "rare": {
+          "entities": 73,
+          "gold": 76,
+          "complete": 9,
+          "selected_proofs": 73
+        },
+        "original_qwen": {
+          "entities": 76,
+          "gold": 76,
+          "complete": 12,
+          "selected_proofs": 76,
+          "calls": 12,
+          "tokens": 1213,
+          "output_tokens": 168,
+          "elapsed_ns": 13926304415,
+          "length_stops": 0
+        },
+        "original_llama": {
+          "entities": 76,
+          "gold": 76,
+          "complete": 12,
+          "selected_proofs": 76,
+          "calls": 12,
+          "tokens": 1214,
+          "output_tokens": 145,
+          "elapsed_ns": 41834820543,
+          "length_stops": 0
+        },
+        "original_rare": {
+          "entities": 76,
+          "gold": 76,
+          "complete": 12,
+          "selected_proofs": 76
+        },
+        "original_qwen_llama": {
+          "entities": 76,
+          "gold": 76,
+          "complete": 12,
+          "selected_proofs": 76,
+          "calls": 24,
+          "tokens": 2427,
+          "output_tokens": 313,
+          "elapsed_ns": 55761124958,
+          "length_stops": 0
+        }
+      },
+      "cases": [
+        {
+          "question_id": "678__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "678__wikidata_simple__dev__0",
+                "678__wikidata_simple__dev__1",
+                "678__wikidata_simple__dev__2",
+                "678__wikidata_simple__dev__3",
+                "678__wikidata_simple__dev__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "678__wikidata_simple__dev__0",
+                "678__wikidata_simple__dev__2",
+                "678__wikidata_simple__dev__3",
+                "678__wikidata_simple__dev__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "678__wikidata_simple__dev__0",
+                "678__wikidata_simple__dev__1",
+                "678__wikidata_simple__dev__2",
+                "678__wikidata_simple__dev__3",
+                "678__wikidata_simple__dev__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "678__wikidata_simple__dev__0",
+                "678__wikidata_simple__dev__1",
+                "678__wikidata_simple__dev__2",
+                "678__wikidata_simple__dev__3",
+                "678__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "678__wikidata_simple__dev__0",
+                "678__wikidata_simple__dev__1",
+                "678__wikidata_simple__dev__2",
+                "678__wikidata_simple__dev__3",
+                "678__wikidata_simple__dev__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "678__wikidata_simple__dev__0",
+                "678__wikidata_simple__dev__1",
+                "678__wikidata_simple__dev__2",
+                "678__wikidata_simple__dev__3",
+                "678__wikidata_simple__dev__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "678__wikidata_simple__dev__0",
+                "678__wikidata_simple__dev__1",
+                "678__wikidata_simple__dev__2",
+                "678__wikidata_simple__dev__3",
+                "678__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "678__wikidata_simple__dev__0",
+                "678__wikidata_simple__dev__1",
+                "678__wikidata_simple__dev__2",
+                "678__wikidata_simple__dev__3",
+                "678__wikidata_simple__dev__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "680__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "680__wikidata_simple__dev__0",
+                "680__wikidata_simple__dev__1",
+                "680__wikidata_simple__dev__2",
+                "680__wikidata_simple__dev__3",
+                "680__wikidata_simple__dev__4",
+                "680__wikidata_simple__dev__5",
+                "680__wikidata_simple__dev__6",
+                "680__wikidata_simple__dev__7"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 7,
+              "covered_entities": [
+                "680__wikidata_simple__dev__1",
+                "680__wikidata_simple__dev__2",
+                "680__wikidata_simple__dev__3",
+                "680__wikidata_simple__dev__4",
+                "680__wikidata_simple__dev__5",
+                "680__wikidata_simple__dev__6",
+                "680__wikidata_simple__dev__7"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "680__wikidata_simple__dev__0",
+                "680__wikidata_simple__dev__1",
+                "680__wikidata_simple__dev__2",
+                "680__wikidata_simple__dev__3",
+                "680__wikidata_simple__dev__4",
+                "680__wikidata_simple__dev__5",
+                "680__wikidata_simple__dev__6",
+                "680__wikidata_simple__dev__7"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "680__wikidata_simple__dev__0",
+                "680__wikidata_simple__dev__1",
+                "680__wikidata_simple__dev__2",
+                "680__wikidata_simple__dev__3",
+                "680__wikidata_simple__dev__4",
+                "680__wikidata_simple__dev__5",
+                "680__wikidata_simple__dev__6",
+                "680__wikidata_simple__dev__7"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "680__wikidata_simple__dev__0",
+                "680__wikidata_simple__dev__1",
+                "680__wikidata_simple__dev__2",
+                "680__wikidata_simple__dev__3",
+                "680__wikidata_simple__dev__4",
+                "680__wikidata_simple__dev__5",
+                "680__wikidata_simple__dev__6",
+                "680__wikidata_simple__dev__7"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "680__wikidata_simple__dev__0",
+                "680__wikidata_simple__dev__1",
+                "680__wikidata_simple__dev__2",
+                "680__wikidata_simple__dev__3",
+                "680__wikidata_simple__dev__4",
+                "680__wikidata_simple__dev__5",
+                "680__wikidata_simple__dev__6",
+                "680__wikidata_simple__dev__7"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "680__wikidata_simple__dev__0",
+                "680__wikidata_simple__dev__1",
+                "680__wikidata_simple__dev__2",
+                "680__wikidata_simple__dev__3",
+                "680__wikidata_simple__dev__4",
+                "680__wikidata_simple__dev__5",
+                "680__wikidata_simple__dev__6",
+                "680__wikidata_simple__dev__7"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "680__wikidata_simple__dev__0",
+                "680__wikidata_simple__dev__1",
+                "680__wikidata_simple__dev__2",
+                "680__wikidata_simple__dev__3",
+                "680__wikidata_simple__dev__4",
+                "680__wikidata_simple__dev__5",
+                "680__wikidata_simple__dev__6",
+                "680__wikidata_simple__dev__7"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "893__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "893__wikidata_simple__dev__0",
+                "893__wikidata_simple__dev__1",
+                "893__wikidata_simple__dev__2",
+                "893__wikidata_simple__dev__3",
+                "893__wikidata_simple__dev__4",
+                "893__wikidata_simple__dev__5",
+                "893__wikidata_simple__dev__6",
+                "893__wikidata_simple__dev__7",
+                "893__wikidata_simple__dev__8"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "893__wikidata_simple__dev__0",
+                "893__wikidata_simple__dev__2",
+                "893__wikidata_simple__dev__3",
+                "893__wikidata_simple__dev__4",
+                "893__wikidata_simple__dev__5",
+                "893__wikidata_simple__dev__6",
+                "893__wikidata_simple__dev__7",
+                "893__wikidata_simple__dev__8"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "893__wikidata_simple__dev__0",
+                "893__wikidata_simple__dev__1",
+                "893__wikidata_simple__dev__2",
+                "893__wikidata_simple__dev__3",
+                "893__wikidata_simple__dev__4",
+                "893__wikidata_simple__dev__5",
+                "893__wikidata_simple__dev__6",
+                "893__wikidata_simple__dev__7",
+                "893__wikidata_simple__dev__8"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "893__wikidata_simple__dev__0",
+                "893__wikidata_simple__dev__1",
+                "893__wikidata_simple__dev__2",
+                "893__wikidata_simple__dev__3",
+                "893__wikidata_simple__dev__4",
+                "893__wikidata_simple__dev__5",
+                "893__wikidata_simple__dev__6",
+                "893__wikidata_simple__dev__7",
+                "893__wikidata_simple__dev__8"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "893__wikidata_simple__dev__0",
+                "893__wikidata_simple__dev__1",
+                "893__wikidata_simple__dev__2",
+                "893__wikidata_simple__dev__3",
+                "893__wikidata_simple__dev__4",
+                "893__wikidata_simple__dev__5",
+                "893__wikidata_simple__dev__6",
+                "893__wikidata_simple__dev__7",
+                "893__wikidata_simple__dev__8"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "893__wikidata_simple__dev__0",
+                "893__wikidata_simple__dev__1",
+                "893__wikidata_simple__dev__2",
+                "893__wikidata_simple__dev__3",
+                "893__wikidata_simple__dev__4",
+                "893__wikidata_simple__dev__5",
+                "893__wikidata_simple__dev__6",
+                "893__wikidata_simple__dev__7",
+                "893__wikidata_simple__dev__8"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "893__wikidata_simple__dev__0",
+                "893__wikidata_simple__dev__1",
+                "893__wikidata_simple__dev__2",
+                "893__wikidata_simple__dev__3",
+                "893__wikidata_simple__dev__4",
+                "893__wikidata_simple__dev__5",
+                "893__wikidata_simple__dev__6",
+                "893__wikidata_simple__dev__7",
+                "893__wikidata_simple__dev__8"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "893__wikidata_simple__dev__0",
+                "893__wikidata_simple__dev__1",
+                "893__wikidata_simple__dev__2",
+                "893__wikidata_simple__dev__3",
+                "893__wikidata_simple__dev__4",
+                "893__wikidata_simple__dev__5",
+                "893__wikidata_simple__dev__6",
+                "893__wikidata_simple__dev__7",
+                "893__wikidata_simple__dev__8"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "870__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "870__wikidata_simple__dev__0",
+                "870__wikidata_simple__dev__1",
+                "870__wikidata_simple__dev__2",
+                "870__wikidata_simple__dev__3",
+                "870__wikidata_simple__dev__4",
+                "870__wikidata_simple__dev__5",
+                "870__wikidata_simple__dev__6",
+                "870__wikidata_simple__dev__7",
+                "870__wikidata_simple__dev__8",
+                "870__wikidata_simple__dev__9"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "870__wikidata_simple__dev__0",
+                "870__wikidata_simple__dev__1",
+                "870__wikidata_simple__dev__2",
+                "870__wikidata_simple__dev__3",
+                "870__wikidata_simple__dev__4",
+                "870__wikidata_simple__dev__5",
+                "870__wikidata_simple__dev__6",
+                "870__wikidata_simple__dev__7",
+                "870__wikidata_simple__dev__8",
+                "870__wikidata_simple__dev__9"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "870__wikidata_simple__dev__0",
+                "870__wikidata_simple__dev__1",
+                "870__wikidata_simple__dev__2",
+                "870__wikidata_simple__dev__3",
+                "870__wikidata_simple__dev__4",
+                "870__wikidata_simple__dev__5",
+                "870__wikidata_simple__dev__6",
+                "870__wikidata_simple__dev__7",
+                "870__wikidata_simple__dev__8",
+                "870__wikidata_simple__dev__9"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "870__wikidata_simple__dev__0",
+                "870__wikidata_simple__dev__1",
+                "870__wikidata_simple__dev__2",
+                "870__wikidata_simple__dev__3",
+                "870__wikidata_simple__dev__4",
+                "870__wikidata_simple__dev__5",
+                "870__wikidata_simple__dev__6",
+                "870__wikidata_simple__dev__7",
+                "870__wikidata_simple__dev__8",
+                "870__wikidata_simple__dev__9"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "870__wikidata_simple__dev__0",
+                "870__wikidata_simple__dev__1",
+                "870__wikidata_simple__dev__2",
+                "870__wikidata_simple__dev__3",
+                "870__wikidata_simple__dev__4",
+                "870__wikidata_simple__dev__5",
+                "870__wikidata_simple__dev__6",
+                "870__wikidata_simple__dev__7",
+                "870__wikidata_simple__dev__8",
+                "870__wikidata_simple__dev__9"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "870__wikidata_simple__dev__0",
+                "870__wikidata_simple__dev__1",
+                "870__wikidata_simple__dev__2",
+                "870__wikidata_simple__dev__3",
+                "870__wikidata_simple__dev__4",
+                "870__wikidata_simple__dev__5",
+                "870__wikidata_simple__dev__6",
+                "870__wikidata_simple__dev__7",
+                "870__wikidata_simple__dev__8",
+                "870__wikidata_simple__dev__9"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "870__wikidata_simple__dev__0",
+                "870__wikidata_simple__dev__1",
+                "870__wikidata_simple__dev__2",
+                "870__wikidata_simple__dev__3",
+                "870__wikidata_simple__dev__4",
+                "870__wikidata_simple__dev__5",
+                "870__wikidata_simple__dev__6",
+                "870__wikidata_simple__dev__7",
+                "870__wikidata_simple__dev__8",
+                "870__wikidata_simple__dev__9"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "870__wikidata_simple__dev__0",
+                "870__wikidata_simple__dev__1",
+                "870__wikidata_simple__dev__2",
+                "870__wikidata_simple__dev__3",
+                "870__wikidata_simple__dev__4",
+                "870__wikidata_simple__dev__5",
+                "870__wikidata_simple__dev__6",
+                "870__wikidata_simple__dev__7",
+                "870__wikidata_simple__dev__8",
+                "870__wikidata_simple__dev__9"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "554__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "554__wikidata_simple__dev__0",
+                "554__wikidata_simple__dev__1",
+                "554__wikidata_simple__dev__2",
+                "554__wikidata_simple__dev__3",
+                "554__wikidata_simple__dev__4",
+                "554__wikidata_simple__dev__5"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "554__wikidata_simple__dev__0",
+                "554__wikidata_simple__dev__1",
+                "554__wikidata_simple__dev__2",
+                "554__wikidata_simple__dev__3",
+                "554__wikidata_simple__dev__4",
+                "554__wikidata_simple__dev__5"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "554__wikidata_simple__dev__0",
+                "554__wikidata_simple__dev__1",
+                "554__wikidata_simple__dev__2",
+                "554__wikidata_simple__dev__3",
+                "554__wikidata_simple__dev__4",
+                "554__wikidata_simple__dev__5"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "554__wikidata_simple__dev__0",
+                "554__wikidata_simple__dev__1",
+                "554__wikidata_simple__dev__2",
+                "554__wikidata_simple__dev__3",
+                "554__wikidata_simple__dev__4",
+                "554__wikidata_simple__dev__5"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "554__wikidata_simple__dev__0",
+                "554__wikidata_simple__dev__1",
+                "554__wikidata_simple__dev__2",
+                "554__wikidata_simple__dev__3",
+                "554__wikidata_simple__dev__4",
+                "554__wikidata_simple__dev__5"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "554__wikidata_simple__dev__0",
+                "554__wikidata_simple__dev__1",
+                "554__wikidata_simple__dev__2",
+                "554__wikidata_simple__dev__3",
+                "554__wikidata_simple__dev__4",
+                "554__wikidata_simple__dev__5"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "554__wikidata_simple__dev__0",
+                "554__wikidata_simple__dev__1",
+                "554__wikidata_simple__dev__2",
+                "554__wikidata_simple__dev__3",
+                "554__wikidata_simple__dev__4",
+                "554__wikidata_simple__dev__5"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "554__wikidata_simple__dev__0",
+                "554__wikidata_simple__dev__1",
+                "554__wikidata_simple__dev__2",
+                "554__wikidata_simple__dev__3",
+                "554__wikidata_simple__dev__4",
+                "554__wikidata_simple__dev__5"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "789__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "789__wikidata_simple__dev__0",
+                "789__wikidata_simple__dev__1",
+                "789__wikidata_simple__dev__2",
+                "789__wikidata_simple__dev__3",
+                "789__wikidata_simple__dev__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "789__wikidata_simple__dev__0",
+                "789__wikidata_simple__dev__1",
+                "789__wikidata_simple__dev__2",
+                "789__wikidata_simple__dev__3",
+                "789__wikidata_simple__dev__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "789__wikidata_simple__dev__0",
+                "789__wikidata_simple__dev__1",
+                "789__wikidata_simple__dev__2",
+                "789__wikidata_simple__dev__3",
+                "789__wikidata_simple__dev__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 1,
+              "covered_entities": [
+                "789__wikidata_simple__dev__0"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "789__wikidata_simple__dev__0",
+                "789__wikidata_simple__dev__1",
+                "789__wikidata_simple__dev__2",
+                "789__wikidata_simple__dev__3",
+                "789__wikidata_simple__dev__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "789__wikidata_simple__dev__0",
+                "789__wikidata_simple__dev__1",
+                "789__wikidata_simple__dev__2",
+                "789__wikidata_simple__dev__3",
+                "789__wikidata_simple__dev__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "789__wikidata_simple__dev__0",
+                "789__wikidata_simple__dev__1",
+                "789__wikidata_simple__dev__2",
+                "789__wikidata_simple__dev__3",
+                "789__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "789__wikidata_simple__dev__0",
+                "789__wikidata_simple__dev__1",
+                "789__wikidata_simple__dev__2",
+                "789__wikidata_simple__dev__3",
+                "789__wikidata_simple__dev__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "1356__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "665__wikidata_simple__dev__0",
+                "665__wikidata_simple__dev__1",
+                "665__wikidata_simple__dev__2",
+                "665__wikidata_simple__dev__3",
+                "665__wikidata_simple__dev__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "665__wikidata_simple__dev__0",
+                "665__wikidata_simple__dev__1",
+                "665__wikidata_simple__dev__2",
+                "665__wikidata_simple__dev__3",
+                "665__wikidata_simple__dev__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "665__wikidata_simple__dev__0",
+                "665__wikidata_simple__dev__1",
+                "665__wikidata_simple__dev__2",
+                "665__wikidata_simple__dev__3",
+                "665__wikidata_simple__dev__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "665__wikidata_simple__dev__0",
+                "665__wikidata_simple__dev__1",
+                "665__wikidata_simple__dev__2",
+                "665__wikidata_simple__dev__3",
+                "665__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "665__wikidata_simple__dev__0",
+                "665__wikidata_simple__dev__1",
+                "665__wikidata_simple__dev__2",
+                "665__wikidata_simple__dev__3",
+                "665__wikidata_simple__dev__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "665__wikidata_simple__dev__0",
+                "665__wikidata_simple__dev__1",
+                "665__wikidata_simple__dev__2",
+                "665__wikidata_simple__dev__3",
+                "665__wikidata_simple__dev__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "665__wikidata_simple__dev__0",
+                "665__wikidata_simple__dev__1",
+                "665__wikidata_simple__dev__2",
+                "665__wikidata_simple__dev__3",
+                "665__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "665__wikidata_simple__dev__0",
+                "665__wikidata_simple__dev__1",
+                "665__wikidata_simple__dev__2",
+                "665__wikidata_simple__dev__3",
+                "665__wikidata_simple__dev__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "930__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "930__wikidata_simple__test__0",
+                "930__wikidata_simple__test__1",
+                "930__wikidata_simple__test__2",
+                "930__wikidata_simple__test__3",
+                "930__wikidata_simple__test__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "930__wikidata_simple__test__0",
+                "930__wikidata_simple__test__1",
+                "930__wikidata_simple__test__2",
+                "930__wikidata_simple__test__3",
+                "930__wikidata_simple__test__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "930__wikidata_simple__test__0",
+                "930__wikidata_simple__test__1",
+                "930__wikidata_simple__test__2",
+                "930__wikidata_simple__test__3",
+                "930__wikidata_simple__test__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "930__wikidata_simple__test__0",
+                "930__wikidata_simple__test__1",
+                "930__wikidata_simple__test__2",
+                "930__wikidata_simple__test__3",
+                "930__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "930__wikidata_simple__test__0",
+                "930__wikidata_simple__test__1",
+                "930__wikidata_simple__test__2",
+                "930__wikidata_simple__test__3",
+                "930__wikidata_simple__test__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "930__wikidata_simple__test__0",
+                "930__wikidata_simple__test__1",
+                "930__wikidata_simple__test__2",
+                "930__wikidata_simple__test__3",
+                "930__wikidata_simple__test__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "930__wikidata_simple__test__0",
+                "930__wikidata_simple__test__1",
+                "930__wikidata_simple__test__2",
+                "930__wikidata_simple__test__3",
+                "930__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "930__wikidata_simple__test__0",
+                "930__wikidata_simple__test__1",
+                "930__wikidata_simple__test__2",
+                "930__wikidata_simple__test__3",
+                "930__wikidata_simple__test__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "917__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "917__wikidata_simple__dev__0",
+                "917__wikidata_simple__dev__1",
+                "917__wikidata_simple__dev__2",
+                "917__wikidata_simple__dev__3",
+                "917__wikidata_simple__dev__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "917__wikidata_simple__dev__0",
+                "917__wikidata_simple__dev__1",
+                "917__wikidata_simple__dev__2",
+                "917__wikidata_simple__dev__3",
+                "917__wikidata_simple__dev__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "917__wikidata_simple__dev__1",
+                "917__wikidata_simple__dev__2",
+                "917__wikidata_simple__dev__3",
+                "917__wikidata_simple__dev__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "917__wikidata_simple__dev__0",
+                "917__wikidata_simple__dev__1",
+                "917__wikidata_simple__dev__2",
+                "917__wikidata_simple__dev__3",
+                "917__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "917__wikidata_simple__dev__0",
+                "917__wikidata_simple__dev__1",
+                "917__wikidata_simple__dev__2",
+                "917__wikidata_simple__dev__3",
+                "917__wikidata_simple__dev__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "917__wikidata_simple__dev__0",
+                "917__wikidata_simple__dev__1",
+                "917__wikidata_simple__dev__2",
+                "917__wikidata_simple__dev__3",
+                "917__wikidata_simple__dev__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "917__wikidata_simple__dev__0",
+                "917__wikidata_simple__dev__1",
+                "917__wikidata_simple__dev__2",
+                "917__wikidata_simple__dev__3",
+                "917__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "917__wikidata_simple__dev__0",
+                "917__wikidata_simple__dev__1",
+                "917__wikidata_simple__dev__2",
+                "917__wikidata_simple__dev__3",
+                "917__wikidata_simple__dev__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "864__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "864__wikidata_simple__dev__0",
+                "864__wikidata_simple__dev__1",
+                "864__wikidata_simple__dev__2",
+                "864__wikidata_simple__dev__3"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "864__wikidata_simple__dev__0",
+                "864__wikidata_simple__dev__1",
+                "864__wikidata_simple__dev__2",
+                "864__wikidata_simple__dev__3",
+                "864__wikidata_simple__dev__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "864__wikidata_simple__dev__0",
+                "864__wikidata_simple__dev__1",
+                "864__wikidata_simple__dev__2",
+                "864__wikidata_simple__dev__3",
+                "864__wikidata_simple__dev__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "864__wikidata_simple__dev__0",
+                "864__wikidata_simple__dev__1",
+                "864__wikidata_simple__dev__2",
+                "864__wikidata_simple__dev__3",
+                "864__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "864__wikidata_simple__dev__0",
+                "864__wikidata_simple__dev__1",
+                "864__wikidata_simple__dev__2",
+                "864__wikidata_simple__dev__3",
+                "864__wikidata_simple__dev__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "864__wikidata_simple__dev__0",
+                "864__wikidata_simple__dev__1",
+                "864__wikidata_simple__dev__2",
+                "864__wikidata_simple__dev__3",
+                "864__wikidata_simple__dev__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "864__wikidata_simple__dev__0",
+                "864__wikidata_simple__dev__1",
+                "864__wikidata_simple__dev__2",
+                "864__wikidata_simple__dev__3",
+                "864__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "864__wikidata_simple__dev__0",
+                "864__wikidata_simple__dev__1",
+                "864__wikidata_simple__dev__2",
+                "864__wikidata_simple__dev__3",
+                "864__wikidata_simple__dev__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "585__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "585__wikidata_simple__dev__0",
+                "585__wikidata_simple__dev__1",
+                "585__wikidata_simple__dev__2",
+                "585__wikidata_simple__dev__3",
+                "585__wikidata_simple__dev__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "585__wikidata_simple__dev__0",
+                "585__wikidata_simple__dev__1",
+                "585__wikidata_simple__dev__2",
+                "585__wikidata_simple__dev__3",
+                "585__wikidata_simple__dev__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "585__wikidata_simple__dev__0",
+                "585__wikidata_simple__dev__1",
+                "585__wikidata_simple__dev__2",
+                "585__wikidata_simple__dev__3",
+                "585__wikidata_simple__dev__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "585__wikidata_simple__dev__0",
+                "585__wikidata_simple__dev__1",
+                "585__wikidata_simple__dev__2",
+                "585__wikidata_simple__dev__3",
+                "585__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "585__wikidata_simple__dev__0",
+                "585__wikidata_simple__dev__1",
+                "585__wikidata_simple__dev__2",
+                "585__wikidata_simple__dev__3",
+                "585__wikidata_simple__dev__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "585__wikidata_simple__dev__0",
+                "585__wikidata_simple__dev__1",
+                "585__wikidata_simple__dev__2",
+                "585__wikidata_simple__dev__3",
+                "585__wikidata_simple__dev__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "585__wikidata_simple__dev__0",
+                "585__wikidata_simple__dev__1",
+                "585__wikidata_simple__dev__2",
+                "585__wikidata_simple__dev__3",
+                "585__wikidata_simple__dev__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "585__wikidata_simple__dev__0",
+                "585__wikidata_simple__dev__1",
+                "585__wikidata_simple__dev__2",
+                "585__wikidata_simple__dev__3",
+                "585__wikidata_simple__dev__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "558__wikidata_simple__dev",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "558__wikidata_simple__dev__0",
+                "558__wikidata_simple__dev__1",
+                "558__wikidata_simple__dev__2",
+                "558__wikidata_simple__dev__3",
+                "558__wikidata_simple__dev__4",
+                "558__wikidata_simple__dev__5",
+                "558__wikidata_simple__dev__6",
+                "558__wikidata_simple__dev__7"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "558__wikidata_simple__dev__0",
+                "558__wikidata_simple__dev__1",
+                "558__wikidata_simple__dev__2",
+                "558__wikidata_simple__dev__3",
+                "558__wikidata_simple__dev__4",
+                "558__wikidata_simple__dev__5",
+                "558__wikidata_simple__dev__6",
+                "558__wikidata_simple__dev__7"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "558__wikidata_simple__dev__0",
+                "558__wikidata_simple__dev__1",
+                "558__wikidata_simple__dev__2",
+                "558__wikidata_simple__dev__3",
+                "558__wikidata_simple__dev__4",
+                "558__wikidata_simple__dev__5",
+                "558__wikidata_simple__dev__6",
+                "558__wikidata_simple__dev__7"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "558__wikidata_simple__dev__0",
+                "558__wikidata_simple__dev__1",
+                "558__wikidata_simple__dev__2",
+                "558__wikidata_simple__dev__3",
+                "558__wikidata_simple__dev__4",
+                "558__wikidata_simple__dev__5",
+                "558__wikidata_simple__dev__6",
+                "558__wikidata_simple__dev__7"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "558__wikidata_simple__dev__0",
+                "558__wikidata_simple__dev__1",
+                "558__wikidata_simple__dev__2",
+                "558__wikidata_simple__dev__3",
+                "558__wikidata_simple__dev__4",
+                "558__wikidata_simple__dev__5",
+                "558__wikidata_simple__dev__6",
+                "558__wikidata_simple__dev__7"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "558__wikidata_simple__dev__0",
+                "558__wikidata_simple__dev__1",
+                "558__wikidata_simple__dev__2",
+                "558__wikidata_simple__dev__3",
+                "558__wikidata_simple__dev__4",
+                "558__wikidata_simple__dev__5",
+                "558__wikidata_simple__dev__6",
+                "558__wikidata_simple__dev__7"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "558__wikidata_simple__dev__0",
+                "558__wikidata_simple__dev__1",
+                "558__wikidata_simple__dev__2",
+                "558__wikidata_simple__dev__3",
+                "558__wikidata_simple__dev__4",
+                "558__wikidata_simple__dev__5",
+                "558__wikidata_simple__dev__6",
+                "558__wikidata_simple__dev__7"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 8,
+              "covered_entities": [
+                "558__wikidata_simple__dev__0",
+                "558__wikidata_simple__dev__1",
+                "558__wikidata_simple__dev__2",
+                "558__wikidata_simple__dev__3",
+                "558__wikidata_simple__dev__4",
+                "558__wikidata_simple__dev__5",
+                "558__wikidata_simple__dev__6",
+                "558__wikidata_simple__dev__7"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "test": {
+      "passages": 17737,
+      "questions": 13,
+      "arms": {
+        "qwen": {
+          "invalid_queries": 0,
+          "entities": 86,
+          "gold": 89,
+          "complete": 11,
+          "selected_proofs": 86,
+          "calls": 13,
+          "tokens": 1328,
+          "output_tokens": 181,
+          "elapsed_ns": 6104869998,
+          "length_stops": 0
+        },
+        "llama": {
+          "invalid_queries": 0,
+          "entities": 82,
+          "gold": 89,
+          "complete": 10,
+          "selected_proofs": 82,
+          "calls": 13,
+          "tokens": 1337,
+          "output_tokens": 165,
+          "elapsed_ns": 41317549333,
+          "length_stops": 0
+        },
+        "original": {
+          "entities": 73,
+          "gold": 89,
+          "complete": 9,
+          "selected_proofs": 73
+        },
+        "rare": {
+          "entities": 81,
+          "gold": 89,
+          "complete": 10,
+          "selected_proofs": 81
+        },
+        "original_qwen": {
+          "entities": 81,
+          "gold": 89,
+          "complete": 10,
+          "selected_proofs": 81,
+          "calls": 13,
+          "tokens": 1328,
+          "output_tokens": 181,
+          "elapsed_ns": 6104869998,
+          "length_stops": 0
+        },
+        "original_llama": {
+          "entities": 81,
+          "gold": 89,
+          "complete": 10,
+          "selected_proofs": 81,
+          "calls": 13,
+          "tokens": 1337,
+          "output_tokens": 165,
+          "elapsed_ns": 41317549333,
+          "length_stops": 0
+        },
+        "original_rare": {
+          "entities": 80,
+          "gold": 89,
+          "complete": 10,
+          "selected_proofs": 80
+        },
+        "original_qwen_llama": {
+          "entities": 81,
+          "gold": 89,
+          "complete": 10,
+          "selected_proofs": 81,
+          "calls": 26,
+          "tokens": 2665,
+          "output_tokens": 346,
+          "elapsed_ns": 47422419331,
+          "length_stops": 0
+        }
+      },
+      "cases": [
+        {
+          "question_id": "628__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "628__wikidata_simple__test__0",
+                "628__wikidata_simple__test__1",
+                "628__wikidata_simple__test__2",
+                "628__wikidata_simple__test__3",
+                "628__wikidata_simple__test__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "628__wikidata_simple__test__0",
+                "628__wikidata_simple__test__1",
+                "628__wikidata_simple__test__2",
+                "628__wikidata_simple__test__3",
+                "628__wikidata_simple__test__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "628__wikidata_simple__test__0",
+                "628__wikidata_simple__test__1",
+                "628__wikidata_simple__test__2",
+                "628__wikidata_simple__test__3",
+                "628__wikidata_simple__test__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "628__wikidata_simple__test__0",
+                "628__wikidata_simple__test__1",
+                "628__wikidata_simple__test__2",
+                "628__wikidata_simple__test__3",
+                "628__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "628__wikidata_simple__test__0",
+                "628__wikidata_simple__test__1",
+                "628__wikidata_simple__test__2",
+                "628__wikidata_simple__test__3",
+                "628__wikidata_simple__test__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "628__wikidata_simple__test__0",
+                "628__wikidata_simple__test__1",
+                "628__wikidata_simple__test__2",
+                "628__wikidata_simple__test__3",
+                "628__wikidata_simple__test__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "628__wikidata_simple__test__0",
+                "628__wikidata_simple__test__1",
+                "628__wikidata_simple__test__2",
+                "628__wikidata_simple__test__3",
+                "628__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "628__wikidata_simple__test__0",
+                "628__wikidata_simple__test__1",
+                "628__wikidata_simple__test__2",
+                "628__wikidata_simple__test__3",
+                "628__wikidata_simple__test__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "603__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 3,
+              "covered_entities": [
+                "603__wikidata_simple__test__0",
+                "603__wikidata_simple__test__3",
+                "603__wikidata_simple__test__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 3,
+              "covered_entities": [
+                "603__wikidata_simple__test__0",
+                "603__wikidata_simple__test__3",
+                "603__wikidata_simple__test__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "603__wikidata_simple__test__0",
+                "603__wikidata_simple__test__1",
+                "603__wikidata_simple__test__3",
+                "603__wikidata_simple__test__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 3,
+              "covered_entities": [
+                "603__wikidata_simple__test__0",
+                "603__wikidata_simple__test__3",
+                "603__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 3,
+              "covered_entities": [
+                "603__wikidata_simple__test__0",
+                "603__wikidata_simple__test__3",
+                "603__wikidata_simple__test__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 3,
+              "covered_entities": [
+                "603__wikidata_simple__test__0",
+                "603__wikidata_simple__test__3",
+                "603__wikidata_simple__test__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 3,
+              "covered_entities": [
+                "603__wikidata_simple__test__0",
+                "603__wikidata_simple__test__3",
+                "603__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 3,
+              "covered_entities": [
+                "603__wikidata_simple__test__0",
+                "603__wikidata_simple__test__3",
+                "603__wikidata_simple__test__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "853__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "853__wikidata_simple__test__0",
+                "853__wikidata_simple__test__1",
+                "853__wikidata_simple__test__2",
+                "853__wikidata_simple__test__3",
+                "853__wikidata_simple__test__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "853__wikidata_simple__test__0",
+                "853__wikidata_simple__test__1",
+                "853__wikidata_simple__test__2",
+                "853__wikidata_simple__test__3",
+                "853__wikidata_simple__test__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "853__wikidata_simple__test__0",
+                "853__wikidata_simple__test__1",
+                "853__wikidata_simple__test__2",
+                "853__wikidata_simple__test__3",
+                "853__wikidata_simple__test__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "853__wikidata_simple__test__0",
+                "853__wikidata_simple__test__1",
+                "853__wikidata_simple__test__2",
+                "853__wikidata_simple__test__3",
+                "853__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "853__wikidata_simple__test__0",
+                "853__wikidata_simple__test__1",
+                "853__wikidata_simple__test__2",
+                "853__wikidata_simple__test__3",
+                "853__wikidata_simple__test__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "853__wikidata_simple__test__0",
+                "853__wikidata_simple__test__1",
+                "853__wikidata_simple__test__2",
+                "853__wikidata_simple__test__3",
+                "853__wikidata_simple__test__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "853__wikidata_simple__test__0",
+                "853__wikidata_simple__test__1",
+                "853__wikidata_simple__test__2",
+                "853__wikidata_simple__test__3",
+                "853__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "853__wikidata_simple__test__0",
+                "853__wikidata_simple__test__1",
+                "853__wikidata_simple__test__2",
+                "853__wikidata_simple__test__3",
+                "853__wikidata_simple__test__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "626__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "626__wikidata_simple__test__0",
+                "626__wikidata_simple__test__1",
+                "626__wikidata_simple__test__2",
+                "626__wikidata_simple__test__3",
+                "626__wikidata_simple__test__4",
+                "626__wikidata_simple__test__5",
+                "626__wikidata_simple__test__6",
+                "626__wikidata_simple__test__7",
+                "626__wikidata_simple__test__8"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "626__wikidata_simple__test__0",
+                "626__wikidata_simple__test__1",
+                "626__wikidata_simple__test__2",
+                "626__wikidata_simple__test__3",
+                "626__wikidata_simple__test__4",
+                "626__wikidata_simple__test__5",
+                "626__wikidata_simple__test__6",
+                "626__wikidata_simple__test__7",
+                "626__wikidata_simple__test__8"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "626__wikidata_simple__test__0",
+                "626__wikidata_simple__test__1",
+                "626__wikidata_simple__test__2",
+                "626__wikidata_simple__test__3",
+                "626__wikidata_simple__test__4",
+                "626__wikidata_simple__test__5",
+                "626__wikidata_simple__test__6",
+                "626__wikidata_simple__test__7",
+                "626__wikidata_simple__test__8"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "626__wikidata_simple__test__2",
+                "626__wikidata_simple__test__3",
+                "626__wikidata_simple__test__4",
+                "626__wikidata_simple__test__5",
+                "626__wikidata_simple__test__6",
+                "626__wikidata_simple__test__7"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "626__wikidata_simple__test__0",
+                "626__wikidata_simple__test__1",
+                "626__wikidata_simple__test__2",
+                "626__wikidata_simple__test__3",
+                "626__wikidata_simple__test__4",
+                "626__wikidata_simple__test__5",
+                "626__wikidata_simple__test__6",
+                "626__wikidata_simple__test__7",
+                "626__wikidata_simple__test__8"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "626__wikidata_simple__test__0",
+                "626__wikidata_simple__test__1",
+                "626__wikidata_simple__test__2",
+                "626__wikidata_simple__test__3",
+                "626__wikidata_simple__test__4",
+                "626__wikidata_simple__test__5",
+                "626__wikidata_simple__test__6",
+                "626__wikidata_simple__test__7",
+                "626__wikidata_simple__test__8"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "626__wikidata_simple__test__0",
+                "626__wikidata_simple__test__1",
+                "626__wikidata_simple__test__2",
+                "626__wikidata_simple__test__3",
+                "626__wikidata_simple__test__4",
+                "626__wikidata_simple__test__5",
+                "626__wikidata_simple__test__6",
+                "626__wikidata_simple__test__7",
+                "626__wikidata_simple__test__8"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "626__wikidata_simple__test__0",
+                "626__wikidata_simple__test__1",
+                "626__wikidata_simple__test__2",
+                "626__wikidata_simple__test__3",
+                "626__wikidata_simple__test__4",
+                "626__wikidata_simple__test__5",
+                "626__wikidata_simple__test__6",
+                "626__wikidata_simple__test__7",
+                "626__wikidata_simple__test__8"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "770__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "770__wikidata_simple__test__0",
+                "770__wikidata_simple__test__1",
+                "770__wikidata_simple__test__2",
+                "770__wikidata_simple__test__3",
+                "770__wikidata_simple__test__4",
+                "770__wikidata_simple__test__5",
+                "770__wikidata_simple__test__6",
+                "770__wikidata_simple__test__7",
+                "770__wikidata_simple__test__8",
+                "770__wikidata_simple__test__9"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "770__wikidata_simple__test__0",
+                "770__wikidata_simple__test__1",
+                "770__wikidata_simple__test__2",
+                "770__wikidata_simple__test__3",
+                "770__wikidata_simple__test__4",
+                "770__wikidata_simple__test__5",
+                "770__wikidata_simple__test__6",
+                "770__wikidata_simple__test__7",
+                "770__wikidata_simple__test__8",
+                "770__wikidata_simple__test__9"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "770__wikidata_simple__test__0",
+                "770__wikidata_simple__test__1",
+                "770__wikidata_simple__test__2",
+                "770__wikidata_simple__test__3",
+                "770__wikidata_simple__test__4",
+                "770__wikidata_simple__test__5",
+                "770__wikidata_simple__test__6",
+                "770__wikidata_simple__test__7",
+                "770__wikidata_simple__test__8",
+                "770__wikidata_simple__test__9"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "770__wikidata_simple__test__0",
+                "770__wikidata_simple__test__1",
+                "770__wikidata_simple__test__2",
+                "770__wikidata_simple__test__3",
+                "770__wikidata_simple__test__4",
+                "770__wikidata_simple__test__5",
+                "770__wikidata_simple__test__6",
+                "770__wikidata_simple__test__7",
+                "770__wikidata_simple__test__8",
+                "770__wikidata_simple__test__9"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "770__wikidata_simple__test__0",
+                "770__wikidata_simple__test__1",
+                "770__wikidata_simple__test__2",
+                "770__wikidata_simple__test__3",
+                "770__wikidata_simple__test__4",
+                "770__wikidata_simple__test__5",
+                "770__wikidata_simple__test__6",
+                "770__wikidata_simple__test__7",
+                "770__wikidata_simple__test__8",
+                "770__wikidata_simple__test__9"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "770__wikidata_simple__test__0",
+                "770__wikidata_simple__test__1",
+                "770__wikidata_simple__test__2",
+                "770__wikidata_simple__test__3",
+                "770__wikidata_simple__test__4",
+                "770__wikidata_simple__test__5",
+                "770__wikidata_simple__test__6",
+                "770__wikidata_simple__test__7",
+                "770__wikidata_simple__test__8",
+                "770__wikidata_simple__test__9"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "770__wikidata_simple__test__0",
+                "770__wikidata_simple__test__1",
+                "770__wikidata_simple__test__2",
+                "770__wikidata_simple__test__3",
+                "770__wikidata_simple__test__4",
+                "770__wikidata_simple__test__5",
+                "770__wikidata_simple__test__6",
+                "770__wikidata_simple__test__7",
+                "770__wikidata_simple__test__8",
+                "770__wikidata_simple__test__9"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "770__wikidata_simple__test__0",
+                "770__wikidata_simple__test__1",
+                "770__wikidata_simple__test__2",
+                "770__wikidata_simple__test__3",
+                "770__wikidata_simple__test__4",
+                "770__wikidata_simple__test__5",
+                "770__wikidata_simple__test__6",
+                "770__wikidata_simple__test__7",
+                "770__wikidata_simple__test__8",
+                "770__wikidata_simple__test__9"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "774__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "774__wikidata_simple__test__0",
+                "774__wikidata_simple__test__1",
+                "774__wikidata_simple__test__2",
+                "774__wikidata_simple__test__3",
+                "774__wikidata_simple__test__4",
+                "774__wikidata_simple__test__5",
+                "774__wikidata_simple__test__6",
+                "774__wikidata_simple__test__7",
+                "774__wikidata_simple__test__8"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "774__wikidata_simple__test__0",
+                "774__wikidata_simple__test__1",
+                "774__wikidata_simple__test__2",
+                "774__wikidata_simple__test__3",
+                "774__wikidata_simple__test__4",
+                "774__wikidata_simple__test__5",
+                "774__wikidata_simple__test__6",
+                "774__wikidata_simple__test__7",
+                "774__wikidata_simple__test__8"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "774__wikidata_simple__test__0",
+                "774__wikidata_simple__test__1",
+                "774__wikidata_simple__test__2",
+                "774__wikidata_simple__test__3",
+                "774__wikidata_simple__test__4",
+                "774__wikidata_simple__test__5",
+                "774__wikidata_simple__test__6",
+                "774__wikidata_simple__test__7",
+                "774__wikidata_simple__test__8"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "774__wikidata_simple__test__0",
+                "774__wikidata_simple__test__1",
+                "774__wikidata_simple__test__2",
+                "774__wikidata_simple__test__3",
+                "774__wikidata_simple__test__4",
+                "774__wikidata_simple__test__5",
+                "774__wikidata_simple__test__6",
+                "774__wikidata_simple__test__7",
+                "774__wikidata_simple__test__8"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "774__wikidata_simple__test__0",
+                "774__wikidata_simple__test__1",
+                "774__wikidata_simple__test__2",
+                "774__wikidata_simple__test__3",
+                "774__wikidata_simple__test__4",
+                "774__wikidata_simple__test__5",
+                "774__wikidata_simple__test__6",
+                "774__wikidata_simple__test__7",
+                "774__wikidata_simple__test__8"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "774__wikidata_simple__test__0",
+                "774__wikidata_simple__test__1",
+                "774__wikidata_simple__test__2",
+                "774__wikidata_simple__test__3",
+                "774__wikidata_simple__test__4",
+                "774__wikidata_simple__test__5",
+                "774__wikidata_simple__test__6",
+                "774__wikidata_simple__test__7",
+                "774__wikidata_simple__test__8"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "774__wikidata_simple__test__0",
+                "774__wikidata_simple__test__1",
+                "774__wikidata_simple__test__2",
+                "774__wikidata_simple__test__3",
+                "774__wikidata_simple__test__4",
+                "774__wikidata_simple__test__5",
+                "774__wikidata_simple__test__6",
+                "774__wikidata_simple__test__7",
+                "774__wikidata_simple__test__8"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "774__wikidata_simple__test__0",
+                "774__wikidata_simple__test__1",
+                "774__wikidata_simple__test__2",
+                "774__wikidata_simple__test__3",
+                "774__wikidata_simple__test__4",
+                "774__wikidata_simple__test__5",
+                "774__wikidata_simple__test__6",
+                "774__wikidata_simple__test__7",
+                "774__wikidata_simple__test__8"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "568__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "568__wikidata_simple__test__0",
+                "568__wikidata_simple__test__1",
+                "568__wikidata_simple__test__2",
+                "568__wikidata_simple__test__3",
+                "568__wikidata_simple__test__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "568__wikidata_simple__test__0",
+                "568__wikidata_simple__test__1",
+                "568__wikidata_simple__test__2",
+                "568__wikidata_simple__test__3",
+                "568__wikidata_simple__test__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "568__wikidata_simple__test__0",
+                "568__wikidata_simple__test__1",
+                "568__wikidata_simple__test__2",
+                "568__wikidata_simple__test__3",
+                "568__wikidata_simple__test__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "568__wikidata_simple__test__0",
+                "568__wikidata_simple__test__1",
+                "568__wikidata_simple__test__2",
+                "568__wikidata_simple__test__3",
+                "568__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "568__wikidata_simple__test__0",
+                "568__wikidata_simple__test__1",
+                "568__wikidata_simple__test__2",
+                "568__wikidata_simple__test__3",
+                "568__wikidata_simple__test__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "568__wikidata_simple__test__0",
+                "568__wikidata_simple__test__1",
+                "568__wikidata_simple__test__2",
+                "568__wikidata_simple__test__3",
+                "568__wikidata_simple__test__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "568__wikidata_simple__test__0",
+                "568__wikidata_simple__test__1",
+                "568__wikidata_simple__test__2",
+                "568__wikidata_simple__test__3",
+                "568__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "568__wikidata_simple__test__0",
+                "568__wikidata_simple__test__1",
+                "568__wikidata_simple__test__2",
+                "568__wikidata_simple__test__3",
+                "568__wikidata_simple__test__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "816__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "816__wikidata_simple__test__1",
+                "816__wikidata_simple__test__2",
+                "816__wikidata_simple__test__3",
+                "816__wikidata_simple__test__5"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "816__wikidata_simple__test__1",
+                "816__wikidata_simple__test__2",
+                "816__wikidata_simple__test__3",
+                "816__wikidata_simple__test__5"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "816__wikidata_simple__test__1",
+                "816__wikidata_simple__test__2",
+                "816__wikidata_simple__test__3",
+                "816__wikidata_simple__test__5"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "816__wikidata_simple__test__1",
+                "816__wikidata_simple__test__2",
+                "816__wikidata_simple__test__3",
+                "816__wikidata_simple__test__5"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "816__wikidata_simple__test__1",
+                "816__wikidata_simple__test__2",
+                "816__wikidata_simple__test__3",
+                "816__wikidata_simple__test__5"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "816__wikidata_simple__test__1",
+                "816__wikidata_simple__test__2",
+                "816__wikidata_simple__test__3",
+                "816__wikidata_simple__test__5"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "816__wikidata_simple__test__1",
+                "816__wikidata_simple__test__2",
+                "816__wikidata_simple__test__3",
+                "816__wikidata_simple__test__5"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "816__wikidata_simple__test__1",
+                "816__wikidata_simple__test__2",
+                "816__wikidata_simple__test__3",
+                "816__wikidata_simple__test__5"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "869__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "869__wikidata_simple__test__0",
+                "869__wikidata_simple__test__1",
+                "869__wikidata_simple__test__2",
+                "869__wikidata_simple__test__3",
+                "869__wikidata_simple__test__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "869__wikidata_simple__test__0",
+                "869__wikidata_simple__test__1",
+                "869__wikidata_simple__test__2",
+                "869__wikidata_simple__test__3",
+                "869__wikidata_simple__test__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "869__wikidata_simple__test__0",
+                "869__wikidata_simple__test__1",
+                "869__wikidata_simple__test__2",
+                "869__wikidata_simple__test__3",
+                "869__wikidata_simple__test__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "869__wikidata_simple__test__0",
+                "869__wikidata_simple__test__1",
+                "869__wikidata_simple__test__2",
+                "869__wikidata_simple__test__3",
+                "869__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "869__wikidata_simple__test__0",
+                "869__wikidata_simple__test__1",
+                "869__wikidata_simple__test__2",
+                "869__wikidata_simple__test__3",
+                "869__wikidata_simple__test__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "869__wikidata_simple__test__0",
+                "869__wikidata_simple__test__1",
+                "869__wikidata_simple__test__2",
+                "869__wikidata_simple__test__3",
+                "869__wikidata_simple__test__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "869__wikidata_simple__test__0",
+                "869__wikidata_simple__test__1",
+                "869__wikidata_simple__test__2",
+                "869__wikidata_simple__test__3",
+                "869__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "869__wikidata_simple__test__0",
+                "869__wikidata_simple__test__1",
+                "869__wikidata_simple__test__2",
+                "869__wikidata_simple__test__3",
+                "869__wikidata_simple__test__4"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "894__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "894__wikidata_simple__test__0",
+                "894__wikidata_simple__test__1",
+                "894__wikidata_simple__test__2",
+                "894__wikidata_simple__test__3",
+                "894__wikidata_simple__test__4",
+                "894__wikidata_simple__test__5"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "894__wikidata_simple__test__0",
+                "894__wikidata_simple__test__1",
+                "894__wikidata_simple__test__2",
+                "894__wikidata_simple__test__3",
+                "894__wikidata_simple__test__4",
+                "894__wikidata_simple__test__5"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "894__wikidata_simple__test__0",
+                "894__wikidata_simple__test__1",
+                "894__wikidata_simple__test__2",
+                "894__wikidata_simple__test__3",
+                "894__wikidata_simple__test__4",
+                "894__wikidata_simple__test__5"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "894__wikidata_simple__test__0",
+                "894__wikidata_simple__test__1",
+                "894__wikidata_simple__test__2",
+                "894__wikidata_simple__test__3",
+                "894__wikidata_simple__test__4",
+                "894__wikidata_simple__test__5"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "894__wikidata_simple__test__0",
+                "894__wikidata_simple__test__1",
+                "894__wikidata_simple__test__2",
+                "894__wikidata_simple__test__3",
+                "894__wikidata_simple__test__4",
+                "894__wikidata_simple__test__5"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "894__wikidata_simple__test__0",
+                "894__wikidata_simple__test__1",
+                "894__wikidata_simple__test__2",
+                "894__wikidata_simple__test__3",
+                "894__wikidata_simple__test__4",
+                "894__wikidata_simple__test__5"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "894__wikidata_simple__test__0",
+                "894__wikidata_simple__test__1",
+                "894__wikidata_simple__test__2",
+                "894__wikidata_simple__test__3",
+                "894__wikidata_simple__test__4",
+                "894__wikidata_simple__test__5"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 6,
+              "covered_entities": [
+                "894__wikidata_simple__test__0",
+                "894__wikidata_simple__test__1",
+                "894__wikidata_simple__test__2",
+                "894__wikidata_simple__test__3",
+                "894__wikidata_simple__test__4",
+                "894__wikidata_simple__test__5"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "1312__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 7,
+              "covered_entities": [
+                "1312__wikidata_simple__test__0",
+                "1312__wikidata_simple__test__1",
+                "1312__wikidata_simple__test__3",
+                "1312__wikidata_simple__test__5",
+                "1312__wikidata_simple__test__6",
+                "1312__wikidata_simple__test__8",
+                "1312__wikidata_simple__test__9"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "1312__wikidata_simple__test__0",
+                "1312__wikidata_simple__test__1",
+                "1312__wikidata_simple__test__2",
+                "1312__wikidata_simple__test__3",
+                "1312__wikidata_simple__test__4",
+                "1312__wikidata_simple__test__5",
+                "1312__wikidata_simple__test__6",
+                "1312__wikidata_simple__test__7",
+                "1312__wikidata_simple__test__8",
+                "1312__wikidata_simple__test__9"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "1312__wikidata_simple__test__0",
+                "1312__wikidata_simple__test__1",
+                "1312__wikidata_simple__test__2",
+                "1312__wikidata_simple__test__3",
+                "1312__wikidata_simple__test__4",
+                "1312__wikidata_simple__test__5",
+                "1312__wikidata_simple__test__6",
+                "1312__wikidata_simple__test__7",
+                "1312__wikidata_simple__test__8",
+                "1312__wikidata_simple__test__9"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "1312__wikidata_simple__test__0",
+                "1312__wikidata_simple__test__1",
+                "1312__wikidata_simple__test__2",
+                "1312__wikidata_simple__test__3",
+                "1312__wikidata_simple__test__4",
+                "1312__wikidata_simple__test__5",
+                "1312__wikidata_simple__test__6",
+                "1312__wikidata_simple__test__7",
+                "1312__wikidata_simple__test__8",
+                "1312__wikidata_simple__test__9"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "1312__wikidata_simple__test__0",
+                "1312__wikidata_simple__test__1",
+                "1312__wikidata_simple__test__2",
+                "1312__wikidata_simple__test__3",
+                "1312__wikidata_simple__test__4",
+                "1312__wikidata_simple__test__5",
+                "1312__wikidata_simple__test__6",
+                "1312__wikidata_simple__test__7",
+                "1312__wikidata_simple__test__8",
+                "1312__wikidata_simple__test__9"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "1312__wikidata_simple__test__0",
+                "1312__wikidata_simple__test__1",
+                "1312__wikidata_simple__test__2",
+                "1312__wikidata_simple__test__3",
+                "1312__wikidata_simple__test__4",
+                "1312__wikidata_simple__test__5",
+                "1312__wikidata_simple__test__6",
+                "1312__wikidata_simple__test__7",
+                "1312__wikidata_simple__test__8",
+                "1312__wikidata_simple__test__9"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "1312__wikidata_simple__test__0",
+                "1312__wikidata_simple__test__1",
+                "1312__wikidata_simple__test__2",
+                "1312__wikidata_simple__test__3",
+                "1312__wikidata_simple__test__4",
+                "1312__wikidata_simple__test__5",
+                "1312__wikidata_simple__test__6",
+                "1312__wikidata_simple__test__7",
+                "1312__wikidata_simple__test__8",
+                "1312__wikidata_simple__test__9"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 10,
+              "covered_entities": [
+                "1312__wikidata_simple__test__0",
+                "1312__wikidata_simple__test__1",
+                "1312__wikidata_simple__test__2",
+                "1312__wikidata_simple__test__3",
+                "1312__wikidata_simple__test__4",
+                "1312__wikidata_simple__test__5",
+                "1312__wikidata_simple__test__6",
+                "1312__wikidata_simple__test__7",
+                "1312__wikidata_simple__test__8",
+                "1312__wikidata_simple__test__9"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "583__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 0,
+              "covered_entities": []
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "583__wikidata_simple__test__1",
+                "583__wikidata_simple__test__3",
+                "583__wikidata_simple__test__4",
+                "583__wikidata_simple__test__6",
+                "583__wikidata_simple__test__8"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "583__wikidata_simple__test__0",
+                "583__wikidata_simple__test__1",
+                "583__wikidata_simple__test__2",
+                "583__wikidata_simple__test__3",
+                "583__wikidata_simple__test__4",
+                "583__wikidata_simple__test__5",
+                "583__wikidata_simple__test__6",
+                "583__wikidata_simple__test__7",
+                "583__wikidata_simple__test__8"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 9,
+              "covered_entities": [
+                "583__wikidata_simple__test__0",
+                "583__wikidata_simple__test__1",
+                "583__wikidata_simple__test__2",
+                "583__wikidata_simple__test__3",
+                "583__wikidata_simple__test__4",
+                "583__wikidata_simple__test__5",
+                "583__wikidata_simple__test__6",
+                "583__wikidata_simple__test__7",
+                "583__wikidata_simple__test__8"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "583__wikidata_simple__test__1",
+                "583__wikidata_simple__test__3",
+                "583__wikidata_simple__test__4",
+                "583__wikidata_simple__test__6",
+                "583__wikidata_simple__test__8"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "583__wikidata_simple__test__1",
+                "583__wikidata_simple__test__3",
+                "583__wikidata_simple__test__4",
+                "583__wikidata_simple__test__6",
+                "583__wikidata_simple__test__8"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 4,
+              "covered_entities": [
+                "583__wikidata_simple__test__1",
+                "583__wikidata_simple__test__3",
+                "583__wikidata_simple__test__4",
+                "583__wikidata_simple__test__8"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "583__wikidata_simple__test__1",
+                "583__wikidata_simple__test__3",
+                "583__wikidata_simple__test__4",
+                "583__wikidata_simple__test__6",
+                "583__wikidata_simple__test__8"
+              ]
+            }
+          }
+        },
+        {
+          "question_id": "753__wikidata_simple__test",
+          "outcomes": {
+            "original": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "753__wikidata_simple__test__0",
+                "753__wikidata_simple__test__1",
+                "753__wikidata_simple__test__2",
+                "753__wikidata_simple__test__3",
+                "753__wikidata_simple__test__4"
+              ]
+            },
+            "rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "753__wikidata_simple__test__0",
+                "753__wikidata_simple__test__1",
+                "753__wikidata_simple__test__2",
+                "753__wikidata_simple__test__3",
+                "753__wikidata_simple__test__4"
+              ]
+            },
+            "qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "753__wikidata_simple__test__0",
+                "753__wikidata_simple__test__1",
+                "753__wikidata_simple__test__2",
+                "753__wikidata_simple__test__3",
+                "753__wikidata_simple__test__4"
+              ]
+            },
+            "llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "753__wikidata_simple__test__0",
+                "753__wikidata_simple__test__1",
+                "753__wikidata_simple__test__2",
+                "753__wikidata_simple__test__3",
+                "753__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "753__wikidata_simple__test__0",
+                "753__wikidata_simple__test__1",
+                "753__wikidata_simple__test__2",
+                "753__wikidata_simple__test__3",
+                "753__wikidata_simple__test__4"
+              ]
+            },
+            "original_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "753__wikidata_simple__test__0",
+                "753__wikidata_simple__test__1",
+                "753__wikidata_simple__test__2",
+                "753__wikidata_simple__test__3",
+                "753__wikidata_simple__test__4"
+              ]
+            },
+            "original_rare": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "753__wikidata_simple__test__0",
+                "753__wikidata_simple__test__1",
+                "753__wikidata_simple__test__2",
+                "753__wikidata_simple__test__3",
+                "753__wikidata_simple__test__4"
+              ]
+            },
+            "original_qwen_llama": {
+              "selected_proofs": 5,
+              "covered_entities": [
+                "753__wikidata_simple__test__0",
+                "753__wikidata_simple__test__1",
+                "753__wikidata_simple__test__2",
+                "753__wikidata_simple__test__3",
+                "753__wikidata_simple__test__4"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
