@@ -57,6 +57,20 @@ function grade(items, rows, keys, layout) {
   return { routes, coverage, pairs: comparisons(pairs), oracleCorrect };
 }
 
+function fillMissing(items, rows, keys) {
+  const routes = {}, pairs = {};
+  for (const item of items) {
+    const selected = workers(item), row = rows.get(item.id).original;
+    for (const name of ['qwen', 'llama', 'declared']) {
+      const model = selected[name], lead = row[model];
+      const called = lead.answer === null ? [lead, row[model === 'qwen' ? 'llama' : 'qwen']] : [lead];
+      const answer = addRoute(routes, name, called, keys[item.id]);
+      compareAnswers(pairs, name, answer, lead.answer, keys[item.id]);
+    }
+  }
+  return { routes, pairs: comparisons(pairs) };
+}
+
 function stability(items, rows, keys) {
   const routes = {}, pairs = {};
   for (const item of items) {
@@ -86,7 +100,8 @@ export function score(items, rows, keys) {
     const full = items.filter(item => name === 'all' || item.task === name);
     const paired = full.filter(item => item.shift !== 0);
     report[name] = { original: grade(full, rows, keys, 'original'), pairedOriginal: grade(paired, rows, keys, 'original'),
-      pairedRotated: grade(paired, rows, keys, 'rotated'), stability: stability(paired, rows, keys) };
+      pairedRotated: grade(paired, rows, keys, 'rotated'), stability: stability(paired, rows, keys),
+      missingOutputSupplement: fillMissing(full, rows, keys) };
   }
   return report;
 }
