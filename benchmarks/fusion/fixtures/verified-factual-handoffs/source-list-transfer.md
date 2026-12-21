@@ -35,3 +35,31 @@ Compare each executable join with the original direct, private revision and nati
 python3 -B qampari.py acquire test_data.jsonl test-run.jsonl --exclude-dev dev_data.jsonl --joins
 python3 -B qampari.py replay test_data.jsonl test-run.jsonl --exclude-dev dev_data.jsonl --joins --expect-sha256 DIGEST
 ```
+
+## Independent test results
+
+| Method | Exact complete lists / 13 | Keyed source–name pairs / 89 | Wrong proposals | Fallbacks | Calls | Tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct Qwen | 9 | 72 | 0 | — | 13 | 9,780 |
+| Direct Llama | 8 | 65 | 6 | — | 13 | 9,522 |
+| Qwen private revision | 8 | 71 | 1 | — | 26 | 21,631 |
+| Qwen readers and writer | 9 | 71 | 4 | — | 39 | 23,453 |
+| Llama readers and writer | 7 | 75 | 4 | — | 39 | 22,985 |
+| Mixed readers, Qwen writer | 10 | 73 | 4 | — | 39 | 23,394 |
+| Qwen join | 9 | 75 | 0 | 1 | 27 | 12,280 |
+| Llama join | 7 | 75 | 4 | 0 | 26 | 10,839 |
+| Mixed join | 9 | 74 | 0 | 1 | 27 | 12,160 |
+
+The prespecified Qwen join completed exactly the same nine lists as direct Qwen. It added three keyed pairs across two questions, lost none and used 25.6% more tokens. Excluding both Rosa Filmes questions leaves the join and direct at eight complete lists each, with 66 and 63 keyed pairs respectively out of 71. The two families together produced the most complete lists with the writer, at four wrong proposals overall. Its one extra completed list concerned Eric Schaeffer. The cited excerpt mentions his work as a screenwriter and names a particular film, without explicitly crediting him with that screenplay.
+
+### Do the three additional citations support what was asked?
+
+No added passage explicitly establishes the requested relation. For the Vince Gilligan executive-producer question, the extra passage credits him as a co-creator of *The Lone Gunmen*. For the Duran Duran question asking about songs the band produced, the two passages describe *Arena* and *Strange Behaviour* as albums by the band. The official alias and passage match is reproducible, but inferring these three specific relations from those citations is unjustified. On development, three of the six extra passages explicitly credited the requested work (two directing credits and a Maurice Sendak illustration credit). The other three used a general film-by attribution.
+
+The difference also matters on the Rosa Filmes series question. Its official proofs include passages describing films. Both the Qwen and mixed joins rejected a reader mapping and returned the complete direct response with no credited pairs on that question. Before fallback the mixed shards had five credited pairs and one wrong proposal there. Retaining them would increase the score on this question without establishing that the productions were series. Keep the solver opt-in for local use. This panel does not establish an improvement in grounded factual accuracy or general gateway quality.
+
+All 130 unique requests used 90,034 local tokens with zero length stops. The full result replayed byte-for-byte at journal SHA-256 `41cd5d37206cf066361182434cbddc13217bcb69fd90d8a710eba002c4b4f7e7`. The single-question solver independently reproduced the answer scores, fallback decisions and usage for all 39 test route–question combinations and all 36 development combinations. Local request durations in the result include model loading. [Complete per-question results](qampari-test-results.json)
+
+### Real product question
+
+An additional input asked which of four manufacturer excerpts explicitly describes recording onto SD or microSD. The two-reader command returned *RØDECaster Pro II* and *Tascam Model 12* under their correct source IDs and omitted the two passages discussing other features. It used two calls, 980 tokens, no fallback and zero paid inference. The sealed journal replayed identically. This is one functional check of the normal command. A direct-model comparison was not run on this example. [RØDECaster Pro II](https://rode.com/en-au/products/rodecaster-pro-ii) · [Tascam Model 12](https://www.tascam.eu/en/model12)
