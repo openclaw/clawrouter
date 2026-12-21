@@ -130,29 +130,34 @@ def unique_rows(rows, selected):
     return by_item
 
 
-def read_systems(path, selected, day, variants=None):
-    wanted = roster(day, variants)
-    systems, labels = {}, {}
+def archive_releases(path, wanted):
+    seen = set()
     with tarfile.open(path, "r|gz") as archive:
         for member in archive:
             if member.name not in wanted:
                 continue
             key = wanted[member.name]
-            if not member.isfile() or key in systems:
+            if not member.isfile() or key in seen:
                 raise ValueError("invalid or duplicate system archive member")
-            release = json.load(archive.extractfile(member))
-            model = MODELS[key[0]][1]
-            if (release["organization"] != "ForecastBench" or not release["model"].startswith(model + "-")
-                    or release["forecast_due_date"] != day or release["question_set"] != f"{day}-llm.json"
-                    or release["leaderboard_eligible"] is not True):
-                raise ValueError("misaligned system or forecast origin")
-            effort = next(name for name, number in EFFORT[key[0]].items() if number == key[1])
-            if f"-{effort}-web-search-" not in release["model"]:
-                raise ValueError("unexpected web-search effort configuration")
-            systems[key] = unique_rows(release["forecasts"], selected)
-            labels[f"{key[0]}-{key[1]}"] = release["model"]
-    if set(systems) != set(wanted.values()):
+            seen.add(key)
+            yield key, json.load(archive.extractfile(member))
+    if seen != set(wanted.values()):
         raise ValueError("missing system variant")
+
+
+def read_systems(path, selected, day, variants=None):
+    systems, labels = {}, {}
+    for key, release in archive_releases(path, roster(day, variants)):
+        model = MODELS[key[0]][1]
+        if (release["organization"] != "ForecastBench" or not release["model"].startswith(model + "-")
+                or release["forecast_due_date"] != day or release["question_set"] != f"{day}-llm.json"
+                or release["leaderboard_eligible"] is not True):
+            raise ValueError("misaligned system or forecast origin")
+        effort = next(name for name, number in EFFORT[key[0]].items() if number == key[1])
+        if f"-{effort}-web-search-" not in release["model"]:
+            raise ValueError("unexpected web-search effort configuration")
+        systems[key] = unique_rows(release["forecasts"], selected)
+        labels[f"{key[0]}-{key[1]}"] = release["model"]
     return systems, labels
 
 
