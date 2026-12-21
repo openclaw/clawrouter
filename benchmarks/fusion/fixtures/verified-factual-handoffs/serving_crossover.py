@@ -89,8 +89,9 @@ def source_identity():
     }
 
 
-def campaign_state(directory, mode, expected):
-    tags = [f"{i}-{arm}" for i, order in enumerate(ORDERS, 1) for arm in order]
+def campaign_state(directory, mode, expected, *, tags=None, context=None):
+    if tags is None:
+        tags = [f"{i}-{arm}" for i, order in enumerate(ORDERS, 1) for arm in order]
     required = {
         tag + suffix
         for tag in tags
@@ -104,6 +105,8 @@ def campaign_state(directory, mode, expected):
             "started_unix_ns": time.time_ns(),
             **source_identity(),
         }
+        if context is not None:
+            new["context"] = context
         write_once(header, new)
         return new, True
     if not required <= entries or entries - required - {
@@ -113,10 +116,13 @@ def campaign_state(directory, mode, expected):
         raise ValueError(
             "incomplete or foreign campaign inventory; preserve the original attempt"
         )
-    return (json.loads(header.read_bytes()) if header.is_file() else None), False
+    saved = json.loads(header.read_bytes()) if header.is_file() else None
+    if context is not None and (saved is None or saved.get("context") != context):
+        raise ValueError("campaign context differs")
+    return saved, False
 
 
-def measure(directory, tag, arm, packets, campaign):
+def measure(directory, tag, arm, packets, campaign, *, cli=CLI, flags=None):
     start_path = directory / (tag + ".start.json")
     finish = directory / (tag + ".finish.json")
     journal = directory / (tag + ".jsonl")
@@ -131,7 +137,9 @@ def measure(directory, tag, arm, packets, campaign):
         or journal.with_suffix(".jsonl.sha256").exists()
     ):
         raise ValueError(f"existing artifacts for {tag}; inspect before acquisition")
-    strategy, order = ARMS[arm]
+    if flags is None:
+        strategy, order = ARMS[arm]
+        flags = ["--strategy", strategy, "--batch-order", order]
     with tempfile.TemporaryDirectory(dir=directory) as td:
         packet_path = Path(td) / "input.json"
         packet_path.write_text(json.dumps(packets), encoding="utf-8")
@@ -140,14 +148,11 @@ def measure(directory, tag, arm, packets, campaign):
         args = [
             sys.executable,
             "-B",
-            str(CLI),
+            str(cli),
             "acquire",
             str(packet_path),
             str(journal),
-            "--strategy",
-            strategy,
-            "--batch-order",
-            order,
+            *flags,
         ]
         start = time.monotonic_ns()
         result = subprocess.run(args, stdout=subprocess.PIPE, check=True)
@@ -169,7 +174,7 @@ def measure(directory, tag, arm, packets, campaign):
     print(f"{tag} completed in {wall / 1e9:.2f} s", file=sys.stderr, flush=True)
 
 
-def audit(directory, tag, arm, cases, packets, campaign):
+def trial_record(directory, tag, arm, packets, campaign):
     record = json.loads((directory / (tag + ".finish.json")).read_bytes())
     config = {"arm": arm, "input_sha256": digest(packets), "trial": tag}
     if campaign is not None:
@@ -195,6 +200,11 @@ def audit(directory, tag, arm, cases, packets, campaign):
         raise ValueError("trial inputs or arm changed")
     if type(record["wall_ns"]) is not int or record["wall_ns"] <= 0:
         raise ValueError("missing measured wall time")
+    return record
+
+
+def audit(directory, tag, arm, cases, packets, campaign):
+    record = trial_record(directory, tag, arm, packets, campaign)
     strategy, order = ARMS[arm]
     plans = prepare_batch(packets, strategy, False)
     diagnostics = Counter()
