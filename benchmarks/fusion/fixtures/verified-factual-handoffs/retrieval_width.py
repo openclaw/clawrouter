@@ -139,7 +139,12 @@ def evaluate(cases, journal):
             comparisons[f"{name}-vs-{base}"] = paired(
                 cases, answers[base], answers[name]
             )
-    for base in ("handoff_llama_8", "handoff_qwen_12", "llama_12"):
+    for second in ("llama_8", "llama_12", "qwen_12"):
+        route = "handoff_" + second
+        comparisons[f"{route}-vs-{second}"] = paired(
+            cases, answers[second], answers[route]
+        )
+    for base in ("handoff_llama_8", "handoff_qwen_12"):
         comparisons["handoff_llama_12-vs-" + base] = paired(
             cases, answers[base], answers["handoff_llama_12"]
         )
