@@ -110,3 +110,17 @@ class NameSearchTests(unittest.TestCase):
         self.assertEqual(
             search(common, sources, caseless=True)["search"]["query"], common
         )
+
+    def test_canonically_equivalent_names_remain_byte_identical(self):
+        for raw in ("René", "Rene\u0301", "Re\u0301ne"):
+            q = "Which films feature Robin " + raw + "?"
+            self.assertEqual(
+                search(
+                    q,
+                    {
+                        "one": "Robin Reno plays piano.",
+                        "two": "René and Réne are names.",
+                    },
+                )["search"]["query"],
+                q,
+            )

@@ -2,7 +2,7 @@
 
 import argparse
 import json
-import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -11,7 +11,6 @@ from retrieval_coverage import PassageIndex, parse_rewrite, rewrite_request
 from solve_source_list import load_input
 from synthesize import checked_run, key
 
-WORDS = re.compile(r"\w+")
 QUESTION_WORDS = frozenset(
     [
         "what",
@@ -76,13 +75,27 @@ class MissingName:
     lexical: str | None
 
 
+def word_spans(text):
+    start = None
+    for i, char in enumerate(text):
+        if char.isalnum() or char == "_" or unicodedata.category(char).startswith("M"):
+            if start is None:
+                start = i
+        elif start is not None:
+            yield start, i
+            start = None
+    if start is not None:
+        yield start, len(text)
+
+
 def name_contexts(question, index, *, caseless=False):
-    words = list(WORDS.finditer(question))
-    for i, m in enumerate(words):
-        word = norm(m.group())
+    words = list(word_spans(question))
+    for i, (start, end) in enumerate(words):
+        raw = unicodedata.normalize("NFKC", question[start:end])
+        word = norm(raw)
         if (
-            not m.group().isalpha()
-            or (not caseless and not m.group()[0].isupper())
+            not raw.isalpha()
+            or (not caseless and not raw[0].isupper())
             or len(word) < 4
             or word in QUESTION_WORDS
         ):
@@ -91,14 +104,15 @@ def name_contexts(question, index, *, caseless=False):
         for j in (i - 1, i + 1):
             if not 0 <= j < len(words):
                 continue
-            n = words[j]
-            anchor = norm(n.group())
-            gap = question[min(n.end(), m.end()) : max(n.start(), m.start())]
+            left, right = words[j]
+            neighbour = unicodedata.normalize("NFKC", question[left:right])
+            anchor = norm(neighbour)
+            gap = question[min(right, end) : max(left, start)]
             if (
                 gap.isspace()
-                and n.group().isalpha()
+                and neighbour.isalpha()
                 and (
-                    (n.group()[0].isupper() and m.group()[0].isupper())
+                    (neighbour[0].isupper() and raw[0].isupper())
                     or (
                         caseless
                         and 100 * len(index.postings.get(anchor, ()))
@@ -111,7 +125,7 @@ def name_contexts(question, index, *, caseless=False):
             ):
                 contexts.append((anchor, i - j))
         if contexts:
-            yield m, word, contexts
+            yield (start, end), word, contexts
 
 
 def adjacent_vocabulary(index, contexts):
@@ -126,7 +140,9 @@ def adjacent_vocabulary(index, contexts):
 
 def missing_names(question, index, *, caseless=False):
     missing = []
-    for m, word, contexts in name_contexts(question, index, caseless=caseless):
+    for (start, end), word, contexts in name_contexts(
+        question, index, caseless=caseless
+    ):
         if word in index.postings:
             continue
         candidates = adjacent_vocabulary(index, contexts)
@@ -135,8 +151,8 @@ def missing_names(question, index, *, caseless=False):
         }
         missing.append(
             MissingName(
-                m.start(),
-                m.end(),
+                start,
+                end,
                 word,
                 candidates,
                 next(iter(close)) if len(close) == 1 else None,
