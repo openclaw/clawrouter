@@ -73,7 +73,7 @@ def make_case(kind, raw, scored):
     )
 
 
-def select(cache):
+def select(cache, *, sizes=range(2, 13), exclude=()):
     for filename, digest in PINS.items():
         if receipt_digest(cache / filename) != digest:
             raise ValueError(f"source checksum mismatch: {filename}")
@@ -103,8 +103,8 @@ def select(cache):
                     counts["invalid_join_or_context_rows"] += 1
             groups[name].append(case)
     kept = []
-    used_titles = set()
-    used_text = set()
+    used_titles = {u for pair in exclude for u in pair[0].options}
+    used_text = {norm(c.before + c.mention + c.after) for pair in exclude for c in pair}
     for name in sorted(groups, key=lambda n: hashed("shadowlink-fusion-1", n)):
         pair = groups[name]
         if (
@@ -115,7 +115,7 @@ def select(cache):
             counts["incomplete_groups"] += 1
             continue
         a, b = pair
-        if a.options != b.options or not 2 <= len(a.options) <= 12 or a.gold == b.gold:
+        if a.options != b.options or len(a.options) not in sizes or a.gold == b.gold:
             counts["incompatible_groups"] += 1
             continue
         excerpts = {norm(c.before + c.mention + c.after) for c in pair}
