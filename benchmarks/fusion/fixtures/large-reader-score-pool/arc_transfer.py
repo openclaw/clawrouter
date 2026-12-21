@@ -15,16 +15,9 @@ SOURCES = Path(__file__).with_name("arc-sources.json")
 FIT = Path(__file__).with_name("results.json")
 
 
-def load_sources(cache):
-    import pyarrow as pa
-    import pyarrow.parquet as pq
+def reader_decoders(blobs):
     from tokenizers import Tokenizer
 
-    blobs = {}
-    for filename, source in json.loads(SOURCES.read_bytes()).items():
-        blob = (cache / filename).read_bytes()
-        check(blob, source)
-        blobs[filename] = blob
     token_bytes = {}
     for line in blobs["cl100k_base.tiktoken"].splitlines():
         token, number = line.split()
@@ -34,6 +27,19 @@ def load_sources(cache):
         for model in ("qwen", "mixtral")
     }
     decoders["dbrx"] = lambda ids: b"".join(token_bytes[i] for i in ids).decode()
+    return decoders
+
+
+def load_sources(cache):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    blobs = {}
+    for filename, source in json.loads(SOURCES.read_bytes()).items():
+        blob = (cache / filename).read_bytes()
+        check(blob, source)
+        blobs[filename] = blob
+    decoders = reader_decoders(blobs)
     tables = {}
     for model in (*MODELS, "gold"):
         cols = (

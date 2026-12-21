@@ -28,3 +28,5 @@ python3 -B fetch.py --arc "$CACHE"
 uv run --no-project --with pyarrow==26.0.0 --with tokenizers==0.23.3 python -B arc_transfer.py "$CACHE" | diff - arc-results.json
 python3 -B -m unittest -q
 ```
+
+[Full-answer normalization and selective consultation on HellaSwag](hellaswag.md) uses ARC's Mixtral margin to decide when to add readers on a different dataset.
