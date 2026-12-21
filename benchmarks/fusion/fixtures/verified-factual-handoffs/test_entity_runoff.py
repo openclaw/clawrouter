@@ -2,6 +2,7 @@ import unittest
 
 from contextual_entity import request
 from entity_runoff import adjudicate, disputes, judge_requests
+from qampari import FAMILIES
 from shortlist_confirmation import shortlist
 from synthesize import key
 from test_retrieval_width import wide_example
@@ -17,7 +18,14 @@ class Journal:
         h = key(req)
         if h not in self.done:
             self.new += 1
-            self.done[h] = {"stop": "stop", "answer": self.answer(req)}
+            self.done[h] = {
+                "stop": "stop",
+                "answer": self.answer(req),
+                "model": req["model"],
+                "elapsed_ns": 1,
+                "prompt_tokens": 8,
+                "output_tokens": 3,
+            }
         return self.done[h]
 
 
@@ -78,3 +86,22 @@ class EntityRunoffTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             disputes([c], prior, journal)
         self.assertEqual(journal.new, 0)
+
+    def test_wrong_model_or_incomplete_usage_blocks_partial_acquisition(self):
+        from dataclasses import replace
+
+        c = wide_example()
+        later = replace(c, before=c.before + "Another ")
+        item = request(shortlist(later), "llama", True)
+        prior = [{("llama", 8): ("x", {}), ("qwen", 8): ("x", {})} for _ in (c, later)]
+        for invalid in ("model", "elapsed_ns"):
+            journal = Journal(lambda _: '{"choice":"C1"}')
+            receipt = journal.ask(item[0])
+            if invalid == "model":
+                receipt["model"] = FAMILIES["qwen"]
+            else:
+                del receipt["elapsed_ns"]
+            journal.new = 0
+            with self.assertRaises(ValueError):
+                disputes([c, later], prior, journal)
+            self.assertEqual(journal.new, 0)

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from contextual_entity import choice_request, parse, rank, request
 from qampari import FAMILIES, cost, hashed
-from retrieval_width import paired, read_panel, transfer_cases
+from retrieval_width import paired, read_panel, transfer_cases, validate_cached_reading
 from shadowlink import title
 from shortlist_confirmation import shortlist
 from synthesize import checked_run, key
@@ -47,6 +47,8 @@ def disputes(cases, original, journal):
         done - reverse_keys and not reverse_keys <= done
     ):
         raise ValueError("unexpected or duplicate challenger request")
+    for receipt in journal.done.values():
+        validate_cached_reading(receipt, FAMILIES["llama"])
     plans = {}
     expected = set(reverse_keys)
     challengers = []
