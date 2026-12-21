@@ -1,0 +1,342 @@
+{
+  "anchorSeal": "bd44a031314528643830f925fed0a66a851f27b2c808723c2dda554da02e75f8",
+  "dask": "2023.12.1",
+  "numpy": "1.26.4",
+  "pandas": "1.5.3",
+  "part": "initial",
+  "python": "3.10.22",
+  "pyyaml": "6.0.2",
+  "repairSeal": "4e877614516d925e4806fb7fa457de32d51223d3f82f3a8a42d3e9bb1e1edc99",
+  "rows": [
+    {
+      "id": 66,
+      "origin": 65,
+      "scores": {
+        "draft": {
+          "answer_sha256": "4e9c7c7ee8d2b5f2a95ef5770a505181bb15401b13d4d33bd8a989f979b0644b",
+          "available": true,
+          "elapsed_ns": 1624079583,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 103,
+          "prompt_tokens": 554,
+          "public": false,
+          "request": "d99cf109a7ec168ba595a6429d7821a95e4542077fa258edb8001d8812bfc52e",
+          "stop": "stop"
+        },
+        "example": {
+          "answer_sha256": "f038eebc26bd09539be35ee9382936ddbac8d0f0449d80f1a77ea02b4eaefa97",
+          "available": true,
+          "elapsed_ns": 3246586417,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 235,
+          "prompt_tokens": 645,
+          "public": true,
+          "request": "5e477f82a422f96c7bb89c216e74e581a4799c56240a712f42f4f2b1854a6ec3",
+          "stop": "stop"
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "repair": {
+          "answer_sha256": "cdb2d496cafaf6eac82cb7eb33fdfcd802ae4958a5e574ef6bd0c31cc11d549d",
+          "available": true,
+          "elapsed_ns": 3041564000,
+          "full": true,
+          "held": [
+            true
+          ],
+          "output_tokens": 205,
+          "prompt_tokens": 870,
+          "public": true,
+          "request": "5e41d4341d5ec95a2c3523a5cead855794b6e3a918fb408280613ce33af016b6",
+          "stop": "stop"
+        }
+      }
+    },
+    {
+      "id": 252,
+      "origin": 251,
+      "scores": {
+        "draft": {
+          "answer_sha256": "d2d5bb00fb14dfc63d1d9b5f78b42fe8a686222d2da551b8158183cace632271",
+          "available": true,
+          "elapsed_ns": 2603010041,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 207,
+          "prompt_tokens": 662,
+          "public": false,
+          "request": "4adccfaa33dc325ba45bd1aa25be16a99073dc061ba9fdc5c9d1228dc72cfb82",
+          "stop": "stop"
+        },
+        "example": {
+          "answer_sha256": "2883b7b8b50e394e6b60ba59b2301ef079dc3388480bcce78a3fb6ac95635c6b",
+          "available": true,
+          "elapsed_ns": 1436359292,
+          "full": true,
+          "held": [
+            true
+          ],
+          "output_tokens": 90,
+          "prompt_tokens": 640,
+          "public": true,
+          "request": "8b3a89ab6126f92ccfc5773a865a5670894e25b7913d912e414a24c834589b5a",
+          "stop": "stop"
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "repair": {
+          "answer_sha256": "2217a7bdb5e2de81d55311e484cf8e022929182a6f1136193941acbd4e6f5373",
+          "available": true,
+          "elapsed_ns": 2632292000,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 207,
+          "prompt_tokens": 965,
+          "public": true,
+          "request": "1a50559094af91cedebf8b0ce09e15924a4372b35b5cdd7a86b7f2cf3e30af24",
+          "stop": "stop"
+        }
+      }
+    },
+    {
+      "id": 82,
+      "origin": 82,
+      "scores": {
+        "draft": {
+          "answer_sha256": "391ed527b514ac561c2e576ceda0a4d03ba0dd9dfadbbef1713ea6fdaf4c8639",
+          "available": true,
+          "elapsed_ns": 479560834,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 22,
+          "prompt_tokens": 385,
+          "public": false,
+          "request": "4ee37ae7c9ccb69e641f71f7dfaa8255da947265bae92f8b05c6929a41a0f99b",
+          "stop": "stop"
+        },
+        "example": {
+          "answer_sha256": "391ed527b514ac561c2e576ceda0a4d03ba0dd9dfadbbef1713ea6fdaf4c8639",
+          "available": true,
+          "elapsed_ns": 467925417,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 22,
+          "prompt_tokens": 439,
+          "public": false,
+          "request": "02f7d6f4b795351057f257cbe669456969fe19808bac046b03198b035f42d1d4",
+          "stop": "stop"
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "repair": {
+          "answer_sha256": "391ed527b514ac561c2e576ceda0a4d03ba0dd9dfadbbef1713ea6fdaf4c8639",
+          "available": true,
+          "elapsed_ns": 545233333,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 22,
+          "prompt_tokens": 476,
+          "public": false,
+          "request": "c4dae730a4bb1626174bb29f4f6c3a3f0a7cec2fe976ac19d91e1904cc652582",
+          "stop": "stop"
+        }
+      }
+    },
+    {
+      "id": 233,
+      "origin": 232,
+      "scores": {
+        "draft": {
+          "answer_sha256": "9698eadbe1d3f6caedee6129556d5a9cf8f468c68a974c4304f329f6d8b08b3d",
+          "available": true,
+          "elapsed_ns": 374405875,
+          "full": true,
+          "held": [
+            true
+          ],
+          "output_tokens": 20,
+          "prompt_tokens": 209,
+          "public": true,
+          "request": "1e76d4ffaf06992cb5b1938fe0ab4ff85bc6414a5b41e519a0dd7477c977f818",
+          "stop": "stop"
+        },
+        "example": {
+          "answer_sha256": "84b9d994dc7bb782de69cc41cc2f832de783d6c92df71fb75d404c3374d73b4f",
+          "available": true,
+          "elapsed_ns": 392666458,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 20,
+          "prompt_tokens": 229,
+          "public": false,
+          "request": "5a87cf91172ff9b4586376be3802c5e6cbe7d4783d825aa62c7edfe1b215b68b",
+          "stop": "stop"
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "repair": {
+          "answer_sha256": "9698eadbe1d3f6caedee6129556d5a9cf8f468c68a974c4304f329f6d8b08b3d",
+          "available": true,
+          "elapsed_ns": 393371209,
+          "full": true,
+          "held": [
+            true
+          ],
+          "output_tokens": 20,
+          "prompt_tokens": 260,
+          "public": true,
+          "request": "3601127c9dd86d844217cb0fd280b23f6d2458323c6dfa9918e40ef4ea301506",
+          "stop": "stop"
+        }
+      }
+    },
+    {
+      "id": 202,
+      "origin": 202,
+      "scores": {
+        "draft": {
+          "answer_sha256": "f4b7b8e6ad6d0a998b8a232a05d1b17b61a43955b847c981353f9614cc0fc899",
+          "available": true,
+          "elapsed_ns": 2413694834,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 179,
+          "prompt_tokens": 668,
+          "public": false,
+          "request": "59a750263404d08da4a21d946c22bb8835e53edbc0d4e1897b0e301e4d1c1b67",
+          "stop": "stop"
+        },
+        "example": {
+          "answer_sha256": "e97ed2e85f1cd7a79f228ff118c25e94b747f1c645f2996f111549f192aa9188",
+          "available": true,
+          "elapsed_ns": 13081097959,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 243,
+          "prompt_tokens": 758,
+          "public": false,
+          "request": "01f8a89720cfb0d1d8584f9fe3adfbd78eca84c77fbb09767c2e69ee29811ad8",
+          "stop": "stop"
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "repair": {
+          "answer_sha256": "f18a9c7ae67c5518fc3b636c71e3e8eb2c8be3536a6e7120072497a9b31b6d27",
+          "available": true,
+          "elapsed_ns": 4786909583,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 334,
+          "prompt_tokens": 1107,
+          "public": false,
+          "request": "9f07b89bb539fead796f02fa48fa6412fc601d9c028f7896c358ed5d8e808aad",
+          "stop": "stop"
+        }
+      }
+    },
+    {
+      "id": 27,
+      "origin": 26,
+      "scores": {
+        "draft": {
+          "answer_sha256": "774c36057e852b44eb088d6998ff4dff2e0ee970a729283d1f3d56399762e370",
+          "available": true,
+          "elapsed_ns": 1616920000,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 107,
+          "prompt_tokens": 1105,
+          "public": false,
+          "request": "51247ec9d51191d62a0ab78f2390417fcf7cdf2c3a0115bab1a8143683e853ff",
+          "stop": "stop"
+        },
+        "example": {
+          "answer_sha256": "a421639c8b51ab520e820f83b4d86071605a0225b60ac3770848619a539c2bd4",
+          "available": true,
+          "elapsed_ns": 3547126917,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 264,
+          "prompt_tokens": 1289,
+          "public": true,
+          "request": "aa39a9550b0f09dd093958a4de42ad16bc0e110656372523de492523f50a8ebb",
+          "stop": "stop"
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "repair": {
+          "answer_sha256": "e173491d81196c01501f3916a412004b82177dbce83fed2b4952dd95e0e442a0",
+          "available": true,
+          "elapsed_ns": 5750836833,
+          "full": false,
+          "held": [
+            false
+          ],
+          "output_tokens": 475,
+          "prompt_tokens": 1477,
+          "public": false,
+          "request": "311e21ab76d122206e13c5ff55cc7f93100930ea2caf5ed0a94a88f8044e761b",
+          "stop": "stop"
+        }
+      }
+    }
+  ]
+}
