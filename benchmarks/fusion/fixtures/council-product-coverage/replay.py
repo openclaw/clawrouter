@@ -12,7 +12,7 @@ from pathlib import Path
 
 ARCHIVE_SHA = "a16a4bd9b750922bda4b08ea9d1db6152f15831322870a8c67eb890161059e27"
 POOL = ("gpt-5.6-sol", "gemini-3.8-flash", "claude-opus-5")
-COUNCIL, DIRECT = "reference_council", "direct"
+COUNCIL, DIRECT, SOLO = "reference_council", "direct", "grok_solo"
 PANEL = {"DRACO-007", "DRACO-008", "DRACO-069", "DRACO-081", "DRACO-088"}
 
 
@@ -78,16 +78,31 @@ def judgments(record, ids):
 
 
 def coverage(weights, scores):
-    cells = [Counter({"criteria": 0, COUNCIL: 0, DIRECT: 0}) for _ in range(4)]
+    cells = [Counter({"criteria": 0, COUNCIL: 0, DIRECT: 0, SOLO: 0}) for _ in range(4)]
     for cid, w in weights.items():
         if w <= 0:
             continue
         support = sum(scores[arm][cid] >= 3 for arm in POOL)
         cell = cells[support]
         cell["criteria"] += 1
-        for arm in (COUNCIL, DIRECT):
+        for arm in (COUNCIL, DIRECT, SOLO):
             cell[arm] += scores[arm][cid] >= 3
     return cells
+
+
+def total_tokens(record):
+    usage = record["usage"]
+    if "total_tokens" in usage:
+        return usage["total_tokens"]
+    return sum(
+        usage[k]
+        for k in (
+            "input_tokens",
+            "output_tokens",
+            "cache_creation_input_tokens",
+            "cache_read_input_tokens",
+        )
+    )
 
 
 def summarize(tasks):
@@ -95,7 +110,7 @@ def summarize(tasks):
         return {"tasks": 0}
     means = {
         arm: round(statistics.mean(r["scores"][arm] for r in tasks), 3)
-        for arm in (*POOL, COUNCIL, DIRECT)
+        for arm in (*POOL, COUNCIL, DIRECT, SOLO)
     }
     deltas = [r["scores"][COUNCIL] - r["scores"][DIRECT] for r in tasks]
     return {
@@ -110,6 +125,16 @@ def summarize(tasks):
         "direct_above_every_candidate": sum(
             r["scores"][DIRECT] > max(r["scores"][m] for m in POOL) for r in tasks
         ),
+        "direct_above_all_four_solos": sum(
+            r["scores"][DIRECT] > max(r["scores"][m] for m in (*POOL, SOLO))
+            for r in tasks
+        ),
+        "direct_minus_solo_writer": round(
+            statistics.mean(r["scores"][DIRECT] - r["scores"][SOLO] for r in tasks), 3
+        ),
+        "common_candidate_tokens": sum(r["tokens"]["candidates"] for r in tasks),
+        "claude_candidate_tokens": sum(r["tokens"]["claude_candidate"] for r in tasks),
+        "solo_writer_tokens": sum(r["tokens"]["solo_writer"] for r in tasks),
         "council_minus_direct": round(statistics.mean(deltas), 3),
         "council_wins_ties_losses": [
             sum(x > 0 for x in deltas),
@@ -160,7 +185,7 @@ def study(path):
         record = verified_decoder(archive)
         rows = []
         panel_cells = [
-            Counter({"criteria": 0, COUNCIL: 0, DIRECT: 0}) for _ in range(4)
+            Counter({"criteria": 0, COUNCIL: 0, DIRECT: 0, SOLO: 0}) for _ in range(4)
         ]
         by_task = {}
         for tid, t in sorted(tasks.items()):
@@ -181,6 +206,17 @@ def study(path):
             d = extra[tid, "D"]
             c = extra[tid, "C"]
             direct = record(d["answer_file"])
+            g = extra[tid, "G"]
+            solo = record(g["answer_file"])
+            solo_messages = solo["request"].get(
+                "input", solo["request"].get("messages")
+            )
+            if (
+                solo_messages != [{"role": "user", "content": t["problem_text"]}]
+                or solo["task_id"] != tid
+                or g["returned_model"] != solo["response_model"]
+            ):
+                raise ValueError("invalid no-draft writer control")
             for x in [*candidates, writer, analyst, direct]:
                 if x["task_id"] != tid:
                     raise ValueError("generation task mismatch")
@@ -211,22 +247,31 @@ def study(path):
             ):
                 raise ValueError("reported and returned writer identities differ")
             whole = {m: float(r["score"]) for m, r in arms.items()} | {
-                DIRECT: float(d["score"])
+                DIRECT: float(d["score"]),
+                SOLO: float(g["score"]),
             }
             rows.append(
                 {
                     "id": tid,
                     "scores": whole,
+                    "solo_label": solo["response_model"],
                     "writer_labels": [
                         writer["response_model"],
                         direct["response_model"],
                     ],
                     "tokens": {
+                        "candidates": sum(total_tokens(x) for x in candidates),
+                        "claude_candidate": total_tokens(
+                            candidates[POOL.index("claude-opus-5")]
+                        ),
+                    }
+                    | {
                         k: x["usage"]["total_tokens"]
                         for k, x in (
                             ("analyst", analyst),
                             ("council_writer", writer),
                             ("direct_writer", direct),
+                            ("solo_writer", solo),
                         )
                     },
                 }
@@ -235,14 +280,22 @@ def study(path):
                 continue
             judges = {m: record(r["judgment_record"]) for m, r in arms.items()}
             judges[DIRECT] = record(f"data_supplement/primary/D/{tid}.json")
+            judges[SOLO] = record(f"data_supplement/primary/G/{tid}.json")
+            answer_sources = {m: r["source_answer_record"] for m, r in arms.items()} | {
+                DIRECT: d["answer_file"],
+                SOLO: g["answer_file"],
+            }
+            answers = dict(zip(POOL, candidates, strict=True)) | {
+                COUNCIL: writer,
+                DIRECT: direct,
+                SOLO: solo,
+            }
             weights = {r["id"]: r["weight"] for r in judges[COUNCIL]["criteria"]}
             scores = {}
             for m, j in judges.items():
                 if j["task_id"] != tid or j["response_model"] != "deepseek-flash":
                     raise ValueError("different primary judge or task")
-                expected_path = (
-                    d["answer_file"] if m == DIRECT else arms[m]["source_answer_record"]
-                )
+                expected_path = answer_sources[m]
                 if (
                     j["source_answer_record"] != expected_path
                     or {r["id"]: r["weight"] for r in j["criteria"]} != weights
@@ -256,11 +309,7 @@ def study(path):
                 if len(user_messages) != 1:
                     raise ValueError("ambiguous grading input")
                 grading = json.loads(user_messages[0]["content"])
-                target = {
-                    **dict(zip(POOL, candidates, strict=True)),
-                    COUNCIL: writer,
-                    DIRECT: direct,
-                }[m]
+                target = answers[m]
                 if (
                     grading["answer"] != target["answer"]
                     or grading["task"] != t["problem_text"]
@@ -287,6 +336,12 @@ def study(path):
         "whole_product_panel": summarize(rows),
         "same_returned_writer": summarize(
             [r for r in rows if len(set(r["writer_labels"])) == 1]
+        ),
+        "all_three_writer_labels_match": summarize(
+            [r for r in rows if len({*r["writer_labels"], r["solo_label"]}) == 1]
+        ),
+        "direct_and_solo_labels_match": summarize(
+            [r for r in rows if r["writer_labels"][1] == r["solo_label"]]
         ),
         "different_returned_writer": summarize(
             [r for r in rows if len(set(r["writer_labels"])) != 1]

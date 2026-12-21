@@ -6,22 +6,27 @@ Use all 16 Shopping/Product Comparison tasks for signed whole-answer scores. The
 
 Use the publisher's signed whole-answer score, which includes penalties; keep it separate from the unweighted positive-criterion counts. Confirm input identity from the retained request bodies. Compare fixed candidates, both synthesis workflows, and the best achievable by choosing a whole candidate per task with hindsight. Compare the extra generation tokens the workflows use after the three common candidates. The historical study used a single primary judge per answer. Provider versions, extra calls and timing differ, so the archive cannot isolate the effect of inserting an analyst.
 
+An additional control was identified in the supplement after computing the candidate-only summary. Include the Grok solo arm on the same questions and separate cases where its returned label matches the direct writer. This tests whether simply using the writer model without buying the three drafts explains the observed scores. The solo writer received the question alone. Its system instructions differed from the synthesis prompts.
+
 ## What happened
 
-| Product comparisons | Tasks | Best fixed family (Claude) | Best whole candidate chosen with hindsight | Direct fusion | Two-stage Council |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| All | 16 | 69.775 | 72.275 | 70.350 | 71.150 |
-| Same returned writer label | 12 | 68.217 | 71.092 | **72.800** | 70.675 |
-| Different returned writer label | 4 | 74.450 | 75.825 | 63.000 | 72.575 |
+| Product comparisons | Tasks | Best fixed input (Claude) | Best whole input with hindsight | Solo Grok | Direct fusion | Two-stage Council |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 16 | 69.775 | 72.275 | 50.356 | 70.350 | 71.150 |
+| Both synthesis writers returned the same label | 12 | 68.217 | 71.092 | 48.208 | **72.800** | 70.675 |
+| Both synthesis writers and solo Grok returned the same label | 9 | 67.089 | 70.911 | 53.578 | **71.033** | 69.956 |
+| Synthesis writers returned different labels | 4 | 74.450 | 75.825 | 56.800 | 63.000 | 72.575 |
 
 Scores are means of the publisher's signed 0–100 rubric scores. Under matching labels, direct fusion scored above every individual input on ten of twelve tasks. The post-candidate work used 447,534 tokens for direct writing and 824,355 for analysis plus writing. The three archived input reports are common to both workflows, and their generation and evaluation are outside these token counts. On the four other tasks the Council writer returned `grok-4.6-build` and the direct writer returned `grok-4.6`. Pooling them reverses the sign of the Council-minus-direct mean. Task selection and returned labels co-vary.
 
-| Number of candidates covering a positive criterion | Criteria in five product reports | Direct writer credited | Council writer credited |
-| ---: | ---: | ---: | ---: |
-| 0 | 23 | 1 | 2 |
-| 1 | 19 | 7 | 15 |
-| 2 | 34 | 28 | 30 |
-| 3 | 80 | 79 | 80 |
+On the nine tasks with all three Grok labels matched, direct fusion beat every individual model on seven. It averaged 3.944 points above Claude and 0.122 above the best whole input chosen per task with hindsight. It used 796,434 tokens end to end, including 470,324 for its candidates. Claude alone used 264,363, solo Grok 84,660 and two-stage Council 1,079,645. These are provider-reported token volumes across different models, not prices or elapsed time. The comparison does not control for giving a single model an equivalent generation budget.
+
+| Number of candidates covering a positive criterion | Criteria in five product reports | Solo Grok credited | Direct writer credited | Council writer credited |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 23 | 2 | 1 | 2 |
+| 1 | 19 | 5 | 7 | 15 |
+| 2 | 34 | 22 | 28 | 30 |
+| 3 | 80 | 74 | 79 | 80 |
 
 All 19 single-candidate criteria belonged to tasks with matching returned writer labels. The analyst workflow retained more of those criteria. The full score also rewards partial credit and applies signed weights and penalties. Selecting the workflow by its mean total score can therefore give a different result from selecting it to retain facts covered by only one candidate. Newly credited criteria depend on the original judge's interpretation.
 
