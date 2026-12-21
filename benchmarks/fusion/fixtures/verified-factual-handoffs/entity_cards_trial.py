@@ -82,7 +82,15 @@ def evaluate(data, journal):
             answers[arm], charged = resolve(
                 inputs[i], arm, stages[i, arm], lambda r: journal.done[key(r)]
             )
-            metrics[arm].update(cost(charged))
+            m = metrics[arm]
+            m.update(cost(charged))
+            invalid = [
+                parse(receipt, labels) is None
+                for receipt, (_, labels) in zip(charged, stages[i, arm])
+            ]
+            m["invalid_first_reads"] += invalid[0]
+            m["invalid_second_reads"] += len(invalid) == 2 and invalid[1]
+            m["both_invalid_used_upstream"] += len(invalid) == 2 and all(invalid)
         correct = {a: pred == c.gold for a, pred in answers.items()}
         for arm, pred in answers.items():
             m = metrics[arm]
@@ -138,6 +146,17 @@ def evaluate(data, journal):
     }
 
 
+def sources(cache):
+    path = Path(__file__).with_name("entity-card-snapshot.json")
+    if receipt_digest(path) != CARDS_SHA:
+        raise ValueError("candidate description snapshot mismatch")
+    cards = json.loads(path.read_bytes())
+    pairs = select(cache)[0][145:]
+    if len(pairs) != 41 or {u for pair in pairs for u in pair[0].options} != set(cards):
+        raise ValueError("candidate set differs from frozen snapshot")
+    return pairs, cards
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=("acquire", "replay"))
@@ -145,13 +164,7 @@ def main():
     p.add_argument("journal", type=Path)
     p.add_argument("--expect-sha256")
     a = p.parse_args()
-    path = Path(__file__).with_name("entity-card-snapshot.json")
-    if receipt_digest(path) != CARDS_SHA:
-        raise ValueError("candidate description snapshot mismatch")
-    cards = json.loads(path.read_bytes())
-    pairs = select(a.cache)[0][145:]
-    if len(pairs) != 41 or {u for pair in pairs for u in pair[0].options} != set(cards):
-        raise ValueError("candidate set differs from frozen snapshot")
+    pairs, cards = sources(a.cache)
     print(
         json.dumps(
             checked_run(
