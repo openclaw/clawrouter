@@ -212,7 +212,7 @@ def attempts(cache, mode):
         repair = ask_messages(base, "repair", delivered(r), values[ident])
         for arm, (model, checked) in ARMS.items():
             jobs[f"{ident}/{arm}"] = request(model, 113, repair if checked else base)
-    return capture(cache, "attempts", mode, jobs), observed
+    return capture(cache, "attempts", mode, jobs), observed, values
 
 
 if __name__ == "__main__":

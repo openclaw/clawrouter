@@ -14,6 +14,7 @@ from numeric_study import (
     qualified,
     record,
 )
+
 # numeric_study installs the shared fixture import path.
 # isort: split
 from matched_draws import PINS
@@ -23,7 +24,7 @@ from replay import grade
 
 def native_grades(cache):
     anchor = anchors(cache, "replay")
-    retry, observations = attempts(cache, "replay")
+    retry, observations, _ = attempts(cache, "replay")
     source = qualified(cache)
     batch, metadata = [], {}
     for task, seen in zip(source, observations, strict=True):
