@@ -29,7 +29,7 @@ EXCLUDED = {
 }
 
 
-def prepare(cache):
+def eligible_rows(cache):
     full = cache / "full-test.parquet"
     previous = cache / "live-voter-instruction-v1" / "inputs.json"
     verify(full, FULL)
@@ -48,9 +48,8 @@ def prepare(cache):
     for task, query, key in source:
         grades[task, question_key(query, "")].append(key)
     counts = Counter(row[2] for row in official)
-    inputs, keys = [], {}
     for task in EVERYDAY:
-        eligible = [
+        yield task, [
             r
             for r in official
             if r[0] == task
@@ -60,6 +59,11 @@ def prepare(cache):
             and r[2] not in EXCLUDED
             and grades[task, r[2]] == [r[5]]
         ]
+
+
+def prepare(cache):
+    inputs, keys = [], {}
+    for task, eligible in eligible_rows(cache):
         selected = sorted(eligible, key=lambda r: digest("peer-choice-v1/" + r[2]))[:48]
         if len(selected) != 48:
             raise ValueError("insufficient official matches")
