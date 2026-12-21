@@ -46,7 +46,30 @@ def pinned(cache, name, fetch):
     return data
 
 
-def payload(cache, fetch):
+def cohort(tasks, panel):
+    eligible = [
+        t
+        for t in tasks
+        if t["metadata"]["library"] == "Pandas" and t["metadata"]["test_case_cnt"] >= 2
+    ]
+    groupby = [
+        t
+        for t in eligible
+        if re.search(r"group(?:by| by|-by)", t["prompt"], re.IGNORECASE)
+    ]
+    if panel == "groupby":
+        return groupby
+    if panel != "origin-transfer":
+        raise ValueError("unknown panel")
+    original_ids = {t["metadata"]["perturbation_origin_id"] for t in groupby}
+    return [
+        t
+        for t in eligible
+        if t["metadata"]["perturbation_origin_id"] not in original_ids
+    ]
+
+
+def payload(cache, fetch, panel="groupby"):
     tasks = [
         json.loads(line)
         for line in gzip.decompress(
@@ -60,14 +83,8 @@ def payload(cache, fetch):
             raise ValueError("upstream output indexing differs")
         outputs[model] = records
     result = []
-    for item in tasks:
+    for item in cohort(tasks, panel):
         m = item["metadata"]
-        if (
-            m["library"] != "Pandas"
-            or m["test_case_cnt"] < 2
-            or not re.search(r"group(?:by| by|-by)", item["prompt"], re.IGNORECASE)
-        ):
-            continue
         i = m["problem_id"]
         codes = {"reference": item["reference_code"]}
         for model, records in outputs.items():
@@ -89,7 +106,7 @@ def payload(cache, fetch):
         len(result),
         len({r["origin"] for r in result}),
         sum(r["count"] - 1 for r in result),
-    ) != (40, 17, 44):
+    ) != {"groupby": (40, 17, 44), "origin-transfer": (159, 55, 159)}[panel]:
         raise ValueError("registered cohort changed")
     upstream = pinned(cache, "test_ds1000.py", fetch).decode()
     (func,) = [
@@ -97,7 +114,11 @@ def payload(cache, fetch):
         for n in ast.parse(upstream).body
         if isinstance(n, ast.FunctionDef) and n.name == "postprocess"
     ]
-    return {"postprocessor": ast.get_source_segment(upstream, func), "tasks": result}
+    return {
+        "postprocessor": ast.get_source_segment(upstream, func),
+        "tasks": result,
+        "panel": panel,
+    }
 
 
 def grade(cache, data):
@@ -111,6 +132,7 @@ def grade(cache, data):
         "--network=none",
         "--platform=linux/arm64",
         "--read-only",
+        "--tmpfs=/tmp:rw,nosuid,nodev,noexec,size=32m",
         "--pids-limit=24",
         "--memory=384m",
         "--cpus=1",
@@ -126,7 +148,7 @@ def grade(cache, data):
         "--entrypoint=/usr/bin/timeout",
         "-i",
         IMAGE,
-        "300",
+        "900",
         "/runtime/bin/python3",
         "-I",
         "-S",
@@ -139,7 +161,7 @@ def grade(cache, data):
         text=True,
         capture_output=True,
         check=False,
-        timeout=330,
+        timeout=930,
     )
     if run.returncode:
         raise RuntimeError(run.stderr[-2000:])
@@ -221,21 +243,26 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
     parser.add_argument("--fetch", action="store_true")
-    args = parser.parse_args()
-    out = grade(args.cache, payload(args.cache, args.fetch))
-    primary = summary(out["rows"])
-    sensitivity = summary([r for r in out["rows"] if r["id"] != 135])
-    print(
-        json.dumps(
-            {
-                **out,
-                **primary,
-                "without_case_count_drift": {
-                    k: {n: v for n, v in p.items() if n != "selected"}
-                    for k, p in sensitivity["policies"].items()
-                },
-            },
-            indent=2,
-            sort_keys=True,
-        )
+    parser.add_argument(
+        "--panel", choices=("groupby", "origin-transfer"), default="groupby"
     )
+    args = parser.parse_args()
+    data = payload(args.cache, args.fetch, args.panel)
+    out = grade(args.cache, data)
+    report = {**out, **summary(out["rows"])}
+    if args.panel == "groupby":
+        field = "without_case_count_drift"
+        eligible = [r for r in out["rows"] if r["id"] != 135]
+    else:
+        field = "without_shared_form_checks"
+        forms = {t["id"] for t in data["tasks"] if "test_string(" in t["context"]}
+        report["shared_form_check_tasks"] = sorted(forms)
+        eligible = [r for r in out["rows"] if r["id"] not in forms]
+        if len(forms) != 24 or len(eligible) != 135:
+            raise ValueError("transfer form-check inventory changed")
+    sensitivity = summary(eligible)
+    report[field] = {
+        k: {n: v for n, v in p.items() if n != "selected"}
+        for k, p in sensitivity["policies"].items()
+    }
+    print(json.dumps(report, indent=2, sort_keys=True))

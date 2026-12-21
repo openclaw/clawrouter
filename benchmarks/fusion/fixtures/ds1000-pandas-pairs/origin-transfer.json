@@ -1,0 +1,5092 @@
+{
+  "dask": "2023.12.1",
+  "numpy": "1.26.4",
+  "pair_full_ceiling": 81,
+  "pair_held_ceiling": 82,
+  "pandas": "1.5.3",
+  "policies": {
+    "4o": {
+      "full_tasks": 64,
+      "held_cases": 65,
+      "held_tasks": 65,
+      "losses": 0,
+      "origin_balanced_delta_pp": 0.0,
+      "origin_losses": 0,
+      "origin_wins": 0,
+      "public_pass_held_fail": 8,
+      "reads": 159,
+      "selected": {
+        "108": "4o",
+        "109": "4o",
+        "11": "4o",
+        "110": "4o",
+        "111": "4o",
+        "112": "4o",
+        "113": "4o",
+        "114": "4o",
+        "115": "4o",
+        "116": "4o",
+        "12": "4o",
+        "123": "4o",
+        "124": "4o",
+        "125": "4o",
+        "126": "4o",
+        "127": "4o",
+        "128": "4o",
+        "129": "4o",
+        "13": "4o",
+        "130": "4o",
+        "131": "4o",
+        "132": "4o",
+        "133": "4o",
+        "134": "4o",
+        "139": "4o",
+        "14": "4o",
+        "140": "4o",
+        "141": "4o",
+        "142": "4o",
+        "15": "4o",
+        "151": "4o",
+        "152": "4o",
+        "153": "4o",
+        "154": "4o",
+        "156": "4o",
+        "16": "4o",
+        "163": "4o",
+        "169": "4o",
+        "17": "4o",
+        "170": "4o",
+        "171": "4o",
+        "172": "4o",
+        "173": "4o",
+        "174": "4o",
+        "18": "4o",
+        "181": "4o",
+        "182": "4o",
+        "183": "4o",
+        "184": "4o",
+        "188": "4o",
+        "189": "4o",
+        "194": "4o",
+        "195": "4o",
+        "196": "4o",
+        "197": "4o",
+        "198": "4o",
+        "199": "4o",
+        "2": "4o",
+        "20": "4o",
+        "200": "4o",
+        "201": "4o",
+        "202": "4o",
+        "203": "4o",
+        "204": "4o",
+        "205": "4o",
+        "206": "4o",
+        "207": "4o",
+        "208": "4o",
+        "209": "4o",
+        "21": "4o",
+        "210": "4o",
+        "211": "4o",
+        "215": "4o",
+        "216": "4o",
+        "22": "4o",
+        "220": "4o",
+        "221": "4o",
+        "222": "4o",
+        "223": "4o",
+        "224": "4o",
+        "225": "4o",
+        "226": "4o",
+        "227": "4o",
+        "228": "4o",
+        "232": "4o",
+        "233": "4o",
+        "234": "4o",
+        "235": "4o",
+        "236": "4o",
+        "237": "4o",
+        "238": "4o",
+        "239": "4o",
+        "240": "4o",
+        "241": "4o",
+        "242": "4o",
+        "246": "4o",
+        "247": "4o",
+        "251": "4o",
+        "252": "4o",
+        "253": "4o",
+        "26": "4o",
+        "262": "4o",
+        "263": "4o",
+        "269": "4o",
+        "27": "4o",
+        "270": "4o",
+        "271": "4o",
+        "272": "4o",
+        "28": "4o",
+        "289": "4o",
+        "29": "4o",
+        "290": "4o",
+        "3": "4o",
+        "30": "4o",
+        "31": "4o",
+        "32": "4o",
+        "36": "4o",
+        "37": "4o",
+        "38": "4o",
+        "39": "4o",
+        "4": "4o",
+        "40": "4o",
+        "41": "4o",
+        "42": "4o",
+        "43": "4o",
+        "5": "4o",
+        "50": "4o",
+        "51": "4o",
+        "52": "4o",
+        "53": "4o",
+        "54": "4o",
+        "55": "4o",
+        "56": "4o",
+        "57": "4o",
+        "58": "4o",
+        "59": "4o",
+        "6": "4o",
+        "60": "4o",
+        "65": "4o",
+        "66": "4o",
+        "67": "4o",
+        "69": "4o",
+        "76": "4o",
+        "77": "4o",
+        "78": "4o",
+        "79": "4o",
+        "80": "4o",
+        "81": "4o",
+        "82": "4o",
+        "83": "4o",
+        "84": "4o",
+        "85": "4o",
+        "86": "4o",
+        "87": "4o",
+        "88": "4o",
+        "96": "4o",
+        "97": "4o",
+        "98": "4o",
+        "99": "4o"
+      },
+      "switches": 0,
+      "wins": 0
+    },
+    "4o/turbo": {
+      "full_tasks": 80,
+      "held_cases": 80,
+      "held_tasks": 80,
+      "losses": 1,
+      "origin_balanced_delta_pp": 9.636,
+      "origin_losses": 1,
+      "origin_wins": 15,
+      "public_pass_held_fail": 10,
+      "reads": 246,
+      "selected": {
+        "108": "4o",
+        "109": "turbo",
+        "11": "4o",
+        "110": "4o",
+        "111": "4o",
+        "112": "turbo",
+        "113": "turbo",
+        "114": "4o",
+        "115": "turbo",
+        "116": "4o",
+        "12": "4o",
+        "123": "4o",
+        "124": "4o",
+        "125": "4o",
+        "126": "4o",
+        "127": "4o",
+        "128": "4o",
+        "129": "turbo",
+        "13": "turbo",
+        "130": "4o",
+        "131": "turbo",
+        "132": "4o",
+        "133": "4o",
+        "134": "4o",
+        "139": "4o",
+        "14": "4o",
+        "140": "4o",
+        "141": "4o",
+        "142": "4o",
+        "15": "4o",
+        "151": "4o",
+        "152": "4o",
+        "153": "4o",
+        "154": "4o",
+        "156": "4o",
+        "16": "4o",
+        "163": "4o",
+        "169": "4o",
+        "17": "4o",
+        "170": "4o",
+        "171": "turbo",
+        "172": "4o",
+        "173": "4o",
+        "174": "4o",
+        "18": "4o",
+        "181": "4o",
+        "182": "4o",
+        "183": "4o",
+        "184": "4o",
+        "188": "4o",
+        "189": "turbo",
+        "194": "4o",
+        "195": "4o",
+        "196": "turbo",
+        "197": "4o",
+        "198": "4o",
+        "199": "4o",
+        "2": "4o",
+        "20": "4o",
+        "200": "4o",
+        "201": "4o",
+        "202": "4o",
+        "203": "4o",
+        "204": "4o",
+        "205": "4o",
+        "206": "4o",
+        "207": "turbo",
+        "208": "4o",
+        "209": "4o",
+        "21": "4o",
+        "210": "4o",
+        "211": "4o",
+        "215": "4o",
+        "216": "4o",
+        "22": "4o",
+        "220": "4o",
+        "221": "4o",
+        "222": "turbo",
+        "223": "turbo",
+        "224": "4o",
+        "225": "4o",
+        "226": "4o",
+        "227": "4o",
+        "228": "4o",
+        "232": "4o",
+        "233": "4o",
+        "234": "4o",
+        "235": "4o",
+        "236": "4o",
+        "237": "turbo",
+        "238": "4o",
+        "239": "4o",
+        "240": "4o",
+        "241": "turbo",
+        "242": "4o",
+        "246": "4o",
+        "247": "4o",
+        "251": "4o",
+        "252": "4o",
+        "253": "turbo",
+        "26": "4o",
+        "262": "4o",
+        "263": "4o",
+        "269": "4o",
+        "27": "4o",
+        "270": "4o",
+        "271": "4o",
+        "272": "4o",
+        "28": "4o",
+        "289": "4o",
+        "29": "4o",
+        "290": "4o",
+        "3": "4o",
+        "30": "4o",
+        "31": "4o",
+        "32": "4o",
+        "36": "4o",
+        "37": "4o",
+        "38": "4o",
+        "39": "4o",
+        "4": "4o",
+        "40": "4o",
+        "41": "4o",
+        "42": "4o",
+        "43": "4o",
+        "5": "4o",
+        "50": "4o",
+        "51": "4o",
+        "52": "4o",
+        "53": "4o",
+        "54": "4o",
+        "55": "4o",
+        "56": "4o",
+        "57": "4o",
+        "58": "4o",
+        "59": "4o",
+        "6": "4o",
+        "60": "4o",
+        "65": "4o",
+        "66": "4o",
+        "67": "4o",
+        "69": "4o",
+        "76": "turbo",
+        "77": "4o",
+        "78": "4o",
+        "79": "4o",
+        "80": "4o",
+        "81": "4o",
+        "82": "4o",
+        "83": "4o",
+        "84": "4o",
+        "85": "4o",
+        "86": "4o",
+        "87": "4o",
+        "88": "4o",
+        "96": "4o",
+        "97": "4o",
+        "98": "4o",
+        "99": "turbo"
+      },
+      "switches": 18,
+      "wins": 16
+    },
+    "turbo": {
+      "full_tasks": 64,
+      "held_cases": 64,
+      "held_tasks": 64,
+      "losses": 0,
+      "origin_balanced_delta_pp": 0.0,
+      "origin_losses": 0,
+      "origin_wins": 0,
+      "public_pass_held_fail": 5,
+      "reads": 159,
+      "selected": {
+        "108": "turbo",
+        "109": "turbo",
+        "11": "turbo",
+        "110": "turbo",
+        "111": "turbo",
+        "112": "turbo",
+        "113": "turbo",
+        "114": "turbo",
+        "115": "turbo",
+        "116": "turbo",
+        "12": "turbo",
+        "123": "turbo",
+        "124": "turbo",
+        "125": "turbo",
+        "126": "turbo",
+        "127": "turbo",
+        "128": "turbo",
+        "129": "turbo",
+        "13": "turbo",
+        "130": "turbo",
+        "131": "turbo",
+        "132": "turbo",
+        "133": "turbo",
+        "134": "turbo",
+        "139": "turbo",
+        "14": "turbo",
+        "140": "turbo",
+        "141": "turbo",
+        "142": "turbo",
+        "15": "turbo",
+        "151": "turbo",
+        "152": "turbo",
+        "153": "turbo",
+        "154": "turbo",
+        "156": "turbo",
+        "16": "turbo",
+        "163": "turbo",
+        "169": "turbo",
+        "17": "turbo",
+        "170": "turbo",
+        "171": "turbo",
+        "172": "turbo",
+        "173": "turbo",
+        "174": "turbo",
+        "18": "turbo",
+        "181": "turbo",
+        "182": "turbo",
+        "183": "turbo",
+        "184": "turbo",
+        "188": "turbo",
+        "189": "turbo",
+        "194": "turbo",
+        "195": "turbo",
+        "196": "turbo",
+        "197": "turbo",
+        "198": "turbo",
+        "199": "turbo",
+        "2": "turbo",
+        "20": "turbo",
+        "200": "turbo",
+        "201": "turbo",
+        "202": "turbo",
+        "203": "turbo",
+        "204": "turbo",
+        "205": "turbo",
+        "206": "turbo",
+        "207": "turbo",
+        "208": "turbo",
+        "209": "turbo",
+        "21": "turbo",
+        "210": "turbo",
+        "211": "turbo",
+        "215": "turbo",
+        "216": "turbo",
+        "22": "turbo",
+        "220": "turbo",
+        "221": "turbo",
+        "222": "turbo",
+        "223": "turbo",
+        "224": "turbo",
+        "225": "turbo",
+        "226": "turbo",
+        "227": "turbo",
+        "228": "turbo",
+        "232": "turbo",
+        "233": "turbo",
+        "234": "turbo",
+        "235": "turbo",
+        "236": "turbo",
+        "237": "turbo",
+        "238": "turbo",
+        "239": "turbo",
+        "240": "turbo",
+        "241": "turbo",
+        "242": "turbo",
+        "246": "turbo",
+        "247": "turbo",
+        "251": "turbo",
+        "252": "turbo",
+        "253": "turbo",
+        "26": "turbo",
+        "262": "turbo",
+        "263": "turbo",
+        "269": "turbo",
+        "27": "turbo",
+        "270": "turbo",
+        "271": "turbo",
+        "272": "turbo",
+        "28": "turbo",
+        "289": "turbo",
+        "29": "turbo",
+        "290": "turbo",
+        "3": "turbo",
+        "30": "turbo",
+        "31": "turbo",
+        "32": "turbo",
+        "36": "turbo",
+        "37": "turbo",
+        "38": "turbo",
+        "39": "turbo",
+        "4": "turbo",
+        "40": "turbo",
+        "41": "turbo",
+        "42": "turbo",
+        "43": "turbo",
+        "5": "turbo",
+        "50": "turbo",
+        "51": "turbo",
+        "52": "turbo",
+        "53": "turbo",
+        "54": "turbo",
+        "55": "turbo",
+        "56": "turbo",
+        "57": "turbo",
+        "58": "turbo",
+        "59": "turbo",
+        "6": "turbo",
+        "60": "turbo",
+        "65": "turbo",
+        "66": "turbo",
+        "67": "turbo",
+        "69": "turbo",
+        "76": "turbo",
+        "77": "turbo",
+        "78": "turbo",
+        "79": "turbo",
+        "80": "turbo",
+        "81": "turbo",
+        "82": "turbo",
+        "83": "turbo",
+        "84": "turbo",
+        "85": "turbo",
+        "86": "turbo",
+        "87": "turbo",
+        "88": "turbo",
+        "96": "turbo",
+        "97": "turbo",
+        "98": "turbo",
+        "99": "turbo"
+      },
+      "switches": 0,
+      "wins": 0
+    },
+    "turbo/4o": {
+      "full_tasks": 80,
+      "held_cases": 80,
+      "held_tasks": 80,
+      "losses": 0,
+      "origin_balanced_delta_pp": 9.394,
+      "origin_losses": 0,
+      "origin_wins": 15,
+      "public_pass_held_fail": 10,
+      "reads": 249,
+      "selected": {
+        "108": "turbo",
+        "109": "turbo",
+        "11": "turbo",
+        "110": "turbo",
+        "111": "turbo",
+        "112": "turbo",
+        "113": "turbo",
+        "114": "turbo",
+        "115": "turbo",
+        "116": "turbo",
+        "12": "4o",
+        "123": "turbo",
+        "124": "turbo",
+        "125": "turbo",
+        "126": "4o",
+        "127": "turbo",
+        "128": "turbo",
+        "129": "turbo",
+        "13": "turbo",
+        "130": "turbo",
+        "131": "turbo",
+        "132": "turbo",
+        "133": "turbo",
+        "134": "4o",
+        "139": "turbo",
+        "14": "turbo",
+        "140": "turbo",
+        "141": "4o",
+        "142": "turbo",
+        "15": "turbo",
+        "151": "4o",
+        "152": "turbo",
+        "153": "turbo",
+        "154": "turbo",
+        "156": "turbo",
+        "16": "turbo",
+        "163": "4o",
+        "169": "turbo",
+        "17": "turbo",
+        "170": "turbo",
+        "171": "turbo",
+        "172": "turbo",
+        "173": "turbo",
+        "174": "turbo",
+        "18": "turbo",
+        "181": "turbo",
+        "182": "turbo",
+        "183": "turbo",
+        "184": "4o",
+        "188": "turbo",
+        "189": "turbo",
+        "194": "4o",
+        "195": "turbo",
+        "196": "turbo",
+        "197": "turbo",
+        "198": "turbo",
+        "199": "turbo",
+        "2": "4o",
+        "20": "turbo",
+        "200": "turbo",
+        "201": "turbo",
+        "202": "turbo",
+        "203": "turbo",
+        "204": "turbo",
+        "205": "turbo",
+        "206": "turbo",
+        "207": "turbo",
+        "208": "turbo",
+        "209": "4o",
+        "21": "turbo",
+        "210": "4o",
+        "211": "turbo",
+        "215": "turbo",
+        "216": "turbo",
+        "22": "turbo",
+        "220": "turbo",
+        "221": "turbo",
+        "222": "turbo",
+        "223": "turbo",
+        "224": "turbo",
+        "225": "turbo",
+        "226": "turbo",
+        "227": "turbo",
+        "228": "turbo",
+        "232": "turbo",
+        "233": "turbo",
+        "234": "turbo",
+        "235": "turbo",
+        "236": "4o",
+        "237": "turbo",
+        "238": "turbo",
+        "239": "turbo",
+        "240": "turbo",
+        "241": "turbo",
+        "242": "turbo",
+        "246": "turbo",
+        "247": "turbo",
+        "251": "turbo",
+        "252": "turbo",
+        "253": "turbo",
+        "26": "4o",
+        "262": "turbo",
+        "263": "turbo",
+        "269": "turbo",
+        "27": "turbo",
+        "270": "turbo",
+        "271": "turbo",
+        "272": "turbo",
+        "28": "turbo",
+        "289": "turbo",
+        "29": "turbo",
+        "290": "turbo",
+        "3": "4o",
+        "30": "turbo",
+        "31": "turbo",
+        "32": "turbo",
+        "36": "turbo",
+        "37": "turbo",
+        "38": "turbo",
+        "39": "turbo",
+        "4": "turbo",
+        "40": "turbo",
+        "41": "turbo",
+        "42": "turbo",
+        "43": "turbo",
+        "5": "turbo",
+        "50": "4o",
+        "51": "4o",
+        "52": "turbo",
+        "53": "turbo",
+        "54": "turbo",
+        "55": "4o",
+        "56": "4o",
+        "57": "turbo",
+        "58": "turbo",
+        "59": "turbo",
+        "6": "turbo",
+        "60": "turbo",
+        "65": "turbo",
+        "66": "turbo",
+        "67": "turbo",
+        "69": "turbo",
+        "76": "turbo",
+        "77": "turbo",
+        "78": "turbo",
+        "79": "4o",
+        "80": "turbo",
+        "81": "turbo",
+        "82": "turbo",
+        "83": "4o",
+        "84": "4o",
+        "85": "turbo",
+        "86": "turbo",
+        "87": "turbo",
+        "88": "turbo",
+        "96": "turbo",
+        "97": "turbo",
+        "98": "turbo",
+        "99": "turbo"
+      },
+      "switches": 21,
+      "wins": 16
+    }
+  },
+  "python": "3.10.22",
+  "pyyaml": "6.0.2",
+  "rows": [
+    {
+      "id": 2,
+      "origin": 2,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "origin": 2,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "origin": 2,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "origin": 2,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 6,
+      "origin": 2,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 11,
+      "origin": 11,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 12,
+      "origin": 11,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 13,
+      "origin": 11,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 14,
+      "origin": 11,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 15,
+      "origin": 15,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 16,
+      "origin": 16,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 17,
+      "origin": 16,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 18,
+      "origin": 16,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 20,
+      "origin": 20,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 21,
+      "origin": 20,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 22,
+      "origin": 20,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 26,
+      "origin": 26,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 27,
+      "origin": 26,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 28,
+      "origin": 26,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 29,
+      "origin": 26,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 30,
+      "origin": 30,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 31,
+      "origin": 30,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 32,
+      "origin": 30,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 36,
+      "origin": 36,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 37,
+      "origin": 36,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 38,
+      "origin": 36,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 39,
+      "origin": 39,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 40,
+      "origin": 39,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 41,
+      "origin": 39,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 42,
+      "origin": 42,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 43,
+      "origin": 42,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 50,
+      "origin": 50,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 51,
+      "origin": 50,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 52,
+      "origin": 50,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 53,
+      "origin": 50,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 54,
+      "origin": 54,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 55,
+      "origin": 54,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 56,
+      "origin": 56,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 57,
+      "origin": 56,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 58,
+      "origin": 56,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 59,
+      "origin": 56,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 60,
+      "origin": 56,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 65,
+      "origin": 65,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 66,
+      "origin": 65,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 67,
+      "origin": 65,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 69,
+      "origin": 68,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 76,
+      "origin": 76,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 77,
+      "origin": 76,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 78,
+      "origin": 76,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 79,
+      "origin": 76,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 80,
+      "origin": 76,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false,
+          "timeouts": [
+            "full",
+            "case-1",
+            "case-2"
+          ]
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 81,
+      "origin": 76,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false,
+          "timeouts": [
+            "full",
+            "case-1",
+            "case-2"
+          ]
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 82,
+      "origin": 82,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 83,
+      "origin": 82,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 84,
+      "origin": 82,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 85,
+      "origin": 85,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 86,
+      "origin": 85,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 87,
+      "origin": 85,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 88,
+      "origin": 85,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 96,
+      "origin": 95,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 97,
+      "origin": 97,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 98,
+      "origin": 97,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 99,
+      "origin": 97,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 108,
+      "origin": 108,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 109,
+      "origin": 108,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 110,
+      "origin": 110,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 111,
+      "origin": 110,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 112,
+      "origin": 112,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 113,
+      "origin": 112,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 114,
+      "origin": 112,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 115,
+      "origin": 115,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 116,
+      "origin": 115,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 123,
+      "origin": 123,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 124,
+      "origin": 123,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 125,
+      "origin": 123,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 126,
+      "origin": 123,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 127,
+      "origin": 127,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 128,
+      "origin": 127,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 129,
+      "origin": 127,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 130,
+      "origin": 130,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 131,
+      "origin": 130,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            true
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 132,
+      "origin": 130,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 133,
+      "origin": 130,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 134,
+      "origin": 130,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 139,
+      "origin": 139,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 140,
+      "origin": 139,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 141,
+      "origin": 141,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 142,
+      "origin": 141,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 151,
+      "origin": 151,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 152,
+      "origin": 151,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 153,
+      "origin": 151,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 154,
+      "origin": 151,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 156,
+      "origin": 156,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 163,
+      "origin": 162,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 169,
+      "origin": 169,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 170,
+      "origin": 169,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 171,
+      "origin": 169,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 172,
+      "origin": 169,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 173,
+      "origin": 173,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 174,
+      "origin": 173,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 181,
+      "origin": 181,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 182,
+      "origin": 181,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 183,
+      "origin": 181,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 184,
+      "origin": 181,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 188,
+      "origin": 188,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 189,
+      "origin": 188,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 194,
+      "origin": 194,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 195,
+      "origin": 194,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 196,
+      "origin": 194,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 197,
+      "origin": 197,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 198,
+      "origin": 197,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 199,
+      "origin": 199,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 200,
+      "origin": 199,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 201,
+      "origin": 199,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 202,
+      "origin": 202,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 203,
+      "origin": 202,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 204,
+      "origin": 202,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 205,
+      "origin": 202,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 206,
+      "origin": 206,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 207,
+      "origin": 206,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 208,
+      "origin": 206,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 209,
+      "origin": 209,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 210,
+      "origin": 209,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 211,
+      "origin": 209,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 215,
+      "origin": 215,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 216,
+      "origin": 215,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 220,
+      "origin": 220,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 221,
+      "origin": 220,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 222,
+      "origin": 220,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 223,
+      "origin": 223,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 224,
+      "origin": 223,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 225,
+      "origin": 223,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 226,
+      "origin": 226,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 227,
+      "origin": 226,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 228,
+      "origin": 226,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 232,
+      "origin": 232,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 233,
+      "origin": 232,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 234,
+      "origin": 232,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 235,
+      "origin": 232,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 236,
+      "origin": 232,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 237,
+      "origin": 237,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 238,
+      "origin": 237,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 239,
+      "origin": 237,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 240,
+      "origin": 240,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 241,
+      "origin": 240,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 242,
+      "origin": 240,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 246,
+      "origin": 246,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 247,
+      "origin": 246,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 251,
+      "origin": 251,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 252,
+      "origin": 251,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 253,
+      "origin": 251,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 262,
+      "origin": 262,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 263,
+      "origin": 262,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 269,
+      "origin": 269,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 270,
+      "origin": 269,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 271,
+      "origin": 271,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 272,
+      "origin": 271,
+      "scores": {
+        "4o": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": false,
+          "held": [
+            false
+          ],
+          "public": false
+        }
+      }
+    },
+    {
+      "id": 289,
+      "origin": 289,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    },
+    {
+      "id": 290,
+      "origin": 289,
+      "scores": {
+        "4o": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "reference": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        },
+        "turbo": {
+          "full": true,
+          "held": [
+            true
+          ],
+          "public": true
+        }
+      }
+    }
+  ],
+  "shared_form_check_tasks": [
+    11,
+    12,
+    13,
+    14,
+    36,
+    37,
+    38,
+    50,
+    51,
+    52,
+    53,
+    108,
+    109,
+    127,
+    128,
+    129,
+    194,
+    195,
+    196,
+    226,
+    227,
+    228,
+    269,
+    270
+  ],
+  "without_shared_form_checks": {
+    "4o": {
+      "full_tasks": 56,
+      "held_cases": 57,
+      "held_tasks": 57,
+      "losses": 0,
+      "origin_balanced_delta_pp": 0.0,
+      "origin_losses": 0,
+      "origin_wins": 0,
+      "public_pass_held_fail": 5,
+      "reads": 135,
+      "switches": 0,
+      "wins": 0
+    },
+    "4o/turbo": {
+      "full_tasks": 68,
+      "held_cases": 68,
+      "held_tasks": 68,
+      "losses": 1,
+      "origin_balanced_delta_pp": 8.262,
+      "origin_losses": 1,
+      "origin_wins": 11,
+      "public_pass_held_fail": 7,
+      "reads": 209,
+      "switches": 14,
+      "wins": 12
+    },
+    "turbo": {
+      "full_tasks": 55,
+      "held_cases": 55,
+      "held_tasks": 55,
+      "losses": 0,
+      "origin_balanced_delta_pp": 0.0,
+      "origin_losses": 0,
+      "origin_wins": 0,
+      "public_pass_held_fail": 3,
+      "reads": 135,
+      "switches": 0,
+      "wins": 0
+    },
+    "turbo/4o": {
+      "full_tasks": 68,
+      "held_cases": 68,
+      "held_tasks": 68,
+      "losses": 0,
+      "origin_balanced_delta_pp": 9.22,
+      "origin_losses": 0,
+      "origin_wins": 12,
+      "public_pass_held_fail": 7,
+      "reads": 212,
+      "switches": 17,
+      "wins": 13
+    }
+  }
+}
