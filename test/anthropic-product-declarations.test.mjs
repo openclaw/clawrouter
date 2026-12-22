@@ -22,7 +22,7 @@ test("Anthropic products cover API operations and the existing subscription tran
     assert.deepEqual(offer.models?.slice().sort() ?? null, models, capability.id);
   }
   assert.deepEqual(subscription.endpoints, ["messages", "count_tokens"]);
-  const subscriptionModels = ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5", "claude-fable-5-2", "claude-fable-5-1", "claude-fable-5", "claude-opus-4-8", "claude-sonnet-4-6", "claude-haiku-4-5"].map(id => "anthropic/" + id);
+  const subscriptionModels = ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5", "claude-fable-5-2", "claude-fable-5-1", "claude-fable-5", "claude-opus-4-8", "claude-sonnet-4-6", "claude-haiku-4-5", "claude-sonnet-5-6", "claude-opus-5-6"].map(id => "anthropic/" + id);
   assert.deepEqual(subscription.offers, [
     { endpoint: "messages", capability: "llm.messages", models: subscriptionModels },
     { endpoint: "count_tokens", capability: "llm.count_tokens", models: subscriptionModels },

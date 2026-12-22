@@ -12,7 +12,7 @@ test("compiler preserves qualified Claude modifiers and rejects incomplete or in
     return compileProviderSnapshot([manifest]);
   };
   const snapshot = compile();
-  for (const slug of ["claude-sonnet-5-5", "claude-haiku-5-5"]) {
+  for (const slug of ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"]) {
     const source = original.models.entries.find(model => model.upstream === slug);
     const model = snapshot.providers[0].models.find(model => model.upstream === slug);
     assert.deepEqual(model.pricing.anthropicModifiers, source.pricing.anthropicModifiers);

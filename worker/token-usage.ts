@@ -1,5 +1,5 @@
 import { googleField, googleInt32, googleServiceTier } from "./google-protocol.ts";
-import { anthropicModifiers, type AnthropicModifiers } from "./anthropic-pricing.ts";
+import { anthropicModifiers, isClaude56, type AnthropicModifiers } from "./anthropic-pricing.ts";
 
 export interface UsageTokens {
   reasoning?: number | null; // Subset of output, never an additional billable category.
@@ -44,11 +44,14 @@ export function extractUsageTokens(value: unknown, context?: Readonly<UsageToken
   // already include cache hits, whether reported in details or top-level fields.
   const input = reportedInput == null ? null : reportedInput + (details || inclusivePrompt ? 0 : (cached ?? 0) + (cacheWrite ?? 0));
   const total = pickNumber(usage, "total_tokens", "totalTokens") ?? (input != null || output != null ? (input ?? 0) + (output ?? 0) : null);
-  // Anthropic reports usage for classifier refusals before any output, but does
-  // not bill it. Keep observed counts separate from the settlement decision.
-  const unbilled = root?.type === "message" && root.stop_reason === "refusal"
-    && Array.isArray(root.content) && root.content.length === 0 && output === 0;
   const modifiers = anthropicModifiers(usage);
+  if (root?.type === "message" && root.model != null && (!context || context.providerId === "anthropic")) {
+    modifiers.servedModel = claudeModelEvidence(root.model);
+  }
+  const claude56 = (!context || context.providerId === "anthropic") && isClaude56(context?.pricedModel ?? modifiers.servedModel);
+  const unbilled = root?.type === "message" && root.stop_reason === "refusal"
+    && Array.isArray(root.content) && root.content.length === 0 && output === 0
+    && !(claude56 && billedRefusalCategory(root.stop_details));
   const serviceTier = modifiers.serviceTier !== undefined ? modifiers.serviceTier : extractServiceTier(record(root?.response) ?? root);
   const webSearchRequests = searchRequests(record(usage.server_tool_use)?.web_search_requests);
   return { input, output, total, cached, cacheWrite, cacheWrite5m, cacheWrite1h, ...(reportedReasoning !== undefined ? { reasoning: reportedReasoning } : {}), ...(root?.type === "message" && Object.hasOwn(usage, "server_tool_use") ? { webSearchRequests } : {}), ...(Object.keys(modifiers).length ? { anthropic: modifiers } : {}), ...(serviceTier !== undefined ? { serviceTier } : {}), ...(unbilled ? { billable: false as const } : {}) };
@@ -245,12 +248,14 @@ export function createSseUsageAccumulator(revokeRejection?: () => void, context?
       protocol = "message";
       const initial = record(root.message);
       message = { type: "message", stop_reason: initial?.stop_reason, content: Array.isArray(initial?.content) && initial.content.length === 0 ? [] : undefined };
+      if (initial?.model != null) message.model = claudeModelEvidence(initial.model);
       messageUsage = messageCounters(usageRecord(root));
       messageDeltaSeen = false;
     } else if (root.type === "message_delta") {
       if (!messageUsage) return;
       const messageDelta = record(root.delta);
       if (message && messageDelta && "stop_reason" in messageDelta) message.stop_reason = messageDelta.stop_reason;
+      if (message && messageDelta?.stop_reason === "refusal") message.stop_details = { category: billedRefusalCategory(messageDelta.stop_details) };
       const delta = messageCounters(usageRecord(root));
       messageDeltaSeen = delta != null && pickNumber(delta, "output_tokens") != null;
       if (delta) {
@@ -321,6 +326,15 @@ export function createSseFrames(consume: (frame: string | null) => void, fatalUt
       append(bytes.subarray(start)); lineLength += bytes.length - start;
     },
   };
+}
+
+function claudeModelEvidence(model: unknown): string {
+  return isClaude56(model) ? model : "other";
+}
+
+function billedRefusalCategory(details: unknown): string | undefined {
+  const category = record(details)?.category;
+  return category === "bio" || category === "frontier_llm" || category === "reasoning_extraction" ? category : undefined;
 }
 
 function messageCounters(usage: Record<string, unknown> | null): Record<string, unknown> | null {
