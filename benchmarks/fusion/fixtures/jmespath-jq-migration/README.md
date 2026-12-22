@@ -32,10 +32,12 @@ After looking at responses, we registered a secondary replay of complete single-
 
 ## Use a checked translation
 
-The [reusable compiler comparison](reusable-compiler.md) and [counterexample repair](compiler-edit.md) supply a local caller for an existing JMESPath query. Provide a JSON array containing representative input documents in `examples.json`. The caller runs the frozen compilers in the pinned offline Python container and executes their filters with jq 1.8.2. It prints a filter only if its output matches the source query on every supplied document. A failed check returns a nonzero exit status when every candidate fails. Success covers the supplied examples. Running the caller requires jmespath.py 1.1.0, the pinned arm64 Python image and the cached jq binary from the native benchmark. No model weights or API credentials are required.
+The [reusable compiler comparison](reusable-compiler.md) and [counterexample repair](compiler-edit.md) supply a local caller for an existing JMESPath query. Provide a JSON array containing representative input documents in `examples.json`. The caller runs the frozen compilers in the pinned offline Python container and executes their filters with jq 1.8.2. It prints a filter only if its output matches the source query on every supplied document. A failed check returns a nonzero exit status when every candidate fails. Success covers the supplied examples. Running the caller requires jmespath.py 1.1.0, the pinned arm64 Python image and the cached jq binary from the native benchmark. The default uses no model weights or API credentials. Add `--stress` to check deterministic variations of the first example. Add `--local-fallback` to call the pinned Qwen3-Coder-Next on the local Ollama endpoint once if every compiled filter fails. That model receives the query, its syntax tree and only the first public example. The caller verifies its answer on the full check set.
 
 ```sh
-python3 -B migrate.py "$cache" 'Volumes[0]' --examples examples.json
+printf '%s\n' '[{"images":[{"ok":true,"name":"front"}]},{"images":[]},{},{"images":[{"ok":true}]}]' > examples.json
+python3 -B migrate.py "$cache" 'images[?ok].name' --examples examples.json > images.jq
+jq -f images.jq other-input.json
 ```
 
 ## Reproduce
