@@ -1,5 +1,7 @@
 # Changelog
 
+- Translate JMESPath to jq with reusable compilers, verify the filter on supplied JSON, and optionally test additional inputs or call a pinned local model on a miss.
+
 - Use CodeQL Action 4.39.7 for the upstream fix to token redaction in debug artifacts.
 
 - Let the checked-text CLI repair a failed answer using caller-supplied public feedback and optionally escalate remaining failures to an independent model.
