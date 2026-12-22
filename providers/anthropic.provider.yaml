@@ -79,6 +79,8 @@ products:
           - anthropic/claude-opus-4-8
           - anthropic/claude-sonnet-4-6
           - anthropic/claude-haiku-4-5
+          - anthropic/claude-sonnet-5-6
+          - anthropic/claude-opus-5-6
       - endpoint: count_tokens
         capability: llm.count_tokens
         models: *anthropicApiModels
@@ -103,6 +105,8 @@ products:
           - anthropic/claude-opus-4-8
           - anthropic/claude-sonnet-4-6
           - anthropic/claude-haiku-4-5
+          - anthropic/claude-sonnet-5-6
+          - anthropic/claude-opus-5-6
       - endpoint: count_tokens
         capability: llm.count_tokens
         models: *anthropicSubscriptionModels
@@ -564,6 +568,78 @@ models:
         outputMicrosPerMillion: 5000000
         maxInputTokens: 200000
         defaultMaxOutputTokens: 64000
+    - id: anthropic/claude-sonnet-5-6
+      displayName: "Claude Sonnet 5.6"
+      upstream: claude-sonnet-5-6
+      capabilities: [llm.messages, llm.count_tokens]
+      supportedReasoningEfforts: [low, medium, high, xhigh, max]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          messages:
+            sources: [https://platform.claude.com/docs/en/models/sonnet-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort]
+            checkedAt: "2026-12-22"
+            input: [text, image]
+            contextWindow: 1000000
+            maxOutputTokens: 128000
+            inference: {chat: true}
+          count_tokens:
+            sources: [https://platform.claude.com/docs/en/models/sonnet-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/token-counting]
+            checkedAt: "2026-12-22"
+            input: [text, image]
+            contextWindow: 1000000
+      pricingRef: anthropic-claude-sonnet-5-6-standard-2026-12-21
+      pricing:
+        effectiveAt: "2026-12-21"
+        source: https://platform.claude.com/docs/en/about-claude/pricing
+        anthropicModifiers: &claude56Modifiers
+          checkedAt: "2026-12-22"
+          sources:
+            - https://platform.claude.com/docs/en/build-with-claude/fast-mode#feature-availability
+            - https://platform.claude.com/docs/en/manage-claude/data-residency#pricing
+            - https://platform.claude.com/docs/en/api/service-tiers#feature-availability
+          fastMultiplier: null
+          usMultiplier: 1.1
+          serviceTiers: [standard]
+        inputMicrosPerMillion: 2000000
+        cachedInputMicrosPerMillion: 100000
+        cacheWrite5mInputMicrosPerMillion: 2500000
+        cacheWrite1hInputMicrosPerMillion: 4000000
+        outputMicrosPerMillion: 10000000
+        maxInputTokens: 1000000
+        defaultMaxOutputTokens: 128000
+    - id: anthropic/claude-opus-5-6
+      displayName: "Claude Opus 5.6"
+      upstream: claude-opus-5-6
+      capabilities: [llm.messages, llm.count_tokens]
+      supportedReasoningEfforts: [low, medium, high, xhigh, max]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          messages:
+            sources: [https://platform.claude.com/docs/en/models/opus-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort]
+            checkedAt: "2026-12-22"
+            input: [text, image]
+            contextWindow: 1000000
+            maxOutputTokens: 128000
+            inference: {chat: true}
+          count_tokens:
+            sources: [https://platform.claude.com/docs/en/models/opus-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/token-counting]
+            checkedAt: "2026-12-22"
+            input: [text, image]
+            contextWindow: 1000000
+      pricingRef: anthropic-claude-opus-5-6-standard-2026-12-21
+      pricing:
+        effectiveAt: "2026-12-21"
+        source: https://platform.claude.com/docs/en/about-claude/pricing
+        anthropicModifiers: *claude56Modifiers
+        inputMicrosPerMillion: 4000000
+        cachedInputMicrosPerMillion: 200000
+        cacheWrite5mInputMicrosPerMillion: 5000000
+        cacheWrite1hInputMicrosPerMillion: 8000000
+        outputMicrosPerMillion: 20000000
+        maxInputTokens: 1000000
+        defaultMaxOutputTokens: 128000
 billing:
   meter: clawrouter.tokens
   dimensions: [provider, model, key, service, subject]

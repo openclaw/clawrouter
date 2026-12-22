@@ -13,6 +13,8 @@ const message = counts => ({ id: "msg_fixture", type: "message", role: "assistan
 const card = id => modelRoute(id, "llm.messages")?.model;
 
 for (const [id, release, rates] of [
+  ["anthropic/claude-sonnet-5-6", "2026-12-21", [2_000_000, 100_000, 2_500_000, 4_000_000, 10_000_000]],
+  ["anthropic/claude-opus-5-6", "2026-12-21", [4_000_000, 200_000, 5_000_000, 8_000_000, 20_000_000]],
   [sonnet, "2026-09-28", [2_000_000, 100_000, 2_500_000, 4_000_000, 10_000_000]],
   [haiku, "2026-10-07", [100_000, 10_000, 125_000, 200_000, 500_000]],
 ]) test(id + " has the official versioned standard card and both existing capabilities", () => {

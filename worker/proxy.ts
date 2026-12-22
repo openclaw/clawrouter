@@ -1196,6 +1196,9 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
   };
   const discardNative = (value: { response: Response }) => discard(value.response);
   let response: Response | undefined;
+  const usageContext = Object.freeze({ providerId: selection.provider.id, requestFormat: selection.endpoint.request_format, responseFormat: selection.endpoint.response_format,
+    googleCandidates: selection.endpoint.response_format === "google.stream_generate_content" ? googleCandidateCount(selection.body) : undefined,
+    pricedModel: cost.basis === "manifest_pricing" || selection.provider.id === "anthropic" ? selection.model?.upstream : undefined });
   let priceGuard: AnthropicPriceGuard | undefined;
   let nativeLease: BodyLease | undefined;
   let nativeUsage: import("./native-response.ts").ValidatedNativeUsage | undefined;
@@ -1353,7 +1356,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
     // retire only the timer and keep caller cancellation connected through EOF.
     if (!searchOwner && selection.endpoint.request_format !== "openai.images_edits" && selection.endpoint.request_format !== "minimax.h3_images_edits") operation.retireDeadline();
     if (selection.capability === "llm.messages" && selection.endpoint.request_format === "anthropic.messages" && reservation?.reservations.length && policyRequestCost(auth.policy, selection.capability) == null) {
-      priceGuard = await guardAnthropicPrice(response, tokens => tokens?.billable === false || !!anthropicPricing(selection.model?.pricing, selection.model?.upstream, accounting!.facts.anthropicRequest ?? {}, tokens?.anthropic ?? {}), operation, requestId);
+      priceGuard = await guardAnthropicPrice(response, tokens => tokens?.billable === false || !!anthropicPricing(selection.model?.pricing, selection.model?.upstream, accounting!.facts.anthropicRequest ?? {}, tokens?.anthropic ?? {}), operation, requestId, usageContext);
       response = priceGuard.response;
     }
   } catch (error) {
@@ -1449,9 +1452,6 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
     const job = background;
     Object.assign(inspection, { observe: async (fact: import("./token-usage.ts").ResponsesObservation) => { await job.observe(fact, response!.status); } });
   }
-  const usageContext = Object.freeze({ providerId: selection.provider.id, requestFormat: selection.endpoint.request_format, responseFormat: selection.endpoint.response_format,
-    googleCandidates: selection.endpoint.response_format === "google.stream_generate_content" ? googleCandidateCount(selection.body) : undefined,
-    pricedModel: cost.basis === "manifest_pricing" ? selection.model?.upstream : undefined });
   let observed!: ReturnType<typeof observeUsage>;
   const observe = () => observeUsage(response!, operation, inspection, selection.endpoint.response_format, cost.requestTariff, nativeUsage, usageContext);
   if (completion) completion.start(() => { observed = observe(); return observed.retired; });

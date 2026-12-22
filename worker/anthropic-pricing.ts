@@ -6,17 +6,24 @@ const fastModels = new Set(["claude-opus-5-5", "claude-opus-5", "claude-opus-4-8
 const geoModels = new Set([...fastModels, "claude-sonnet-5", "claude-fable-5-1", "claude-fable-5", "claude-sonnet-4-6"]);
 const knownModels = new Set([...geoModels, "claude-haiku-4-5"]);
 
-export interface AnthropicModifiers { speed?: string | null; inferenceGeo?: string | null; serviceTier?: string | null }
+export function isClaude56(model: unknown): boolean {
+  return model === "claude-opus-5-6" || model === "claude-sonnet-5-6";
+}
+
+export interface AnthropicModifiers { speed?: string | null; inferenceGeo?: string | null; serviceTier?: string | null; fallbacks?: true }
 
 // Documented null is unreported; malformed evidence must not become a default.
 export function anthropicModifiers(value: Record<string, unknown>): AnthropicModifiers {
-  return Object.fromEntries([["speed", "speed"], ["inference_geo", "inferenceGeo"], ["service_tier", "serviceTier"]]
+  const modifiers: AnthropicModifiers = Object.fromEntries([["speed", "speed"], ["inference_geo", "inferenceGeo"], ["service_tier", "serviceTier"]]
     .filter(([wire]) => Object.hasOwn(value, wire))
     .map(([wire, key]) => [key, value[wire] === null ? null : typeof value[wire] === "string" && value[wire].length <= 64 ? value[wire] : "invalid"]));
+  if (value.fallbacks != null && !(Array.isArray(value.fallbacks) && value.fallbacks.length === 0)) modifiers.fallbacks = true;
+  return modifiers;
 }
 
 export function anthropicPricing(pricing: ModelPricing | null | undefined, model: string | undefined, requested: AnthropicModifiers, served?: AnthropicModifiers): ModelPricing | null {
   if (!pricing || pricing.unit != null || !model) return null;
+  if ((requested.fallbacks || served?.fallbacks) && isClaude56(model)) return null;
   // New cards qualify support in the manifest. Keep the previously reviewed
   // legacy cards unchanged; do not infer capabilities from version prefixes.
   const modifiers = pricing.anthropicModifiers;
