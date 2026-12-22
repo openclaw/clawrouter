@@ -578,12 +578,13 @@ export class UsageLedgerObject implements DurableObject {
 
   private cleanup(cutoff: number, batch = usageForegroundRetentionBatchSize, eventId?: string): boolean {
     let more = false;
-    this.state.storage.transactionSync(() => withUsageReportPair(this.sql, () => withUsageRetention(this.sql, cutoff, () => {
+    this.state.storage.transactionSync(() => withUsageReportPair(this.sql, () => withUsageRetention(this.sql, cutoff, expired => {
       if (eventId !== undefined) {
-        expireUsageDetail(this.sql, cutoff, batch, eventId);
+        if (expired) expireUsageDetail(this.sql, cutoff, batch, eventId);
+        else this.sql.exec("DELETE FROM usage_events WHERE id = ? AND occurred_at_ms < ?", eventId, cutoff);
         this.sql.exec("DELETE FROM usage_report_events WHERE id = ? AND occurred_at_ms < ?", eventId, cutoff);
       }
-      more = expireUsageDetail(this.sql, cutoff, batch) === batch || rows(this.sql.exec(`DELETE FROM usage_report_events WHERE rowid IN (
+      more = (expired && expireUsageDetail(this.sql, cutoff, batch) === batch) || rows(this.sql.exec(`DELETE FROM usage_report_events WHERE rowid IN (
         SELECT rowid FROM usage_report_events INDEXED BY usage_report_retention WHERE occurred_at_ms < ? ORDER BY occurred_at_ms LIMIT ?
       ) RETURNING 1`, cutoff, batch)).length === batch;
     })));
