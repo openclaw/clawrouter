@@ -188,7 +188,48 @@ def summarize(rows, matched):
     return report
 
 
-def compare(panel, library, direct):
+def filtered_cases(rows, audit):
+    if [x["id"] for x in audit["rows"]] != [meta["id"] for meta, _, _ in rows]:
+        raise ValueError("overlap audit belongs to different queries")
+    filtered = []
+    removed = {g: 0 for g in GROUPS[2:]}
+    structures = defaultdict(set)
+    for (meta, scores, receipt), record in zip(rows, audit["rows"], strict=True):
+        structures[meta["split"]].add(record["structure"])
+        mask = [record["keep"][g] for g in GROUPS[2:]]
+        for g, bits in zip(GROUPS[2:], mask, strict=True):
+            if len(bits) != meta["cases"][g] or set(bits) - {"0", "1"}:
+                raise ValueError("invalid overlap mask")
+            removed[g] += bits.count("0")
+        if not any("1" in x for x in mask):
+            raise ValueError("no novel held case for query")
+        adapted = {}
+        for name, bits in scores.items():
+            adapted[name] = (
+                None
+                if bits is None
+                else [
+                    *bits[:2],
+                    *[
+                        "".join(
+                            v
+                            for v, keep in zip(grades, valid, strict=True)
+                            if keep == "1"
+                        )
+                        for grades, valid in zip(bits[2:], mask, strict=True)
+                    ],
+                ]
+            )
+        filtered.append((meta, adapted, receipt))
+    summary = {
+        "removedHeld": removed,
+        "structures": len(set.union(*structures.values())),
+        "sharedBetweenServiceSplits": len(set.intersection(*structures.values())),
+    }
+    return filtered, summary
+
+
+def compare(panel, library, direct, audit):
     rows = align(panel, library, direct)
     controls = [r for r in rows if r[0]["control"]]
     result = {
@@ -200,6 +241,11 @@ def compare(panel, library, direct):
         "matched": summarize(controls, True),
         "strictMatchedGroups": {},
     }
+    if audit["panel"] != library["panel"]:
+        raise ValueError("different overlap panel")
+    novel, details = filtered_cases(rows, audit)
+    result["independenceAudit"] = details
+    result["matchedNovelHeld"] = summarize([r for r in novel if r[0]["control"]], True)
     for field in ("split", "stratum"):
         for k in sorted({r[0][field] for r in controls}):
             subset = [r for r in controls if r[0][field] == k]
@@ -228,6 +274,7 @@ if __name__ == "__main__":
                 load("sdk-panel.json"),
                 load("sdk-library-grades.json"),
                 load("sdk-direct-grades.json"),
+                load("sdk-overlap.json"),
             ),
             indent=2,
         )
