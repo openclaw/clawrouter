@@ -31,6 +31,7 @@ test('unavailable reports identify the failed stage without forwarding private e
  }
  for(const [flags,expected,cause=''] of [
   [{overloaded:true},'overloaded'],[{durableObjectReset:true},'reset'],[{},'transport'],
+  [{durableObjectReset:true},'storage_full','Exceeded the maximum database size.'],
   [{durableObjectReset:true},'storage_full','SQLITE_FULL'],[{durableObjectReset:true},'cpu','exceeded its CPU time limit'],
   [{durableObjectReset:true},'io','SQLITE_IOERR'],[{durableObjectReset:true},'memory','SQLITE_NOMEM'],
  ]){

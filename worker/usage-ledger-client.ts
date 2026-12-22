@@ -5,7 +5,7 @@ import { mergeUsageSnapshots, usageShardName, type UsageSnapshot } from "./usage
 
 export function usageTransportFailure(error: unknown) {
   if (error instanceof Error) {
-    if (/SQLITE_FULL|database or disk is full|storage limit|exceeded .*storage (?:capacity|quota)/i.test(error.message)) return 'storage_full';
+    if (/SQLITE_FULL|database or disk is full|exceeded the maximum database size|storage limit|exceeded .*storage (?:capacity|quota)/i.test(error.message)) return 'storage_full';
     if (/SQLITE_IOERR|disk I\/O error/i.test(error.message)) return 'io';
     if (/SQLITE_NOMEM|out of memory|exceeded (?:its )?memory limit/i.test(error.message)) return 'memory';
     if (/exceeded (?:its )?CPU time/i.test(error.message)) return 'cpu';

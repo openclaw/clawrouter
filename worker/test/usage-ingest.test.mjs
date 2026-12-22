@@ -262,6 +262,37 @@ test("direct and queue callers validate producer receipts without acknowledging 
   assert.deepEqual(f.rows().map(row => row.id), ["same"]);
 });
 
+test("a full Cloudflare database defers only its shard until delivery can resume", async t => {
+  const f = fixture(t), writes = [], acks = [], retries = [];
+  const batch = [event("full"), event("waiting"), { ...event("healthy"), tenant_id: "other" }].map(body => ({
+    body, attempts: 1, ack() { acks.push(body.id); }, retry(options) { retries.push([body.id, options?.delaySeconds]); },
+  }));
+  let full = true;
+  const env = { USAGE_LEDGER: { idFromName: name => name, get: name => ({ fetch: async (url, init) => {
+    const body = JSON.parse(init.body);
+    writes.push(body.id);
+    if (name === "policy:other:policy") return Response.json({ eventId: body.id, outcome: "stored" });
+    if (full) throw new Error("Exceeded the maximum database size.");
+    return f.ledger.fetch(new Request(url, init));
+  } }) } };
+  await queue({ messages: batch }, env);
+  assert.deepEqual(writes, ["full", "healthy"]);
+  assert.deepEqual(acks, ["healthy"]);
+  assert.deepEqual(retries.map(([id]) => id), ["full", "waiting"]);
+  assert.ok(retries.every(([, delay]) => delay >= 30 && delay < 45));
+  full = false;
+  await queue({ messages: batch.slice(0, 2).map(message => ({ ...message, attempts: 2 })) }, env);
+  assert.deepEqual(acks, ["healthy", "full", "waiting"]);
+  assert.equal(f.rows().length, 2);
+});
+
+test("Cloudflare database size errors return a safe report category", async t => {
+  const f = fixture(t);
+  f.storage.transactionSync = () => { throw new Error("Exceeded the maximum database size. private detail"); };
+  const response = await f.ledger.fetch(new Request("https://ledger/complete-usage", { method: "POST", body: "{}" }));
+  assert.deepEqual(await response.json(), { kind: "unavailable", reason: "source", category: "storage_full" });
+});
+
 test("a reset after commit backs off only the affected usage shard and redelivery accounts once", async t => {
   const f = fixture(t), writes = [], acks = [], retries = [];
   const message = (body, attempts = 1) => ({ body, attempts, ack() { acks.push(body.id); }, retry(options) { retries.push([body.id, options?.delaySeconds]); } });
