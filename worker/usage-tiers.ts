@@ -152,6 +152,9 @@ function ensureQuarterDays(sql: ReportSql) {
   sql.exec(
     "CREATE INDEX IF NOT EXISTS usage_quarter_days_owner ON usage_quarter_days (policy_id, principal_key, day_start_ms)",
   );
+  sql.exec(
+    "CREATE INDEX IF NOT EXISTS usage_quarter_days_key ON usage_quarter_days (policy_id, principal_key, ledger_key, day_start_ms)",
+  );
   const keyValues = (ref: string) =>
     dailyKey
       .map((k) => (k === "day_start_ms" ? dayOf(ref + ".slot_ms") : ref + "." + k))
@@ -206,7 +209,7 @@ function schema(sql: ReportSql, now: number) {
     "CREATE INDEX IF NOT EXISTS usage_quarter_owner ON usage_quarters (tenant_id, policy_id, principal_key, slot_ms)",
   );
   sql.exec(
-    "CREATE INDEX IF NOT EXISTS usage_quarter_activity ON usage_quarters (policy_id, principal_key, ledger_key, slot_ms)",
+    "CREATE INDEX IF NOT EXISTS usage_quarter_activity ON usage_quarters (policy_id, principal_key, ledger_key, principal_nontext, slot_ms DESC, last_ms DESC)",
   );
   sql.exec(
     `CREATE INDEX IF NOT EXISTS usage_quarter_grants ON usage_quarters (policy_id, CAST(slot_ms / ${reportDayMs} AS INTEGER), provider, grant_key, grant_lane, model)`,
@@ -304,7 +307,7 @@ export function ensureUsageTiers(sql: ReportSql, now: number) {
   if (emergency) {
     now = observeUsageClock(sql, now);
     reclaimPressureProjection(sql, initial);
-    if (!initial) pruneDailyHistory(sql, now);
+    if (!initial) expireTiers(sql, now);
   }
   if (initial) {
     maintainUsageReportCells(sql, now);
@@ -388,6 +391,13 @@ export function nextTierMaintenance(sql: ReportSql): number {
 export function maintainUsageTiers(sql: ReportSql, now: number) {
   now = observeUsageClock(sql, now);
   if (usageTierEmergency(sql)) activate(sql);
+  expireTiers(sql, now);
+  if (usageTierActive(sql, now) && ready(sql) && hasEligibleDetail(sql, now)) {
+    withUsageReportPair(sql, () => compact(sql, now));
+  }
+}
+
+function expireTiers(sql: ReportSql, now: number) {
   pruneDailyHistory(sql, now);
   const cutoff = now - reportRetentionMs;
   sql.exec(
@@ -405,14 +415,11 @@ export function maintainUsageTiers(sql: ReportSql, now: number) {
     ),
   ];
   archiveDays(sql, days);
-
-  if (usageTierActive(sql, now) && ready(sql) && hasEligibleDetail(sql, now)) {
-    withUsageReportPair(sql, () => compact(sql, now));
-  }
 }
 
 function archiveDays(sql: ReportSql, days: Record<string, unknown>[]) {
   if (!days.length) return;
+  const archivedAt = observeUsageClock(sql, Date.now());
   const through = Number(
     [...sql.exec("SELECT prune_through_ms FROM usage_tier_transition WHERE id = 1")][0]
       .prune_through_ms,
@@ -427,7 +434,7 @@ function archiveDays(sql: ReportSql, days: Record<string, unknown>[]) {
       day,
       String(row.provider),
       typeof row.model === "string" ? row.model : null,
-      Date.now(),
+      archivedAt,
       ...metrics.map((k) => Number(row[k])),
     );
   }

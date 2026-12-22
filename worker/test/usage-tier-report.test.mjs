@@ -501,3 +501,21 @@ test("minute reports ending before the first matching historical call remain ava
   assert.equal(complete(await f.read({ query: q })).metrics.calls, 0);
   await assert.rejects(f.read({ query: { ...q, to: q.to + 1 } }), (e) => e.status === 400);
 });
+
+test("common floor excludes old matching quarters before refusing minute resolution", async (t) => {
+  const now = Math.floor(Date.now() / slot) * slot;
+  t.mock.method(Date, "now", () => now);
+  const f = await completeFixture(t, 2),
+    [a, b] = f.shards.values();
+  const floor = now - 30 * day + slot;
+  await f.ingest(0, f.event("excluded", { occurred_at_ms: floor + 10000 }));
+  a.sql.exec("UPDATE usage_tier_transition SET activate_ms=0");
+  await a.ledger.alarm();
+  observeUsageClock(b.sql, now + 60000);
+  const query = { ...f.query, from: floor, to: floor + 120000, grain: "minute" };
+  assert.equal(complete(await f.read({ query })).metrics.calls, 0);
+  assert.equal(
+    (await f.read({ query: { ...query, to: floor + 30000 } })).kind,
+    "outside_retained_range",
+  );
+});

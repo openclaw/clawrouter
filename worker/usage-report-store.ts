@@ -296,7 +296,7 @@ function quarterRange(q: UsageReportQuery, from = q.range.from, to = q.range.to)
     bindings: [q.tenantId, q.policyId, ...scope, from, to],
   };
 }
-function quarterHistory(sql: ReportSql, q: UsageReportQuery, now: number, mode: 'day' | 'minute' | 'events') {
+function quarterHistory(sql: ReportSql, q: UsageReportQuery, now: number, mode: 'day' | 'minute' | 'events', deferResolution = false) {
   if (q.range.from >= q.range.to) return { rows: 0, limited: false };
   const tables = new Set([...sql.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('usage_quarters', 'usage_tier_transition')")].map(r => r.name));
   if (!tables.has('usage_quarters')) return { rows: 0, limited: false };
@@ -311,8 +311,11 @@ function quarterHistory(sql: ReportSql, q: UsageReportQuery, now: number, mode: 
       (SELECT (c.last_ms >= ? AND c.first_ms < ? AND ${filters.where}) AS matches FROM ${range.from} LIMIT ${limit})`,
       q.range.from, q.range.to, ...filters.bindings, ...range.bindings)];
     exact(probe.n);
-    if (probe.hit === 1) throw new UsageVisibilityError('unavailable', 'resolution');
     if (probe.n > completeUsageLimits.cellRows) capacity();
+    if (probe.hit === 1) {
+      if (deferResolution) return { rows: 0, limited: active, probeRows: probe.n, resolutionPending: true };
+      throw new UsageVisibilityError('unavailable', 'resolution');
+    }
     return { rows: 0, limited: active, probeRows: probe.n };
   }
   const rows = [...sql.exec('SELECT COUNT(*) AS n FROM (SELECT 1 FROM ' + range.from + ' LIMIT ' + limit + ')', ...range.bindings)][0].n;
@@ -574,7 +577,11 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
   return done(viaCells ?? raw);
 }
 function measureAggregate(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, cut: UsageVisibilityCut, plan?: 'report' | 'raw' | 'cells') {
-  const { rows: quarters, limited, probeRows = 0 } = quarterHistory(sql, q, cut.createdAt, x.query.grain);
+  const { rows: quarters, limited, probeRows = 0, resolutionPending } = quarterHistory(sql, q, cut.createdAt, x.query.grain, x.action === 'capture' && plan === 'report');
+  if (resolutionPending) {
+    const work: UsageCandidateSize = { rows: 0, bytes: 0, plan: 'raw', probe: { rows: probeRows, bytes: 0 }, resolutionPending: true };
+    return { work, quarters: 0 };
+  }
   const work = plan === 'report' ? measureReport(sql, x, q, cut, quarters) : plan ? measurePlan(sql, x, q, cut, plan) : candidateSize(sql, q, cut);
   if (limited) work.detailLimited = true;
   if (quarters) work.cellRows = (work.cellRows ?? 0) + quarters;

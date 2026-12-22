@@ -335,6 +335,16 @@ test("pressure activates all readers on a running shard and historical key activ
   assert.ok(
     plan.some(
       (r) =>
+        r.detail.includes("usage_quarter_days_key") &&
+        r.detail.includes("ledger_key=?") &&
+        r.detail.includes("day_start_ms>"),
+    ),
+    JSON.stringify(plan),
+  );
+  assert.ok(sql.includes("ORDER BY slot_ms DESC, last_ms DESC LIMIT 1"));
+  assert.ok(
+    plan.some(
+      (r) =>
         r.detail.includes("usage_quarter_activity") &&
         r.detail.includes("principal_key=?") &&
         r.detail.includes("ledger_key=?"),
@@ -800,4 +810,57 @@ test("a pressure reopen persists the clock before folding and prevents time reve
   ).json();
   assert.equal(r.detailFrom, start);
   assert.equal(r.historyComplete, false);
+});
+
+test("emergency reopen reclaims expired receipts before creating new quarter groups", async (t) => {
+  const f = setup(t);
+  f.open();
+  f.at(start + 2 * day);
+  const add = f.db.prepare("INSERT INTO usage_receipts VALUES (?,?)");
+  for (let i = 0; i < 512; i++) add.run(`receipt-${i}-${"a".repeat(180)}`, start - 40 * day + i);
+  f.insert({ ...f.event(1), metadata: "", model: "one" });
+  for (let i = 2; i < 18; i++)
+    f.insert({ ...f.event(i), occurred_at_ms: Date.now() - i, metadata: "" });
+  f.db.exec("VACUUM");
+  f.db.exec("PRAGMA max_page_count=" + f.read("PRAGMA page_count").page_count);
+  f.state.storage.sql.databaseSize = 10000000000;
+  f.open();
+  assert.equal(f.read("SELECT count(*) n FROM usage_receipts").n, 257);
+  assert.equal(f.read("SELECT sum(calls) n FROM usage_quarters").n, 1);
+});
+
+test("a duplicate after alarm failure restores the original upcoming deadline", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  f.at(start + 2 * day);
+  f.state.storage.sql.databaseSize = 10000000000;
+  let alarm = null;
+  const event = { ...f.event(1), occurred_at_ms: Date.now() - 23 * 3600000 };
+  f.state.storage.setAlarm = async () => {
+    throw Error("alarm unavailable");
+  };
+  await assert.rejects(f.ingest(l, event), /alarm unavailable/);
+  f.state.storage.setAlarm = async (at) => {
+    alarm = at;
+  };
+  assert.equal(
+    (await (await f.ingest(l, { ...event, occurred_at_ms: Date.now() })).json()).outcome,
+    "duplicate",
+  );
+  assert.equal(alarm, Date.now() + 4500001);
+});
+
+test("daily history settlement uses the same monotonic clock as pressure cleanup", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  await f.ingest(l, f.event(1));
+  f.at(start + 2 * day);
+  await l.alarm();
+  f.at(start + 32 * day);
+  const observed = Date.now() + 1200000;
+  f.db.exec(`UPDATE usage_report_visibility SET observed_clock=${observed}`);
+  f.state.storage.sql.databaseSize = 8000000000;
+  await l.alarm();
+  await l.alarm();
+  assert.equal(f.read("SELECT archived_ms FROM usage_day_history")?.archived_ms, observed);
 });

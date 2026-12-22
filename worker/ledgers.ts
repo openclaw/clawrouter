@@ -198,7 +198,7 @@ export class UsageLedgerObject implements DurableObject {
       // committed, so a maintenance failure must not withhold its receipt.
       try { this.state.storage.transactionSync(() => maintainUsageVisibility(this.sql, now)); }
       catch { console.log(JSON.stringify({ event: "usage_visibility_maintenance_failed" })); }
-      await this.scheduleUsageAlarm(now, true, retentionPending, receipt.outcome === "stored" ? event.occurred_at_ms : undefined);
+      await this.scheduleUsageAlarm(now, true, retentionPending, receipt.outcome === "stored" ? event.occurred_at_ms : null);
       return json(receipt);
     }
     // Internal DO transport only; never forwarded from a public mutation route.
@@ -276,11 +276,12 @@ export class UsageLedgerObject implements DurableObject {
       const owners = JSON.stringify(rollupPrincipalKeys(this.sql, owner));
       const ids = JSON.stringify(credentialIds), until = from + 7 * usageDayMs;
       const activity = rows(this.sql.exec(`WITH historical AS MATERIALIZED (
-        SELECT ledger_key AS key_id, MAX(last_ms) AS lastActiveAt,
-          SUM(CASE WHEN slot_ms >= ? AND slot_ms < ? THEN request_count ELSE 0 END) AS calls,
-          SUM(CASE WHEN slot_ms >= ? AND slot_ms < ? THEN total_tokens ELSE 0 END) AS tokens
-        FROM usage_quarters WHERE policy_id = ? AND principal_key = ? AND principal_nontext = 0
-          AND slot_ms >= ? AND ledger_key IN (SELECT value FROM json_each(?)) GROUP BY ledger_key
+        SELECT k.value AS key_id, (SELECT last_ms FROM usage_quarters INDEXED BY usage_quarter_activity
+          WHERE policy_id = ? AND principal_key = ? AND ledger_key = k.value AND principal_nontext = 0 AND slot_ms >= ?
+          ORDER BY slot_ms DESC, last_ms DESC LIMIT 1) AS lastActiveAt,
+          COALESCE(SUM(d.request_count), 0) AS calls, COALESCE(SUM(d.total_tokens_high * 67108864 + d.total_tokens_low), 0) AS tokens
+        FROM json_each(?) k LEFT JOIN usage_quarter_days d INDEXED BY usage_quarter_days_key ON d.policy_id = ? AND d.principal_key = ? AND d.ledger_key = k.value
+          AND d.principal_nontext = 0 AND d.day_start_ms >= ? AND d.day_start_ms < ? GROUP BY k.value
       ), recent AS (SELECT k.value AS credentialId,
         COALESCE(SUM(r.request_count), 0) AS calls, COALESCE(SUM(r.total_tokens), 0) AS tokens,
         -- Cap the index walk before filtering former owners. A miss means unknown, not unused.
@@ -299,7 +300,7 @@ export class UsageLedgerObject implements DurableObject {
         SELECT credentialId, recent.calls + COALESCE(h.calls, 0) AS calls, recent.tokens + COALESCE(h.tokens, 0) AS tokens,
           CASE WHEN recent.lastActiveAt = -1 THEN NULL WHEN recent.lastActiveAt IS NULL OR h.lastActiveAt > recent.lastActiveAt THEN h.lastActiveAt ELSE recent.lastActiveAt END AS lastActiveAt
         FROM recent LEFT JOIN historical h ON h.key_id = recent.credentialId ORDER BY credentialId`,
-        from, until, from, until, policyId, owner, cutoff, ids, owners, policyId, cutoff, ids, owners, policyId, from, until));
+        policyId, owner, cutoff, ids, policyId, owner, from, until, owners, policyId, cutoff, ids, owners, policyId, from, until));
       return json({ from, activity });
     }
     if (request.method === "GET" && url.pathname === "/snapshot") {
@@ -369,7 +370,7 @@ export class UsageLedgerObject implements DurableObject {
     this.state.waitUntil?.(wake);
   }
 
-  private async scheduleUsageAlarm(now = Date.now(), cells = false, retentionPending?: boolean, insertedAt?: number): Promise<void> {
+  private async scheduleUsageAlarm(now = Date.now(), cells = false, retentionPending?: boolean, insertedAt?: number | null): Promise<void> {
     const alarm = await this.state.storage.getAlarm();
     const soon = now + usageRollupAlarmMs;
     if (alarm !== null && alarm <= soon) return;
@@ -379,8 +380,8 @@ export class UsageLedgerObject implements DurableObject {
     if (urgent) return this.state.storage.setAlarm(soon);
     const due = !cells ? null : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
     const tier = nextTierMaintenance(this.sql);
-    const incoming = insertedAt === undefined ? Infinity : detailDeadline(this.sql, insertedAt);
-    const next = Math.max(soon, Math.min(now + usageDayMs, due ?? Infinity, incoming, alarm !== null || tier <= now ? tier : Infinity));
+    const incoming = insertedAt == null ? Infinity : detailDeadline(this.sql, insertedAt);
+    const next = Math.max(soon, Math.min(now + usageDayMs, due ?? Infinity, incoming, alarm !== null || insertedAt === null || tier <= now ? tier : Infinity));
     if (alarm === null || alarm > next) await this.state.storage.setAlarm(next);
   }
 

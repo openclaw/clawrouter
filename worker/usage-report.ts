@@ -441,7 +441,8 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
       op.diagnostic.stage='plan';
       const start=capture.effectiveFrom,slot=(at:number)=>Math.ceil(at/reportCellSlotMs);
       sizes=await op.map(capture.vector,async(p,i)=>{const work=cuts[i].work,measuredFrom=Math.min(query.to,p.cut.floor);
-        const remeasure=work?.plan!==undefined&&measuredFrom!==start&&(work.plan==='cells'&&slot(measuredFrom)!==slot(start)||!fitsShard(work));
+        if (work?.resolutionPending && measuredFrom === start) invalid('Minute usage is unavailable for compacted history; request day buckets instead.');
+        const remeasure=work?.plan!==undefined&&measuredFrom!==start&&(work.resolutionPending||work.plan==='cells'&&slot(measuredFrom)!==slot(start)||!fitsShard(work));
         return remeasure?shardCall<UsageCandidateSize>(env,op,p,{action:'preflight',query,cut:p.cut,allowance:negotiate}).then(probed):work;});
     }
     let value:CompleteUsageReport|CompleteUsageEvents|{valid:true};const coverage=coverageFor(resolved,capture,base);
