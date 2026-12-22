@@ -307,18 +307,16 @@ export function ensureUsageTiers(sql: ReportSql, now: number) {
   if (emergency) {
     now = observeUsageClock(sql, now);
     reclaimPressureProjection(sql, initial);
+    maintainUsageReportCells(sql, now);
     if (!initial) expireTiers(sql, now);
   }
-  if (initial) {
-    maintainUsageReportCells(sql, now);
+  if (initial || (emergency && ready(sql) && hasEligibleDetail(sql, now))) {
     withUsageReportPair(sql, () => {
       const { days, deleted } = takeExpired(sql, now - reportRetentionMs, batchSize);
       if (deleted < batchSize && ready(sql)) compact(sql, now, true, batchSize - deleted);
       else schema(sql, now);
       archiveDays(sql, days);
     });
-  } else if (emergency && ready(sql) && hasEligibleDetail(sql, now)) {
-    withUsageReportPair(sql, () => compact(sql, now, true));
   } else schema(sql, now);
   if (initial) activate(sql);
 }

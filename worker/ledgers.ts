@@ -180,6 +180,7 @@ export class BudgetLedgerObject implements DurableObject {
 }
 
 export class UsageLedgerObject implements DurableObject {
+  private completedMaintenance?: { at: number; deadline: number };
   private sql: SqlStorage;
   private state: DurableObjectState;
   constructor(state: DurableObjectState) { this.state = state; this.sql = state.storage.sql; this.ensureSchema(); }
@@ -316,6 +317,7 @@ export class UsageLedgerObject implements DurableObject {
   }
 
   async alarm(info?: AlarmInvocationInfo): Promise<void> {
+    this.completedMaintenance = undefined;
     this.relieveUsagePressure();
     const constrained = info?.isRetry || cellPauseReason(this.sql) !== undefined;
     const retentionPending = this.cleanup(this.retentionCutoff(Date.now()), constrained ? 128 : usageRetentionBatchSize);
@@ -356,7 +358,10 @@ export class UsageLedgerObject implements DurableObject {
     if (retentionPending || reclaim === "more" || repair === "more" || cells !== null && cells <= now) { await this.state.storage.setAlarm(now + usageRollupAlarmMs); return; }
     const hasEvents = first(this.sql.exec("SELECT 1 FROM usage_events LIMIT 1")) !== undefined;
     console.log(JSON.stringify({ event: "usage_rollup_maintenance", hasEvents, databaseSize: this.sql.databaseSize, ...progress }));
-    if (hasEvents || Number.isFinite(tierDue)) await this.state.storage.setAlarm(Math.max(now + usageRollupAlarmMs, Math.min(now + usageDayMs, cells ?? Infinity, tierDue)));
+    if (hasEvents || Number.isFinite(tierDue)) {
+      await this.state.storage.setAlarm(Math.max(now + usageRollupAlarmMs, Math.min(now + usageDayMs, cells ?? Infinity, tierDue)));
+      this.completedMaintenance = { at: now, deadline: tierDue };
+    }
   }
 
   private relieveUsagePressure(): void {
@@ -381,7 +386,9 @@ export class UsageLedgerObject implements DurableObject {
     const due = !cells ? null : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
     const tier = nextTierMaintenance(this.sql);
     const incoming = insertedAt == null ? Infinity : detailDeadline(this.sql, insertedAt);
-    const next = Math.max(soon, Math.min(now + usageDayMs, due ?? Infinity, incoming, alarm !== null || insertedAt === null || tier <= now ? tier : Infinity));
+    const justScheduled = alarm === null && this.completedMaintenance !== undefined && now <= this.completedMaintenance.at
+      && this.completedMaintenance.deadline === tier && tier > this.completedMaintenance.at && insertedAt !== null;
+    const next = Math.max(soon, Math.min(now + usageDayMs, due ?? Infinity, incoming, justScheduled ? Infinity : tier));
     if (alarm === null || alarm > next) await this.state.storage.setAlarm(next);
   }
 
