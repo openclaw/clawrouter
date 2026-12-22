@@ -111,10 +111,13 @@ release-control change requires its own behavior proof and affected validation.
 - `GRANT_CREDENTIALS`: one Durable Object per upstream grant. It owns raw API
   keys and OAuth tokens, serializes refresh, and commits rotating access and
   refresh tokens as one generation.
-- `USAGE_LEDGER`: tenant/policy-sharded SQLite-backed Durable Object request
-  audit and reporting ledgers. They retain bounded metadata for 30 days and never store prompt or
-  completion bodies. Request content retention uses the separate `CONTENT_ARCHIVE`
-  R2 binding and never writes bodies to this ledger.
+- `USAGE_LEDGER`: tenant/policy-sharded SQLite-backed Durable Objects. The
+  [usage storage tiers](personal-usage-reporting.md#storage-tiers) retain
+  individual transaction detail for 24 hours, 15-minute totals and duplicate
+  receipts for 30 days, then non-personal daily totals without a fixed expiry.
+  At 8 GB per database, maintenance prunes the oldest finished daily summaries
+  first. Compaction is irreversible. The ledger never stores prompt or completion
+  bodies; request content retention uses the separate `CONTENT_ARCHIVE` binding.
 - `CONTENT_ARCHIVE`: encrypted R2 storage for policy-retained LLM request bodies.
   `pnpm cf:deploy` creates the bucket and installs a 30-day lifecycle rule before
   every deploy. Run `pnpm cf:content:provision` directly when provisioning only.

@@ -483,3 +483,21 @@ test("filtered minute probes count once per capture and once per group page agai
   assert.equal(rejected.kind, "unavailable");
   assert.equal(rejected.reason, "capacity");
 });
+
+test("minute reports ending before the first matching historical call remain available", async (t) => {
+  const { f, sql, query } = await fixture(t);
+  const at = Math.floor((f.now - 2 * day) / slot) * slot;
+  for (const i of [10, 11])
+    await f.ingest(0, f.event("after-" + i, { occurred_at_ms: at + i * 60000, model: "late" }));
+  const [shard] = f.shards.values();
+  shard.transactionSync(() => maintainUsageTiers(sql, f.now));
+  const q = {
+    ...query,
+    grain: "minute",
+    filters: { model: "late" },
+    from: at + 3 * 60000,
+    to: at + 10 * 60000,
+  };
+  assert.equal(complete(await f.read({ query: q })).metrics.calls, 0);
+  await assert.rejects(f.read({ query: { ...q, to: q.to + 1 } }), (e) => e.status === 400);
+});

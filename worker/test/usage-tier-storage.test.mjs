@@ -740,3 +740,64 @@ test("snapshot reads use maintained daily contributions and only the partial cut
   assert.ok(history.length > 0);
   assert.ok(history.every((q) => q.includes("FROM usage_quarter_days") && q.includes("slot_ms <")));
 });
+
+test("emergency reopen frees settled daily archive before a quarter needs a new page", async (t) => {
+  const f = setup(t);
+  f.open();
+  const insert = f.db.prepare(
+    `INSERT INTO usage_day_history(tenant_id,policy_id,day_start_ms,provider,model,calls) VALUES('tenant','policy',?,'openai',?,1)`,
+  );
+  for (let i = 0; i < 256; i++) insert.run(start - 60 * day, "old" + i + "x".repeat(300));
+  f.insert({ ...f.event(1), occurred_at_ms: start - 2 * day, metadata: "", model: "a" });
+  for (let i = 2; i <= 30; i++) f.insert({ ...f.event(i), metadata: "" });
+  f.db.exec("VACUUM");
+  f.db.exec("PRAGMA max_page_count=" + f.read("PRAGMA page_count").page_count);
+  f.state.storage.sql.databaseSize = 10000000000;
+  f.open();
+  assert.equal(f.read("SELECT COUNT(*) n FROM usage_day_history").n, 0);
+  assert.equal(f.read("SELECT SUM(calls) n FROM usage_quarters").n, 1);
+  assert.equal(f.read("SELECT COUNT(*) n FROM usage_events").n, 29);
+});
+
+test("reclaiming a verified projection keeps activation when pressure drops before the alarm", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  await f.ingest(l, { ...f.event(1), occurred_at_ms: start - 2 * day });
+  f.state.storage.sql.databaseSize = 10000000000;
+  await f.ingest(l, f.event(2));
+  f.state.storage.sql.databaseSize = 100000;
+  assert.equal(f.read("SELECT activate_ms n FROM usage_tier_transition").n, 0);
+  const r = await (
+    await l.fetch(new Request("https://ledger/snapshot?events=admin&policy_id=policy"))
+  ).json();
+  assert.deepEqual(
+    r.events.map((e) => e.id),
+    ["event-2"],
+  );
+});
+
+test("a pressure reopen persists the clock before folding and prevents time reversal exposing a gap", async (t) => {
+  const f = setup(t);
+  f.open();
+  f.insert({ ...f.event(1), occurred_at_ms: start - 500 });
+  f.at(start + day);
+  f.state.storage.sql.databaseSize = 10000000000;
+  const l = f.open();
+  f.state.storage.sql.databaseSize = 100000;
+  f.at(start + day - 1000);
+  assert.equal(f.read("SELECT observed_clock n FROM usage_report_visibility").n, start + day);
+  const query = f.query();
+  query.range.from = start - 1000;
+  query.range.to = Date.now();
+  query.range.retentionStart = Date.now() - 30 * day;
+  const r = await (
+    await l.fetch(
+      new Request("https://ledger/personal-events", {
+        method: "POST",
+        body: JSON.stringify({ query, limit: 2 }),
+      }),
+    )
+  ).json();
+  assert.equal(r.detailFrom, start);
+  assert.equal(r.historyComplete, false);
+});

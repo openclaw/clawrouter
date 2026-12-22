@@ -1,3 +1,4 @@
+import { observeUsageClock } from "./usage-report-visibility.ts";
 import { maintainUsageReportCells, withUsageCellTransfer } from "./usage-report-cells.ts";
 import { usageTierActive, usageTierActivation, usageTierEmergency } from "./usage-tier-policy.ts";
 import { reportDayMs, reportRetentionMs } from "./usage-report-range.ts";
@@ -96,7 +97,7 @@ const grouped = (
     CASE WHEN ${attributionPending("e.")} AND json_valid(e.event_json) THEN json_extract(e.event_json, '$.cost_basis') ELSE e.cost_basis END AS cost_basis,
     ${storedCounter("actual_cost_micros")} AS actual_cost_micros,
     ${storedCounter("input_tokens")} AS legacy_input, ${storedCounter("output_tokens")} AS legacy_output FROM source JOIN usage_events e ON e.id = source.id)
-  SELECT ${dimensions.join(", ")}, MAX(occurred_at_ms) AS last_ms,
+  SELECT ${dimensions.join(", ")}, MIN(occurred_at_ms) AS first_ms, MAX(occurred_at_ms) AS last_ms,
     ${reportCounters.map(([name, expr]) => `SUM(${expr}) AS "${name}"`).join(", ")},
     COUNT(*) AS request_count, SUM(status = 'success') AS success_count, SUM(status != 'success') AS error_count,
     COALESCE(SUM(total_tokens), 0) AS total_tokens, COALESCE(SUM(actual_cost_micros), 0) AS actual_cost_micros,
@@ -119,8 +120,8 @@ function counterWriter(table: string, fields: string[], timeUpdate: string) {
 }
 const insertQuarter = counterWriter(
   "usage_quarters",
-  [...dimensions, "last_ms"],
-  "last_ms = MAX(last_ms, excluded.last_ms)",
+  [...dimensions, "first_ms", "last_ms"],
+  "first_ms = MIN(first_ms, excluded.first_ms), last_ms = MAX(last_ms, excluded.last_ms)",
 );
 const insertDay = counterWriter(
   "usage_day_history",
@@ -199,7 +200,7 @@ function schema(sql: ReportSql, now: number) {
     now + reportDayMs,
   );
   sql.exec(
-    `CREATE TABLE IF NOT EXISTS usage_quarters (${dimensions.map((k) => k + (k === "legacy_principal" ? " NOT NULL DEFAULT x''" : " NOT NULL")).join(", ")}, last_ms INTEGER NOT NULL, part BLOB NOT NULL DEFAULT x'', ${counts}, PRIMARY KEY (${dimensions.join(", ")}, part)) WITHOUT ROWID`,
+    `CREATE TABLE IF NOT EXISTS usage_quarters (${dimensions.map((k) => k + (k === "legacy_principal" ? " NOT NULL DEFAULT x''" : " NOT NULL")).join(", ")}, first_ms INTEGER NOT NULL DEFAULT 0, last_ms INTEGER NOT NULL, part BLOB NOT NULL DEFAULT x'', ${counts}, PRIMARY KEY (${dimensions.join(", ")}, part)) WITHOUT ROWID`,
   );
   sql.exec(
     "CREATE INDEX IF NOT EXISTS usage_quarter_owner ON usage_quarters (tenant_id, policy_id, principal_key, slot_ms)",
@@ -256,7 +257,9 @@ function compact(sql: ReportSql, now: number, bootstrap = false, limit = batchSi
     }
     insertQuarter(
       sql,
-      ...[...dimensions, "last_ms", ...metrics].map((name) => g[name] as string | number | null),
+      ...[...dimensions, "first_ms", "last_ms", ...metrics].map(
+        (name) => g[name] as string | number | null,
+      ),
     );
   }
   for (const row of deleted)
@@ -281,7 +284,12 @@ function hasEligibleDetail(sql: ReportSql, now: number) {
   return [...sql.exec(page, now - reportRetentionMs, now - reportDayMs, 1)].length > 0;
 }
 
-export function reclaimPressureProjection(sql: ReportSql) {
+function activate(sql: ReportSql) {
+  sql.exec("UPDATE usage_tier_transition SET activate_ms = 0 WHERE id = 1 AND activate_ms != 0");
+}
+
+export function reclaimPressureProjection(sql: ReportSql, initial = false) {
+  if (!initial) activate(sql);
   sql.exec(
     "UPDATE usage_report_coverage SET verified_generation=-1, round_generation=-1 WHERE id=1 AND (verified_generation != -1 OR round_generation != -1)",
   );
@@ -293,7 +301,11 @@ export function ensureUsageTiers(sql: ReportSql, now: number) {
   const initial =
     emergency &&
     ![...sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'usage_tier_transition'")].length;
-  if (emergency) reclaimPressureProjection(sql);
+  if (emergency) {
+    now = observeUsageClock(sql, now);
+    reclaimPressureProjection(sql, initial);
+    if (!initial) pruneDailyHistory(sql, now);
+  }
   if (initial) {
     maintainUsageReportCells(sql, now);
     withUsageReportPair(sql, () => {
@@ -305,8 +317,7 @@ export function ensureUsageTiers(sql: ReportSql, now: number) {
   } else if (emergency && ready(sql) && hasEligibleDetail(sql, now)) {
     withUsageReportPair(sql, () => compact(sql, now, true));
   } else schema(sql, now);
-  if (emergency)
-    sql.exec("UPDATE usage_tier_transition SET activate_ms = 0 WHERE id = 1 AND activate_ms != 0");
+  if (initial) activate(sql);
 }
 
 function archiveTarget(sql: ReportSql) {
@@ -375,8 +386,8 @@ export function nextTierMaintenance(sql: ReportSql): number {
 }
 
 export function maintainUsageTiers(sql: ReportSql, now: number) {
-  if (usageTierEmergency(sql))
-    sql.exec("UPDATE usage_tier_transition SET activate_ms = 0 WHERE id = 1 AND activate_ms != 0");
+  now = observeUsageClock(sql, now);
+  if (usageTierEmergency(sql)) activate(sql);
   pruneDailyHistory(sql, now);
   const cutoff = now - reportRetentionMs;
   sql.exec(

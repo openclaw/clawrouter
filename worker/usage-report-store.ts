@@ -308,8 +308,8 @@ function quarterHistory(sql: ReportSql, q: UsageReportQuery, now: number, mode: 
   if (mode === 'minute') {
     const filters = reportFilters(q, true);
     const [probe] = [...sql.exec(`SELECT COUNT(*) AS n, MAX(matches) AS hit FROM
-      (SELECT (c.last_ms >= ? AND ${filters.where}) AS matches FROM ${range.from} LIMIT ${limit})`,
-      q.range.from, ...filters.bindings, ...range.bindings)];
+      (SELECT (c.last_ms >= ? AND c.first_ms < ? AND ${filters.where}) AS matches FROM ${range.from} LIMIT ${limit})`,
+      q.range.from, q.range.to, ...filters.bindings, ...range.bindings)];
     exact(probe.n);
     if (probe.hit === 1) throw new UsageVisibilityError('unavailable', 'resolution');
     if (probe.n > completeUsageLimits.cellRows) capacity();
