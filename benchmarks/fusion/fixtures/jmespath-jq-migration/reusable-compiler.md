@@ -35,3 +35,18 @@ node compiler-score.mjs | cmp - compiler-results.json
 Native replay checked all four recorded compiler attempts on all 100 expressions, including the unavailable artifacts. The 400 result vectors matched the published grades. The per-query controls publish usage and per-case grades; regenerating their native results from the same responses requires the original sealed receipts.
 
 Adding the missing import to Llama increased the number of filters emitted from 3 to 85 across the 100 expressions. Only one of the 85 passed its full suite, on the transfer panel. Generating executable text and translating the source expression correctly are separate checks.
+
+### Observed results
+
+| Reusable artifact | Original (42) | New compliance expressions (42) | AWS CLI (16) |
+| --- | ---: | ---: | ---: |
+| First Qwen compiler | 5 | 5 | 0 |
+| Second Qwen compiler | 0 | 0 | 0 |
+| Llama compiler, original draw | 0 | 0 | 0 |
+| Llama compiler, recovery draw | 0 | 0 | 0 |
+
+One Qwen compiler generation solved 5 new expressions. Calling Qwen once for each expression with the same semantic instructions solved 3 of 42. The brief per-query controls solved 2 with Qwen and 1 with Llama. Each count requires every public and held document to match the reference. The new queries share the compliance corpus and reference engine with the original panel. The AWS guide contributes 16 queries about one service and one source document.
+
+The one-time Qwen compiler consumed 539 input and 3,000 output tokens in 67.9 seconds. The informed 42-call control consumed 26,659 input and 70,697 output tokens in 1,294.8 summed seconds. Both Qwen compiler draws finished within the original 300-second deadline. The second exhausted the 4,096-token limit. Llama's fresh recovery took 360.0 seconds. Its original timed-out request has unknown token usage. These are local model-server durations; they exclude both verification and queueing outside the request.
+
+Every public-checked two-attempt portfolio finished with the same number of full solves as the first Qwen compiler. The three-attempt recovery portfolio also preserved that total. Four compiler dispatches plus 126 independent per-query controls were scheduled across the whole study. New paid API charges were zero. Native execution and local inference still consumed compute.
