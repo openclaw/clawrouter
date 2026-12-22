@@ -1,0 +1,2099 @@
+{
+  "allQueries": 291,
+  "matchedQueries": 128,
+  "services": 154,
+  "extraProbes": 6014,
+  "all": {
+    "examples": {
+      "lookup": {
+        "correct": 208,
+        "wrong": 0,
+        "abstained": 83,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 208,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 12,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 208
+        }
+      },
+      "parent": {
+        "correct": 138,
+        "wrong": 81,
+        "abstained": 72,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 219,
+        "shapeFailures": 1,
+        "driftFailures": 81,
+        "deliveredWithOfficial": 13,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 219
+        }
+      },
+      "parentAndEdit": {
+        "correct": 138,
+        "wrong": 81,
+        "abstained": 72,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 219,
+        "shapeFailures": 1,
+        "driftFailures": 81,
+        "deliveredWithOfficial": 13,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 219
+        }
+      },
+      "lookupFirst": {
+        "correct": 218,
+        "wrong": 1,
+        "abstained": 72,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 219,
+        "shapeFailures": 1,
+        "driftFailures": 1,
+        "deliveredWithOfficial": 13,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 208,
+          "parent": 11
+        }
+      },
+      "shipped": {
+        "correct": 138,
+        "wrong": 81,
+        "abstained": 72,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 219,
+        "shapeFailures": 1,
+        "driftFailures": 81,
+        "deliveredWithOfficial": 13,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 219
+        }
+      },
+      "editFirst": {
+        "correct": 138,
+        "wrong": 81,
+        "abstained": 72,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 219,
+        "shapeFailures": 1,
+        "driftFailures": 81,
+        "deliveredWithOfficial": 13,
+        "officialFailures": 0,
+        "selected": {
+          "edit": 219
+        }
+      }
+    },
+    "stress": {
+      "lookup": {
+        "correct": 208,
+        "wrong": 0,
+        "abstained": 83,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 208,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 12,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 208
+        }
+      },
+      "parent": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 284,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "parentAndEdit": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 284,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "lookupFirst": {
+        "correct": 215,
+        "wrong": 0,
+        "abstained": 76,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 215,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 12,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 208,
+          "parent": 7
+        }
+      },
+      "shipped": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 284,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "editFirst": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 284,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "edit": 7
+        }
+      }
+    }
+  },
+  "matched": {
+    "examples": {
+      "lookup": {
+        "correct": 77,
+        "wrong": 0,
+        "abstained": 51,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 77,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77
+        }
+      },
+      "parent": {
+        "correct": 49,
+        "wrong": 38,
+        "abstained": 41,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 87,
+        "shapeFailures": 0,
+        "driftFailures": 38,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87
+        }
+      },
+      "parentAndEdit": {
+        "correct": 49,
+        "wrong": 38,
+        "abstained": 41,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 87,
+        "shapeFailures": 0,
+        "driftFailures": 38,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87
+        }
+      },
+      "lookupFirst": {
+        "correct": 87,
+        "wrong": 0,
+        "abstained": 41,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 87,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "parent": 10
+        }
+      },
+      "shipped": {
+        "correct": 49,
+        "wrong": 38,
+        "abstained": 41,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 87,
+        "shapeFailures": 0,
+        "driftFailures": 38,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87
+        }
+      },
+      "editFirst": {
+        "correct": 49,
+        "wrong": 38,
+        "abstained": 41,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 87,
+        "shapeFailures": 0,
+        "driftFailures": 38,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "edit": 87
+        }
+      },
+      "direct": {
+        "correct": 48,
+        "wrong": 36,
+        "abstained": 44,
+        "calls": 128,
+        "promptTokens": 75515,
+        "outputTokens": 83496,
+        "modelNs": 1631217962787,
+        "servedByLibrary": 0,
+        "shapeFailures": 4,
+        "driftFailures": 36,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "raw": 84
+        }
+      },
+      "lookupThenDirect": {
+        "correct": 86,
+        "wrong": 8,
+        "abstained": 34,
+        "calls": 51,
+        "promptTokens": 31414,
+        "outputTokens": 64202,
+        "modelNs": 1222177617080,
+        "servedByLibrary": 77,
+        "shapeFailures": 4,
+        "driftFailures": 8,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "raw": 17
+        }
+      },
+      "parentThenDirect": {
+        "correct": 53,
+        "wrong": 45,
+        "abstained": 30,
+        "calls": 41,
+        "promptTokens": 25513,
+        "outputTokens": 63426,
+        "modelNs": 1204732621663,
+        "servedByLibrary": 87,
+        "shapeFailures": 3,
+        "driftFailures": 45,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87,
+          "raw": 11
+        }
+      },
+      "parentAndEditThenDirect": {
+        "correct": 53,
+        "wrong": 45,
+        "abstained": 30,
+        "calls": 41,
+        "promptTokens": 25513,
+        "outputTokens": 63426,
+        "modelNs": 1204732621663,
+        "servedByLibrary": 87,
+        "shapeFailures": 3,
+        "driftFailures": 45,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87,
+          "raw": 11
+        }
+      },
+      "lookupFirstThenDirect": {
+        "correct": 91,
+        "wrong": 7,
+        "abstained": 30,
+        "calls": 41,
+        "promptTokens": 25513,
+        "outputTokens": 63426,
+        "modelNs": 1204732621663,
+        "servedByLibrary": 87,
+        "shapeFailures": 3,
+        "driftFailures": 7,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "raw": 11,
+          "parent": 10
+        }
+      },
+      "shippedThenDirect": {
+        "correct": 53,
+        "wrong": 45,
+        "abstained": 30,
+        "calls": 41,
+        "promptTokens": 25513,
+        "outputTokens": 63426,
+        "modelNs": 1204732621663,
+        "servedByLibrary": 87,
+        "shapeFailures": 3,
+        "driftFailures": 45,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87,
+          "raw": 11
+        }
+      },
+      "editFirstThenDirect": {
+        "correct": 53,
+        "wrong": 45,
+        "abstained": 30,
+        "calls": 41,
+        "promptTokens": 25513,
+        "outputTokens": 63426,
+        "modelNs": 1204732621663,
+        "servedByLibrary": 87,
+        "shapeFailures": 3,
+        "driftFailures": 45,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "edit": 87,
+          "raw": 11
+        }
+      },
+      "pairedCorrect": {
+        "shippedThenDirect-vs-direct": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [],
+          "deltaPoints": 3.91,
+          "serviceBootstrap95": [
+            0.0,
+            9.09
+          ]
+        },
+        "shippedThenDirect-vs-lookupThenDirect": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [
+            "d68c7fcf1555a812",
+            "164eb21883f3d6ac",
+            "1b97d6c868e114ea",
+            "87396872904cfc30",
+            "ff9f5bea1dd3bf43",
+            "0a6ac38af5c8375c",
+            "924f6fd530366019",
+            "aee5b65d883fb33c",
+            "6394d7751b7e2e9e",
+            "9a2c7154dc07ba23",
+            "35d7490e00531f87",
+            "985973a8d7f4fa4e",
+            "77beff852519453b",
+            "b09f7e4a643591e4",
+            "fe5bcff43aadb85a",
+            "c11d7f9d518d8019",
+            "0e10e1a88f3baf92",
+            "28a01eccc18026ef",
+            "1b606bde3c33d15d",
+            "958387ff48caaf29",
+            "9b436ab20f03c095",
+            "d5d2f8da828f62b0",
+            "04eba819e584e796",
+            "4665138c61d3910f",
+            "588d00cc5fba7a97",
+            "ed35f5a29892a6d6",
+            "59e9918eb6ab0b16",
+            "47f594a2de8e035b",
+            "5042eaa405c9e7da",
+            "e64e10187793056b",
+            "53c1cae86fd39975",
+            "b6a7275531f36c46",
+            "670f54ba5ba7841c",
+            "67fbae59f82c4b88",
+            "46a1ceca11175f91",
+            "48474c0301385163",
+            "4b353205080ca820",
+            "54492fb244ecc0a4"
+          ],
+          "deltaPoints": -25.78,
+          "serviceBootstrap95": [
+            -39.84,
+            -13.7
+          ]
+        },
+        "shippedThenDirect-vs-parentThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "parentAndEditThenDirect-vs-parentThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "shippedThenDirect-vs-parentAndEditThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "lookupFirstThenDirect-vs-lookupThenDirect": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [],
+          "deltaPoints": 3.91,
+          "serviceBootstrap95": [
+            0.0,
+            9.09
+          ]
+        },
+        "editFirstThenDirect-vs-shippedThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "stress": {
+      "lookup": {
+        "correct": 77,
+        "wrong": 0,
+        "abstained": 51,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 77,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77
+        }
+      },
+      "parent": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "parentAndEdit": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "lookupFirst": {
+        "correct": 84,
+        "wrong": 0,
+        "abstained": 44,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 84,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "parent": 7
+        }
+      },
+      "shipped": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "editFirst": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "edit": 7
+        }
+      },
+      "direct": {
+        "correct": 2,
+        "wrong": 0,
+        "abstained": 126,
+        "calls": 128,
+        "promptTokens": 75515,
+        "outputTokens": 83496,
+        "modelNs": 1631217962787,
+        "servedByLibrary": 0,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "raw": 2
+        }
+      },
+      "lookupThenDirect": {
+        "correct": 79,
+        "wrong": 0,
+        "abstained": 49,
+        "calls": 51,
+        "promptTokens": 31414,
+        "outputTokens": 64202,
+        "modelNs": 1222177617080,
+        "servedByLibrary": 77,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "raw": 2
+        }
+      },
+      "parentThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 121,
+        "promptTokens": 71375,
+        "outputTokens": 82918,
+        "modelNs": 1618323875496,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "parentAndEditThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 121,
+        "promptTokens": 71375,
+        "outputTokens": 82918,
+        "modelNs": 1618323875496,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "lookupFirstThenDirect": {
+        "correct": 84,
+        "wrong": 0,
+        "abstained": 44,
+        "calls": 44,
+        "promptTokens": 27274,
+        "outputTokens": 63624,
+        "modelNs": 1209283529789,
+        "servedByLibrary": 84,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "parent": 7
+        }
+      },
+      "shippedThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 121,
+        "promptTokens": 71375,
+        "outputTokens": 82918,
+        "modelNs": 1618323875496,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "editFirstThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 121,
+        "promptTokens": 71375,
+        "outputTokens": 82918,
+        "modelNs": 1618323875496,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "edit": 7
+        }
+      },
+      "pairedCorrect": {
+        "shippedThenDirect-vs-direct": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [],
+          "deltaPoints": 3.91,
+          "serviceBootstrap95": [
+            0.0,
+            9.09
+          ]
+        },
+        "shippedThenDirect-vs-lookupThenDirect": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [
+            "6ddf88ad2daab87c",
+            "fdd4e180e5995940",
+            "f02d34477fc7e7e4",
+            "9d5e692ff84a7af7",
+            "b14aa65b6c2689d0",
+            "46648bd64cbee99c",
+            "1e17df0fd0d3b262",
+            "2606f5f083c60ba8",
+            "e99acc7b453bd115",
+            "c591309f87a1ad46",
+            "028d37ab1c52d4a0",
+            "817adcbdef0229ee",
+            "c1d3ff454d1d8d31",
+            "bd526ae41eda1692",
+            "c51f6a419564877c",
+            "2767a7e6a1e4ad2b",
+            "1e1b6411ddd83bef",
+            "3060bac95c30ec1d",
+            "0cf1b98ad7d624b3",
+            "06180a21afd7dd2d",
+            "1cf9b24d5a15f91c",
+            "45e32f71a0e280e2",
+            "7e2f67550013df5a",
+            "e99e4257740fa48c",
+            "5100c2265d62f35b",
+            "72d72dc9d005c351",
+            "003256621ee573c9",
+            "00c4a0c1fbcffecb",
+            "0d6a22d7403993e6",
+            "a8df144b5d996e3e",
+            "a1649aae94ff771a",
+            "ecd21f3386432a53",
+            "3678b392118b7139",
+            "c307482a0393fa17",
+            "8a2f3e1cc92a30d2",
+            "4b70a3df0668daa5",
+            "7650912cc16c52be",
+            "75b35a5eca9dd576",
+            "f45f4e205a05281a",
+            "d68c7fcf1555a812",
+            "164eb21883f3d6ac",
+            "1b97d6c868e114ea",
+            "87396872904cfc30",
+            "ff9f5bea1dd3bf43",
+            "0a6ac38af5c8375c",
+            "924f6fd530366019",
+            "aee5b65d883fb33c",
+            "6394d7751b7e2e9e",
+            "9a2c7154dc07ba23",
+            "35d7490e00531f87",
+            "985973a8d7f4fa4e",
+            "77beff852519453b",
+            "b09f7e4a643591e4",
+            "fe5bcff43aadb85a",
+            "c11d7f9d518d8019",
+            "0e10e1a88f3baf92",
+            "28a01eccc18026ef",
+            "1b606bde3c33d15d",
+            "958387ff48caaf29",
+            "9b436ab20f03c095",
+            "d5d2f8da828f62b0",
+            "04eba819e584e796",
+            "4665138c61d3910f",
+            "588d00cc5fba7a97",
+            "ed35f5a29892a6d6",
+            "59e9918eb6ab0b16",
+            "47f594a2de8e035b",
+            "5042eaa405c9e7da",
+            "e64e10187793056b",
+            "53c1cae86fd39975",
+            "b6a7275531f36c46",
+            "670f54ba5ba7841c",
+            "67fbae59f82c4b88",
+            "46a1ceca11175f91",
+            "48474c0301385163",
+            "4b353205080ca820",
+            "54492fb244ecc0a4"
+          ],
+          "deltaPoints": -56.25,
+          "serviceBootstrap95": [
+            -75.45,
+            -39.24
+          ]
+        },
+        "shippedThenDirect-vs-parentThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "parentAndEditThenDirect-vs-parentThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "shippedThenDirect-vs-parentAndEditThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "lookupFirstThenDirect-vs-lookupThenDirect": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [],
+          "deltaPoints": 3.91,
+          "serviceBootstrap95": [
+            0.0,
+            9.09
+          ]
+        },
+        "editFirstThenDirect-vs-shippedThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "strictMatchedGroups": {
+    "A": {
+      "queries": 61,
+      "direct": {
+        "correct": 2,
+        "wrong": 0,
+        "abstained": 59,
+        "calls": 61
+      },
+      "lookupThenDirect": {
+        "correct": 44,
+        "wrong": 0,
+        "abstained": 17,
+        "calls": 19
+      },
+      "lookupFirstThenDirect": {
+        "correct": 48,
+        "wrong": 0,
+        "abstained": 13,
+        "calls": 13
+      },
+      "parentThenDirect": {
+        "correct": 6,
+        "wrong": 0,
+        "abstained": 55,
+        "calls": 55
+      },
+      "shippedThenDirect": {
+        "correct": 6,
+        "wrong": 0,
+        "abstained": 55,
+        "calls": 55
+      },
+      "editFirstThenDirect": {
+        "correct": 6,
+        "wrong": 0,
+        "abstained": 55,
+        "calls": 55
+      }
+    },
+    "B": {
+      "queries": 67,
+      "direct": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 67,
+        "calls": 67
+      },
+      "lookupThenDirect": {
+        "correct": 35,
+        "wrong": 0,
+        "abstained": 32,
+        "calls": 32
+      },
+      "lookupFirstThenDirect": {
+        "correct": 36,
+        "wrong": 0,
+        "abstained": 31,
+        "calls": 31
+      },
+      "parentThenDirect": {
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 66,
+        "calls": 66
+      },
+      "shippedThenDirect": {
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 66,
+        "calls": 66
+      },
+      "editFirstThenDirect": {
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 66,
+        "calls": 66
+      }
+    },
+    "chain": {
+      "queries": 38,
+      "direct": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 38,
+        "calls": 38
+      },
+      "lookupThenDirect": {
+        "correct": 38,
+        "wrong": 0,
+        "abstained": 0,
+        "calls": 0
+      },
+      "lookupFirstThenDirect": {
+        "correct": 38,
+        "wrong": 0,
+        "abstained": 0,
+        "calls": 0
+      },
+      "parentThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 38,
+        "calls": 38
+      },
+      "shippedThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 38,
+        "calls": 38
+      },
+      "editFirstThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 38,
+        "calls": 38
+      }
+    },
+    "field": {
+      "queries": 39,
+      "direct": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 39,
+        "calls": 39
+      },
+      "lookupThenDirect": {
+        "correct": 39,
+        "wrong": 0,
+        "abstained": 0,
+        "calls": 0
+      },
+      "lookupFirstThenDirect": {
+        "correct": 39,
+        "wrong": 0,
+        "abstained": 0,
+        "calls": 0
+      },
+      "parentThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 39,
+        "calls": 39
+      },
+      "shippedThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 39,
+        "calls": 39
+      },
+      "editFirstThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 39,
+        "calls": 39
+      }
+    },
+    "other": {
+      "queries": 13,
+      "direct": {
+        "correct": 2,
+        "wrong": 0,
+        "abstained": 11,
+        "calls": 13
+      },
+      "lookupThenDirect": {
+        "correct": 2,
+        "wrong": 0,
+        "abstained": 11,
+        "calls": 13
+      },
+      "lookupFirstThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 6,
+        "calls": 6
+      },
+      "parentThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 6,
+        "calls": 6
+      },
+      "shippedThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 6,
+        "calls": 6
+      },
+      "editFirstThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 6,
+        "calls": 6
+      }
+    },
+    "projection": {
+      "queries": 38,
+      "direct": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 38,
+        "calls": 38
+      },
+      "lookupThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 38,
+        "calls": 38
+      },
+      "lookupFirstThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 38,
+        "calls": 38
+      },
+      "parentThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 38,
+        "calls": 38
+      },
+      "shippedThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 38,
+        "calls": 38
+      },
+      "editFirstThenDirect": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 38,
+        "calls": 38
+      }
+    }
+  },
+  "independenceAudit": {
+    "removedHeld": {
+      "shape": 6,
+      "drift": 1157,
+      "official": 4
+    },
+    "structures": 21,
+    "sharedBetweenServiceSplits": 5
+  },
+  "matchedNovelHeld": {
+    "examples": {
+      "lookup": {
+        "correct": 77,
+        "wrong": 0,
+        "abstained": 51,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 77,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77
+        }
+      },
+      "parent": {
+        "correct": 49,
+        "wrong": 38,
+        "abstained": 41,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 87,
+        "shapeFailures": 0,
+        "driftFailures": 38,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87
+        }
+      },
+      "parentAndEdit": {
+        "correct": 49,
+        "wrong": 38,
+        "abstained": 41,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 87,
+        "shapeFailures": 0,
+        "driftFailures": 38,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87
+        }
+      },
+      "lookupFirst": {
+        "correct": 87,
+        "wrong": 0,
+        "abstained": 41,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 87,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "parent": 10
+        }
+      },
+      "shipped": {
+        "correct": 49,
+        "wrong": 38,
+        "abstained": 41,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 87,
+        "shapeFailures": 0,
+        "driftFailures": 38,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87
+        }
+      },
+      "editFirst": {
+        "correct": 49,
+        "wrong": 38,
+        "abstained": 41,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 87,
+        "shapeFailures": 0,
+        "driftFailures": 38,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "edit": 87
+        }
+      },
+      "direct": {
+        "correct": 49,
+        "wrong": 35,
+        "abstained": 44,
+        "calls": 128,
+        "promptTokens": 75515,
+        "outputTokens": 83496,
+        "modelNs": 1631217962787,
+        "servedByLibrary": 0,
+        "shapeFailures": 4,
+        "driftFailures": 34,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "raw": 84
+        }
+      },
+      "lookupThenDirect": {
+        "correct": 87,
+        "wrong": 7,
+        "abstained": 34,
+        "calls": 51,
+        "promptTokens": 31414,
+        "outputTokens": 64202,
+        "modelNs": 1222177617080,
+        "servedByLibrary": 77,
+        "shapeFailures": 4,
+        "driftFailures": 6,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "raw": 17
+        }
+      },
+      "parentThenDirect": {
+        "correct": 54,
+        "wrong": 44,
+        "abstained": 30,
+        "calls": 41,
+        "promptTokens": 25513,
+        "outputTokens": 63426,
+        "modelNs": 1204732621663,
+        "servedByLibrary": 87,
+        "shapeFailures": 3,
+        "driftFailures": 44,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87,
+          "raw": 11
+        }
+      },
+      "parentAndEditThenDirect": {
+        "correct": 54,
+        "wrong": 44,
+        "abstained": 30,
+        "calls": 41,
+        "promptTokens": 25513,
+        "outputTokens": 63426,
+        "modelNs": 1204732621663,
+        "servedByLibrary": 87,
+        "shapeFailures": 3,
+        "driftFailures": 44,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87,
+          "raw": 11
+        }
+      },
+      "lookupFirstThenDirect": {
+        "correct": 92,
+        "wrong": 6,
+        "abstained": 30,
+        "calls": 41,
+        "promptTokens": 25513,
+        "outputTokens": 63426,
+        "modelNs": 1204732621663,
+        "servedByLibrary": 87,
+        "shapeFailures": 3,
+        "driftFailures": 6,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "raw": 11,
+          "parent": 10
+        }
+      },
+      "shippedThenDirect": {
+        "correct": 54,
+        "wrong": 44,
+        "abstained": 30,
+        "calls": 41,
+        "promptTokens": 25513,
+        "outputTokens": 63426,
+        "modelNs": 1204732621663,
+        "servedByLibrary": 87,
+        "shapeFailures": 3,
+        "driftFailures": 44,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 87,
+          "raw": 11
+        }
+      },
+      "editFirstThenDirect": {
+        "correct": 54,
+        "wrong": 44,
+        "abstained": 30,
+        "calls": 41,
+        "promptTokens": 25513,
+        "outputTokens": 63426,
+        "modelNs": 1204732621663,
+        "servedByLibrary": 87,
+        "shapeFailures": 3,
+        "driftFailures": 44,
+        "deliveredWithOfficial": 5,
+        "officialFailures": 0,
+        "selected": {
+          "edit": 87,
+          "raw": 11
+        }
+      },
+      "pairedCorrect": {
+        "shippedThenDirect-vs-direct": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [],
+          "deltaPoints": 3.91,
+          "serviceBootstrap95": [
+            0.0,
+            9.09
+          ]
+        },
+        "shippedThenDirect-vs-lookupThenDirect": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [
+            "d68c7fcf1555a812",
+            "164eb21883f3d6ac",
+            "1b97d6c868e114ea",
+            "87396872904cfc30",
+            "ff9f5bea1dd3bf43",
+            "0a6ac38af5c8375c",
+            "924f6fd530366019",
+            "aee5b65d883fb33c",
+            "6394d7751b7e2e9e",
+            "9a2c7154dc07ba23",
+            "35d7490e00531f87",
+            "985973a8d7f4fa4e",
+            "77beff852519453b",
+            "b09f7e4a643591e4",
+            "fe5bcff43aadb85a",
+            "c11d7f9d518d8019",
+            "0e10e1a88f3baf92",
+            "28a01eccc18026ef",
+            "1b606bde3c33d15d",
+            "958387ff48caaf29",
+            "9b436ab20f03c095",
+            "d5d2f8da828f62b0",
+            "04eba819e584e796",
+            "4665138c61d3910f",
+            "588d00cc5fba7a97",
+            "ed35f5a29892a6d6",
+            "59e9918eb6ab0b16",
+            "47f594a2de8e035b",
+            "5042eaa405c9e7da",
+            "e64e10187793056b",
+            "53c1cae86fd39975",
+            "b6a7275531f36c46",
+            "670f54ba5ba7841c",
+            "67fbae59f82c4b88",
+            "46a1ceca11175f91",
+            "48474c0301385163",
+            "4b353205080ca820",
+            "54492fb244ecc0a4"
+          ],
+          "deltaPoints": -25.78,
+          "serviceBootstrap95": [
+            -39.84,
+            -13.7
+          ]
+        },
+        "shippedThenDirect-vs-parentThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "parentAndEditThenDirect-vs-parentThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "shippedThenDirect-vs-parentAndEditThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "lookupFirstThenDirect-vs-lookupThenDirect": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [],
+          "deltaPoints": 3.91,
+          "serviceBootstrap95": [
+            0.0,
+            9.09
+          ]
+        },
+        "editFirstThenDirect-vs-shippedThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "stress": {
+      "lookup": {
+        "correct": 77,
+        "wrong": 0,
+        "abstained": 51,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 77,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77
+        }
+      },
+      "parent": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "parentAndEdit": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "lookupFirst": {
+        "correct": 84,
+        "wrong": 0,
+        "abstained": 44,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 84,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "parent": 7
+        }
+      },
+      "shipped": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "editFirst": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "modelNs": 0,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "edit": 7
+        }
+      },
+      "direct": {
+        "correct": 2,
+        "wrong": 0,
+        "abstained": 126,
+        "calls": 128,
+        "promptTokens": 75515,
+        "outputTokens": 83496,
+        "modelNs": 1631217962787,
+        "servedByLibrary": 0,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "raw": 2
+        }
+      },
+      "lookupThenDirect": {
+        "correct": 79,
+        "wrong": 0,
+        "abstained": 49,
+        "calls": 51,
+        "promptTokens": 31414,
+        "outputTokens": 64202,
+        "modelNs": 1222177617080,
+        "servedByLibrary": 77,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "raw": 2
+        }
+      },
+      "parentThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 121,
+        "promptTokens": 71375,
+        "outputTokens": 82918,
+        "modelNs": 1618323875496,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "parentAndEditThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 121,
+        "promptTokens": 71375,
+        "outputTokens": 82918,
+        "modelNs": 1618323875496,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "lookupFirstThenDirect": {
+        "correct": 84,
+        "wrong": 0,
+        "abstained": 44,
+        "calls": 44,
+        "promptTokens": 27274,
+        "outputTokens": 63624,
+        "modelNs": 1209283529789,
+        "servedByLibrary": 84,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 4,
+        "officialFailures": 0,
+        "selected": {
+          "lookup": 77,
+          "parent": 7
+        }
+      },
+      "shippedThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 121,
+        "promptTokens": 71375,
+        "outputTokens": 82918,
+        "modelNs": 1618323875496,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "parent": 7
+        }
+      },
+      "editFirstThenDirect": {
+        "correct": 7,
+        "wrong": 0,
+        "abstained": 121,
+        "calls": 121,
+        "promptTokens": 71375,
+        "outputTokens": 82918,
+        "modelNs": 1618323875496,
+        "servedByLibrary": 7,
+        "shapeFailures": 0,
+        "driftFailures": 0,
+        "deliveredWithOfficial": 0,
+        "officialFailures": 0,
+        "selected": {
+          "edit": 7
+        }
+      },
+      "pairedCorrect": {
+        "shippedThenDirect-vs-direct": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [],
+          "deltaPoints": 3.91,
+          "serviceBootstrap95": [
+            0.0,
+            9.09
+          ]
+        },
+        "shippedThenDirect-vs-lookupThenDirect": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [
+            "6ddf88ad2daab87c",
+            "fdd4e180e5995940",
+            "f02d34477fc7e7e4",
+            "9d5e692ff84a7af7",
+            "b14aa65b6c2689d0",
+            "46648bd64cbee99c",
+            "1e17df0fd0d3b262",
+            "2606f5f083c60ba8",
+            "e99acc7b453bd115",
+            "c591309f87a1ad46",
+            "028d37ab1c52d4a0",
+            "817adcbdef0229ee",
+            "c1d3ff454d1d8d31",
+            "bd526ae41eda1692",
+            "c51f6a419564877c",
+            "2767a7e6a1e4ad2b",
+            "1e1b6411ddd83bef",
+            "3060bac95c30ec1d",
+            "0cf1b98ad7d624b3",
+            "06180a21afd7dd2d",
+            "1cf9b24d5a15f91c",
+            "45e32f71a0e280e2",
+            "7e2f67550013df5a",
+            "e99e4257740fa48c",
+            "5100c2265d62f35b",
+            "72d72dc9d005c351",
+            "003256621ee573c9",
+            "00c4a0c1fbcffecb",
+            "0d6a22d7403993e6",
+            "a8df144b5d996e3e",
+            "a1649aae94ff771a",
+            "ecd21f3386432a53",
+            "3678b392118b7139",
+            "c307482a0393fa17",
+            "8a2f3e1cc92a30d2",
+            "4b70a3df0668daa5",
+            "7650912cc16c52be",
+            "75b35a5eca9dd576",
+            "f45f4e205a05281a",
+            "d68c7fcf1555a812",
+            "164eb21883f3d6ac",
+            "1b97d6c868e114ea",
+            "87396872904cfc30",
+            "ff9f5bea1dd3bf43",
+            "0a6ac38af5c8375c",
+            "924f6fd530366019",
+            "aee5b65d883fb33c",
+            "6394d7751b7e2e9e",
+            "9a2c7154dc07ba23",
+            "35d7490e00531f87",
+            "985973a8d7f4fa4e",
+            "77beff852519453b",
+            "b09f7e4a643591e4",
+            "fe5bcff43aadb85a",
+            "c11d7f9d518d8019",
+            "0e10e1a88f3baf92",
+            "28a01eccc18026ef",
+            "1b606bde3c33d15d",
+            "958387ff48caaf29",
+            "9b436ab20f03c095",
+            "d5d2f8da828f62b0",
+            "04eba819e584e796",
+            "4665138c61d3910f",
+            "588d00cc5fba7a97",
+            "ed35f5a29892a6d6",
+            "59e9918eb6ab0b16",
+            "47f594a2de8e035b",
+            "5042eaa405c9e7da",
+            "e64e10187793056b",
+            "53c1cae86fd39975",
+            "b6a7275531f36c46",
+            "670f54ba5ba7841c",
+            "67fbae59f82c4b88",
+            "46a1ceca11175f91",
+            "48474c0301385163",
+            "4b353205080ca820",
+            "54492fb244ecc0a4"
+          ],
+          "deltaPoints": -56.25,
+          "serviceBootstrap95": [
+            -75.45,
+            -39.24
+          ]
+        },
+        "shippedThenDirect-vs-parentThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "parentAndEditThenDirect-vs-parentThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "shippedThenDirect-vs-parentAndEditThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "lookupFirstThenDirect-vs-lookupThenDirect": {
+          "wins": [
+            "3b98183a25fc8a2e",
+            "568efd02cd4115ff",
+            "9ee20aca387a5668",
+            "938e0470f2ecd5c5",
+            "80d4361f4c6daf2b"
+          ],
+          "losses": [],
+          "deltaPoints": 3.91,
+          "serviceBootstrap95": [
+            0.0,
+            9.09
+          ]
+        },
+        "editFirstThenDirect-vs-shippedThenDirect": {
+          "wins": [],
+          "losses": [],
+          "deltaPoints": 0.0,
+          "serviceBootstrap95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "strictByStructure": {
+    "0484bc9f9f05c13acefc8eebaa8d97c44f91221620f319b8b0e34b757ae93da0": {
+      "queries": 1,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "0e6610d21347c032e5494a6afcbe2eeb22b8c6fbdf2954ad569033e62fbd0ccd": {
+      "queries": 1,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 1,
+      "lookupFirstThenDirect": 1
+    },
+    "23292f2ce15b672711a5672ca087e6cb36662e1a8ac4f26cec27ce7570172fe7": {
+      "queries": 1,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "235022cf71454645eb01c72ded8942ad3439dacaf9702ca82f8aacd41e0556cd": {
+      "queries": 1,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "2712c065bc0e8706e5fc944b89755b1c1713c9edad6ac98af7507d4198aa09ea": {
+      "queries": 1,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "293e5d7013ff568305c31f0aee8fc92bbd65ac9dced6a7bd071cf83252372c9c": {
+      "queries": 24,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "2a801b8eccf7c37a698b0bcbc841dc6faca291cb2f2c29437166500750bf4cb9": {
+      "queries": 6,
+      "direct": 0,
+      "lookupThenDirect": 6,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 6
+    },
+    "30eda3301c05eb566775563cfdf5880ecc83e84e0b2e483f89b22ac5653d0fbd": {
+      "queries": 2,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "3364a7c565c839f1ebf92094ef3933cc1046270ac97169403fd54a7547dfb833": {
+      "queries": 2,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "56215c0c991a8af6def96b676df9d81833c14174b3963e58938aaefd4568eb6b": {
+      "queries": 2,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "56ead62b33ef2217280a56b06d552c85ffa018843313b40f06f7dbb8a619b89d": {
+      "queries": 32,
+      "direct": 0,
+      "lookupThenDirect": 32,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 32
+    },
+    "68536692991be2d06461de3cd37a62f1c9d27e7a83c5ec41d74bc38bc3cb3eba": {
+      "queries": 6,
+      "direct": 2,
+      "lookupThenDirect": 2,
+      "shippedThenDirect": 6,
+      "lookupFirstThenDirect": 6
+    },
+    "7056f8fd47c2a4ab6c5386825d5645b31710f6c394238bc870c611ce372f755e": {
+      "queries": 1,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "743bd985bf3429fca0efd50faf728bc860fef1dc37e21aff7948ec0b5ebc6c02": {
+      "queries": 1,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "886183c6117a373b86f349f8c4743083d5c4805e8ac1b22bb331f5e9eddb2abf": {
+      "queries": 1,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "8f999b524b7c6c9a77a2528700c82897af7b561b2568b8058f0d1a4308e9d811": {
+      "queries": 1,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "9406a038d76a1d34b82ec486539e066266da6a4a24c47506466f6095c1fbee97": {
+      "queries": 1,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "bfddc8569c1dfa3437c27cf72c364c05e9c5a23ed3eb60941c59a53c7c921f74": {
+      "queries": 2,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    },
+    "ccb065891a626a9460d900cec10fd30c313f9dda6f2d2cc4895d42f4d1751a11": {
+      "queries": 39,
+      "direct": 0,
+      "lookupThenDirect": 39,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 39
+    },
+    "d3cd383cb496ef7b585fe683ef4b3157358ae9455dc42068ead65f7de5158779": {
+      "queries": 3,
+      "direct": 0,
+      "lookupThenDirect": 0,
+      "shippedThenDirect": 0,
+      "lookupFirstThenDirect": 0
+    }
+  },
+  "matchedCandidateCeilings": {
+    "examples": {
+      "modelOnly": 53,
+      "withLookup": 91
+    },
+    "stress": {
+      "modelOnly": 7,
+      "withLookup": 84
+    }
+  }
+}

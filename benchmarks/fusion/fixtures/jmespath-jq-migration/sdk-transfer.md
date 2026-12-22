@@ -42,3 +42,77 @@ For a new collection with the pinned local weights, `sdk_direct.py "$cache" "$sd
 The matched subset intentionally oversamples complex expressions relative to the full SDK panel. Do not project its direct-call savings onto the full panel without workload weights. The replay also reports strict correct deliveries per normalized AST pattern so shared field-chain structures are visible.
 
 For a diagnostic ceiling after grading, count a query if any frozen candidate passing that gate also passed every held response. This hindsight calculation is reported separately from executable caller scores and never selects a filter for the caller.
+
+### Results on the independent SDK sample
+
+The 1,334 latest-version service, paginator, waiter and example files in the cached Botocore package matched the size and SHA-256 records in its distribution metadata. All 291 expressions ran against the same frozen compilers. With supplemental checks and no serving model, the shipped library delivered seven correct results and abstained on 284. Lookup alone delivered 208 correct and abstained on 83. Lookup before the library delivered 215 correct and abstained on 76. None of the three returned a filter that failed a held document in this setting. The 215 consisted of all 128 bare fields, all 80 field chains, seven other expressions and zero of the 70 projections. Only the original Qwen compiler supplied any strict shipped-library result. [Opt-in lookup in the migration CLI](https://github.com/openclaw/clawrouter/pull/2429)
+
+With only four public checks, the shipped library delivered 138 correct and 81 wrong. Every wrong delivery failed a drift input and one also failed a shape-derived response. Lookup before the library delivered 218 correct and one wrong. The two policies abstained on 72 each.
+
+### Matched comparison on 128 queries
+
+Correct means every reserved response matched the source. Wrong means the route returned a filter with at least one held failure. Serving calls omit prior construction.
+
+| Gate | Route | Correct | Wrong | Abstained | Qwen calls | Output tokens |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Four examples | Always ask informed Qwen | 48 | 36 | 44 | 128 | 83,496 |
+| Four examples | Field lookup → library, abstain on a miss | 87 | 0 | 41 | 0 | 0 |
+| Four examples | Field lookup → Qwen | 86 | 8 | 34 | 51 | 64,202 |
+| Four examples | Original Qwen compiler → Qwen | 53 | 45 | 30 | 41 | 63,426 |
+| Four examples | Shipped compiler library → Qwen | 53 | 45 | 30 | 41 | 63,426 |
+| Four examples | Llama edit first → Qwen | 53 | 45 | 30 | 41 | 63,426 |
+| Four examples | Field lookup → library → Qwen | 91 | 7 | 30 | 41 | 63,426 |
+| Supplemental | Always ask informed Qwen | 2 | 0 | 126 | 128 | 83,496 |
+| Supplemental | Field lookup → library, abstain on a miss | 84 | 0 | 44 | 0 | 0 |
+| Supplemental | Field lookup → Qwen | 79 | 0 | 49 | 51 | 64,202 |
+| Supplemental | Original Qwen compiler → Qwen | 7 | 0 | 121 | 121 | 82,918 |
+| Supplemental | Shipped compiler library → Qwen | 7 | 0 | 121 | 121 | 82,918 |
+| Supplemental | Llama edit first → Qwen | 7 | 0 | 121 | 121 | 82,918 |
+| Supplemental | Field lookup → library → Qwen | 84 | 0 | 44 | 44 | 63,624 |
+
+With supplemental checks, lookup plus the frozen library delivered 84 correct and abstained on 44 using zero serving model calls. The direct fallback consumed 63,624 output tokens on those 44 misses and recovered no additional query. The 84 deliveries were 77 deterministic lookups and seven original Qwen compiler filters. The Llama edit and the independently generated Llama compiler supplied zero. The same total held after excluding marker-equivalent probes. Under four-example verification the fallback gained four correct deliveries but also returned seven wrong answers.
+
+
+Each paired change below counts the same 128 queries. The 95% intervals resample services 2,000 times, with every observed expression in a sampled service moving together. Neither the fixture nor the interval is a random sample of production traffic.
+
+| Strict comparison | Paired gains | Paired losses | Percentage-point difference | Service bootstrap 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| Shipped compiler library → Qwen vs Always ask informed Qwen | 5 | 0 | 3.91 | 0.0 to 9.09 |
+| Shipped compiler library → Qwen vs Field lookup → Qwen | 5 | 77 | -56.25 | -75.45 to -39.24 |
+| Shipped compiler library → Qwen vs Original Qwen compiler → Qwen | 0 | 0 | 0.0 | 0.0 to 0.0 |
+| Parent and Llama edit → Qwen vs Original Qwen compiler → Qwen | 0 | 0 | 0.0 | 0.0 to 0.0 |
+| Shipped compiler library → Qwen vs Parent and Llama edit → Qwen | 0 | 0 | 0.0 | 0.0 to 0.0 |
+| Field lookup → library → Qwen vs Field lookup → Qwen | 5 | 0 | 3.91 | 0.0 to 9.09 |
+| Llama edit first → Qwen vs Shipped compiler library → Qwen | 0 | 0 | 0.0 | 0.0 to 0.0 |
+
+### Service and syntax transfer
+
+| Matched group | Queries | Always Qwen correct | Shipped + Qwen correct | Lookup + library + Qwen correct |
+| --- | ---: | ---: | ---: | ---: |
+| A | 61 | 2 | 6 | 48 |
+| B | 67 | 0 | 1 | 36 |
+| chain | 38 | 0 | 0 | 38 |
+| field | 39 | 0 | 0 | 39 |
+| other | 13 | 2 | 7 | 7 |
+| projection | 38 | 0 | 0 | 0 |
+
+With held labels used only for diagnosis, the maximum correct count among strict-gate admissible model outputs was 7 of 128. Adding the deterministic lookup raised this candidate ceiling to 84. For the four-example gate the same ceilings were 53 and 91. These are hindsight limits for this frozen set of outputs.
+
+
+The 291 expressions collapse to 21 normalized syntax patterns. The two service-disjoint groups share 5 of those patterns. The controls cover 76 services. Only 20 of the 128 have at least one official response in the held set. Most evidence is on generated response variations.
+
+The marker-removal audit excluded 6 shape-derived, 1157 drift and 4 official documents that matched a probe after marker removal and had the same expected output. On the remaining held cases the strict matched counts were 2 correct for direct, 7 for the shipped hybrid and 84 for lookup before the library and fallback. The masks only affect held scoring. Full results include both policies and gates.
+
+### Cost and actual caller checks
+
+The 128 local control requests consumed 75,515 prompt tokens and 83,496 output tokens in 1,631.2 summed model-server seconds. 5 reached the output ceiling. The original library used six construction attempts in the previous study, including one timed-out request. Charging these to the first new matched batch gives 127 calls for the strict shipped hybrid and 50 for lookup before the library and fallback. A deterministic lookup alone has zero construction or serving model calls. There were no additional paid API charges or model downloads.
+
+On eight separately sampled matched queries, every one of the 48 actual caller/verification paths reproduced its replayed availability, call count and full held verdict vector. The 291-query offline library grade took 304.972 seconds. The 128-query native control grade took 23.268 seconds. These are batch grader wall times, distinct from serving latency.
+
+| Strict sampled route (8 queries each) | Serving calls | Timed native seconds | Recorded model seconds | Sum, seconds |
+| --- | ---: | ---: | ---: | ---: |
+| direct | 8 | 2.69 | 84.53 | 87.22 |
+| shipped | 6 | 8.73 | 80.43 | 89.16 |
+| lookupFirst | 2 | 5.51 | 78.45 | 83.96 |
+
+Native timings include container startup and verification. The sum combines independently recorded local model durations with observed native time. An end-to-end serving comparison would also include queueing, transport and concurrency.
