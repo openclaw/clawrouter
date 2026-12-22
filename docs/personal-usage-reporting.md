@@ -1,5 +1,36 @@
 # Personal usage reporting
 
+## Storage tiers
+
+The policy ledger keeps individual event detail for 24 hours, then folds it
+into 15-minute UTC totals. The 30-day reporting window includes these totals
+and recent events. Compacted time ranges use the start of the slot, not
+second-level interpolation. Align historical queries to quarter hours.
+Minute reports that need compacted rows and individual event exports that
+would be incomplete return HTTP 400. Use day reports for older activity.
+`detailFrom` and `historicalBucketMs` disclose the boundary and resolution
+on affected personal responses and complete report coverage. A report cut
+that crosses compaction must restart rather than mix two versions of history.
+
+A maintenance transaction computes the totals, removes the same event rows,
+and stores their IDs and timestamps as duplicate receipts. A transaction
+failure rolls back all three. Receipts expire at the original 30-day boundary.
+Once an entire slot leaves the window, maintenance merges it into internal
+UTC daily history by tenant, policy, provider and model without user, key or
+request IDs. Daily history is not an event archive and does not extend the
+public report window. Request content retention is a separate policy.
+
+Ordinary ledgers wait one day after installing the schema before folding,
+allowing existing reports to finish. At 9.25 GiB a ledger with complete
+attribution and rollups can compact up to 256 older rows before creating the
+tier tables within the same transaction, including on a full SQLite store.
+Alarms continue in bounded batches. The space recovered depends on event
+size and the number of distinct groups. Physical expiration is asynchronous.
+This change cannot reconstruct discarded detail. Recovery must keep a
+tier-aware reader; older versions recognize only the original rows. The
+receipt trigger prevents an older ingestion path from recreating a compacted
+ID, but such a writer cannot acknowledge those duplicates itself.
+
 ## Home
 
 `GET /v1/session/usage/daily` counts the signed-in person's calls on policies
