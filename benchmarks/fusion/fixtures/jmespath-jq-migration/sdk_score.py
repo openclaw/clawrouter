@@ -279,6 +279,23 @@ def compare(panel, library, direct, audit):
             entry[name] = c["correct"]
         structural[pattern] = entry
     result["strictByStructure"] = structural
+    # Held labels give a diagnostic ceiling for the recorded candidates only.
+    result["matchedCandidateCeilings"] = {}
+    for gate, strict in (("examples", False), ("stress", True)):
+        ceiling = {}
+        for pool, options in (
+            ("modelOnly", [*ORDERS["shipped"], *DIRECT]),
+            ("withLookup", [*ORDERS["lookupFirst"], *DIRECT]),
+        ):
+            ceiling[pool] = sum(
+                any(
+                    decisions(scores, [label], strict) is not None
+                    and all("0" not in bits for bits in scores[label][2:])
+                    for label in options
+                )
+                for _, scores, _ in controls
+            )
+        result["matchedCandidateCeilings"][gate] = ceiling
     for field in ("split", "stratum"):
         for k in sorted({r[0][field] for r in controls}):
             subset = [r for r in controls if r[0][field] == k]

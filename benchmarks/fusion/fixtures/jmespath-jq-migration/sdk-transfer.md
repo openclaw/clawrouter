@@ -40,3 +40,5 @@ python3 -B sdk_caller_check.py "$cache" "$sdk"
 For a new collection with the pinned local weights, `sdk_direct.py "$cache" "$sdk" --acquire` collects the matched controls. A new draw can differ from the recorded output. The published direct grades include per-case verdicts, output hashes and measured usage. They do not include model responses or SDK example values.
 
 The matched subset intentionally oversamples complex expressions relative to the full SDK panel. Do not project its direct-call savings onto the full panel without workload weights. The replay also reports strict correct deliveries per normalized AST pattern so shared field-chain structures are visible.
+
+For a diagnostic ceiling after grading, count a query if any frozen candidate passing that gate also passed every held response. This hindsight calculation is reported separately from executable caller scores and never selects a filter for the caller.
