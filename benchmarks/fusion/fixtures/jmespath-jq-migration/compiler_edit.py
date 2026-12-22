@@ -11,8 +11,8 @@ import jmespath
 
 from compiler_draws import jobs
 from compiler_library import emit_filters, source_code
-from draws import capture, request, stamp, wire
-from grade import execute, passes
+from draws import capture, key, request, stamp, wire
+from grade import HERE, execute, passes
 
 EXPR = "inventory[?ready].label"
 INPUTS = [
@@ -79,42 +79,44 @@ def edit_request(family, source, code, case, output):
     return req
 
 
-def apply(source, receipt):
+def replacements(receipt):
     if receipt["stop"] != "stop" or receipt["message_role"] != "assistant":
         return None
     text = receipt["answer"].strip()
     fence = re.fullmatch(r"```(?:json)?[ \t]*\n(.*?)\n```", text, re.DOTALL)
     try:
         obj = json.loads(fence[1] if fence else text)
+    except ValueError:
+        return None
+    return obj["edits"] if isinstance(obj, dict) and set(obj) == {"edits"} else None
+
+
+def apply_edits(source, edits):
+    if not isinstance(edits, list) or not 1 <= len(edits) <= 4:
+        return None
+    revised = source
+    for e in edits:
+        if not isinstance(e, dict) or set(e) != {"old", "new", "count"}:
+            return None
+        old, new, count = e["old"], e["new"], e["count"]
         if (
-            not isinstance(obj, dict)
-            or set(obj) != {"edits"}
-            or not isinstance(obj["edits"], list)
-            or not 1 <= len(obj["edits"]) <= 4
+            not isinstance(old, str)
+            or not old
+            or not isinstance(new, str)
+            or type(count) is not int
+            or not 1 <= count <= 16
         ):
             return None
-        revised = source
-        for e in obj["edits"]:
-            if not isinstance(e, dict) or set(e) != {"old", "new", "count"}:
-                return None
-            old, new, count = e["old"], e["new"], e["count"]
-            if (
-                not isinstance(old, str)
-                or not old
-                or not isinstance(new, str)
-                or type(count) is not int
-                or not 1 <= count <= 16
-            ):
-                return None
-            if len(old) > 4096 or len(new) > 4096 or revised.count(old) != count:
-                return None
-            revised = revised.replace(old, new)
-        if revised == source:
+        if len(old) > 4096 or len(new) > 4096 or revised.count(old) != count:
             return None
+        revised = revised.replace(old, new)
+    if revised == source:
+        return None
+    try:
         ast.parse(revised)
-        return revised
     except (ValueError, SyntaxError):
         return None
+    return revised
 
 
 def proposals(cache, acquire=False):
@@ -124,10 +126,22 @@ def proposals(cache, acquire=False):
         name: edit_request(name, source, code, cases[1], observed[1])
         for name in ("qwen", "llama")
     }
+    protocol = {
+        "parent": original["request"],
+        "compilerSourceSha256": hashlib.sha256(source.encode()).hexdigest(),
+        "emittedFilterSha256": hashlib.sha256(code.encode()).hexdigest(),
+        "parentChecks": checks,
+        "publicCase": cases[1],
+        "actual": observed[1],
+        "requests": {k: key(v) for k, v in reqs.items()},
+    }
+    if protocol != json.loads((HERE / "compiler-edit-protocol.json").read_bytes()):
+        raise ValueError("editor prompt or observed source failure changed")
     seal, records = capture(
         cache, "compiler-patches", reqs, "acquire" if acquire else "replay"
     )
-    edited = {k: apply(source, v[1]) for k, v in records.items()}
+    patches = {k: replacements(v[1]) for k, v in records.items()}
+    edited = {k: apply_edits(source, patch) for k, patch in patches.items()}
     filters = emit_filters(list(edited.values()), [jmespath.compile(EXPR).parsed])
     outcomes = execute(cache, [(x[0], cases) for x in filters])
     report = {}
@@ -148,6 +162,7 @@ def proposals(cache, acquire=False):
             else None,
             "checks": verdicts,
             "accepted": accepted,
+            "replacements": patches[name] if revision is not None else None,
         }
     return {
         "seal": seal,
