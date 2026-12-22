@@ -1,7 +1,7 @@
 """Grade the two revised compilers on the frozen panels without giving any case to an editor."""
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 import jmespath
@@ -12,11 +12,19 @@ from compiler_edit import proposals
 from compiler_library import emit_filters
 from corpus import frozen, manifest
 from grade import HERE, execute, passes
+from resolve_edits import resolve
 
 
-def grades(cache):
-    report, edits = proposals(cache)
-    if report != json.loads((HERE / "compiler-edits.json").read_bytes()):
+def grades(cache, resolved=False):
+    if resolved:
+        report, edits = resolve(cache)
+        path = HERE / "compiler-resolved.json"
+        parent, seal = report["parentRequest"], report["editSeal"]
+    else:
+        report, edits = proposals(cache)
+        path = HERE / "compiler-edits.json"
+        parent, seal = report["parent"]["request"], report["seal"]
+    if report != json.loads(path.read_bytes()):
         raise ValueError("recorded edits changed")
     rows = []
     for label, tasks, filename in [
@@ -49,11 +57,19 @@ def grades(cache):
                     "held": bit[cut:],
                 }
     return {
-        "parent": report["parent"]["request"],
-        "editSeal": report["seal"],
+        "parent": parent,
+        "editSeal": seal,
         "rows": rows,
     }
 
 
 if __name__ == "__main__":
-    print(json.dumps(grades(Path(sys.argv[1])), separators=(",", ":"), sort_keys=True))
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("cache", type=Path)
+    p.add_argument("--resolved", action="store_true")
+    args = p.parse_args()
+    print(
+        json.dumps(
+            grades(args.cache, args.resolved), separators=(",", ":"), sort_keys=True
+        )
+    )

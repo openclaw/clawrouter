@@ -3,20 +3,26 @@
 import argparse
 import hashlib
 import json
+import urllib.request
 from pathlib import Path
 
 import jmespath
+from local_receipts import ENDPOINT, JUDGE, check_installed
 
 from compiler_edit import apply_edits
 from compiler_library import emit_filters
+from delivery_probes import probes
+from draws import program
+from format_sensitivity import span
 from grade import HERE, execute, passes
+from resolve_edits import apply_resolved
 
 
 def digest(source):
     return hashlib.sha256(source.encode()).hexdigest() if source is not None else None
 
 
-def build_pool(library, edits):
+def build_pool(library, edits, resolved=None):
     sources = {}
     for label, record in library.items():
         text = record["source"]
@@ -33,26 +39,72 @@ def build_pool(library, edits):
             if patched is None or digest(patched) != record["sourceSha256"]:
                 raise ValueError("invalid compiled edit")
             pool.append(patched)
+    if resolved is not None:
+        if (
+            resolved["parentRequest"] != library["qwen"]["request"]
+            or resolved["editSeal"] != edits["seal"]
+        ):
+            raise ValueError("resolved edits target different receipts")
+        pool.extend(
+            apply_resolved(sources["qwen"], resolved["variants"][name])
+            for name in ("qwen", "llama")
+        )
     pool.extend((sources["repeat"], sources["recovered"]))
     return list(dict.fromkeys(source for source in pool if source is not None))
 
 
-def migrate(cache, expression, documents, sources):
+def local_qwen(task):
+    from informed_direct import informed_request
+
+    req = informed_request(task)
+    check_installed([JUDGE])
+    call = urllib.request.Request(
+        ENDPOINT + "/api/chat",
+        data=json.dumps(req).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(call, timeout=900) as response:
+        data = json.load(response)
+    check_installed([JUDGE])
+    if data.get("done") is not True or data.get("model") != JUDGE:
+        raise ValueError("unexpected local response")
+    message = data["message"]
+    return program(
+        {
+            "stop": data.get("done_reason"),
+            "message_role": message.get("role"),
+            "answer": message["content"],
+        }
+    )
+
+
+def verified_filter(cache, candidates, cases):
+    filters = list(dict.fromkeys(v for v in candidates if v is not None))
+    if filters:
+        outcomes = execute(cache, [(code, cases) for code in filters])
+        for code, outputs in zip(filters, outcomes, strict=True):
+            if all(
+                passes(value, case) for value, case in zip(outputs, cases, strict=True)
+            ):
+                return code
+    return None
+
+
+def migrate(cache, expression, documents, sources, *, fallback=None, stress=False):
     if jmespath.__version__ != "1.1.0":
         raise ValueError("expected jmespath.py 1.1.0")
     if not isinstance(documents, list) or not documents:
         raise ValueError("provide a nonempty JSON array of public documents")
     tree = jmespath.compile(expression)
     cases = [{"input": doc, "expected": tree.search(doc)} for doc in documents]
+    if stress:
+        cases.extend(probes(tree, documents[0]))
     compiled = emit_filters(sources, [tree.parsed])
-    filters = list(dict.fromkeys(row[0] for row in compiled if row[0] is not None))
-    if not filters:
-        return None
-    outcomes = execute(cache, [(code, cases) for code in filters])
-    for code, outputs in zip(filters, outcomes, strict=True):
-        if all(passes(value, case) for value, case in zip(outputs, cases, strict=True)):
-            return code
-    return None
+    result = verified_filter(cache, (row[0] for row in compiled), cases)
+    if result is not None or fallback is None:
+        return result
+    raw = fallback({"expression": expression, "public": cases[:1]})
+    return verified_filter(cache, [raw, span(raw)], cases)
 
 
 if __name__ == "__main__":
@@ -65,12 +117,30 @@ if __name__ == "__main__":
         type=Path,
         help="JSON array of representative input documents",
     )
+    p.add_argument(
+        "--local-fallback",
+        action="store_true",
+        help="on a miss, send the query and its first example to the pinned local Qwen model and verify its filter on every document",
+    )
+    p.add_argument(
+        "--stress",
+        action="store_true",
+        help="also verify native behavior on generated variations of the first supplied document",
+    )
     a = p.parse_args()
     pool = build_pool(
         json.loads((HERE / "compiler-library.json").read_bytes()),
         json.loads((HERE / "compiler-edits.json").read_bytes()),
+        json.loads((HERE / "compiler-resolved.json").read_bytes()),
     )
-    result = migrate(a.cache, a.expression, json.loads(a.examples.read_bytes()), pool)
+    result = migrate(
+        a.cache,
+        a.expression,
+        json.loads(a.examples.read_bytes()),
+        pool,
+        fallback=local_qwen if a.local_fallback else None,
+        stress=a.stress,
+    )
     if result is None:
-        p.exit(1, "No compiler matched the source query on every supplied example.\n")
+        p.exit(1, "No candidate matched the source query on every supplied example.\n")
     print(result)

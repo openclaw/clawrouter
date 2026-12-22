@@ -2,7 +2,7 @@
 
 import hashlib
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from compiler_edit import apply_edits, replacements
 from migrate import build_pool, migrate
@@ -49,6 +49,29 @@ class EditChecks(unittest.TestCase):
         accepted["sourceSha256"] = digest(source)
         with self.assertRaisesRegex(ValueError, "invalid compiled edit"):
             build_pool(library, changes)
+
+    def test_fallback_only_sees_the_first_document_after_an_actual_miss(self):
+        fallback = Mock(return_value=".alt")
+        with (
+            patch("migrate.emit_filters", return_value=[[".wrong"]]),
+            patch("migrate.execute") as run,
+        ):
+            fail = [[{"status": "ok", "value": 0}, {"status": "no-output"}]]
+            ok = [[{"status": "ok", "value": 1}, {"status": "ok", "value": 2}]]
+            run.side_effect = [fail, ok]
+            docs = [{"n": 1}, {"n": 2}]
+            self.assertEqual(
+                migrate(None, "n", docs, ["src"], fallback=fallback), ".alt"
+            )
+            fallback.assert_called_once_with(
+                {"expression": "n", "public": [{"input": {"n": 1}, "expected": 1}]}
+            )
+            run.side_effect = [ok]
+            fallback.reset_mock()
+            self.assertEqual(
+                migrate(None, "n", docs, ["src"], fallback=fallback), ".wrong"
+            )
+            fallback.assert_not_called()
 
     def test_candidate_must_pass_every_public_example_to_be_printed(self):
         with (

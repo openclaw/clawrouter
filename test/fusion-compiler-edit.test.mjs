@@ -11,11 +11,23 @@ test('merged compiler edits and checked caller reproduce the published outcomes'
   const edits = read('compiler-edits.json'),
     grades = read('edit-grades.json'),
     base = read('compiler-grades.json');
-  const result = await measure(edits, grades, base);
+  const result = await measure(
+    edits,
+    grades,
+    base,
+    read('compiler-resolved.json'),
+    read('resolved-grades.json'),
+    read('compiler-informed.json'),
+    read('delivery-probe-grades.json'),
+  );
   assert.deepEqual(result, read('edit-results.json'));
   for (const r of Object.values(result.panels)) {
-    assert.equal(r.caller.full + r.caller.wrongAmongDelivered, r.caller.delivered);
-    assert.equal(r.caller.delivered + r.caller.abstained, r.queries);
+    for (const mode of [r.examples, r.stress]) {
+      for (const s of [mode.caller, mode.compiledThenDirect, mode.directOnly].filter(Boolean)) {
+        assert.equal(s.full + s.wrongAmongDelivered, s.delivered);
+        assert.equal(s.delivered + s.abstained, r.queries);
+      }
+    }
     for (const s of Object.values(r.edits)) {
       assert.equal(s.checkedFull, r.parentFull + s.checkedGains.length);
       assert.deepEqual(s.checkedLosses, []);
