@@ -579,6 +579,7 @@ function measureAggregate(sql: ReportSql, x: UsageShardInput, q: UsageReportQuer
   if (limited) work.detailLimited = true;
   if (quarters) work.cellRows = (work.cellRows ?? 0) + quarters;
   if (work.probe) work.probe.rows += quarters + probeRows;
+  else if (x.action === 'groups' && probeRows) work.probe = { rows: probeRows, bytes: 0 };
   return { work, quarters };
 }
 function groupPage(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, work: UsageCandidateSize, quarters: number): UsageGroupPage {

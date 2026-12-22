@@ -454,3 +454,32 @@ test("minute resolution checks only matching quarters with calls at or after the
     (e) => e.status === 400,
   );
 });
+
+test("filtered minute probes count once per capture and once per group page against the shared visit limit", async (t) => {
+  const f = await completeFixture(t, 16);
+  let visits = 249999,
+    probes = 0;
+  for (const { sql } of f.shards.values()) {
+    const exec = sql.exec;
+    sql.exec = (statement, ...args) => {
+      if (statement.includes("MAX(matches) AS hit") && statement.includes("FROM usage_quarters")) {
+        probes++;
+        return [{ n: visits, hit: 0 }];
+      }
+      return exec(statement, ...args);
+    };
+  }
+  const query = {
+    ...f.query,
+    from: f.now - day - 60000,
+    to: f.now - day,
+    grain: "minute",
+    filters: { model: "absent" },
+  };
+  assert.equal(complete(await f.read({ query })).metrics.calls, 0);
+  assert.equal(probes, 32);
+  visits = 260000;
+  const rejected = await f.read({ query });
+  assert.equal(rejected.kind, "unavailable");
+  assert.equal(rejected.reason, "capacity");
+});

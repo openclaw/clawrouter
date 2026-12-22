@@ -365,6 +365,7 @@ async function completeGroups(env:Env,op:CompleteOperation,capture:PrivateCaptur
     do{
       op.work(measured[i]);const page=await shardCall<UsageGroupPage>(env,op,p,{action:'groups',query,cut:p.cut,after,allowance:sizes[i]});
       if(!Array.isArray(page.rows)||!page.work||page.work.plan!==sizes[i].plan||page.work.rows>sizes[i].rows||page.work.bytes>sizes[i].bytes||(page.work.cellRows??0)>(sizes[i].cellRows??0))failComplete('unavailable','source');
+      if (page.work.probe) op.work(page.work.probe);
       op.work(page.work);op.work(grown(page.work,measured[i]));
       for(const row of page.rows){const values=rowAdditives(row);
         if(row.dimension==='total'){if(after)failComplete('unavailable','source');addAdditives(total,values);}
