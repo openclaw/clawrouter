@@ -1,5 +1,5 @@
 import { nativeErrorEnvelope } from "./native-errors.ts";
-import { createSseUsageInspector, extractUsageTokens, usageInspectionLimit, type UsageTokenContext, type UsageTokens } from "./token-usage.ts";
+import { createSseUsageInspector, extractUsageTokens, usageInspectionLimit, type UsageTokens } from "./token-usage.ts";
 import type { HttpOperation } from "./http-operation.ts";
 
 const message = "Anthropic response pricing could not be verified: unsupported usage modifiers or an exceeded inspection limit. Contact the router operator; for oversized responses, reduce max_tokens or response size. The reservation is retained; do not blindly retry paid work.";
@@ -8,7 +8,7 @@ export interface AnthropicPriceGuard { response: Response; failure(): { tokens: 
 // Hard budgets only. JSON must be qualified before success is published. SSE
 // stays demand-driven and byte-identical until a terminal price fails; then an
 // error replaces that terminal frame (HTTP headers may already be delivered).
-export async function guardAnthropicPrice(response: Response, priced: (tokens: UsageTokens | null) => boolean, operation: HttpOperation, requestId: string, context?: Readonly<UsageTokenContext>): Promise<AnthropicPriceGuard> {
+export async function guardAnthropicPrice(response: Response, priced: (tokens: UsageTokens | null) => boolean, operation: HttpOperation, requestId: string): Promise<AnthropicPriceGuard> {
   let failure: { tokens: UsageTokens | null } | undefined;
   if (!response.ok || !response.body) return { response, failure: () => failure };
   const error = nativeErrorEnvelope({ format: "anthropic", requestId }, 502, { message });
@@ -29,7 +29,7 @@ export async function guardAnthropicPrice(response: Response, priced: (tokens: U
       if (!failure) {
         const bytes = new Uint8Array(size); let offset = 0;
         for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-        try { tokens = extractUsageTokens(JSON.parse(new TextDecoder().decode(bytes)), context); } catch { /* No authoritative modifier evidence. */ }
+        try { tokens = extractUsageTokens(JSON.parse(new TextDecoder().decode(bytes))); } catch { /* No authoritative modifier evidence. */ }
         if (priced(tokens)) return { response: new Response(bytes, { status: response.status, headers }), failure: () => failure };
         failure = { tokens };
       }
@@ -39,7 +39,7 @@ export async function guardAnthropicPrice(response: Response, priced: (tokens: U
       return { response: new Response(JSON.stringify(error), { status: 502, headers }), failure: () => failure };
     } finally { void reader.cancel().catch(() => undefined); reader.releaseLock(); }
   }
-  const inspector = createSseUsageInspector(undefined, undefined, context), decoder = new TextDecoder(), encoder = new TextEncoder();
+  const inspector = createSseUsageInspector(), decoder = new TextDecoder(), encoder = new TextEncoder();
   let finished = false, pending = "";
   const body = new ReadableStream<Uint8Array>({
     async pull(controller) {

@@ -6,11 +6,11 @@ const fastModels = new Set(["claude-opus-5-5", "claude-opus-5", "claude-opus-4-8
 const geoModels = new Set([...fastModels, "claude-sonnet-5", "claude-fable-5-1", "claude-fable-5", "claude-sonnet-4-6"]);
 const knownModels = new Set([...geoModels, "claude-haiku-4-5"]);
 
-export function isClaude56(model: unknown): boolean {
+export function isClaude56(model: unknown): model is "claude-opus-5-6" | "claude-sonnet-5-6" {
   return model === "claude-opus-5-6" || model === "claude-sonnet-5-6";
 }
 
-export interface AnthropicModifiers { speed?: string | null; inferenceGeo?: string | null; serviceTier?: string | null; fallbacks?: true }
+export interface AnthropicModifiers { speed?: string | null; inferenceGeo?: string | null; serviceTier?: string | null; fallbacks?: true; servedModel?: string }
 
 // Documented null is unreported; malformed evidence must not become a default.
 export function anthropicModifiers(value: Record<string, unknown>): AnthropicModifiers {
@@ -23,7 +23,7 @@ export function anthropicModifiers(value: Record<string, unknown>): AnthropicMod
 
 export function anthropicPricing(pricing: ModelPricing | null | undefined, model: string | undefined, requested: AnthropicModifiers, served?: AnthropicModifiers): ModelPricing | null {
   if (!pricing || pricing.unit != null || !model) return null;
-  if ((requested.fallbacks || served?.fallbacks) && isClaude56(model)) return null;
+  if (isClaude56(model) && (requested.fallbacks || served?.servedModel != null && served.servedModel !== model)) return null;
   // New cards qualify support in the manifest. Keep the previously reviewed
   // legacy cards unchanged; do not infer capabilities from version prefixes.
   const modifiers = pricing.anthropicModifiers;
