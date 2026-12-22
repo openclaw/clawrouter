@@ -1,0 +1,25 @@
+{
+  "parent": "24b401c7aa5e960d6f33d8d10c2816dedfa88fe961ecd0b2f09622684d7bddf2",
+  "compilerSourceSha256": "caddfde2e789736122026bad2dfbe92f62cc1136f8f8d3bca76fa005f85e7328",
+  "emittedFilterSha256": "b85102b911482f9c6aebaac52fb62af2e331cb3fee24df1422c929032850ca5d",
+  "parentChecks": [
+    true,
+    false,
+    true,
+    false
+  ],
+  "publicCase": {
+    "input": {
+      "inventory": []
+    },
+    "expected": []
+  },
+  "actual": {
+    "status": "ok",
+    "value": null
+  },
+  "requests": {
+    "qwen": "32f89dd30c6e4fb372bf5eb5e7116b658085428ef494d09868cd3cf8164df51e",
+    "llama": "893b4cb32601ac207ed5de9747fcd4fdb5edebd8f095f736612b1035685922f3"
+  }
+}
