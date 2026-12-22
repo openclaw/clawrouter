@@ -12,7 +12,7 @@ export const rollupSummaryColumns = counters.map(name => `COALESCE(SUM(${name}),
 // JSON quoting distinguishes missing principals/credentials from empty strings.
 // Unvisited pre-attribution rows need raw aliases: SQLite cannot implement the
 // authority's Unicode email normalization. Rollback writers retain #337's columns.
-const attributionPending = (prefix: string) => `EXISTS (SELECT 1 FROM usage_attribution_migration WHERE id = 1 AND complete = 0 AND ${prefix}rowid > last_rowid AND ${prefix}rowid <= upper_rowid)`;
+export const attributionPending = (prefix: string) => `EXISTS (SELECT 1 FROM usage_attribution_migration WHERE id = 1 AND complete = 0 AND ${prefix}rowid > last_rowid AND ${prefix}rowid <= upper_rowid)`;
 function keyValues(prefix = "") {
   const c = (name: string) => prefix + name;
   const pending = attributionPending(prefix);

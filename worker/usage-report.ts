@@ -466,12 +466,12 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
       if (purpose === 'export' && sizes.some(size => size.detailLimited)) failComplete('restart','mutation');
       const floor = applyDetailLimits();
       const permitted=allowances(sizes);
-      const pages=await op.map(capture.vector,async(p,i)=>{op.work(permitted[i]);const page=await shardCall<{events:CompleteUsageEvent[];hasMore:boolean;work:UsageCandidateSize}>(env,op,p,{action:'events',query,cut:p.cut,...pageArgs(i),allowance:permitted[i]});
+      const pages=await op.map(capture.vector,async(p,i)=>{op.work(permitted[i]);const page=await shardCall<{events:CompleteUsageEvent[];hasMore:boolean;nextAt?:number;work:UsageCandidateSize}>(env,op,p,{action:'events',query,cut:p.cut,...pageArgs(i),allowance:permitted[i]});
         if(page.work?.plan!==sizes[i].plan)failComplete('unavailable','source');return page;});
       const ordered=pages.flatMap((p,shard)=>{if(!Array.isArray(p.events)||p.events.length>limit||typeof p.hasMore!=='boolean')failComplete('unavailable','source');return p.events.map(event=>({event,shard}));}).sort(eventOrder);
       for(let i=0;i<ordered.length;i++){const row=ordered[i];nonnegative(row.event.occurredAt);if(typeof row.event.id!=='string'||row.event.occurredAt<query.from||row.event.occurredAt>=query.to||i&&eventOrder(ordered[i-1],row)>=0||before&&eventOrder({event:{occurredAt:before.at,id:before.id},shard:before.shard},row)>=0)failComplete('unavailable','source');}
       const visible = ordered.filter(row => row.event.occurredAt >= floor);
-      const selected=visible.slice(0,limit),last=selected.at(-1),more=visible.length>limit||pages.some(p=>p.hasMore && p.events.at(-1)!.occurredAt >= floor);
+      const selected=visible.slice(0,limit),last=selected.at(-1),more=visible.length>limit||pages.some(p=>p.hasMore && (p.nextAt ?? p.events.at(-1)!.occurredAt) >= floor);
       if(more&&!last)failComplete('unavailable','source');
       const next=more?await registry<{cursor:string}>('cursor',{binding,cut:input.cut,query,pageSize:limit,position:{at:last!.event.occurredAt,id:last!.event.id,shard:last!.shard}}):null;
       value={events:selected.map(r=>r.event),nextCursor:next?.cursor??null,coverage};

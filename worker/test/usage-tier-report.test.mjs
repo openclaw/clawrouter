@@ -289,3 +289,25 @@ test("a partial historical slot discloses missing detail without charging exclud
   assert.equal(work.detailLimited, true);
   await assert.rejects(f.read({ intent: "export", query: partial }), (e) => e.status === 400);
 });
+
+test("cross-shard clipping does not offer a cursor to an invisible lookahead", async (t) => {
+  let now = Math.floor(Date.now() / slot) * slot - day;
+  t.mock.method(Date, "now", () => now);
+  const f = await completeFixture(t, 2),
+    shards = [...f.shards.values()];
+  now += day + 1000;
+  const boundary = now - day + 50,
+    query = { ...f.query, from: boundary - slot, to: now };
+  await f.ingest(0, f.event("hidden", { occurred_at_ms: boundary - 1 }));
+  await f.ingest(0, f.event("visible", { occurred_at_ms: boundary + 1000 }));
+  observeUsageClock(shards[1].sql, now + 50);
+  const report = complete(await f.read({ intent: "browse", query }));
+  const page = complete(
+    await f.continuation({ kind: "events", query, cut: report.cut, pageSize: 1 }),
+  );
+  assert.deepEqual(
+    page.events.map((e) => e.id),
+    ["visible"],
+  );
+  assert.equal(page.nextCursor, null);
+});

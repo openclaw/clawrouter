@@ -666,7 +666,8 @@ function materializeEvents(sql: ReportSql,x: UsageShardInput,q: UsageReportQuery
       || (detail.costClass === 'unknown') !== (detail.reportingCostMicros === null)) invalidSource();
     return { ...Object.fromEntries(detailKeys.map(key => [key,detail[key] ?? null])), user: row.principal_key } as CompleteUsageEvent;
   });
-  return { events, hasMore: page.length > x.limit!, work };
+  const next = page[x.limit!];
+  return { events, hasMore: !!next, ...(next ? { nextAt: Number(next.occurred_at_ms) } : {}), work };
 }
 /** Called exactly once INSIDE storage.transactionSync by the ledger dispatcher.
  * Expected refusals are values, so bounded maintenance/disabled-drain progress

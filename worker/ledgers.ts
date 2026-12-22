@@ -1,4 +1,4 @@
-import { expireUsageDetail, ensureUsageTiers, maintainUsageTiers, nextTierMaintenance, usageTierActive } from "./usage-tiers.ts";
+import { detailDeadline, expireUsageDetail, ensureUsageTiers, maintainUsageTiers, nextTierMaintenance, usageTierActive } from "./usage-tiers.ts";
 import { usageTransportFailure, type UsageEventScope } from "./usage-ledger-client.ts";
 import { withUsageRetention, maintainUsageVisibility } from "./usage-report-visibility.ts";
 import { reportRetentionMs } from "./usage-report-range.ts";
@@ -196,7 +196,7 @@ export class UsageLedgerObject implements DurableObject {
       // committed, so a maintenance failure must not withhold its receipt.
       try { this.state.storage.transactionSync(() => maintainUsageVisibility(this.sql, now)); }
       catch { console.log(JSON.stringify({ event: "usage_visibility_maintenance_failed" })); }
-      await this.scheduleUsageAlarm(now, true, retentionPending);
+      await this.scheduleUsageAlarm(now, true, retentionPending, receipt.outcome === "stored" ? event.occurred_at_ms : undefined);
       return json(receipt);
     }
     // Internal DO transport only; never forwarded from a public mutation route.
@@ -354,7 +354,7 @@ export class UsageLedgerObject implements DurableObject {
     this.state.waitUntil?.(wake);
   }
 
-  private async scheduleUsageAlarm(now = Date.now(), cells = false, retentionPending?: boolean): Promise<void> {
+  private async scheduleUsageAlarm(now = Date.now(), cells = false, retentionPending?: boolean, insertedAt?: number): Promise<void> {
     const alarm = await this.state.storage.getAlarm();
     const soon = now + usageRollupAlarmMs;
     if (alarm !== null && alarm <= soon) return;
@@ -362,7 +362,9 @@ export class UsageLedgerObject implements DurableObject {
       || !first<{ complete: number }>(this.sql.exec("SELECT complete FROM usage_attribution_migration WHERE id = 1"))!.complete
       || cells && (usageReportProjectionReclaimDue(this.sql) || usageReportProjectionRepairDue(this.sql));
     const due = !cells || urgent ? null : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
-    const next = urgent || nextTierMaintenance(this.sql) <= now ? soon : Math.min(now + usageDayMs, Math.max(due ?? Infinity, soon));
+    const tier = urgent ? soon : nextTierMaintenance(this.sql);
+    const incoming = insertedAt === undefined ? Infinity : detailDeadline(this.sql, insertedAt);
+    const next = Math.max(soon, Math.min(now + usageDayMs, due ?? Infinity, incoming, alarm !== null || tier <= now ? tier : Infinity));
     if (alarm === null || alarm > next) await this.state.storage.setAlarm(next);
   }
 

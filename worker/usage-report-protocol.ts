@@ -49,7 +49,7 @@ export interface UsageShardInput {
 export interface UsageCandidateSize { detailLimited?: true; rows: number; bytes: number; paused?: 'storage' | 'growth'; plan?: 'cells' | 'raw' | 'events'; cellRows?: number; afterFold?: { rows: number; bytes: number }; probe?: { rows: number; bytes: number } }
 export interface CompleteAggregateRow extends UsageAggregateRow { owner: string | null }
 export interface UsageGroupPage { rows: CompleteAggregateRow[]; next: UsageGroupIdentity | null; work: UsageCandidateSize }
-export type UsageShardResult = { kind: 'complete'; value: { cut: UsageVisibilityCut; work: UsageCandidateSize } | UsageCandidateSize | UsageGroupPage | { events: CompleteUsageEvent[]; hasMore: boolean; work: UsageCandidateSize } | { valid: true } }
+export type UsageShardResult = { kind: 'complete'; value: { cut: UsageVisibilityCut; work: UsageCandidateSize } | UsageCandidateSize | UsageGroupPage | { events: CompleteUsageEvent[]; hasMore: boolean; nextAt?: number; work: UsageCandidateSize } | { valid: true } }
   | { kind: 'restart' | 'unavailable'; reason: UsageVisibilityError['reason'] };
 export const capacity = (): never => { throw new UsageVisibilityError('unavailable', 'capacity'); };
 export function invalidSource(): never { throw new UsageVisibilityError('unavailable', 'source'); }

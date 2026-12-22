@@ -1,6 +1,7 @@
 import { withUsageCellTransfer } from "./usage-report-cells.ts";
 import { reportDayMs, reportRetentionMs } from "./usage-report-range.ts";
 import { reportCellSlotMs } from "./usage-report-protocol.ts";
+import { attributionPending } from "./usage-rollups.ts";
 import { normalizeEmail } from "./utils.ts";
 import { jsonCounter, reportCounters, twinCte, twinOwnedColumns } from "./usage-report-twin.ts";
 import { withUsageReportPair, type ReportSql } from "./usage-report-store.ts";
@@ -55,7 +56,7 @@ const dayKey = "tenant_id, policy_id, day_start_ms, provider, model";
 
 const page =
   "SELECT rowid FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms >= ? AND occurred_at_ms < ? ORDER BY occurred_at_ms, rowid DESC LIMIT ?";
-const storedTokens = (field: string) =>
+const storedCounter = (field: string) =>
   `CASE WHEN typeof(e.${field}) = 'integer' AND e.${field} BETWEEN 0 AND 9007199254740991 THEN e.${field} END`;
 const grouped = (
   selection: string,
@@ -63,12 +64,14 @@ const grouped = (
   enriched AS (SELECT source.*, source.occurred_at_ms - source.occurred_at_ms % ${reportCellSlotMs} AS slot_ms,
     e.grant_key, e.grant_lane, e.credential_id AS ledger_key, e.principal_nontext, CASE WHEN source.principal_key IS NULL THEN e.principal_id END AS legacy_principal,
     ${jsonCounter("e.event_json", "cached_input_tokens")} AS grant_read, ${jsonCounter("e.event_json", "cache_write_input_tokens")} AS grant_write,
-    ${storedTokens("total_tokens")} AS total_tokens, e.cost_basis, e.actual_cost_micros,
-    ${storedTokens("input_tokens")} AS legacy_input, ${storedTokens("output_tokens")} AS legacy_output FROM source JOIN usage_events e ON e.id = source.id)
+    ${storedCounter("total_tokens")} AS total_tokens,
+    CASE WHEN ${attributionPending("e.")} AND json_valid(e.event_json) THEN json_extract(e.event_json, '$.cost_basis') ELSE e.cost_basis END AS cost_basis,
+    ${storedCounter("actual_cost_micros")} AS actual_cost_micros,
+    ${storedCounter("input_tokens")} AS legacy_input, ${storedCounter("output_tokens")} AS legacy_output FROM source JOIN usage_events e ON e.id = source.id)
   SELECT ${dimensions.join(", ")}, MAX(occurred_at_ms) AS last_ms,
     ${reportCounters.map(([name, expr]) => `SUM(${expr}) AS "${name}"`).join(", ")},
     COUNT(*) AS request_count, SUM(status = 'success') AS success_count, SUM(status != 'success') AS error_count,
-    COALESCE(SUM(total_tokens), 0) AS total_tokens, SUM(actual_cost_micros) AS actual_cost_micros,
+    COALESCE(SUM(total_tokens), 0) AS total_tokens, COALESCE(SUM(actual_cost_micros), 0) AS actual_cost_micros,
     SUM(CASE WHEN cost_basis = 'unpriced_usage' THEN 1 ELSE 0 END) AS unpriced_request_count,
     COALESCE(SUM(legacy_input), 0) AS input_tokens, COALESCE(SUM(legacy_output), 0) AS output_tokens,
     COALESCE(SUM(grant_read), 0) - COALESCE(SUM(cached_input_tokens), 0) AS grant_read_delta,
@@ -228,16 +231,20 @@ function pruneDailyHistory(sql: ReportSql, now: number) {
   );
 }
 
+const batchTime = (at: number) => (Math.floor(at / reportCellSlotMs) + 1) * reportCellSlotMs;
+export function detailDeadline(sql: ReportSql, at: number): number {
+  return Math.max(activation(sql), batchTime(at + reportDayMs)) + 1;
+}
+
 export function nextTierMaintenance(sql: ReportSql): number {
   const oldest = (table: string, key: string) =>
     Number(
       [...sql.exec(`SELECT ${key} AS at FROM ${table} ORDER BY ${key} LIMIT 1`)][0]?.at ?? Infinity,
     );
-  const batchTime = (at: number) => (Math.floor(at / reportCellSlotMs) + 1) * reportCellSlotMs;
   return (
     Math.min(
       archiveTarget(sql)?.due ?? Infinity,
-      Math.max(activation(sql), batchTime(oldest("usage_events", "occurred_at_ms") + reportDayMs)),
+      detailDeadline(sql, oldest("usage_events", "occurred_at_ms")) - 1,
       batchTime(oldest("usage_receipts", "occurred_at_ms") + reportRetentionMs),
       oldest("usage_quarters", "slot_ms") + reportRetentionMs + reportCellSlotMs,
     ) + 1

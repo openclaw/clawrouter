@@ -483,3 +483,51 @@ test("one expired row cannot crowd out a full batch of retained detail at the pa
     "duplicate",
   );
 });
+
+test("fractional historical charges do not block valid accounting or daily archival", async (t) => {
+  const f = setup(t);
+  f.open();
+  f.insert({ ...f.event(1), actual_cost_micros: 1.5 });
+  f.insert(f.event(2));
+  f.at(start + 2 * day);
+  f.state.storage.sql.databaseSize = 10 * 1024 ** 3;
+  const l = f.open();
+  for (const table of ["usage_quarters", "usage_day_history"]) {
+    assert.deepEqual(
+      {
+        ...f.read(
+          `SELECT sum(calls) n, sum(actual_cost_micros) charge, sum(chargeReportedCalls) known FROM ${table}`,
+        ),
+      },
+      { n: 2, charge: 7, known: 1 },
+    );
+    f.at(start + 32 * day);
+    await l.alarm();
+  }
+});
+
+test("expiry before attribution backfill preserves unpriced usage from canonical JSON", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  f.insert({ ...f.event(1), cost_basis: "unpriced_usage" });
+  f.db.exec(
+    "UPDATE usage_attribution_migration SET complete=0,last_rowid=0,upper_rowid=1; UPDATE usage_events SET cost_basis=NULL",
+  );
+  f.at(start + 31 * day);
+  await l.alarm();
+  assert.equal(f.read("SELECT SUM(unpriced_request_count) n FROM usage_day_history").n, 1);
+});
+
+test("a late write advances a pending alarm to the coming detail deadline", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  f.at(start + 2 * day);
+  f.state.storage.sql.databaseSize = 10 * 1024 ** 3;
+  let alarm = Date.now() + day;
+  f.state.storage.getAlarm = async () => alarm;
+  f.state.storage.setAlarm = async (at) => {
+    alarm = at;
+  };
+  await f.ingest(l, { ...f.event(1), occurred_at_ms: Date.now() - 23 * 3600000 });
+  assert.equal(alarm, Date.now() + 3600000 + 900000 + 1);
+});
