@@ -6,7 +6,7 @@ import { reportRetentionMs, usageDateTools, nextUsageDate } from "./usage-report
 export interface UsageVisibilityCut { seq: number; epoch: string; createdAt: number; expiresAt: number; floor: number; source: 'projection' | 'retained_ledger'; normalizer: 2 }
 export class UsageVisibilityError extends Error {
   kind: 'restart' | 'unavailable';
-  reason: 'mutation' | 'source' | 'expired' | 'capacity' | 'migration';
+  reason: 'mutation' | 'source' | 'expired' | 'capacity' | 'migration' | 'resolution';
   constructor(kind: UsageVisibilityError['kind'], reason: UsageVisibilityError['reason']) { super('usage visibility ' + reason); this.kind = kind; this.reason = reason; }
 }
 export interface UsageBinding { actor: string; session: string; authority: string }
@@ -21,8 +21,8 @@ export interface UsageReportQuery { principal: string | undefined; tenantId: str
 export interface UsageReportMigrationEffect { lane: UsageCostLane; costClass: UsageCostClass; calls: number; proposedReportingMicros: number | null; recordedChargeMicros: number }
 export interface UsageReportMigrationOptions { apply?: boolean; batchSize?: number; now?: number; afterRowid?: number }
 export interface UsageAggregateRow extends UsageMetrics { recordedChargeMicros: number; chargeReportedCalls: number; dimension: string; value: string | number | null; lane: UsageCostLane; costClass: UsageCostClass; amountMicros: number }
-export interface UsageReportHistory { historyComplete: boolean; projectionComplete?: boolean; historySource?: "projection" | "retained_ledger" }
-export interface UsageReportShard extends UsageReportHistory { rows: UsageAggregateRow[]; groupsTruncated: boolean }
+export interface UsageReportHistory { detailFrom?: number; historyComplete: boolean; projectionComplete?: boolean; historySource?: "projection" | "retained_ledger" }
+export interface UsageReportShard extends UsageReportHistory { detailLimited?: true; rows: UsageAggregateRow[]; groupsTruncated: boolean }
 export interface UsageEventPosition { at: number; id: string }
 
 // Complete-query private transport. Only the service constructs these requests;
@@ -46,10 +46,10 @@ export interface UsageShardInput {
 /** `plan` is an opt-in extension: absent means the legacy raw measurement and execution.
  * `probe` includes rejected plans. `afterFold` is the irreducible raw edge work while folding;
  * only for classifying shared capacity failures, never an allowance or an execution plan. */
-export interface UsageCandidateSize { rows: number; bytes: number; paused?: 'storage' | 'growth'; plan?: 'cells' | 'raw' | 'events'; cellRows?: number; afterFold?: { rows: number; bytes: number }; probe?: { rows: number; bytes: number } }
+export interface UsageCandidateSize { resolutionPending?: true; detailLimited?: true; rows: number; bytes: number; paused?: 'storage' | 'growth'; plan?: 'cells' | 'raw' | 'events'; cellRows?: number; afterFold?: { rows: number; bytes: number }; probe?: { rows: number; bytes: number } }
 export interface CompleteAggregateRow extends UsageAggregateRow { owner: string | null }
 export interface UsageGroupPage { rows: CompleteAggregateRow[]; next: UsageGroupIdentity | null; work: UsageCandidateSize }
-export type UsageShardResult = { kind: 'complete'; value: { cut: UsageVisibilityCut; work: UsageCandidateSize } | UsageCandidateSize | UsageGroupPage | { events: CompleteUsageEvent[]; hasMore: boolean; work: UsageCandidateSize } | { valid: true } }
+export type UsageShardResult = { kind: 'complete'; value: { cut: UsageVisibilityCut; work: UsageCandidateSize } | UsageCandidateSize | UsageGroupPage | { events: CompleteUsageEvent[]; hasMore: boolean; nextAt?: number; work: UsageCandidateSize } | { valid: true } }
   | { kind: 'restart' | 'unavailable'; reason: UsageVisibilityError['reason'] };
 export const capacity = (): never => { throw new UsageVisibilityError('unavailable', 'capacity'); };
 export function invalidSource(): never { throw new UsageVisibilityError('unavailable', 'source'); }

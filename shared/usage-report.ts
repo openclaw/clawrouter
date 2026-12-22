@@ -62,7 +62,11 @@ export interface UsageReportRange {
   clampedStart: boolean;
   buckets: Array<{ start: number; end: number; label: string }>;
 }
-export interface PersonalUsageReport {
+export interface UsageHistoryLimits {
+  detailFrom?: number;
+  historicalBucketMs?: number;
+}
+export interface PersonalUsageReport extends UsageHistoryLimits {
   range: UsageReportRange;
   groupBy: UsageGroupBy;
   metrics: UsageMetrics;
@@ -105,7 +109,7 @@ export interface PersonalUsageEvent {
   compoundRequestId: string | null;
   compoundStage: string | null;
 }
-export interface PersonalUsageEvents {
+export interface PersonalUsageEvents extends UsageHistoryLimits {
   events: PersonalUsageEvent[];
   nextCursor: string | null;
   historyComplete: boolean;
@@ -133,7 +137,7 @@ export interface UsageAdditives {
 }
 export interface UsageGroupIdentity { owner: string | null; value: string | null }
 export interface CompleteUsageGroup extends UsageAdditives { identity: UsageGroupIdentity }
-export interface UsageCoverage {
+export interface UsageCoverage extends UsageHistoryLimits {
   authority: 'current_access' | 'admin_retained';
   scope: 'admin_current_plus_tracked_retired' | 'personal_current_access';
   discoveredScopeEnumeration: 'complete'; allDiscoveredSourcesAnswered: true; retainedAttributionComplete: true;

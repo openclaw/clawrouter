@@ -4,6 +4,7 @@ set -euo pipefail
 # Upgrade/rollback tests run these exact historical trees and fail when absent.
 # Fetch without --depth so an existing full checkout keeps its ancestry intact.
 baselines=(
+  275e2ff0c6b0b51380a78ac534f0c736304f46e7
   f39c7dc32f0aebfbf9925bcf6d322b76b2a556b9
   080831563e0adfcdc1b79cad14613249694d60c9
   6fceb88d4d165ba66281c931b74c3047772a2ef5

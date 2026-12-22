@@ -4,8 +4,6 @@ import { observeUsageClock } from "./usage-report-visibility.ts";
 import { reportCutTtlMs, reportRetentionMs } from "./usage-report-range.ts";
 import { reportCellSlotMs } from "./usage-report-protocol.ts";
 
-// Derived, optional quarter-hour aggregates of the retained-ledger SQL twin. Only the alarm
-// writes cells; canonical writers (current or rollback) only clear `healthy` through triggers.
 // Cells hold rows with rowid <= folded_rowid; reads add the unfolded tail and range edges raw.
 const cellSlotMs = reportCellSlotMs;
 const cellFoldBatch = 2_000;
@@ -16,7 +14,8 @@ const growthBudget = 64 * 1024 ** 2;
 const emergency = 9.25 * 1024 ** 3;
 const dims = ["principal_key", "key_id", "model", "provider", "status", "lane", "cost_class"] as const;
 const nullable = new Set<string>(["principal_key", "key_id", "model"]);
-const key = "tenant_id, policy_id, slot_ms, " + dims.join(", ");
+const cellColumns = ["tenant_id", "policy_id", "slot_ms", ...dims];
+const key = cellColumns.join(", ");
 // Nullable dimensions are stored as x'' (a BLOB never equals TEXT) so NULL keeps a unique key.
 const storedDim = (d: string) => nullable.has(d) ? "COALESCE(" + d + ", x'')" : d;
 export const cellDim = (d: string, alias = "") => nullable.has(d) ? "NULLIF(" + alias + d + ", x'')" : alias + d;
@@ -40,6 +39,34 @@ const fold = "WITH " + twinCte("SELECT " + twinOwnedColumns() + " FROM usage_eve
 const definition = JSON.stringify([table, index, triggers, fold]);
 const definitions = Object.entries(triggers).map(([name, body]) => ({ name, sql: "CREATE TRIGGER " + name + " " + body }));
 const objects = [{ name: "usage_report_cells", sql: table }, { name: "usage_report_cells_owner", sql: index }, ...definitions];
+
+const transferRow = `WITH ${twinCte("SELECT " + twinOwnedColumns() + " FROM usage_events WHERE rowid = OLD.rowid")}
+  SELECT tenant_id, policy_id, occurred_at_ms - occurred_at_ms % ${cellSlotMs} AS slot_ms,
+    ${dims.map(d => `${storedDim(d)} AS ${d}`).join(", ")},
+    ${reportCounters.map(([name, expression]) => `${expression} AS "${name}"`).join(", ")}
+  FROM source`;
+const transferTrigger = (before: number) => `CREATE TRIGGER usage_report_cells_delete_v1 BEFORE DELETE ON usage_events
+  WHEN OLD.rowid <= ${state("folded_rowid")} OR OLD.occurred_at_ms >= ${before}
+  BEGIN
+    SELECT RAISE(ABORT, 'usage transfer outside detail cutoff') WHERE OLD.occurred_at_ms >= ${before};
+    UPDATE usage_report_cells SET ${reportCounters.map(([name]) => `"${name}" = usage_report_cells."${name}" - delta."${name}"`).join(", ")}
+    FROM (${transferRow}) AS delta
+    WHERE (${cellColumns.map(d => `usage_report_cells.${d}`).join(", ")}) = (${cellColumns.map(d => `delta.${d}`).join(", ")});
+  END`;
+const removeEmpty = `CREATE TRIGGER usage_report_cells_empty AFTER UPDATE ON usage_report_cells
+  WHEN NEW.calls = 0 BEGIN DELETE FROM usage_report_cells WHERE (${key}) = (${cellColumns.map(d => `NEW.${d}`).join(", ")}); END`;
+
+export function withUsageCellTransfer(sql: ReportSql, before: number, operation: () => void): void {
+  if (!usableCells(sql) || !Number.isSafeInteger(before)) return operation();
+  sql.exec("DROP TRIGGER usage_report_cells_delete_v1");
+  sql.exec(transferTrigger(before));
+  sql.exec(removeEmpty);
+  try { operation(); } finally {
+    sql.exec("DROP TRIGGER usage_report_cells_empty");
+    sql.exec("DROP TRIGGER usage_report_cells_delete_v1");
+    sql.exec("CREATE TRIGGER usage_report_cells_delete_v1 " + triggers.usage_report_cells_delete_v1);
+  }
+}
 
 // Keep the existing cell manifest and cursor compatible. Meter only NEW keys, not UPSERTs
 // into existing cells. Charge the dimension bytes twice (WITHOUT ROWID PK + owner index)

@@ -85,7 +85,9 @@ export function validateUsageVisibility(sql: ReportSql, cut: UsageVisibilityCut,
   if (floor < cut.floor || s.retention_cutoff > floor || now - reportRetentionMs > floor) throw new UsageVisibilityError('restart', 'mutation');
 }
 /** Marker exists only around the new writer's retention DELETE in its transaction. */
-export function withUsageRetention(sql: ReportSql, cutoff: number, remove: () => void): void {
-  sql.exec('UPDATE usage_report_visibility SET retention_marker = ?, retention_cutoff = MAX(retention_cutoff, ?) WHERE id = 1', cutoff, cutoff);
-  try { remove(); } finally { sql.exec('UPDATE usage_report_visibility SET retention_marker = NULL WHERE id = 1'); }
+export function withUsageRetention(sql: ReportSql, cutoff: number, remove: (expired: boolean) => void): void {
+  const [status] = [...sql.exec(`UPDATE usage_report_visibility SET retention_marker = ?, retention_cutoff = MAX(retention_cutoff, ?) WHERE id = 1
+    RETURNING EXISTS (SELECT 1 FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms < ?) AS expired`, cutoff, cutoff, cutoff)];
+  if (!status) throw new UsageVisibilityError('unavailable', 'source');
+  try { remove(status.expired === 1); } finally { sql.exec('UPDATE usage_report_visibility SET retention_marker = NULL WHERE id = 1'); }
 }

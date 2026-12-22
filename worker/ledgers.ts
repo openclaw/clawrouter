@@ -1,3 +1,5 @@
+import { snapshotHistory, quarterDayTokens, reclaimPressureProjection, detailDeadline, expireUsageDetail, ensureUsageTiers, maintainUsageTiers, nextTierMaintenance } from "./usage-tiers.ts";
+import { usageTierActive, usageTierEmergency } from "./usage-tier-policy.ts";
 import { usageTransportFailure, type UsageEventScope } from "./usage-ledger-client.ts";
 import { withUsageRetention, maintainUsageVisibility } from "./usage-report-visibility.ts";
 import { reportRetentionMs } from "./usage-report-range.ts";
@@ -5,7 +7,7 @@ import { searchJsonBytes } from "./minimax-search-operation.ts";
 import { musicCoverControlHeader, musicCoverControlVersion, musicCoverUnavailable, readCoverControlRequest, type MiniMaxMusicCoverControl } from "./minimax-music-cover-control.ts";
 import type { MiniMaxSearchOperation } from "./minimax-search-operation.ts";
 import { ensureUsageReportSchema, insertUsageReportEvent, withUsageReportPair, queryUsageReport, queryUsageEvents, migrateUsageReport, usageReportProjectionLive, usageReportProjectionReclaimDue, reclaimUsageReportProjection, armUsageReportProjectionRepair, usageReportProjectionRepairDue, repairUsageReportProjection } from "./usage-report-store.ts";
-import { type UsageReportMigrationOptions, type UsageReportQuery, type UsageEventPosition } from "./usage-report-protocol.ts";
+import { UsageVisibilityError, type UsageReportMigrationOptions, type UsageReportQuery, type UsageEventPosition } from "./usage-report-protocol.ts";
 import { nextDailyReset, nextWeeklyReset } from "./policy-limits.ts";
 import type { GrantUsageSnapshot, GrantUsageRow, GrantUsageTotals } from "../shared/contracts";
 import type { BudgetChargeRequest, BudgetReserveRequest, BudgetSettleRequest, Env, QueueMessage, UsageEvent } from "./types";
@@ -189,13 +191,14 @@ export class UsageLedgerObject implements DurableObject {
         ? await readCoverControlRequest(request) as UsageEvent : await request.json<UsageEvent>();
       if (typeof event?.id !== "string" || !event.id.length || !Number.isSafeInteger(event.occurred_at_ms) || event.occurred_at_ms < 0) return errorResponse("invalid_usage_event", "id must be a nonempty string and occurred_at_ms must be a nonnegative safe integer", 400);
       const now = Date.now(), cutoff = this.retentionCutoff(now);
+      this.relieveUsagePressure();
       const retentionPending = this.cleanup(cutoff, usageForegroundRetentionBatchSize, event.id);
       const receipt = this.ingest(event, cutoff);
       // Drain the report arrival log at the rate it fills. Best effort: the canonical write has
       // committed, so a maintenance failure must not withhold its receipt.
       try { this.state.storage.transactionSync(() => maintainUsageVisibility(this.sql, now)); }
       catch { console.log(JSON.stringify({ event: "usage_visibility_maintenance_failed" })); }
-      await this.scheduleUsageAlarm(now, true, retentionPending);
+      await this.scheduleUsageAlarm(now, true, retentionPending, receipt.outcome === "stored" ? event.occurred_at_ms : null);
       return json(receipt);
     }
     // Internal DO transport only; never forwarded from a public mutation route.
@@ -217,8 +220,14 @@ export class UsageLedgerObject implements DurableObject {
     if (request.method === "POST" && (url.pathname === "/personal-report" || url.pathname === "/personal-events")) {
       const body = await request.json<{ query: UsageReportQuery; limit: number; before?: UsageEventPosition; includeEqualId?: boolean }>();
       const { range } = body.query;
-      range.from = Math.max(range.from, Math.min(range.to, this.retentionCutoff(Date.now())));
-      return json(url.pathname === "/personal-report" ? queryUsageReport(this.sql, body.query) : queryUsageEvents(this.sql, body.query, body.limit, body.before, body.includeEqualId));
+      range.retentionStart = Math.max(range.retentionStart, this.retentionCutoff(Date.now()));
+      range.from = Math.max(range.from, Math.min(range.to, range.retentionStart));
+      try {
+        return json(url.pathname === "/personal-report" ? queryUsageReport(this.sql, body.query) : queryUsageEvents(this.sql, body.query, body.limit, body.before, body.includeEqualId));
+      } catch (error) {
+        if (error instanceof UsageVisibilityError && error.reason === "capacity") return errorResponse("usage_range_too_large", "choose a shorter usage range", 422);
+        throw error;
+      }
     }
     // Private object binding only. No public Worker route dispatches this operation.
     // Empty options are deliberately a read-only dry run; historical apply is explicit.
@@ -247,9 +256,13 @@ export class UsageLedgerObject implements DurableObject {
       const owner = rollupOwnerCondition(this.sql, scope);
       return json(rows(this.sql.exec(`SELECT day_start_ms AS dayStartMs, SUM(request_count) AS calls,
         SUM(success_count) AS successes, SUM(total_tokens) AS reportedTokens
+        FROM (SELECT day_start_ms, request_count, success_count, total_tokens
         FROM usage_rollups ${owner ? "INDEXED BY usage_rollups_owner" : "NOT INDEXED"}
         WHERE policy_id = ? AND day_start_ms >= ? AND day_start_ms < ? ${owner ? "AND " + owner.where : ""}
-        GROUP BY day_start_ms ORDER BY day_start_ms`, policyId, from, from + 30 * usageDayMs, ...(owner?.params ?? []))));
+        UNION ALL SELECT day_start_ms, request_count, success_count, ${quarterDayTokens}
+        FROM usage_quarter_days WHERE policy_id = ? AND day_start_ms >= ? AND day_start_ms < ? ${scope.kind === "principal" ? "AND principal_key = ?" : ""})
+        GROUP BY day_start_ms ORDER BY day_start_ms`, policyId, from, from + 30 * usageDayMs, ...(owner?.params ?? []),
+        policyId, from, from + 30 * usageDayMs, ...(scope.kind === "principal" ? [normalizeEmail(scope.id)!] : []))));
     }
     if (request.method === "POST" && url.pathname === "/credential-activity") {
       const { policyId, principal, credentialIds, now } = await request.json<{ policyId: string; principal: string; credentialIds: string[]; now: number }>();
@@ -261,19 +274,33 @@ export class UsageLedgerObject implements DurableObject {
       }
       // Match the rollup trigger's projected owner, including raw rollback aliases.
       const owners = JSON.stringify(rollupPrincipalKeys(this.sql, owner));
-      const activity = rows(this.sql.exec(`SELECT k.value AS credentialId,
+      const ids = JSON.stringify(credentialIds), until = from + 7 * usageDayMs;
+      const activity = rows(this.sql.exec(`WITH historical AS MATERIALIZED (
+        SELECT k.value AS key_id, (SELECT last_ms FROM usage_quarters INDEXED BY usage_quarter_activity
+          WHERE policy_id = ? AND principal_key = ? AND ledger_key = k.value AND principal_nontext = 0 AND slot_ms >= ?
+          ORDER BY slot_ms DESC, last_ms DESC LIMIT 1) AS lastActiveAt,
+          COALESCE(SUM(d.request_count), 0) AS calls, COALESCE(SUM(d.total_tokens_high * 67108864 + d.total_tokens_low), 0) AS tokens
+        FROM json_each(?) k LEFT JOIN usage_quarter_days d INDEXED BY usage_quarter_days_key ON d.policy_id = ? AND d.principal_key = ? AND d.ledger_key = k.value
+          AND d.principal_nontext = 0 AND d.day_start_ms >= ? AND d.day_start_ms < ? GROUP BY k.value
+      ), recent AS (SELECT k.value AS credentialId,
         COALESCE(SUM(r.request_count), 0) AS calls, COALESCE(SUM(r.total_tokens), 0) AS tokens,
         -- Cap the index walk before filtering former owners. A miss means unknown, not unused.
-        (SELECT MAX(occurred_at_ms) FROM (
+        (SELECT CASE WHEN COUNT(*) > 64 AND MAX(CASE WHEN position <= 64 THEN owned_at END) IS NULL THEN -1
+          ELSE MAX(CASE WHEN position <= 64 THEN owned_at END) END FROM (
+          SELECT ROW_NUMBER() OVER () AS position, CASE WHEN json_quote(event_owner) IN (SELECT value FROM json_each(?)) THEN occurred_at_ms END AS owned_at FROM (
           SELECT occurred_at_ms, COALESCE(principal_key, principal_id) AS event_owner
           FROM usage_events INDEXED BY usage_events_policy_credential
           WHERE policy_id = ? AND credential_id = k.value AND occurred_at_ms >= ?
-          ORDER BY occurred_at_ms DESC LIMIT 64
-        ) WHERE json_quote(event_owner) IN (SELECT value FROM json_each(?))) AS lastActiveAt
+          ORDER BY occurred_at_ms DESC LIMIT 65
+        ))) AS lastActiveAt
         FROM json_each(?) AS k LEFT JOIN usage_rollups AS r INDEXED BY usage_rollups_owner
           ON r.principal_key IN (SELECT value FROM json_each(?)) AND r.policy_id = ? AND r.credential_key = json_quote(k.value)
           AND r.principal_nontext = 0 AND r.day_start_ms >= ? AND r.day_start_ms < ?
-        GROUP BY k.value`, policyId, cutoff, owners, JSON.stringify(credentialIds), owners, policyId, from, from + 7 * usageDayMs));
+        GROUP BY k.value)
+        SELECT credentialId, recent.calls + COALESCE(h.calls, 0) AS calls, recent.tokens + COALESCE(h.tokens, 0) AS tokens,
+          CASE WHEN recent.lastActiveAt = -1 THEN NULL WHEN recent.lastActiveAt IS NULL OR h.lastActiveAt > recent.lastActiveAt THEN h.lastActiveAt ELSE recent.lastActiveAt END AS lastActiveAt
+        FROM recent LEFT JOIN historical h ON h.key_id = recent.credentialId ORDER BY credentialId`,
+        policyId, owner, cutoff, ids, policyId, owner, from, until, owners, policyId, cutoff, ids, owners, policyId, from, until));
       return json({ from, activity });
     }
     if (request.method === "GET" && url.pathname === "/snapshot") {
@@ -289,6 +316,7 @@ export class UsageLedgerObject implements DurableObject {
   }
 
   async alarm(info?: AlarmInvocationInfo): Promise<void> {
+    this.relieveUsagePressure();
     const constrained = info?.isRetry || cellPauseReason(this.sql) !== undefined;
     const retentionPending = this.cleanup(this.retentionCutoff(Date.now()), constrained ? 128 : usageRetentionBatchSize);
     if (constrained && retentionPending) {
@@ -309,6 +337,8 @@ export class UsageLedgerObject implements DurableObject {
     // Derived cells never stop the existing maintenance cadence.
     const now = Date.now();
     // Reclaim an unread projection first: it can hold a third of the shard.
+    this.state.storage.transactionSync(() => maintainUsageTiers(this.sql, now));
+    const tierDue = nextTierMaintenance(this.sql);
     let reclaim: ReturnType<typeof reclaimUsageReportProjection> = "idle";
     try { reclaim = this.state.storage.transactionSync(() => reclaimUsageReportProjection(this.sql)); }
     catch { console.log(JSON.stringify({ event: "usage_report_projection_reclaim_failed" })); }
@@ -326,7 +356,13 @@ export class UsageLedgerObject implements DurableObject {
     if (retentionPending || reclaim === "more" || repair === "more" || cells !== null && cells <= now) { await this.state.storage.setAlarm(now + usageRollupAlarmMs); return; }
     const hasEvents = first(this.sql.exec("SELECT 1 FROM usage_events LIMIT 1")) !== undefined;
     console.log(JSON.stringify({ event: "usage_rollup_maintenance", hasEvents, databaseSize: this.sql.databaseSize, ...progress }));
-    if (hasEvents) await this.state.storage.setAlarm(Math.min(now + 86_400_000, cells ?? Infinity));
+    if (hasEvents || Number.isFinite(tierDue)) await this.state.storage.setAlarm(Math.max(now + usageRollupAlarmMs, Math.min(now + usageDayMs, cells ?? Infinity, tierDue)));
+  }
+
+  private relieveUsagePressure(): void {
+    if (usageTierEmergency(this.sql) && usageReportProjectionLive(this.sql)) {
+      this.state.storage.transactionSync(() => reclaimPressureProjection(this.sql));
+    }
   }
 
   private wakeUsageAlarm(now: number): void {
@@ -334,15 +370,18 @@ export class UsageLedgerObject implements DurableObject {
     this.state.waitUntil?.(wake);
   }
 
-  private async scheduleUsageAlarm(now = Date.now(), cells = false, retentionPending?: boolean): Promise<void> {
+  private async scheduleUsageAlarm(now = Date.now(), cells = false, retentionPending?: boolean, insertedAt?: number | null): Promise<void> {
     const alarm = await this.state.storage.getAlarm();
     const soon = now + usageRollupAlarmMs;
     if (alarm !== null && alarm <= soon) return;
     const urgent = (retentionPending ?? this.retentionDue(this.retentionCutoff(now))) || !usageRollupProgress(this.sql).complete
       || !first<{ complete: number }>(this.sql.exec("SELECT complete FROM usage_attribution_migration WHERE id = 1"))!.complete
       || cells && (usageReportProjectionReclaimDue(this.sql) || usageReportProjectionRepairDue(this.sql));
-    const due = !cells || urgent ? null : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
-    const next = urgent ? soon : Math.min(now + usageDayMs, Math.max(due ?? Infinity, soon));
+    if (urgent) return this.state.storage.setAlarm(soon);
+    const due = !cells ? null : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
+    const tier = nextTierMaintenance(this.sql);
+    const incoming = insertedAt == null ? Infinity : detailDeadline(this.sql, insertedAt);
+    const next = Math.max(soon, Math.min(now + usageDayMs, due ?? Infinity, incoming, alarm !== null || insertedAt === null || tier <= now ? tier : Infinity));
     if (alarm === null || alarm > next) await this.state.storage.setAlarm(next);
   }
 
@@ -350,9 +389,12 @@ export class UsageLedgerObject implements DurableObject {
     // A retained ID owns its first payload and time, even if a replay carries an
     // expired timestamp. Cleanup and admission use the same retention boundary.
     if (first(this.sql.exec("SELECT id FROM usage_events WHERE id = ?", event.id))) return { eventId: event.id, outcome: "duplicate" };
+    const receipt = first<{ occurred_at_ms: number }>(this.sql.exec("SELECT occurred_at_ms FROM usage_receipts WHERE id = ?", event.id));
+    if (receipt && receipt.occurred_at_ms >= cutoff) return { eventId: event.id, outcome: "duplicate" };
     if (event.occurred_at_ms < cutoff) return { eventId: event.id, outcome: "expired_by_retention" };
     event.policy_id ||= event.key_id;
     this.state.storage.transactionSync(() => withUsageReportPair(this.sql, () => {
+      if (receipt) this.sql.exec("DELETE FROM usage_receipts WHERE id = ? AND occurred_at_ms < ?", event.id, cutoff);
       // Decided before the canonical insert advances the coverage generation. An unread projection is not extended.
       const projected = usageReportProjectionLive(this.sql);
       const inserted = first<{ id: string }>(this.sql.exec(
@@ -370,6 +412,29 @@ export class UsageLedgerObject implements DurableObject {
   private grantUsage(policyId: string, days: number, until: number, cutoff: number): Response {
     const since = until - days * usageDayMs, retainedSince = Math.max(since, cutoff);
     const grouped = new Map<string, GrantUsageRow>();
+    const collect = (partial: Iterable<GrantUsageRow>) => {
+      for (const row of partial) {
+        const id = JSON.stringify([row.day, row.provider, row.grantKey, row.grantLane, row.model]);
+        const group = grouped.get(id);
+        if (group) {
+          for (const key of grantUsageMetrics) group[key] += row[key];
+        } else {
+          if (grouped.size === 8192) return errorResponse("usage_range_too_large", "choose a shorter range; grant usage exceeds 8192 groups", 422);
+          grouped.set(id, row);
+        }
+      }
+    };
+    const historical = this.sql.exec(`SELECT strftime('%Y-%m-%d', slot_ms / 1000, 'unixepoch') AS day,
+      provider, NULLIF(grant_key, x'') AS grantKey, NULLIF(grant_lane, x'') AS grantLane, NULLIF(model, x'') AS model,
+      SUM(request_count) AS requests, SUM(input_tokens) AS inputTokens, SUM(output_tokens) AS outputTokens,
+      SUM(cachedInputTokens + grant_read_delta) AS cacheReadTokens, SUM(cacheWriteInputTokens + grant_write_delta) AS cacheWriteTokens,
+      SUM(actual_cost_micros) AS costMicros
+      FROM usage_quarters INDEXED BY usage_quarter_grants WHERE policy_id = ?
+        AND CAST(slot_ms / ${usageDayMs} AS INTEGER) BETWEEN ? AND ? AND slot_ms >= ? AND slot_ms <= ?
+      GROUP BY CAST(slot_ms / ${usageDayMs} AS INTEGER), provider, grant_key, grant_lane, model LIMIT 8193`,
+      policyId, Math.floor(retainedSince / usageDayMs), Math.floor(until / usageDayMs), retainedSince, until);
+    const overflow = collect(historical as unknown as Iterable<GrantUsageRow>);
+    if (overflow) return overflow;
     // Bound SQLite's grouping sorter by input rows, not output groups. Rowid
     // seeks visit the retained table once, including gaps and out-of-range rows.
     const batchSize = 4096;
@@ -392,16 +457,8 @@ export class UsageLedgerObject implements DurableObject {
         COALESCE(SUM(actual_cost_micros), 0) AS costMicros
         FROM usage_events NOT INDEXED WHERE ${lower}rowid <= ? AND policy_id = ? AND occurred_at_ms >= ? AND occurred_at_ms <= ?
         GROUP BY day, provider, grant_key, grant_lane, model`, ...bindings, page.last, policyId, retainedSince, until) as unknown as Iterable<GrantUsageRow>;
-      for (const row of partial) {
-        const id = JSON.stringify([row.day, row.provider, row.grantKey, row.grantLane, row.model]);
-        const group = grouped.get(id);
-        if (group) {
-          for (const key of grantUsageMetrics) group[key] += row[key];
-        } else {
-          if (grouped.size === 8192) return errorResponse("usage_range_too_large", "choose a shorter range; grant usage exceeds 8192 groups", 422);
-          grouped.set(id, row);
-        }
-      }
+      const error = collect(partial);
+      if (error) return error;
       after = page.last;
       if (page.count < batchSize) break;
     }
@@ -435,7 +492,12 @@ export class UsageLedgerObject implements DurableObject {
     const range = restrict(policies, { where: "occurred_at_ms >= ?", params: [cutoff] });
     const owner = this.ownerCondition(range, scope, pending);
     // Ownership is filtered in SQL before LIMIT so other principals' rows never displace the caller's.
-    const eventRange = owner ? restrict(range, owner) : range;
+    const quarters = restrict(policies, { where: "slot_ms >= ?", params: [cutoff] });
+    const compacted = !!first(this.sql.exec(`SELECT 1 FROM usage_quarters WHERE ${quarters.where} LIMIT 1`, ...quarters.params));
+    const detailClock = cutoff + usageRetentionMs;
+    const history = compacted ? snapshotHistory(cutoff) : '';
+    const detail = compacted || usageTierActive(this.sql, detailClock) ? restrict(range, { where: "occurred_at_ms >= ?", params: [detailClock - usageDayMs] }) : range;
+    const eventRange = owner ? restrict(detail, owner) : detail;
     const events = rows<{ event_json: string }>(this.sql.exec(`SELECT event_json FROM usage_events WHERE ${eventRange.where} ORDER BY occurred_at_ms DESC LIMIT ?`, ...eventRange.params, limit)).map((row) => JSON.parse(row.event_json));
     const rolled = !!usageRollupProgress(this.sql).complete;
     const source = rolled ? policies : range;
@@ -455,21 +517,31 @@ export class UsageLedgerObject implements DurableObject {
         GROUP BY 1, 2, 3, 4, 5, 6)`;
     };
     const totals = (filter: SqlRange, own = false): UsageTotals => {
+      const historical = !own || scope.kind === "admin" ? quarters : restrict(quarters, scope.kind === "credential"
+        ? { where: "principal_key = x'' AND legacy_principal = x'' AND principal_nontext = 0 AND ledger_key = ?", params: [scope.id] }
+        : { where: "principal_key = NULLIF(?, '')", params: [normalizeEmail(scope.id) ?? ""] });
       const day = rolled ? "day_start_ms" : "CAST(occurred_at_ms / 86400000 AS INTEGER) * 86400000";
       const result = rows(this.sql.exec(`WITH compact AS MATERIALIZED (
           SELECT ${day} AS day_start_ms, provider, ${columns} FROM ${table(own)}
           WHERE ${filter.where} GROUP BY policy_id, day_start_ms, provider
+          ${compacted ? `UNION ALL SELECT slot_ms - slot_ms % ${usageDayMs} AS day_start_ms, provider, ${rollupSummaryColumns}
+          FROM ${history} WHERE ${historical.where} GROUP BY policy_id, day_start_ms, provider` : ""}
         ) SELECT * FROM (
           SELECT 0 AS kind, NULL AS provider, NULL AS day_start_ms, ${rollupSummaryColumns} FROM compact
           UNION ALL SELECT 1, provider, NULL, ${rollupSummaryColumns} FROM compact GROUP BY provider
           UNION ALL SELECT 2, NULL, day_start_ms, ${rollupSummaryColumns} FROM compact WHERE day_start_ms >= ? GROUP BY day_start_ms
-        ) ORDER BY kind, CASE WHEN kind = 1 THEN request_count END DESC, provider DESC, day_start_ms`, ...filter.params, daily) as unknown as Iterable<RollupTotalRow>);
+        ) ORDER BY kind, CASE WHEN kind = 1 THEN request_count END DESC, provider DESC, day_start_ms`, ...filter.params, ...(compacted ? historical.params : []), daily) as unknown as Iterable<RollupTotalRow>);
       return { summary: camelSummary(result.find(row => row.kind === 0) ?? emptySummary()),
         providers: result.filter(row => row.kind === 1).map(camelProvider), daily: result.filter(row => row.kind === 2).map(camelDaily) };
     };
     const snapshot: UsageSnapshot = { ledger: "durable_object", ...totals(source), events };
     if (personal) snapshot.personal = totals(restrict(source, personal), true);
-    else snapshot.principals = this.principalTotals(source, columns, rolled, pending, table());
+    else {
+      const current = this.principalTotals(source, columns, rolled, pending, table());
+      snapshot.principals = compacted ? mergePrincipalUsage([...current, ...this.principalTotals(quarters, rollupSummaryColumns, true, null,
+        `(SELECT policy_id, slot_ms, json_quote(COALESCE(NULLIF(principal_key, x''), NULLIF(legacy_principal, x''))) AS principal_key, json_quote(NULLIF(ledger_key, x'')) AS credential_key,
+          request_count, success_count, error_count, total_tokens, actual_cost_micros, unpriced_request_count, input_tokens, output_tokens FROM ${history})`)]) : current;
+    }
     return snapshot;
   }
 
@@ -533,15 +605,13 @@ export class UsageLedgerObject implements DurableObject {
 
   private cleanup(cutoff: number, batch = usageForegroundRetentionBatchSize, eventId?: string): boolean {
     let more = false;
-    this.state.storage.transactionSync(() => withUsageReportPair(this.sql, () => withUsageRetention(this.sql, cutoff, () => {
+    this.state.storage.transactionSync(() => withUsageReportPair(this.sql, () => withUsageRetention(this.sql, cutoff, expired => {
       if (eventId !== undefined) {
-        this.sql.exec("DELETE FROM usage_events WHERE id = ? AND occurred_at_ms < ?", eventId, cutoff);
+        if (expired) expireUsageDetail(this.sql, cutoff, batch, eventId);
+        else this.sql.exec("DELETE FROM usage_events WHERE id = ? AND occurred_at_ms < ?", eventId, cutoff);
         this.sql.exec("DELETE FROM usage_report_events WHERE id = ? AND occurred_at_ms < ?", eventId, cutoff);
       }
-      const deleted = rows(this.sql.exec(`DELETE FROM usage_events WHERE rowid IN (
-        SELECT rowid FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms < ? ORDER BY occurred_at_ms LIMIT ?
-      ) RETURNING 1`, cutoff, batch));
-      more = deleted.length === batch || rows(this.sql.exec(`DELETE FROM usage_report_events WHERE rowid IN (
+      more = (expired && expireUsageDetail(this.sql, cutoff, batch) === batch) || rows(this.sql.exec(`DELETE FROM usage_report_events WHERE rowid IN (
         SELECT rowid FROM usage_report_events INDEXED BY usage_report_retention WHERE occurred_at_ms < ? ORDER BY occurred_at_ms LIMIT ?
       ) RETURNING 1`, cutoff, batch)).length === batch;
     })));
@@ -569,6 +639,7 @@ export class UsageLedgerObject implements DurableObject {
     this.sql.exec("CREATE INDEX IF NOT EXISTS usage_events_policy ON usage_events (policy_id, occurred_at_ms DESC)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS usage_events_policy_principal ON usage_events (policy_id, principal_key, occurred_at_ms DESC)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS usage_events_policy_credential ON usage_events (policy_id, credential_id, occurred_at_ms DESC)");
+    this.state.storage.transactionSync(() => ensureUsageTiers(this.sql, Date.now()));
   }
 }
 

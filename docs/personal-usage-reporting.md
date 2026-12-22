@@ -1,5 +1,55 @@
 # Personal usage reporting
 
+## Storage tiers
+
+The policy ledger keeps individual event detail for 24 hours, then folds it
+into 15-minute UTC totals. The 30-day reporting window includes these totals
+and recent events. Compacted time ranges use the start of the slot, not
+second-level interpolation. Align historical queries to quarter hours.
+Minute reports that need compacted rows and individual event exports that
+would be incomplete return HTTP 400. Use day reports for older activity.
+`detailFrom` and `historicalBucketMs` disclose the boundary and resolution
+on affected personal responses and complete report coverage. A report cut
+that crosses compaction must restart rather than mix two versions of history.
+
+A maintenance transaction computes the totals, removes the same event rows,
+and stores their IDs and timestamps as duplicate receipts. A transaction
+failure rolls back all three. Receipts expire at the original 30-day boundary.
+Raw events expiring before their first fold go directly to daily history.
+Once an entire slot leaves the window, maintenance merges it into internal
+UTC daily history by tenant, policy, provider and model without user, key or
+request IDs. Daily history is not an event archive and does not extend the
+public report window. Request content retention is a separate policy.
+
+There is no fixed age limit on daily history. At **8 GB (8,000,000,000 bytes)**
+per policy database, maintenance removes the oldest finished UTC day first.
+A day must be outside the 30-day window and settled for 15 minutes. Each
+transaction removes at most 256 daily groups. A persisted watermark finishes
+that day across restarts and prevents a late batch recreating partial history.
+The next day is selected only if the database is still at or above 8 GB.
+Pruning never shortens recent event detail, the quarter-hour reporting window
+or duplicate protection. This is a cleanup threshold, not a hard size guarantee
+when the protected data alone exceeds 8 GB.
+
+Ordinary ledgers wait one day after installing the schema before folding,
+allowing existing reports to finish. At 9.25 GiB a ledger with complete
+attribution and rollups can reclaim the rebuildable reporting projection and
+cache, then process up to 256 expired or foldable rows before creating the
+tier tables in the same transaction. Invalidation of a verified projection
+forces reads back to the retained originals, never a partial projection.
+Alarms continue in bounded batches. Normal expiration timers group work by
+quarter hour; backlogs wake sooner. The space recovered depends on event
+size and the number of distinct groups. Physical expiration is asynchronous.
+Individual detail cannot be reconstructed after compaction. The native
+cutover from `275e2ff0c` changes the payload fingerprint. Its automatic
+recovery bundle (`scripts/build-native-recovery.mjs`) keeps the current
+Worker, including `UsageLedgerObject`, while restoring the prior native
+payload. The supported recovery and forward builds therefore read the same
+accounting tables and recognize the same receipts. An arbitrary manual
+rollback to an older Worker is **not** equivalent: that reader omits compacted
+rows and its writer cannot acknowledge duplicates blocked by the receipt
+trigger.
+
 ## Home
 
 `GET /v1/session/usage/daily` counts the signed-in person's calls on policies
@@ -12,6 +62,12 @@ seven by default. Calls minus successes includes denials. Reported tokens sum
 recorded totals without estimating missing counts. The read time marks the
 start of the query, not a synchronized snapshot across ledgers. The current
 UTC bucket is still changing. Activity on individual keys has a narrower scope.
+Home combines daily rollups for recent events with per-owner daily totals
+updated by quarter inserts, transfers and expiry in the same transaction.
+It does not scan every historical quarter on each refresh. Rolling snapshots
+use those same daily totals for complete UTC days and read quarters only for
+the partial day at the start of the window. These dashboard totals are distinct
+from the older, non-personal daily archive.
 
 Home refreshes every 30 seconds while visible and on return or reconnect.
 No assigned policies, unavailable data and known zero usage are distinct.
@@ -121,8 +177,8 @@ Complete reports (`intent=summary|browse|export`, admin and personal) read pre-a
 
 - **Folding.** Only the ledger alarm writes cells. It picks a target (the newest rowid) and folds rows up to it, 2,000 per batch, once the target is one cut TTL (15 minutes) old on the shard's persisted clock. Every cut still valid then was created after the target, so folded rows are always visible to it; rows above the folded rowid are read raw. Historical rows fold the same way after an upgrade. Folding waits for attribution backfill.
 - **Storage pressure.** At 8 GiB a compact cache can still fold. Net logical growth over 64 MiB under pressure pauses folding until the database falls to 7.75 GiB. The separate 9.25 GiB emergency cutoff pauses until 9 GiB, unless the stricter growth limit applies. Reclamation fences partial cells and drains them in batches. Rebuilding the cache resets its byte count, not the saved restart threshold. See [the storage policy](../worker/usage-report-cells.ts).
-- **Canonical writers only flag.** Triggers on `usage_events` (any code version) mark cells unhealthy for an in-range delete, any update, or an insert that reuses a targeted rowid; the next alarm drops and refolds them. Retention deletes are below every cut floor and are ignored; every alarm step prunes slots older than retention, and the alarm that empties the ledger drops all cells.
-- **Reads.** Each local-day bucket reads its whole quarter-hour slots from cells and its remainder (range edges, any unaligned midnight) raw, plus the unfolded tail, all at the cut. Every term is a nonnegative exact sum; totals above `MAX_SAFE_INTEGER` are unavailable as before.
+- **Changes to folded rows.** Ordinary in-range deletes, updates and inserts that reuse a targeted rowid invalidate the cache. The next alarm rebuilds it. Expiration below the cut floor leaves the cache valid; the alarm prunes expired slots. During normal tier compaction with healthy cells, the alarm temporarily replaces the delete trigger inside the transaction. It subtracts each transferred row’s folded contribution, removes empty cells, and restores the ordinary trigger. Unfolded rows have no cached contribution to subtract. Emergency startup can invalidate the cache and let maintenance rebuild it.
+- **Reads.** Day reports combine three disjoint inputs: healthy report cells for whole slots, retained rows for range edges and the unfolded tail, and permanent quarter-hour totals for compacted events. Without usable cells, the reader combines retained rows or their verified projection with the permanent quarters. Compacted events are assigned by slot start. Totals above `MAX_SAFE_INTEGER` are unavailable as before.
 - **Work accounting.** Capture/preflight for reports negotiate a plan (`cells` or `raw`) inside the shard allowance; pages execute and echo it. Measurements count rows the scan actually visits; when the cells plan's raw part is large (the unfolded tail while cells catch up), the raw plan is measured too and runs instead when it reads fewer raw rows and no more bytes. On a retained-ledger cut, while the unfolded rowid span exceeds the steady-state lag (25,000 rows), the scoped raw range is measured first, while it stays within that lag and one shard's share of the classified-byte budget (8 MiB); rowid gaps can make the span wide while the real tail is small. A raw plan within both bounds is set against the cells plan's raw part, measured edges first and then the tail in growing rowid chunks without rescanning: the raw plan runs as soon as that part reads more rows and at least as many bytes, otherwise the full comparison above decides. Either way the probe visits no more than measuring both plans once, plus at most one lag of raw rows within 8 MiB. Every page is charged for both its measurement and its aggregation; allowances add bounded headroom for rows ingested, and fold batches landing, during the request. Peers without the extension keep the previous behavior.
 - **Visibility.** Ingest drains the cut arrival log at the rate it fills; while it recovers from overflow, fresh reports return 503 `usage_unavailable/migration` ("still preparing"), as do day-grain reports over the raw limits while rows remain to fold (a report read wakes the fold).
 - **Unread projection.** The projection is read only once its coverage is verified, and an explicit migration round re-projects every row it pins. On a shard whose history predates the projection (coverage never verified and no round in progress), nothing reads it: ingest stops extending it, and the alarm reclaims it 2,000 rows per step (logging `usage_report_projection_reclaimed` with the database size when done). It held about a third of such a shard's storage and kept cells paused. The canonical ledger, rollups and cells are untouched; an older writer after rollback extends it again and the next alarm reclaims that too; the explicit migration still rebuilds it.
