@@ -33,8 +33,10 @@ when the protected data alone exceeds 8 GB.
 
 Ordinary ledgers wait one day after installing the schema before folding,
 allowing existing reports to finish. At 9.25 GiB a ledger with complete
-attribution and rollups can compact up to 256 older rows before creating the
-tier tables within the same transaction, including on a full SQLite store.
+attribution and rollups can reclaim the rebuildable reporting projection and
+cache, then process up to 256 expired or foldable rows before creating the
+tier tables in the same transaction. Invalidation of a verified projection
+forces reads back to the retained originals, never a partial projection.
 Alarms continue in bounded batches. Normal expiration timers group work by
 quarter hour; backlogs wake sooner. The space recovered depends on event
 size and the number of distinct groups. Physical expiration is asynchronous.
@@ -60,6 +62,10 @@ seven by default. Calls minus successes includes denials. Reported tokens sum
 recorded totals without estimating missing counts. The read time marks the
 start of the query, not a synchronized snapshot across ledgers. The current
 UTC bucket is still changing. Activity on individual keys has a narrower scope.
+Home combines daily rollups for recent events with per-owner daily totals
+updated by quarter inserts, transfers and expiry in the same transaction.
+It does not scan every historical quarter on each refresh. These dashboard
+totals are distinct from the older, non-personal daily archive.
 
 Home refreshes every 30 seconds while visible and on return or reconnect.
 No assigned policies, unavailable data and known zero usage are distinct.

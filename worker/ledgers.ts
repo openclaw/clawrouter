@@ -219,7 +219,8 @@ export class UsageLedgerObject implements DurableObject {
     if (request.method === "POST" && (url.pathname === "/personal-report" || url.pathname === "/personal-events")) {
       const body = await request.json<{ query: UsageReportQuery; limit: number; before?: UsageEventPosition; includeEqualId?: boolean }>();
       const { range } = body.query;
-      range.from = Math.max(range.from, Math.min(range.to, this.retentionCutoff(Date.now())));
+      range.retentionStart = Math.max(range.retentionStart, this.retentionCutoff(Date.now()));
+      range.from = Math.max(range.from, Math.min(range.to, range.retentionStart));
       try {
         return json(url.pathname === "/personal-report" ? queryUsageReport(this.sql, body.query) : queryUsageEvents(this.sql, body.query, body.limit, body.before, body.includeEqualId));
       } catch (error) {
@@ -257,8 +258,8 @@ export class UsageLedgerObject implements DurableObject {
         FROM (SELECT day_start_ms, request_count, success_count, total_tokens
         FROM usage_rollups ${owner ? "INDEXED BY usage_rollups_owner" : "NOT INDEXED"}
         WHERE policy_id = ? AND day_start_ms >= ? AND day_start_ms < ? ${owner ? "AND " + owner.where : ""}
-        UNION ALL SELECT slot_ms - slot_ms % ${usageDayMs}, request_count, success_count, total_tokens
-        FROM usage_quarters WHERE policy_id = ? AND slot_ms >= ? AND slot_ms < ? ${scope.kind === "principal" ? "AND principal_key = ?" : ""})
+        UNION ALL SELECT day_start_ms, request_count, success_count, token_high * 67108864 + token_low
+        FROM usage_quarter_days WHERE policy_id = ? AND day_start_ms >= ? AND day_start_ms < ? ${scope.kind === "principal" ? "AND principal_key = ?" : ""})
         GROUP BY day_start_ms ORDER BY day_start_ms`, policyId, from, from + 30 * usageDayMs, ...(owner?.params ?? []),
         policyId, from, from + 30 * usageDayMs, ...(scope.kind === "principal" ? [normalizeEmail(scope.id)!] : []))));
     }

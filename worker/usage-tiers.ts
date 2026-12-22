@@ -128,6 +128,35 @@ const insertDay = counterWriter(
   "archived_ms = excluded.archived_ms",
 );
 
+function ensureQuarterDays(sql: ReportSql) {
+  sql.exec(`CREATE TABLE IF NOT EXISTS usage_quarter_days (
+    policy_id TEXT NOT NULL, day_start_ms INTEGER NOT NULL, principal_key NOT NULL,
+    request_count INTEGER NOT NULL, success_count INTEGER NOT NULL, token_high INTEGER NOT NULL, token_low INTEGER NOT NULL,
+    PRIMARY KEY (policy_id, day_start_ms, principal_key)) WITHOUT ROWID`);
+  sql.exec(
+    "CREATE INDEX IF NOT EXISTS usage_quarter_days_owner ON usage_quarter_days (policy_id, principal_key, day_start_ms)",
+  );
+  const day = (ref: string) => `${ref}.slot_ms - ${ref}.slot_ms % ${reportDayMs}`;
+  const high = (ref: string) => `CAST(${ref}.total_tokens / 67108864 AS INTEGER)`;
+  const low = (ref: string) => `${ref}.total_tokens % 67108864`;
+  const remove = `UPDATE usage_quarter_days SET request_count = request_count - OLD.request_count,
+    success_count = success_count - OLD.success_count, token_high = token_high - ${high("OLD")}, token_low = token_low - ${low("OLD")}
+    WHERE policy_id = OLD.policy_id AND day_start_ms = ${day("OLD")} AND principal_key = OLD.principal_key;
+    DELETE FROM usage_quarter_days WHERE policy_id = OLD.policy_id AND day_start_ms = ${day("OLD")} AND principal_key = OLD.principal_key AND request_count = 0;`;
+  const insert = `INSERT INTO usage_quarter_days VALUES (NEW.policy_id, ${day("NEW")}, NEW.principal_key,
+    NEW.request_count, NEW.success_count, ${high("NEW")}, ${low("NEW")}) ON CONFLICT DO UPDATE SET
+    request_count = request_count + excluded.request_count, success_count = success_count + excluded.success_count,
+    token_high = token_high + excluded.token_high, token_low = token_low + excluded.token_low;`;
+  for (const [op, body] of [
+    ["INSERT", insert],
+    ["UPDATE", remove + insert],
+    ["DELETE", remove],
+  ])
+    sql.exec(
+      `CREATE TRIGGER IF NOT EXISTS usage_quarter_days_${op} AFTER ${op} ON usage_quarters BEGIN ${body} END`,
+    );
+}
+
 function schema(sql: ReportSql, now: number) {
   sql.exec(
     "CREATE TABLE IF NOT EXISTS usage_tier_transition (id INTEGER PRIMARY KEY CHECK(id=1), activate_ms INTEGER NOT NULL, prune_through_ms INTEGER NOT NULL DEFAULT -1)",
@@ -159,6 +188,7 @@ function schema(sql: ReportSql, now: number) {
     "CREATE TABLE IF NOT EXISTS usage_receipts (id TEXT PRIMARY KEY, occurred_at_ms INTEGER NOT NULL) WITHOUT ROWID",
   );
   sql.exec("CREATE INDEX IF NOT EXISTS usage_receipts_time ON usage_receipts (occurred_at_ms)");
+  ensureQuarterDays(sql);
   sql.exec(`CREATE TRIGGER IF NOT EXISTS usage_compacted_duplicate BEFORE INSERT ON usage_events
     WHEN EXISTS (SELECT 1 FROM usage_receipts WHERE id = NEW.id) BEGIN SELECT RAISE(IGNORE); END`);
 }
@@ -224,6 +254,9 @@ export function ensureUsageTiers(sql: ReportSql, now: number) {
     emergency &&
     ![...sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'usage_tier_transition'")].length;
   if (initial) {
+    sql.exec(
+      "UPDATE usage_report_coverage SET verified_generation=-1, round_generation=-1 WHERE id=1",
+    );
     reclaimUsageReportProjection(sql);
     maintainUsageReportCells(sql, now);
     withUsageReportPair(sql, () => {

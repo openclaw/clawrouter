@@ -112,7 +112,7 @@ test("a full pre-tier ledger can bootstrap and resume writes without increasing 
   const f = setup(t);
   f.open();
   f.db.exec(
-    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
+    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_quarter_days; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
   );
   for (let i = 0; i < 1000; i++) f.insert({ ...f.event(i), client: "x".repeat(900) });
   f.db.exec("VACUUM");
@@ -271,7 +271,7 @@ test("an expired-only full prior store frees pages before creating the archive",
   const f = setup(t);
   f.open();
   f.db.exec(
-    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
+    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_quarter_days; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
   );
   for (let i = 0; i < 1000; i++) f.insert(f.event(i));
   f.db.exec("VACUUM");
@@ -381,7 +381,7 @@ test("full legacy ledger with expired backlog and one small retained event can c
   const f = setup(t);
   f.open();
   f.db.exec(
-    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
+    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_quarter_days; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
   );
   for (let i = 0; i < 800; i++) f.insert(f.event(i));
   f.at(start + 32 * day);
@@ -466,7 +466,7 @@ test("one expired row cannot crowd out a full batch of retained detail at the pa
   const f = setup(t);
   f.open();
   f.db.exec(
-    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
+    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_quarter_days; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
   );
   f.at(start + 32 * day);
   f.insert({ ...f.event(0), metadata: "" });
@@ -573,7 +573,7 @@ test("full recent-only ledger reopens by reclaiming an unread projection without
   f.insert(f.event(351));
   assert.equal(f.read("SELECT COUNT(*) n FROM usage_report_events").n, 350);
   f.db.exec(
-    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition; VACUUM",
+    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_quarter_days; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition; VACUUM",
   );
   f.db.exec("PRAGMA max_page_count=" + f.read("PRAGMA page_count").page_count);
   f.state.storage.sql.databaseSize = 10000000000;
@@ -608,4 +608,59 @@ test("daily accumulation beyond SQLite integer range retains exact parts and nev
     1025,
   );
   assert.equal(f.read("SELECT COUNT(*) n FROM usage_quarters").n, 0);
+});
+
+test("a full verified recent projection is expendable but its only authoritative copy is not", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  for (let i = 0; i < 300; i++) await f.ingest(l, f.event(i));
+  assert.equal(
+    f.read("SELECT verified_generation=generation verified FROM usage_report_coverage").verified,
+    1,
+  );
+  f.db.exec(
+    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_quarter_days; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition; VACUUM",
+  );
+  f.db.exec("PRAGMA max_page_count=" + f.read("PRAGMA page_count").page_count);
+  f.state.storage.sql.databaseSize = 10000000000;
+  const next = f.open();
+  assert.equal(f.read("SELECT COUNT(*) n FROM usage_events").n, 300);
+  assert.equal(
+    f.read("SELECT verified_generation=generation verified FROM usage_report_coverage").verified,
+    0,
+  );
+  assert.equal(f.read("SELECT COUNT(*) n FROM usage_report_events").n, 0);
+  assert.equal((await (await f.ingest(next, f.event(301))).json()).outcome, "stored");
+  assert.equal(f.read("SELECT SUM(request_count) n FROM usage_rollups").n, 301);
+});
+
+test("Home reads only daily data after transfer, late arrival, and expiry", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  for (let i = 1; i <= 65; i++)
+    await f.ingest(l, { ...f.event(i), model: "m" + i, policy_id: "policy" });
+  f.at(start + 2 * day);
+  await l.alarm();
+  await f.ingest(l, { ...f.event(90), policy_id: "policy" });
+  await l.alarm();
+  const daily = async (scope) => {
+    f.queries.length = 0;
+    const response = await l.fetch(
+      new Request("https://ledger/daily-usage", {
+        method: "POST",
+        body: JSON.stringify({ policyId: "policy", now: Date.now(), scope }),
+      }),
+    );
+    assert.equal(response.status, 200);
+    assert.ok(f.queries.every((q) => !q.includes("FROM usage_quarters")));
+    return response.json();
+  };
+  assert.equal((await daily({ kind: "admin" }))[0].calls, 66);
+  assert.equal(
+    (await daily({ kind: "principal", id: "alice@example.com" }))[0].reportedTokens,
+    792,
+  );
+  f.at(start + 32 * day);
+  await l.alarm();
+  assert.deepEqual(await daily({ kind: "admin" }), []);
 });

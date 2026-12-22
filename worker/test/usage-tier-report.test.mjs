@@ -390,3 +390,42 @@ test("legacy reports translate a quarter-cap refusal into an actionable error", 
   );
   assert.ok(measured);
 });
+
+test("a pressure transition after preflight restarts export instead of silently losing detail", async (t) => {
+  const f = await completeFixture(t, 1),
+    [s] = f.shards.values();
+  await f.ingest(0, f.event("old", { occurred_at_ms: f.now - 2 * day }));
+  const query = { ...f.query, from: f.now - 3 * day, to: f.now };
+  const report = complete(await f.read({ intent: "export", query }));
+  assert.equal(report.metrics.calls, 1);
+  f.hook = ({ body }) => {
+    if (body.action === "preflight") s.sql.databaseSize = 10000000000;
+  };
+  assert.equal(
+    (await f.continuation({ kind: "events", query, cut: report.cut, pageSize: 2 })).kind,
+    "restart",
+  );
+});
+
+test("unpinned event limits honor the observed ledger clock after wall clock reversal", async (t) => {
+  const { f, advance, sql } = await fixture(t);
+  const from = f.now - day - 1000;
+  await f.ingest(0, f.event("moved", { occurred_at_ms: from + 500 }));
+  const [s] = f.shards.values();
+  s.transactionSync(() => maintainUsageTiers(sql, f.now));
+  observeUsageClock(sql, f.now);
+  advance(-1000);
+  const page = await personalUsage(
+    f.env,
+    [{ tenantId: "tenant", policyId: "p0" }],
+    "alice@example.com",
+    new URLSearchParams({
+      from: new Date(from).toISOString(),
+      to: new Date(Date.now()).toISOString(),
+    }),
+    true,
+    Date.now(),
+  );
+  assert.equal(page.historyComplete, false);
+  assert.equal(page.detailFrom, f.now - day);
+});

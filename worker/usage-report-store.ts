@@ -713,6 +713,7 @@ export function dispatchCompleteUsageShard(sql: ReportSql, input: unknown, now =
     if (allowance.plan !== undefined && !(allowance.plan==='events' && x.action==='events') && !(x.action==='groups' && ['cells','raw'].includes(allowance.plan))) invalidSource();
     if (allowance.cellRows !== undefined) exact(allowance.cellRows);
     if (!fits(allowance)) capacity();
+    if (x.action === 'events' && !!allowance.detailLimited !== detailLimited) throw new UsageVisibilityError('restart', 'mutation');
     const selected = x.action === 'events' ? seekEventPage(sql,x,q,allowance) : undefined;
     const { work, quarters } = selected ? { work: allowance.plan === 'events' ? selected.work : candidateSize(sql,q,x.cut), quarters: 0 }
       : measureAggregate(sql, x, q, x.cut, allowance.plan === 'events' ? invalidSource() : allowance.plan);
