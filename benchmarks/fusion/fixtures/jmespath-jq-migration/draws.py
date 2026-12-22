@@ -55,7 +55,7 @@ def request(family, seed, msgs):
     }
 
 
-def capture(cache, stage, jobs, mode):
+def capture(cache, stage, jobs, mode, *, timeout_seconds=300):
     by_key = {key(req): req for req in jobs.values()}
     if len(by_key) != len(jobs):
         raise ValueError("duplicate draw requested")
@@ -65,7 +65,9 @@ def capture(cache, stage, jobs, mode):
             raise ValueError("foreign request in journal")
         order = sorted(items, key=lambda k: (items[k]["model"], k))
         return {
-            "records": {k: journal.ask(items[k], timeout_seconds=300) for k in order}
+            "records": {
+                k: journal.ask(items[k], timeout_seconds=timeout_seconds) for k in order
+            }
         }
 
     out = checked_run(

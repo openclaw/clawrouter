@@ -1,13 +1,14 @@
 """Collect three workload-wide compilers and paired direct controls on a fresh panel."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
 import jmespath
 
 from corpus import build, encode, frozen, manifest
-from draws import capture, messages, request
+from draws import capture, key, messages, request
 from inputs import HERE
 
 BRIEF = """Write a reusable Python function emit(node) returning a string containing one complete jq 1.8 filter implementing the JMESPath expression represented by node. Use only the Python standard library. A downstream JSON pipeline executes the resulting filter on one arbitrary JSON value and needs exactly one equivalent JSON result. Return the entire Python implementation only, possibly in a python code fence; no tests or prose.
@@ -47,6 +48,38 @@ def jobs(cache):
     return compilers, controls
 
 
+TIMEOUT_DIGEST = "aee92896bd4b60a8381c093042ff5690625e3be8be7c3ffe642144c4ed01b3ab"
+
+
+def verify_timeout(cache, req):
+    original = cache / "migration-reusable-compilers.jsonl"
+    payload = original.read_bytes()
+    event = {"event": "start", "model": req["model"], "key": key(req)}
+    if (
+        hashlib.sha256(payload).hexdigest() != TIMEOUT_DIGEST
+        or json.loads(payload) != event
+    ):
+        raise ValueError("unrecognized compiler journal; do not retry its requests")
+    return key(req)
+
+
+def compiler_records(cache, mode="replay"):
+    planned, _ = jobs(cache)
+    missing = verify_timeout(cache, planned["llama"])
+    q = {k: planned[k] for k in ("qwen", "repeat")}
+    seal, completed = capture(cache, "compiler-qwen", q, mode, timeout_seconds=900)
+    recovered = request("llama", 241, planned["llama"]["messages"])
+    recovered["options"].update(num_ctx=12288, num_predict=4096)
+    other, peer = capture(
+        cache, "compiler-llama-241", {"recovered": recovered}, mode, timeout_seconds=900
+    )
+    return {"qwen": seal, "recovered": other, "timeout": TIMEOUT_DIGEST}, {
+        **completed,
+        "llama": (missing, None),
+        **peer,
+    }
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=["panel", "compilers", "controls"])
@@ -55,13 +88,12 @@ if __name__ == "__main__":
     a = p.parse_args()
     if a.action == "panel":
         print(json.dumps(manifest(transfer(a.cache)), indent=2))
+    elif a.action == "compilers":
+        seal, records = compiler_records(a.cache, "acquire" if a.acquire else "replay")
+        print(json.dumps({"requests": len(records), "seals": seal}))
     else:
-        compilers, controls = jobs(a.cache)
-        selected = compilers if a.action == "compilers" else controls
+        _, controls = jobs(a.cache)
         seal, draws = capture(
-            a.cache,
-            "reusable-" + a.action,
-            selected,
-            "acquire" if a.acquire else "replay",
+            a.cache, "reusable-controls", controls, "acquire" if a.acquire else "replay"
         )
         print(json.dumps({"requests": len(draws), "seal": seal}))
