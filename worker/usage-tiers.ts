@@ -286,6 +286,18 @@ function archiveTarget(sql: ReportSql) {
   );
   if (day <= through) return { day, due: 0 };
   if ((sql.databaseSize ?? 0) < archivePressureBytes) return null;
+  const end = day + reportDayMs;
+  if (
+    [
+      ...sql.exec(
+        `SELECT 1 WHERE EXISTS (SELECT 1 FROM usage_quarters INDEXED BY usage_quarter_time WHERE slot_ms < ?)
+    OR EXISTS (SELECT 1 FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms < ?)`,
+        end,
+        end,
+      ),
+    ].length
+  )
+    return null;
   const latest = Number(first.archived_ms);
   return { day, due: Math.max(day + reportDayMs + reportRetentionMs, latest + reportCellSlotMs) };
 }

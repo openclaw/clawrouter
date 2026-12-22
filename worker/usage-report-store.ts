@@ -304,10 +304,19 @@ function quarterHistory(sql: ReportSql, q: UsageReportQuery, now: number, mode: 
   if (mode === 'events' && active) return { rows: 0, limited: true };
   const detailStart = q.range.from < now - reportDayMs ? Math.floor(q.range.from / reportCellSlotMs) * reportCellSlotMs : q.range.from;
   const from = mode === 'day' ? q.range.from : detailStart;
-  const range = quarterRange(q, from), limit = mode === 'day' ? completeUsageLimits.cellRows + 1 : 1;
+  const range = quarterRange(q, from), limit = mode === 'events' ? 1 : completeUsageLimits.cellRows + 1;
+  if (mode === 'minute') {
+    const filters = reportFilters(q, true);
+    const [probe] = [...sql.exec(`SELECT COUNT(*) AS n, MAX(matches) AS hit FROM
+      (SELECT (c.last_ms >= ? AND ${filters.where}) AS matches FROM ${range.from} LIMIT ${limit})`,
+      q.range.from, ...filters.bindings, ...range.bindings)];
+    exact(probe.n);
+    if (probe.hit === 1) throw new UsageVisibilityError('unavailable', 'resolution');
+    if (probe.n > completeUsageLimits.cellRows) capacity();
+    return { rows: 0, limited: active, probeRows: probe.n };
+  }
   const rows = [...sql.exec('SELECT COUNT(*) AS n FROM (SELECT 1 FROM ' + range.from + ' LIMIT ' + limit + ')', ...range.bindings)][0].n;
   exact(rows);
-  if (mode === 'minute' && rows) throw new UsageVisibilityError('unavailable', 'resolution');
   if (rows > completeUsageLimits.cellRows) capacity();
   if (!active && !rows && detailStart < from) {
     const prefix = quarterRange(q, detailStart, from);

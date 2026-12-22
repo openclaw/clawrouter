@@ -664,3 +664,28 @@ test("Home reads only daily data after transfer, late arrival, and expiry", asyn
   await l.alarm();
   assert.deepEqual(await daily({ kind: "admin" }), []);
 });
+
+test("pruning cannot jump over pending quarters even if a newer archived day has settled", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  await f.ingest(l, f.event(1));
+  f.at(start + 2 * day);
+  await l.alarm();
+  const newer = start + day - day / 2;
+  f.db
+    .prepare(
+      "INSERT INTO usage_day_history(tenant_id,policy_id,day_start_ms,provider,model,calls) VALUES('tenant','policy',?,'openai','m',10)",
+    )
+    .run(newer);
+  f.at(start + 34 * day);
+  f.state.storage.sql.databaseSize = 8000000000;
+  await l.alarm();
+  assert.equal(f.read("SELECT SUM(calls) n FROM usage_day_history").n, 11);
+  assert.equal(f.read("SELECT prune_through_ms n FROM usage_tier_transition").n, -1);
+  f.at(start + 34 * day + 900001);
+  await l.alarm();
+  assert.equal(f.read("SELECT SUM(calls) n FROM usage_day_history").n, 10);
+  f.state.storage.sql.databaseSize = 6000000000;
+  await l.alarm();
+  assert.equal(f.read("SELECT day_start_ms n FROM usage_day_history").n, newer);
+});

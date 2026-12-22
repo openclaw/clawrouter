@@ -429,3 +429,28 @@ test("unpinned event limits honor the observed ledger clock after wall clock rev
   assert.equal(page.historyComplete, false);
   assert.equal(page.detailFrom, f.now - day);
 });
+
+test("minute resolution checks only matching quarters with calls at or after the requested start", async (t) => {
+  const { f, sql, query } = await fixture(t);
+  const edge = f.now - day;
+  await f.ingest(0, f.event("earlier-A", { model: "A", occurred_at_ms: edge - 1000 }));
+  await f.ingest(0, f.event("later-B", { model: "B", occurred_at_ms: edge + 1000 }));
+  const [shard] = f.shards.values();
+  shard.transactionSync(() => maintainUsageTiers(sql, f.now));
+  const range = {
+    ...query,
+    from: edge - 2000,
+    to: edge + 2000,
+    grain: "minute",
+    filters: { model: "B" },
+  };
+  assert.equal(complete(await f.read({ query: range })).metrics.calls, 1);
+  assert.equal(
+    complete(await f.read({ query: { ...range, from: edge - 500, filters: {} } })).metrics.calls,
+    1,
+  );
+  await assert.rejects(
+    f.read({ query: { ...range, filters: { model: "A" } } }),
+    (e) => e.status === 400,
+  );
+});
