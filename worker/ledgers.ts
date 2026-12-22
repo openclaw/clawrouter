@@ -1,5 +1,5 @@
-import { detailDeadline, expireUsageDetail, ensureUsageTiers, maintainUsageTiers, nextTierMaintenance } from "./usage-tiers.ts";
-import { usageTierActive } from "./usage-tier-policy.ts";
+import { snapshotHistory, quarterDayTokens, reclaimPressureProjection, detailDeadline, expireUsageDetail, ensureUsageTiers, maintainUsageTiers, nextTierMaintenance } from "./usage-tiers.ts";
+import { usageTierActive, usageTierEmergency } from "./usage-tier-policy.ts";
 import { usageTransportFailure, type UsageEventScope } from "./usage-ledger-client.ts";
 import { withUsageRetention, maintainUsageVisibility } from "./usage-report-visibility.ts";
 import { reportRetentionMs } from "./usage-report-range.ts";
@@ -191,6 +191,7 @@ export class UsageLedgerObject implements DurableObject {
         ? await readCoverControlRequest(request) as UsageEvent : await request.json<UsageEvent>();
       if (typeof event?.id !== "string" || !event.id.length || !Number.isSafeInteger(event.occurred_at_ms) || event.occurred_at_ms < 0) return errorResponse("invalid_usage_event", "id must be a nonempty string and occurred_at_ms must be a nonnegative safe integer", 400);
       const now = Date.now(), cutoff = this.retentionCutoff(now);
+      this.relieveUsagePressure();
       const retentionPending = this.cleanup(cutoff, usageForegroundRetentionBatchSize, event.id);
       const receipt = this.ingest(event, cutoff);
       // Drain the report arrival log at the rate it fills. Best effort: the canonical write has
@@ -258,7 +259,7 @@ export class UsageLedgerObject implements DurableObject {
         FROM (SELECT day_start_ms, request_count, success_count, total_tokens
         FROM usage_rollups ${owner ? "INDEXED BY usage_rollups_owner" : "NOT INDEXED"}
         WHERE policy_id = ? AND day_start_ms >= ? AND day_start_ms < ? ${owner ? "AND " + owner.where : ""}
-        UNION ALL SELECT day_start_ms, request_count, success_count, token_high * 67108864 + token_low
+        UNION ALL SELECT day_start_ms, request_count, success_count, ${quarterDayTokens}
         FROM usage_quarter_days WHERE policy_id = ? AND day_start_ms >= ? AND day_start_ms < ? ${scope.kind === "principal" ? "AND principal_key = ?" : ""})
         GROUP BY day_start_ms ORDER BY day_start_ms`, policyId, from, from + 30 * usageDayMs, ...(owner?.params ?? []),
         policyId, from, from + 30 * usageDayMs, ...(scope.kind === "principal" ? [normalizeEmail(scope.id)!] : []))));
@@ -314,6 +315,7 @@ export class UsageLedgerObject implements DurableObject {
   }
 
   async alarm(info?: AlarmInvocationInfo): Promise<void> {
+    this.relieveUsagePressure();
     const constrained = info?.isRetry || cellPauseReason(this.sql) !== undefined;
     const retentionPending = this.cleanup(this.retentionCutoff(Date.now()), constrained ? 128 : usageRetentionBatchSize);
     if (constrained && retentionPending) {
@@ -354,6 +356,12 @@ export class UsageLedgerObject implements DurableObject {
     const hasEvents = first(this.sql.exec("SELECT 1 FROM usage_events LIMIT 1")) !== undefined;
     console.log(JSON.stringify({ event: "usage_rollup_maintenance", hasEvents, databaseSize: this.sql.databaseSize, ...progress }));
     if (hasEvents || Number.isFinite(tierDue)) await this.state.storage.setAlarm(Math.max(now + usageRollupAlarmMs, Math.min(now + usageDayMs, cells ?? Infinity, tierDue)));
+  }
+
+  private relieveUsagePressure(): void {
+    if (usageTierEmergency(this.sql) && usageReportProjectionLive(this.sql)) {
+      this.state.storage.transactionSync(() => reclaimPressureProjection(this.sql));
+    }
   }
 
   private wakeUsageAlarm(now: number): void {
@@ -485,7 +493,9 @@ export class UsageLedgerObject implements DurableObject {
     // Ownership is filtered in SQL before LIMIT so other principals' rows never displace the caller's.
     const quarters = restrict(policies, { where: "slot_ms >= ?", params: [cutoff] });
     const compacted = !!first(this.sql.exec(`SELECT 1 FROM usage_quarters WHERE ${quarters.where} LIMIT 1`, ...quarters.params));
-    const detail = compacted || usageTierActive(this.sql, now) ? restrict(range, { where: "occurred_at_ms >= ?", params: [now - usageDayMs] }) : range;
+    const detailClock = cutoff + usageRetentionMs;
+    const history = compacted ? snapshotHistory(cutoff) : '';
+    const detail = compacted || usageTierActive(this.sql, detailClock) ? restrict(range, { where: "occurred_at_ms >= ?", params: [detailClock - usageDayMs] }) : range;
     const eventRange = owner ? restrict(detail, owner) : detail;
     const events = rows<{ event_json: string }>(this.sql.exec(`SELECT event_json FROM usage_events WHERE ${eventRange.where} ORDER BY occurred_at_ms DESC LIMIT ?`, ...eventRange.params, limit)).map((row) => JSON.parse(row.event_json));
     const rolled = !!usageRollupProgress(this.sql).complete;
@@ -514,7 +524,7 @@ export class UsageLedgerObject implements DurableObject {
           SELECT ${day} AS day_start_ms, provider, ${columns} FROM ${table(own)}
           WHERE ${filter.where} GROUP BY policy_id, day_start_ms, provider
           ${compacted ? `UNION ALL SELECT slot_ms - slot_ms % ${usageDayMs} AS day_start_ms, provider, ${rollupSummaryColumns}
-          FROM usage_quarters WHERE ${historical.where} GROUP BY policy_id, day_start_ms, provider` : ""}
+          FROM ${history} WHERE ${historical.where} GROUP BY policy_id, day_start_ms, provider` : ""}
         ) SELECT * FROM (
           SELECT 0 AS kind, NULL AS provider, NULL AS day_start_ms, ${rollupSummaryColumns} FROM compact
           UNION ALL SELECT 1, provider, NULL, ${rollupSummaryColumns} FROM compact GROUP BY provider
@@ -529,7 +539,7 @@ export class UsageLedgerObject implements DurableObject {
       const current = this.principalTotals(source, columns, rolled, pending, table());
       snapshot.principals = compacted ? mergePrincipalUsage([...current, ...this.principalTotals(quarters, rollupSummaryColumns, true, null,
         `(SELECT policy_id, slot_ms, json_quote(COALESCE(NULLIF(principal_key, x''), NULLIF(legacy_principal, x''))) AS principal_key, json_quote(NULLIF(ledger_key, x'')) AS credential_key,
-          request_count, success_count, error_count, total_tokens, actual_cost_micros, unpriced_request_count, input_tokens, output_tokens FROM usage_quarters)`)]) : current;
+          request_count, success_count, error_count, total_tokens, actual_cost_micros, unpriced_request_count, input_tokens, output_tokens FROM ${history})`)]) : current;
     }
     return snapshot;
   }

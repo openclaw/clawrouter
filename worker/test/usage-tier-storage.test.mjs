@@ -689,3 +689,54 @@ test("pruning cannot jump over pending quarters even if a newer archived day has
   await l.alarm();
   assert.equal(f.read("SELECT day_start_ms n FROM usage_day_history").n, newer);
 });
+
+for (const path of ["reopen", "alarm", "ingest"])
+  test(`an installed store reclaims verified projection under new pressure through ${path}`, async (t) => {
+    const f = setup(t),
+      l = f.open();
+    for (let i = 0; i < 320; i++) await f.ingest(l, f.event(i));
+    f.db.exec("VACUUM");
+    const cap = f.read("PRAGMA page_count").page_count;
+    f.db.exec("PRAGMA max_page_count=" + cap);
+    f.state.storage.sql.databaseSize = 10000000000;
+    if (path === "alarm") await l.alarm();
+    const owner = path === "reopen" ? f.open() : l;
+    const sent = await f.ingest(owner, { ...f.event(321), metadata: "x".repeat(9000) });
+    assert.equal((await sent.json()).outcome, "stored");
+    assert.equal(f.read("SELECT COUNT(*) n FROM usage_report_events").n, 0);
+    assert.equal(f.read("SELECT COUNT(*) n FROM usage_events").n, 321);
+    assert.equal(f.read("SELECT SUM(request_count) n FROM usage_rollups").n, 321);
+  });
+
+test("a reversed wall clock never brings old detail back to a snapshot", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  await f.ingest(l, { ...f.event(1), occurred_at_ms: start - 500 });
+  f.db.exec(`UPDATE usage_report_visibility SET observed_clock=${start + day}`);
+  f.at(start + day - 1000);
+  const snapshot = await (
+    await l.fetch(new Request("https://ledger/snapshot?events=admin&policy_id=policy"))
+  ).json();
+  assert.equal(snapshot.summary.requestCount, 1);
+  assert.deepEqual(snapshot.events, []);
+});
+
+test("snapshot reads use maintained daily contributions and only the partial cutoff day from quarters", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  for (let i = 1; i < 75; i++)
+    await f.ingest(l, { ...f.event(i), policy_id: "policy", model: "m" + i });
+  f.at(start + 3 * day);
+  await l.alarm();
+  f.queries.length = 0;
+  const snapshot = await (
+    await l.fetch(new Request("https://ledger/snapshot?events=admin&policy_id=policy"))
+  ).json();
+  assert.equal(snapshot.summary.requestCount, 74);
+  assert.equal(snapshot.principals[0].summary.requestCount, 74);
+  const history = f.queries.filter(
+    (q) => q.includes("FROM usage_quarters") && !q.includes("LIMIT 1"),
+  );
+  assert.ok(history.length > 0);
+  assert.ok(history.every((q) => q.includes("FROM usage_quarter_days") && q.includes("slot_ms <")));
+});

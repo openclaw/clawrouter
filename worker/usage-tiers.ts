@@ -128,25 +128,46 @@ const insertDay = counterWriter(
   "archived_ms = excluded.archived_ms",
 );
 
+const dailyKey = [
+  "policy_id",
+  "day_start_ms",
+  "principal_key",
+  "provider",
+  "ledger_key",
+  "principal_nontext",
+  "legacy_principal",
+];
+const dailyCounts = ["request_count", "success_count", "error_count", "unpriced_request_count"];
+const dailyAmounts = ["total_tokens", "input_tokens", "output_tokens", "actual_cost_micros"];
+const radix = 67108864;
+const dailyParts = [...dailyCounts, ...dailyAmounts.flatMap((k) => [`${k}_high`, `${k}_low`])];
+const dayOf = (at: string) => `${at} - ${at} % ${reportDayMs}`;
+
 function ensureQuarterDays(sql: ReportSql) {
+  const keys = dailyKey.join(", ");
   sql.exec(`CREATE TABLE IF NOT EXISTS usage_quarter_days (
-    policy_id TEXT NOT NULL, day_start_ms INTEGER NOT NULL, principal_key NOT NULL,
-    request_count INTEGER NOT NULL, success_count INTEGER NOT NULL, token_high INTEGER NOT NULL, token_low INTEGER NOT NULL,
-    PRIMARY KEY (policy_id, day_start_ms, principal_key)) WITHOUT ROWID`);
+    ${dailyKey.map((k) => k + " NOT NULL").join(", ")},
+    ${dailyParts.map((k) => k + " INTEGER NOT NULL").join(", ")}, PRIMARY KEY (${keys})) WITHOUT ROWID`);
   sql.exec(
     "CREATE INDEX IF NOT EXISTS usage_quarter_days_owner ON usage_quarter_days (policy_id, principal_key, day_start_ms)",
   );
-  const day = (ref: string) => `${ref}.slot_ms - ${ref}.slot_ms % ${reportDayMs}`;
-  const high = (ref: string) => `CAST(${ref}.total_tokens / 67108864 AS INTEGER)`;
-  const low = (ref: string) => `${ref}.total_tokens % 67108864`;
-  const remove = `UPDATE usage_quarter_days SET request_count = request_count - OLD.request_count,
-    success_count = success_count - OLD.success_count, token_high = token_high - ${high("OLD")}, token_low = token_low - ${low("OLD")}
-    WHERE policy_id = OLD.policy_id AND day_start_ms = ${day("OLD")} AND principal_key = OLD.principal_key;
-    DELETE FROM usage_quarter_days WHERE policy_id = OLD.policy_id AND day_start_ms = ${day("OLD")} AND principal_key = OLD.principal_key AND request_count = 0;`;
-  const insert = `INSERT INTO usage_quarter_days VALUES (NEW.policy_id, ${day("NEW")}, NEW.principal_key,
-    NEW.request_count, NEW.success_count, ${high("NEW")}, ${low("NEW")}) ON CONFLICT DO UPDATE SET
-    request_count = request_count + excluded.request_count, success_count = success_count + excluded.success_count,
-    token_high = token_high + excluded.token_high, token_low = token_low + excluded.token_low;`;
+  const keyValues = (ref: string) =>
+    dailyKey
+      .map((k) => (k === "day_start_ms" ? dayOf(ref + ".slot_ms") : ref + "." + k))
+      .join(", ");
+  const values = (ref: string) => [
+    ...dailyCounts.map((k) => ref + "." + k),
+    ...dailyAmounts.flatMap((k) => [
+      `CAST(${ref}.${k} / ${radix} AS INTEGER)`,
+      `${ref}.${k} % ${radix}`,
+    ]),
+  ];
+  const old = values("OLD");
+  const where = `(${keys}) = (${keyValues("OLD")})`;
+  const remove = `UPDATE usage_quarter_days SET ${dailyParts.map((k, i) => `${k}=${k}-${old[i]}`).join(", ")} WHERE ${where};
+    DELETE FROM usage_quarter_days WHERE ${where} AND request_count = 0;`;
+  const insert = `INSERT INTO usage_quarter_days VALUES (${keyValues("NEW")},${values("NEW").join(", ")}) ON CONFLICT DO UPDATE SET
+    ${dailyParts.map((k) => `${k}=${k}+excluded.${k}`).join(", ")};`;
   for (const [op, body] of [
     ["INSERT", insert],
     ["UPDATE", remove + insert],
@@ -155,6 +176,18 @@ function ensureQuarterDays(sql: ReportSql) {
     sql.exec(
       `CREATE TRIGGER IF NOT EXISTS usage_quarter_days_${op} AFTER ${op} ON usage_quarters BEGIN ${body} END`,
     );
+}
+
+export const quarterDayTokens = `total_tokens_high * ${radix} + total_tokens_low`;
+export function snapshotHistory(cutoff: number) {
+  if (!Number.isSafeInteger(cutoff)) throw new Error("Invalid usage cutoff");
+  const fullDays = Math.ceil(cutoff / reportDayMs) * reportDayMs;
+  const dims = dailyKey.filter((k) => k !== "day_start_ms").join(", ");
+  const amounts = dailyAmounts.map((k) => `${k}_high * ${radix} + ${k}_low AS ${k}`).join(", ");
+  return `(SELECT day_start_ms AS slot_ms, ${dims}, ${dailyCounts.join(", ")}, ${amounts}
+    FROM usage_quarter_days WHERE day_start_ms >= ${fullDays}
+    UNION ALL SELECT slot_ms, ${dims}, ${dailyCounts.join(", ")}, ${dailyAmounts.join(", ")}
+    FROM usage_quarters WHERE slot_ms >= ${cutoff} AND slot_ms < ${fullDays})`;
 }
 
 function schema(sql: ReportSql, now: number) {
@@ -248,16 +281,20 @@ function hasEligibleDetail(sql: ReportSql, now: number) {
   return [...sql.exec(page, now - reportRetentionMs, now - reportDayMs, 1)].length > 0;
 }
 
+export function reclaimPressureProjection(sql: ReportSql) {
+  sql.exec(
+    "UPDATE usage_report_coverage SET verified_generation=-1, round_generation=-1 WHERE id=1 AND (verified_generation != -1 OR round_generation != -1)",
+  );
+  reclaimUsageReportProjection(sql);
+}
+
 export function ensureUsageTiers(sql: ReportSql, now: number) {
   const emergency = usageTierEmergency(sql);
   const initial =
     emergency &&
     ![...sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'usage_tier_transition'")].length;
+  if (emergency) reclaimPressureProjection(sql);
   if (initial) {
-    sql.exec(
-      "UPDATE usage_report_coverage SET verified_generation=-1, round_generation=-1 WHERE id=1",
-    );
-    reclaimUsageReportProjection(sql);
     maintainUsageReportCells(sql, now);
     withUsageReportPair(sql, () => {
       const { days, deleted } = takeExpired(sql, now - reportRetentionMs, batchSize);

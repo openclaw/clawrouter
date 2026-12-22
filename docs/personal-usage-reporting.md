@@ -64,8 +64,10 @@ start of the query, not a synchronized snapshot across ledgers. The current
 UTC bucket is still changing. Activity on individual keys has a narrower scope.
 Home combines daily rollups for recent events with per-owner daily totals
 updated by quarter inserts, transfers and expiry in the same transaction.
-It does not scan every historical quarter on each refresh. These dashboard
-totals are distinct from the older, non-personal daily archive.
+It does not scan every historical quarter on each refresh. Rolling snapshots
+use those same daily totals for complete UTC days and read quarters only for
+the partial day at the start of the window. These dashboard totals are distinct
+from the older, non-personal daily archive.
 
 Home refreshes every 30 seconds while visible and on return or reconnect.
 No assigned policies, unavailable data and known zero usage are distinct.
