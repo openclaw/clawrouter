@@ -1,0 +1,276 @@
+{
+  "panels": {
+    "original": {
+      "queries": 42,
+      "single": {
+        "qwen": {
+          "emitted": 37,
+          "public": 11,
+          "held": 5,
+          "full": 5
+        },
+        "repeat": {
+          "emitted": 0,
+          "public": 0,
+          "held": 0,
+          "full": 0
+        },
+        "llama": {
+          "emitted": 0,
+          "public": 0,
+          "held": 0,
+          "full": 0
+        },
+        "recovered": {
+          "emitted": 1,
+          "public": 0,
+          "held": 0,
+          "full": 0
+        }
+      },
+      "paired": {
+        "repeat": {
+          "emitted": 37,
+          "public": 11,
+          "held": 5,
+          "full": 5,
+          "accepted": 0,
+          "wins": [],
+          "losses": []
+        },
+        "llama": {
+          "emitted": 37,
+          "public": 11,
+          "held": 5,
+          "full": 5,
+          "accepted": 0,
+          "wins": [],
+          "losses": []
+        },
+        "recovered": {
+          "emitted": 37,
+          "public": 11,
+          "held": 5,
+          "full": 5,
+          "accepted": 0,
+          "wins": [],
+          "losses": []
+        }
+      },
+      "direct": null
+    },
+    "transfer": {
+      "queries": 42,
+      "single": {
+        "qwen": {
+          "emitted": 37,
+          "public": 12,
+          "held": 5,
+          "full": 5
+        },
+        "repeat": {
+          "emitted": 0,
+          "public": 0,
+          "held": 0,
+          "full": 0
+        },
+        "llama": {
+          "emitted": 0,
+          "public": 0,
+          "held": 0,
+          "full": 0
+        },
+        "recovered": {
+          "emitted": 2,
+          "public": 0,
+          "held": 0,
+          "full": 0
+        }
+      },
+      "paired": {
+        "repeat": {
+          "emitted": 37,
+          "public": 12,
+          "held": 5,
+          "full": 5,
+          "accepted": 0,
+          "wins": [],
+          "losses": []
+        },
+        "llama": {
+          "emitted": 37,
+          "public": 12,
+          "held": 5,
+          "full": 5,
+          "accepted": 0,
+          "wins": [],
+          "losses": []
+        },
+        "recovered": {
+          "emitted": 37,
+          "public": 12,
+          "held": 5,
+          "full": 5,
+          "accepted": 0,
+          "wins": [],
+          "losses": []
+        }
+      },
+      "direct": {
+        "qwen": {
+          "emitted": 42,
+          "public": 13,
+          "held": 3,
+          "full": 2
+        },
+        "llama": {
+          "emitted": 42,
+          "public": 8,
+          "held": 2,
+          "full": 1
+        },
+        "informed": {
+          "emitted": 38,
+          "public": 5,
+          "held": 3,
+          "full": 3
+        }
+      }
+    },
+    "aws": {
+      "queries": 16,
+      "single": {
+        "qwen": {
+          "emitted": 13,
+          "public": 4,
+          "held": 0,
+          "full": 0
+        },
+        "repeat": {
+          "emitted": 0,
+          "public": 0,
+          "held": 0,
+          "full": 0
+        },
+        "llama": {
+          "emitted": 0,
+          "public": 0,
+          "held": 0,
+          "full": 0
+        },
+        "recovered": {
+          "emitted": 0,
+          "public": 0,
+          "held": 0,
+          "full": 0
+        }
+      },
+      "paired": {
+        "repeat": {
+          "emitted": 13,
+          "public": 4,
+          "held": 0,
+          "full": 0,
+          "accepted": 0,
+          "wins": [],
+          "losses": []
+        },
+        "llama": {
+          "emitted": 13,
+          "public": 4,
+          "held": 0,
+          "full": 0,
+          "accepted": 0,
+          "wins": [],
+          "losses": []
+        },
+        "recovered": {
+          "emitted": 13,
+          "public": 4,
+          "held": 0,
+          "full": 0,
+          "accepted": 0,
+          "wins": [],
+          "losses": []
+        }
+      },
+      "direct": null
+    }
+  },
+  "compilerGeneration": {
+    "qwen": {
+      "calls": 1,
+      "missingReceipts": 0,
+      "knownPromptTokens": 539,
+      "knownOutputTokens": 3000,
+      "knownElapsedNs": 67852294084
+    },
+    "repeat": {
+      "calls": 1,
+      "missingReceipts": 0,
+      "knownPromptTokens": 539,
+      "knownOutputTokens": 4096,
+      "knownElapsedNs": 87951674667
+    },
+    "llama": {
+      "calls": 1,
+      "missingReceipts": 1,
+      "knownPromptTokens": 0,
+      "knownOutputTokens": 0,
+      "knownElapsedNs": 0
+    },
+    "recovered": {
+      "calls": 1,
+      "missingReceipts": 0,
+      "knownPromptTokens": 541,
+      "knownOutputTokens": 1662,
+      "knownElapsedNs": 360009007958
+    }
+  },
+  "portfolioGeneration": {
+    "repeat": {
+      "calls": 2,
+      "missingReceipts": 0,
+      "knownPromptTokens": 1078,
+      "knownOutputTokens": 7096,
+      "knownElapsedNs": 155803968751
+    },
+    "llama": {
+      "calls": 2,
+      "missingReceipts": 1,
+      "knownPromptTokens": 539,
+      "knownOutputTokens": 3000,
+      "knownElapsedNs": 67852294084
+    },
+    "recovered": {
+      "calls": 3,
+      "missingReceipts": 1,
+      "knownPromptTokens": 1080,
+      "knownOutputTokens": 4662,
+      "knownElapsedNs": 427861302042
+    }
+  },
+  "informedDirectGeneration": {
+    "calls": 42,
+    "missingReceipts": 0,
+    "knownPromptTokens": 26659,
+    "knownOutputTokens": 70697,
+    "knownElapsedNs": 1294844314380
+  },
+  "transferDirectGeneration": {
+    "qwen": {
+      "calls": 42,
+      "missingReceipts": 0,
+      "knownPromptTokens": 6071,
+      "knownOutputTokens": 561,
+      "knownElapsedNs": 35021006543
+    },
+    "llama": {
+      "calls": 42,
+      "missingReceipts": 0,
+      "knownPromptTokens": 6108,
+      "knownOutputTokens": 607,
+      "knownElapsedNs": 116316134629
+    }
+  }
+}
