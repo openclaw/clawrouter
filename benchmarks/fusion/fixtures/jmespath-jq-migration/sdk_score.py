@@ -12,6 +12,8 @@ GROUPS = ["public", "probes", "shape", "drift", "official"]
 ORDERS = {
     "lookup": ["lookup"],
     "parent": ["parent"],
+    "parentAndEdit": ["parent", "edit"],
+    "lookupFirst": ["lookup", "parent", "edit", "recovered"],
     "shipped": ["parent", "edit", "recovered"],
     "editFirst": ["edit", "parent", "recovered"],
 }
@@ -88,7 +90,7 @@ def decisions(scores, order, stress):
             and "0" not in bits[0]
             and (not stress or "0" not in bits[1])
         ):
-            return bits
+            return label
     return None
 
 
@@ -112,8 +114,8 @@ def observe(rows, stress, compiled, fallback):
     )
     passed = {}
     for meta, scores, receipt in rows:
-        chosen = decisions(scores, compiled, stress)
-        if chosen is not None:
+        label = decisions(scores, compiled, stress)
+        if label is not None:
             counts["servedByLibrary"] += 1
         elif fallback:
             counts["calls"] += 1
@@ -123,7 +125,11 @@ def observe(rows, stress, compiled, fallback):
                 ("modelNs", "elapsedNs"),
             ]:
                 counts[out] += receipt[source]
-            chosen = decisions(scores, DIRECT, stress)
+            label = decisions(scores, DIRECT, stress)
+        chosen = scores[label] if label is not None else None
+        if label is not None:
+            served = counts.setdefault("selected", {})
+            served[label] = served.get(label, 0) + 1
         passed[meta["id"]] = chosen is not None and all(
             "0" not in v for v in chosen[2:]
         )
@@ -187,6 +193,9 @@ def summarize(rows, matched):
                     ("shippedThenDirect", "direct"),
                     ("shippedThenDirect", "lookupThenDirect"),
                     ("shippedThenDirect", "parentThenDirect"),
+                    ("parentAndEditThenDirect", "parentThenDirect"),
+                    ("shippedThenDirect", "parentAndEditThenDirect"),
+                    ("lookupFirstThenDirect", "lookupThenDirect"),
                     ("editFirstThenDirect", "shippedThenDirect"),
                 ]
             }
