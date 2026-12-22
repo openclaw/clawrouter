@@ -3,6 +3,7 @@
 import argparse
 import json
 import time
+from functools import partial
 from pathlib import Path
 
 from draws import key, program
@@ -14,6 +15,13 @@ from sdk_direct import controls
 from sdk_grade import case_groups, library_sources
 from sdk_panel import STRATA, frozen, rank
 from sdk_score import DIRECT, ORDERS, align, decisions, load
+
+
+def replay_writer(task, *, request_id, calls, record):
+    if key(informed_request(task)) != request_id:
+        raise ValueError("actual caller would dispatch a different request")
+    calls.append(request_id)
+    return program(record)
 
 
 def check(cache, sdk):
@@ -44,14 +52,9 @@ def check(cache, sdk):
             for route in ("shipped", "direct"):
                 calls = []
 
-                def writer(task):
-                    if key(informed_request(task)) != request_id:
-                        raise ValueError(
-                            "actual caller would dispatch a different request"
-                        )
-                    calls.append(request_id)
-                    return program(record)
-
+                writer = partial(
+                    replay_writer, request_id=request_id, calls=calls, record=record
+                )
                 start = time.monotonic()
                 if route == "shipped":
                     answer = migrate(
@@ -74,7 +77,7 @@ def check(cache, sdk):
                 ):
                     raise AssertionError("caller differs from offline selection")
                 if answer is not None:
-                    held = sum(groups[2:], [])
+                    held = [case for group in groups[2:] for case in group]
                     observed = execute(cache, [(answer, held)])[0]
                     actual = "".join(
                         "1" if passes(v, c) else "0"
