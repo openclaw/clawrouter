@@ -17,3 +17,24 @@ The frozen panel has 291 unique queries across 154 services. The service-disjoin
 Before opening either set of native grades, add two component comparisons. Test the parent plus the Llama edit with the separately recovered Llama compiler omitted. Also try deterministic lookup before the unchanged shipped library. Report the identity of selected filters and the marginal gain over lookup plus the same direct fallback. The paired service bootstrap resamples services in this measured panel. It cannot estimate variation across new model draws.
 
 For a transport and timing cross-check, choose two matched queries per syntax stratum by a separate fixed hash order. Run both gates through the actual migration function and the direct verifier. Replay the exact sealed Qwen response only when the actual caller asks for it, recheck the dispatched request hash and validate every returned filter on the reserved documents. Wall-time observations cover native stages on this machine. Adding the recorded Qwen duration gives a replay estimate excluding live queueing.
+
+### Reproduce
+
+The JSON verdicts and score replay need Python 3 and no model, SDK installation or network. From this fixture directory run:
+
+```sh
+python3 -B sdk_score.py | cmp - sdk-results.json
+```
+
+For native reproduction, set `sdk` to the `botocore/data` directory from the pinned wheel. Set `cache` to the existing query fixture cache containing the checked jq 1.8.2 arm64 binary. Use jmespath.py 1.1.0 and the pinned offline container in `grade.py`. Do not change SDK versions between acquisition and replay. The case manifest covers the selected source expressions, synthetic and official documents, eligibility, split and control membership.
+
+```sh
+python3 -B sdk_panel.py "$sdk" | cmp - sdk-panel.json
+python3 -B sdk_overlap.py "$sdk" | cmp - sdk-overlap.json
+python3 -B sdk_grade.py "$cache" "$sdk" | cmp - sdk-library-grades.json
+# The two remaining commands require the sealed local Qwen receipts.
+python3 -B sdk_grade.py "$cache" "$sdk" --direct | cmp - sdk-direct-grades.json
+python3 -B sdk_caller_check.py "$cache" "$sdk"
+```
+
+For a new collection with the pinned local weights, `sdk_direct.py "$cache" "$sdk" --acquire` collects the matched controls. A new draw can differ from the recorded output. The published direct grades include per-case verdicts, output hashes and measured usage. They do not include model responses or SDK example values.
