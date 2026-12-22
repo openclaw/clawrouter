@@ -15,27 +15,29 @@ from grade import HERE, execute, passes
 INSTRUCTIONS = """Translate one JMESPath expression to a complete jq 1.8 filter for a JSON pipeline. Return exactly one equivalent JSON value per input. Reply with only the jq filter. You may define jq helpers. The AST vocabulary and language semantics follow."""
 
 
+def informed_request(task):
+    semantics = BRIEF.split("\n\n", maxsplit=1)[1].split(
+        " Do not inspect any external files", maxsplit=1
+    )[0]
+    tree = wire(jmespath.compile(task["expression"]).parsed)
+    msg = "\n\n".join(
+        [
+            INSTRUCTIONS,
+            semantics,
+            messages(task)[1]["content"],
+            "Parsed AST:\n" + tree,
+        ]
+    )
+    req = request("qwen", 37, [{"role": "user", "content": msg}])
+    req["options"].update(num_ctx=12288, num_predict=4096)
+    return req
+
+
 def requests(cache):
     tasks = transfer(cache)
     if manifest(tasks) != json.loads((HERE / "compiler-panel.json").read_bytes()):
         raise ValueError("transfer cases differ")
-    semantics = BRIEF.split("\n\n", maxsplit=1)[1].split(
-        " Do not inspect any external files", maxsplit=1
-    )[0]
-    jobs = {}
-    for task in tasks:
-        tree = wire(jmespath.compile(task["expression"]).parsed)
-        msg = "\n\n".join(
-            [
-                INSTRUCTIONS,
-                semantics,
-                messages(task)[1]["content"],
-                "Parsed AST:\n" + tree,
-            ]
-        )
-        req = request("qwen", 37, [{"role": "user", "content": msg}])
-        req["options"].update(num_ctx=12288, num_predict=4096)
-        jobs[task["id"]] = req
+    jobs = {t["id"]: informed_request(t) for t in tasks}
     return tasks, jobs
 
 
