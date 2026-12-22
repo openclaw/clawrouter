@@ -1,0 +1,5240 @@
+[
+  {
+    "id": "6ddf88ad2daab87c",
+    "stratum": "field",
+    "service": "elb",
+    "version": "2012-06-01",
+    "source": "paginator",
+    "operation": "DescribeAccountLimits",
+    "expression": "Limits",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "a2593c317a3947273f134860483a6cf841bc03788e465dba17f921e8d7d36fe8"
+  },
+  {
+    "id": "021687dac8f189be",
+    "stratum": "field",
+    "service": "config",
+    "version": "2014-11-12",
+    "source": "paginator",
+    "operation": "DescribeRetentionConfigurations",
+    "expression": "RetentionConfigurations",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "96ff164eea9b58dd1451c1522a0bbbf99bae1b5b114b9103e7662ee9b763c44b"
+  },
+  {
+    "id": "fdd4e180e5995940",
+    "stratum": "field",
+    "service": "ses",
+    "version": "2010-12-01",
+    "source": "paginator",
+    "operation": "ListReceiptRuleSets",
+    "expression": "RuleSets",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "6b45f99f65267f7fa9bbb31f4e2a02a60a20868d8512f6a7f125828da3416f84"
+  },
+  {
+    "id": "f02d34477fc7e7e4",
+    "stratum": "field",
+    "service": "migrationhuborchestrator",
+    "version": "2021-08-28",
+    "source": "paginator",
+    "operation": "ListPlugins",
+    "expression": "nextToken",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "4021724aea675aa567a94b5c94a0867eedb10c55faece52185a2730f620dfb15"
+  },
+  {
+    "id": "408ee74d383cfd8e",
+    "stratum": "field",
+    "service": "shield",
+    "version": "2016-06-02",
+    "source": "paginator",
+    "operation": "ListProtections",
+    "expression": "NextToken",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "b375feb717faf7b76c33178114ff8a8d0f986f2eda69794e2ec12530a6a9c73a"
+  },
+  {
+    "id": "4e58b742b3a96a48",
+    "stratum": "field",
+    "service": "m2",
+    "version": "2021-04-28",
+    "source": "paginator",
+    "operation": "ListApplications",
+    "expression": "applications",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "123cd1c3759449c1c840fcf38e52fb7719a910a45f3fe5a0bb8410ed179dd75d"
+  },
+  {
+    "id": "9d5e692ff84a7af7",
+    "stratum": "field",
+    "service": "mediastore-data",
+    "version": "2017-09-01",
+    "source": "paginator",
+    "operation": "ListItems",
+    "expression": "Items",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "fc9dd93094d4ee93d43e24606b7e651fbaa391d85e395190428a9295bd39729b"
+  },
+  {
+    "id": "b14aa65b6c2689d0",
+    "stratum": "field",
+    "service": "service-quotas",
+    "version": "2019-06-24",
+    "source": "paginator",
+    "operation": "ListServiceQuotas",
+    "expression": "Quotas",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e612d301f18ebef73891690907e3f44db567c1c13f1814cbd7d4156e08d5d9e4"
+  },
+  {
+    "id": "56a53d8430d89eb0",
+    "stratum": "field",
+    "service": "pricing-plan-manager",
+    "version": "2025-08-05",
+    "source": "paginator",
+    "operation": "ListSubscriptions",
+    "expression": "subscriptionSummaries",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "49bf0bcd6c659a033ca48b8bafd79e78856ff734f305cc2f48dda516bd70b105"
+  },
+  {
+    "id": "46648bd64cbee99c",
+    "stratum": "field",
+    "service": "ssm",
+    "version": "2014-11-06",
+    "source": "paginator",
+    "operation": "DescribeMaintenanceWindows",
+    "expression": "WindowIdentities",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "b86b75109585a93f20b0fe3e3db7c6638c35bc809c29d0d7fa886987c3bda3b7"
+  },
+  {
+    "id": "4d390f2d8fcae5a4",
+    "stratum": "field",
+    "service": "sagemaker-geospatial",
+    "version": "2020-05-27",
+    "source": "paginator",
+    "operation": "ListEarthObservationJobs",
+    "expression": "EarthObservationJobSummaries",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "2298ecb5e83046a5bee11e1aea11892e667aac5c0616dafee6f31dd443417aec"
+  },
+  {
+    "id": "0a570f18fdfb1920",
+    "stratum": "field",
+    "service": "athena",
+    "version": "2017-05-18",
+    "source": "paginator",
+    "operation": "ListDatabases",
+    "expression": "DatabaseList",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9f47d7db515aa0481932f4804f6dafbb5c131c8f284e53901d0b95b62b6511f7"
+  },
+  {
+    "id": "4e83816fba5150e3",
+    "stratum": "field",
+    "service": "continuum",
+    "version": "2022-07-26",
+    "source": "paginator",
+    "operation": "ListCodeFindings",
+    "expression": "items",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "f0931bc79a4337c44b9492196e0cbd58f5e833d4fa3836cd4ba202fcd303587e"
+  },
+  {
+    "id": "a3a73208a0e9f36b",
+    "stratum": "field",
+    "service": "servicecatalog",
+    "version": "2015-12-10",
+    "source": "paginator",
+    "operation": "ListServiceActions",
+    "expression": "ServiceActionSummaries",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "f67d4241ff8889108a2004cf65ea16b3bda603fbe0e83b9fb1ef41ff114841f3"
+  },
+  {
+    "id": "1e17df0fd0d3b262",
+    "stratum": "field",
+    "service": "rum",
+    "version": "2018-05-10",
+    "source": "paginator",
+    "operation": "ListRumMetricsDestinations",
+    "expression": "Destinations",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "3a029c30fba6407d47b0e0688629607ec62dc9d9b2ffd5836e8ffd4716716f40"
+  },
+  {
+    "id": "2606f5f083c60ba8",
+    "stratum": "field",
+    "service": "route53-recovery-control-config",
+    "version": "2020-11-02",
+    "source": "paginator",
+    "operation": "ListClusters",
+    "expression": "Clusters",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "848118afd9f35983cc99946b3eaa381bb2e28251b4006c49e1c16313f0e11a7c"
+  },
+  {
+    "id": "34dc89fbf04c24b9",
+    "stratum": "field",
+    "service": "taxsettings",
+    "version": "2018-05-10",
+    "source": "paginator",
+    "operation": "ListSupplementalTaxRegistrations",
+    "expression": "taxRegistrations",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "023f2ba2e3775ff51343f8f4f611aeddb8c361bd3651401ee5104cbf3546d8f9"
+  },
+  {
+    "id": "c846cdcd2de0c93f",
+    "stratum": "field",
+    "service": "iot-data",
+    "version": "2015-05-28",
+    "source": "paginator",
+    "operation": "ListRetainedMessages",
+    "expression": "retainedTopics",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "1f828d2b531442a61754f437a767145cedb09fa33b2db8eb134f3d91264f1626"
+  },
+  {
+    "id": "4fc32c6a64151269",
+    "stratum": "field",
+    "service": "ram",
+    "version": "2018-01-04",
+    "source": "paginator",
+    "operation": "GetResourceShareInvitations",
+    "expression": "resourceShareInvitations",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "6925f27c2afa5b300044f3a8961f71ffd5de429c28e0ebe6514d9d2c3f13c454"
+  },
+  {
+    "id": "c717c0cab8ad61ae",
+    "stratum": "field",
+    "service": "endusermessaging",
+    "version": "2026-09-21",
+    "source": "paginator",
+    "operation": "ListBrandProfiles",
+    "expression": "brandProfiles",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "773390837bc25c464bea7f8ed93284806a1f3dc70c032c49dde706013d855adf"
+  },
+  {
+    "id": "7710a541ce247fea",
+    "stratum": "field",
+    "service": "iam-toolbox",
+    "version": "2018-05-10",
+    "source": "paginator",
+    "operation": "GetRequestAuthorizationDetails",
+    "expression": "evaluations",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "05ec303e671b62d2be41bdd7b615591f1b5b41c2462470dff45e102006992f48"
+  },
+  {
+    "id": "ab9d515d1a8fa384",
+    "stratum": "field",
+    "service": "ce",
+    "version": "2017-10-25",
+    "source": "paginator",
+    "operation": "ListCostAllocationTags",
+    "expression": "CostAllocationTags",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "4b4037d40c0e4e4d8d6abd2f22045b696dc738a2d351dfab6718d73f9a681d08"
+  },
+  {
+    "id": "d7a2eb0c42f1b089",
+    "stratum": "field",
+    "service": "backupsearch",
+    "version": "2018-05-10",
+    "source": "paginator",
+    "operation": "ListSearchJobs",
+    "expression": "SearchJobs",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "4b3df931ddf34e12dcb8612279f3b85db87c4173799a7b9c3ab50ac356c85e0c"
+  },
+  {
+    "id": "e99acc7b453bd115",
+    "stratum": "field",
+    "service": "ecr-public",
+    "version": "2020-10-30",
+    "source": "paginator",
+    "operation": "DescribeImageTags",
+    "expression": "imageTagDetails",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "19037ea609228b2a2a1d56026b757697f95991201e5562073a910044fdc55782"
+  },
+  {
+    "id": "66d82108e6fb4970",
+    "stratum": "field",
+    "service": "amplify",
+    "version": "2017-07-25",
+    "source": "paginator",
+    "operation": "ListApps",
+    "expression": "apps",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "1cf71e3a1a63a439f5803250f903acea3cc2e3605c126e8aa8331af3ca1318d6"
+  },
+  {
+    "id": "1819a143dfde06c3",
+    "stratum": "field",
+    "service": "ecs",
+    "version": "2014-11-13",
+    "source": "paginator",
+    "operation": "ListAccountSettings",
+    "expression": "settings",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "21efd1d115a959e433ef95ec7086f3b71458068ec54b5a171a915bb5f15f07e1"
+  },
+  {
+    "id": "cce3cab7a9833daa",
+    "stratum": "field",
+    "service": "iotsitewise",
+    "version": "2019-12-02",
+    "source": "paginator",
+    "operation": "ListInterfaceRelationships",
+    "expression": "interfaceRelationshipSummaries",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e4656bc3d101939019f5e7a4d1a19e445c68d9f708811d16de3d03b29bf69a24"
+  },
+  {
+    "id": "31b5909687e94522",
+    "stratum": "field",
+    "service": "kinesisanalyticsv2",
+    "version": "2018-05-23",
+    "source": "paginator",
+    "operation": "ListApplicationOperations",
+    "expression": "ApplicationOperationInfoList",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "294a39e69bc9199ca6e488d67ea8744208132a34921c0f5665c3a4791d06b9fe"
+  },
+  {
+    "id": "31d2db7672b93b40",
+    "stratum": "field",
+    "service": "sagemaker-a2i-runtime",
+    "version": "2019-11-07",
+    "source": "paginator",
+    "operation": "ListHumanLoops",
+    "expression": "HumanLoopSummaries",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c75bad844d1a2a1cc36fe269fd3e7651343e4ce3b182e349ab1d51c25aa66e1f"
+  },
+  {
+    "id": "4d9bf15e6a90c85f",
+    "stratum": "field",
+    "service": "bedrock-data-automation",
+    "version": "2023-07-26",
+    "source": "paginator",
+    "operation": "ListBlueprints",
+    "expression": "blueprints",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "6a33b762d20c1d1562a91f30ae92a3e6dbd8aee61980920854b263b4303c87c6"
+  },
+  {
+    "id": "1013198bfe56e745",
+    "stratum": "field",
+    "service": "route53profiles",
+    "version": "2018-05-10",
+    "source": "paginator",
+    "operation": "ListProfileResourceAssociations",
+    "expression": "ProfileResourceAssociations",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "32f67d209e69f52d6df55d2f7097ce4db17d78cc1d72e84eae163c7b75c63a8d"
+  },
+  {
+    "id": "9160a77e4fc5cbbb",
+    "stratum": "field",
+    "service": "rekognition",
+    "version": "2016-06-27",
+    "source": "paginator",
+    "operation": "ListStreamProcessors",
+    "expression": "StreamProcessors",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "d2dec0e4078aacbbfc32bae466e053570dd3a31f8bb67e62a030fb1befcf9678"
+  },
+  {
+    "id": "ceb081a9e074be5d",
+    "stratum": "field",
+    "service": "appfabric",
+    "version": "2023-05-19",
+    "source": "paginator",
+    "operation": "ListAppAuthorizations",
+    "expression": "appAuthorizationSummaryList",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "1279b1cf72596edeaf021b43db0058284cd239402a4dc9fc5ae6c8c4406c645c"
+  },
+  {
+    "id": "7e68d4cc3357d2b9",
+    "stratum": "field",
+    "service": "guardduty",
+    "version": "2017-11-28",
+    "source": "paginator",
+    "operation": "ListMembers",
+    "expression": "Members",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "2da404d564742707ca8e22c0912ce1a51c222223052a6120a34a85b06e09305f"
+  },
+  {
+    "id": "c591309f87a1ad46",
+    "stratum": "field",
+    "service": "customer-profiles",
+    "version": "2020-08-15",
+    "source": "paginator",
+    "operation": "ListRecommenderSchemas",
+    "expression": "RecommenderSchemas",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "4662aa87b7a39169770e0fd15663fe8470e78bb78fa7f1cfb422c1e676835570"
+  },
+  {
+    "id": "028d37ab1c52d4a0",
+    "stratum": "field",
+    "service": "payment-cryptography",
+    "version": "2021-09-14",
+    "source": "paginator",
+    "operation": "ListAliases",
+    "expression": "Aliases",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "a094b5e0343ba432867e8a6828d8fe8bf1f6da926ecccef804d03a865e931f02"
+  },
+  {
+    "id": "817adcbdef0229ee",
+    "stratum": "field",
+    "service": "opensearchserverless",
+    "version": "2021-11-01",
+    "source": "paginator",
+    "operation": "ListIngestionStreams",
+    "expression": "ingestionStreamSummaries",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "0480315ec35e069887c82261996eed3fa276e57d292487e4d87c7e6741154026"
+  },
+  {
+    "id": "ac5c9438bae2b3c7",
+    "stratum": "field",
+    "service": "lexv2-models",
+    "version": "2020-08-07",
+    "source": "waiter",
+    "operation": "DescribeImport",
+    "expression": "importStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "f55d89b79c2898a19934a0b7f7838ecbc07d32e44586340d767d4e91b6e8b2e8"
+  },
+  {
+    "id": "c1d3ff454d1d8d31",
+    "stratum": "field",
+    "service": "workspaces-web",
+    "version": "2020-07-08",
+    "source": "paginator",
+    "operation": "ListDataProtectionSettings",
+    "expression": "dataProtectionSettings",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "ef8d010f8553c4400979c52e2d30939cbe85a65dcdc94a7b334e2ff4789c6c1c"
+  },
+  {
+    "id": "bd526ae41eda1692",
+    "stratum": "field",
+    "service": "budgets",
+    "version": "2016-10-20",
+    "source": "paginator",
+    "operation": "DescribeBudgetActionHistories",
+    "expression": "ActionHistories",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "26b73eee95c78905f7d1b8c465dbcdbda6b134fbb5317d393a1d956cd843c0df"
+  },
+  {
+    "id": "c51f6a419564877c",
+    "stratum": "field",
+    "service": "verifiedpermissions",
+    "version": "2021-12-01",
+    "source": "paginator",
+    "operation": "ListPolicyTemplates",
+    "expression": "policyTemplates",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "d26d9e0fcff73d90d5a05ed15895503aff32293a53d97fd57b864d59b1025556"
+  },
+  {
+    "id": "62ff8525d04c199d",
+    "stratum": "field",
+    "service": "ecr",
+    "version": "2015-09-21",
+    "source": "waiter",
+    "operation": "GetLifecyclePolicyPreview",
+    "expression": "status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9d9ccc29ab2460c05c60a254da50847eec9af6d7225597bc5e867d05ddd721d3"
+  },
+  {
+    "id": "9b555ca448a15a72",
+    "stratum": "field",
+    "service": "cur",
+    "version": "2017-01-06",
+    "source": "paginator",
+    "operation": "DescribeReportDefinitions",
+    "expression": "ReportDefinitions",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "5794c23d39f7a46b46186fc66ba72ce7638d8708628e73e32b2f9f34cb7a893f"
+  },
+  {
+    "id": "c896a0813f71c8ea",
+    "stratum": "field",
+    "service": "cloudhsm",
+    "version": "2014-05-30",
+    "source": "paginator",
+    "operation": "ListHapgs",
+    "expression": "HapgList",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "52ee5fcc3d85a12ab001782df016e36dc46fd3970eee6310545c6a1dd68e06a1"
+  },
+  {
+    "id": "2767a7e6a1e4ad2b",
+    "stratum": "field",
+    "service": "accessanalyzer",
+    "version": "2019-11-01",
+    "source": "paginator",
+    "operation": "ListAnalyzedResources",
+    "expression": "analyzedResources",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c408bc5177e16a590677bb21873694b143cfe3ea1b69e7646d8b4aed1f588657"
+  },
+  {
+    "id": "1e1b6411ddd83bef",
+    "stratum": "field",
+    "service": "acm",
+    "version": "2015-12-08",
+    "source": "paginator",
+    "operation": "ListAcmeDomainValidations",
+    "expression": "AcmeDomainValidations",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "78ce9976104eb2294746954a905334e9569151d53c77aac76428511b9af7ad31"
+  },
+  {
+    "id": "5118dd16f11ae326",
+    "stratum": "field",
+    "service": "emr-serverless",
+    "version": "2021-07-13",
+    "source": "paginator",
+    "operation": "ListJobRuns",
+    "expression": "jobRuns",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "fb34e6a56e38608cb30324724397501ea560c06f8929bac932be289812b8945f"
+  },
+  {
+    "id": "e1ac97c281307770",
+    "stratum": "field",
+    "service": "resiliencehub",
+    "version": "2020-04-30",
+    "source": "paginator",
+    "operation": "ListAppAssessmentResourceDrifts",
+    "expression": "resourceDrifts",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "0aa392feb6090a94fa03bc44970d7427f3322da3ca550e9575a8a665a16933d1"
+  },
+  {
+    "id": "ea16cdf237a6ff31",
+    "stratum": "field",
+    "service": "pricing",
+    "version": "2017-10-15",
+    "source": "paginator",
+    "operation": "GetProducts",
+    "expression": "PriceList",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "0d56a0159cbd773084786ac950717679bee17318939a96dff5c606e8ce5eeda4"
+  },
+  {
+    "id": "1c85c42e9124f3b9",
+    "stratum": "field",
+    "service": "route53",
+    "version": "2013-04-01",
+    "source": "paginator",
+    "operation": "ListHostedZones",
+    "expression": "HostedZones",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c9721d7ae773c36197c75e15991afe10391c388d01829f63fe6d1ee25a347aca"
+  },
+  {
+    "id": "a9ccc746cb1e6891",
+    "stratum": "field",
+    "service": "transcribe",
+    "version": "2017-10-26",
+    "source": "waiter",
+    "operation": "GetVocabulary",
+    "expression": "VocabularyState",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9c5190b06ef6ae07e64d855b3a51b5dffcddbdbe219ee067941cfcf9b790d42c"
+  },
+  {
+    "id": "c858ed9745c6265e",
+    "stratum": "field",
+    "service": "waf",
+    "version": "2015-08-24",
+    "source": "paginator",
+    "operation": "ListRules",
+    "expression": "NextMarker",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "d423332cb863384645dfbbecd5eac17f500fca05086a743c75fd3d5bed62a4f0"
+  },
+  {
+    "id": "a11e66d375f8be71",
+    "stratum": "field",
+    "service": "iotthingsgraph",
+    "version": "2018-09-06",
+    "source": "paginator",
+    "operation": "SearchFlowTemplates",
+    "expression": "summaries",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "56d20f5d02ffa35a9bd06b6da05c9ab42429dd5b220f84f1f4a0a66684aabf02"
+  },
+  {
+    "id": "3060bac95c30ec1d",
+    "stratum": "field",
+    "service": "license-manager-linux-subscriptions",
+    "version": "2018-05-10",
+    "source": "paginator",
+    "operation": "ListLinuxSubscriptions",
+    "expression": "Subscriptions",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9c5b95761af8dd7644f8df3a2a1627185002c9d390b4ba111a3ea966e66d8985"
+  },
+  {
+    "id": "0cf1b98ad7d624b3",
+    "stratum": "field",
+    "service": "s3",
+    "version": "2006-03-01",
+    "source": "paginator",
+    "operation": "ListObjectVersions",
+    "expression": "CommonPrefixes",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "fc94a706e0258c4af65612e8edf920103e60cc28f2802f8789eb2e4d43530b56"
+  },
+  {
+    "id": "0997f4852e4b7fe9",
+    "stratum": "field",
+    "service": "kinesis-video-archived-media",
+    "version": "2017-09-30",
+    "source": "paginator",
+    "operation": "GetImages",
+    "expression": "Images",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "1269186c661293bff6826270ec89d125781b2eb5f8d18a8a87f5b4104c237680"
+  },
+  {
+    "id": "e00f68c800d3d261",
+    "stratum": "field",
+    "service": "importexport",
+    "version": "2010-06-01",
+    "source": "paginator",
+    "operation": "ListJobs",
+    "expression": "Jobs",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "208e1ee02483d9f89e73d21f7426e6b5855a89966aecb826d8a2efa26676d547"
+  },
+  {
+    "id": "8e129cbd649fc669",
+    "stratum": "field",
+    "service": "agent-registry",
+    "version": "2025-12-01",
+    "source": "paginator",
+    "operation": "ListDiscoverableRegistryRecords",
+    "expression": "registryRecords",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "eade354f5c4d0d821875f70d81cbcedcc86e434f4c7f14cbfaa53668bb6fb1f2"
+  },
+  {
+    "id": "06180a21afd7dd2d",
+    "stratum": "field",
+    "service": "datapipeline",
+    "version": "2012-10-29",
+    "source": "paginator",
+    "operation": "DescribeObjects",
+    "expression": "pipelineObjects",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "54859e0a9e235afc4d60257a2f3a74a1fb36a6f0e5dbb39884e887b1e11e5f08"
+  },
+  {
+    "id": "aa910143e8374799",
+    "stratum": "field",
+    "service": "pca-connector-ad",
+    "version": "2018-05-10",
+    "source": "paginator",
+    "operation": "ListTemplateGroupAccessControlEntries",
+    "expression": "AccessControlEntries",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "f903a8a02c14fa4420106d49a61492840a52136403b86454338fce7a5c22c619"
+  },
+  {
+    "id": "67a9668013976a2e",
+    "stratum": "field",
+    "service": "proton",
+    "version": "2020-07-20",
+    "source": "paginator",
+    "operation": "ListServiceInstanceProvisionedResources",
+    "expression": "provisionedResources",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "7486b4162b3fde1232de8780b6343df3f27a291af950f139f06e5e6ad27e6d64"
+  },
+  {
+    "id": "44f60a59f7abcf61",
+    "stratum": "field",
+    "service": "connect",
+    "version": "2017-08-08",
+    "source": "paginator",
+    "operation": "ListRules",
+    "expression": "RuleSummaryList",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "dc5c88a7bad027faba751cc09621863f317919e69636754a965d9757b003793f"
+  },
+  {
+    "id": "f9ec07d4c3b0cc7d",
+    "stratum": "field",
+    "service": "osis",
+    "version": "2022-01-01",
+    "source": "paginator",
+    "operation": "ListPipelineEndpointConnections",
+    "expression": "PipelineEndpointConnections",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9d07390e44eb6dedad4bb5362f3b1fc664251594df67071788980b9d87183315"
+  },
+  {
+    "id": "658768da97f04b0b",
+    "stratum": "field",
+    "service": "neptune",
+    "version": "2014-10-31",
+    "source": "paginator",
+    "operation": "DescribeEvents",
+    "expression": "Events",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "0944149e84640defcd5b90eef8fcfc799af74931367ebac4bbc4dc042714f3e6"
+  },
+  {
+    "id": "12c699f46d6d344b",
+    "stratum": "field",
+    "service": "sdb",
+    "version": "2009-04-15",
+    "source": "paginator",
+    "operation": "ListDomains",
+    "expression": "DomainNames",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "75fffb3bb6d830ab6ec7a14febad2a9db100e147d8128f3e40d7bbd6ae56ff91"
+  },
+  {
+    "id": "1cf9b24d5a15f91c",
+    "stratum": "field",
+    "service": "sagemaker",
+    "version": "2017-07-24",
+    "source": "paginator",
+    "operation": "ListModelCardExportJobs",
+    "expression": "ModelCardExportJobSummaries",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c0879429d3374dcbcc0702ff06e3cf5465fd23944c9665f194f0de1988d0f25f"
+  },
+  {
+    "id": "28f9ad70761b2058",
+    "stratum": "field",
+    "service": "codeguruprofiler",
+    "version": "2019-07-18",
+    "source": "paginator",
+    "operation": "ListProfileTimes",
+    "expression": "profileTimes",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "d99c72fcc2f1ffadbc57489947609278f9e6e9d358c3bc790f0343b437768a3b"
+  },
+  {
+    "id": "0c65ccfc5834879b",
+    "stratum": "field",
+    "service": "emr",
+    "version": "2009-03-31",
+    "source": "paginator",
+    "operation": "ListClusters",
+    "expression": "Marker",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "acf7cd56ab456e47e8c3981326683f88f409a4b1801dfed528a9164ea27a2f01"
+  },
+  {
+    "id": "9bfb840110d46f11",
+    "stratum": "field",
+    "service": "directconnect",
+    "version": "2012-10-25",
+    "source": "paginator",
+    "operation": "DescribeDirectConnectGatewayAttachments",
+    "expression": "directConnectGatewayAttachments",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "dc75d5154240e6d36ffec10f67b3f858acb0556e20f23bcea64d0f1981c5b752"
+  },
+  {
+    "id": "45e32f71a0e280e2",
+    "stratum": "field",
+    "service": "ivs",
+    "version": "2020-07-14",
+    "source": "paginator",
+    "operation": "ListFailoverSlateConfigurations",
+    "expression": "failoverSlateConfigurations",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "a6217ab82e080bbab04c9ba461786939f332c86933cbb45807c7059118f638e4"
+  },
+  {
+    "id": "6c51bd6d68c251dd",
+    "stratum": "field",
+    "service": "bcm-recommended-actions",
+    "version": "2024-11-14",
+    "source": "paginator",
+    "operation": "ListRecommendedActions",
+    "expression": "recommendedActions",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "46713f4e73dedae2557e4f74c785a317a1e370716afa9c8685fefd8265fb4c54"
+  },
+  {
+    "id": "7e2f67550013df5a",
+    "stratum": "field",
+    "service": "keyspaces",
+    "version": "2022-02-10",
+    "source": "paginator",
+    "operation": "ListKeyspaces",
+    "expression": "keyspaces",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "a4f3becd347f05250098bce95dae6049d33f1e41ad22f1cf57cc231afbd8e10d"
+  },
+  {
+    "id": "d49fe4f48754aa6b",
+    "stratum": "field",
+    "service": "redshift-serverless",
+    "version": "2021-04-21",
+    "source": "paginator",
+    "operation": "ListManagedWorkgroups",
+    "expression": "managedWorkgroups",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "b92466f12752fa2b4e4bca574734911aa2c3846c1ab4c77d6bf42998bf110358"
+  },
+  {
+    "id": "99d78520d2ad39f1",
+    "stratum": "field",
+    "service": "connectcampaignsv2",
+    "version": "2024-04-23",
+    "source": "paginator",
+    "operation": "ListCampaigns",
+    "expression": "campaignSummaryList",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "eea7e2ff564ae5cbcc0183a203fc54171554faadb4b8ed11015fe28b9eddec23"
+  },
+  {
+    "id": "425d686960726058",
+    "stratum": "field",
+    "service": "kinesis",
+    "version": "2013-12-02",
+    "source": "paginator",
+    "operation": "ListStreamConsumers",
+    "expression": "Consumers",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "b7bc1dcb94647afc0fbb5845fa4f6a1502319922f9a3a87347e665c7033b5c95"
+  },
+  {
+    "id": "5f7df89174dc3a6c",
+    "stratum": "field",
+    "service": "bedrock-agentcore",
+    "version": "2024-02-28",
+    "source": "paginator",
+    "operation": "ListABTests",
+    "expression": "abTests",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "5e20919bdf87267423e499c7501c595098bdcb4146bc44df99f04f40910bf3c6"
+  },
+  {
+    "id": "e023568f25244d02",
+    "stratum": "field",
+    "service": "bedrock-agent-runtime",
+    "version": "2023-07-26",
+    "source": "paginator",
+    "operation": "ListFlowExecutionEvents",
+    "expression": "flowExecutionEvents",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "658ee5b4573b3f53a2d072f0ebd3281d65272a6712e0e2873075bbc5bf522dcc"
+  },
+  {
+    "id": "ec7d1ae7953a786d",
+    "stratum": "field",
+    "service": "devops-guru",
+    "version": "2020-12-01",
+    "source": "paginator",
+    "operation": "DescribeOrganizationResourceCollectionHealth",
+    "expression": "Tags",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "823555837603e483db8661d065193a871e1b2e53b81e6966680106fc7907e112"
+  },
+  {
+    "id": "d3ee623ccb173e47",
+    "stratum": "field",
+    "service": "bedrock",
+    "version": "2023-04-20",
+    "source": "paginator",
+    "operation": "ListAutomatedReasoningPolicyBuildWorkflows",
+    "expression": "automatedReasoningPolicyBuildWorkflowSummaries",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "de55dd114ff48a470ff20264edc6767f7412c6732857102b3f1eca4da91d3180"
+  },
+  {
+    "id": "41d1d2b8af2d1206",
+    "stratum": "field",
+    "service": "codebuild",
+    "version": "2016-10-06",
+    "source": "paginator",
+    "operation": "ListSharedProjects",
+    "expression": "projects",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "927eaffad7657da0dc5ba61f67a18fdded9d161b66191fca18774bb971170048"
+  },
+  {
+    "id": "c589977a010d5132",
+    "stratum": "field",
+    "service": "cleanrooms",
+    "version": "2022-02-17",
+    "source": "paginator",
+    "operation": "ListAnalysisTemplates",
+    "expression": "analysisTemplateSummaries",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "ba961db562cfcf7833285888d38b27287ba41afd2f6552b1512f0a3f9b9fe210"
+  },
+  {
+    "id": "e99e4257740fa48c",
+    "stratum": "field",
+    "service": "codeguru-reviewer",
+    "version": "2019-09-19",
+    "source": "paginator",
+    "operation": "ListRepositoryAssociations",
+    "expression": "RepositoryAssociationSummaries",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "6a1f87e5ac6a9c15dfcd2abecb35845f17301aa802da0774cece6ba1493a07be"
+  },
+  {
+    "id": "5100c2265d62f35b",
+    "stratum": "field",
+    "service": "bedrock-agent",
+    "version": "2023-06-05",
+    "source": "paginator",
+    "operation": "ListAgentActionGroups",
+    "expression": "actionGroupSummaries",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c374305160ba42eaedcc361d4052451f409adfece8aaf07510f31de29d995583"
+  },
+  {
+    "id": "72d72dc9d005c351",
+    "stratum": "field",
+    "service": "docdb-elastic",
+    "version": "2022-11-28",
+    "source": "paginator",
+    "operation": "ListClusterSnapshots",
+    "expression": "snapshots",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "82c567748199c18d88cc4962c551ce907341b0de07974a458f8e67bce5bd4933"
+  },
+  {
+    "id": "003256621ee573c9",
+    "stratum": "field",
+    "service": "snow-device-management",
+    "version": "2021-08-04",
+    "source": "paginator",
+    "operation": "ListTasks",
+    "expression": "tasks",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "8909f8b5f8a0e4dad42018646ab4d1e2e6ebe693b5f8c48d529f84046b5c60b7"
+  },
+  {
+    "id": "00c4a0c1fbcffecb",
+    "stratum": "field",
+    "service": "cloudformation",
+    "version": "2010-05-15",
+    "source": "paginator",
+    "operation": "DescribeStacks",
+    "expression": "Stacks",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "96ce73664223868793c83ea3204f90dc6c0735894135dd891dca160b34679afc"
+  },
+  {
+    "id": "0d6a22d7403993e6",
+    "stratum": "field",
+    "service": "transfer",
+    "version": "2018-11-05",
+    "source": "paginator",
+    "operation": "ListAccesses",
+    "expression": "Accesses",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "59b8adad4acb48caa541f94994d5be3439b83ddfe0746223b161bad0996844d9"
+  },
+  {
+    "id": "ffff764fb86761ee",
+    "stratum": "field",
+    "service": "dynamodb",
+    "version": "2012-08-10",
+    "source": "paginator",
+    "operation": "ListTables",
+    "expression": "TableNames",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "11951757fdaaad41dd160005e1b32483f5826c34ea0d8b19714e10a7a7ffbe36"
+  },
+  {
+    "id": "45aded14b2b9aee2",
+    "stratum": "field",
+    "service": "discovery",
+    "version": "2015-11-01",
+    "source": "paginator",
+    "operation": "DescribeContinuousExports",
+    "expression": "descriptions",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "ec531248450f42012dba737799bc5067c23b65e407e0112ac76df89913bd932b"
+  },
+  {
+    "id": "a8df144b5d996e3e",
+    "stratum": "field",
+    "service": "iam",
+    "version": "2010-05-08",
+    "source": "paginator",
+    "operation": "ListAttachedRolePolicies",
+    "expression": "AttachedPolicies",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "eeaf9fec3723635e000c53c81881cac0327ea62e84f54e1563ab3a5d766fcbc2"
+  },
+  {
+    "id": "e86f1bd90e01125c",
+    "stratum": "field",
+    "service": "support",
+    "version": "2013-04-15",
+    "source": "paginator",
+    "operation": "DescribeCases",
+    "expression": "cases",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "cbe5cfe92903340fafef9347d5dc7ea8e9ac2b7ff42ce0e6b3989328d9777ba3"
+  },
+  {
+    "id": "a1649aae94ff771a",
+    "stratum": "field",
+    "service": "workspaces-thin-client",
+    "version": "2023-08-22",
+    "source": "paginator",
+    "operation": "ListDevices",
+    "expression": "devices",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "450128965d412ac92e4dae3227a92e68d2d796965a984c8faa9d13d0dcccbecd"
+  },
+  {
+    "id": "8f195262579626ec",
+    "stratum": "field",
+    "service": "network-security-manager",
+    "version": "2025-10-30",
+    "source": "paginator",
+    "operation": "ListEntityCoverages",
+    "expression": "resourceCoverages",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "3fb7cf173cf7f819dddf4edda9c03e3979c7df893d6a4406576e0fd79fa7551e"
+  },
+  {
+    "id": "ecd21f3386432a53",
+    "stratum": "field",
+    "service": "omics",
+    "version": "2022-11-28",
+    "source": "paginator",
+    "operation": "ListAnnotationImportJobs",
+    "expression": "annotationImportJobs",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "a5917d845e61bbd3a7fb5b7160f76b52aadde85c4afcc61ec33f6220afeb831b"
+  },
+  {
+    "id": "afd5ad2a16106d17",
+    "stratum": "field",
+    "service": "workspaces",
+    "version": "2015-04-08",
+    "source": "paginator",
+    "operation": "DescribeWorkspaceDirectories",
+    "expression": "Directories",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "3b1f5f9deaed896c365809ca82237507a05029e7ca3da027d9ca663bade6042d"
+  },
+  {
+    "id": "000823bad7abe6a5",
+    "stratum": "field",
+    "service": "macie2",
+    "version": "2020-01-01",
+    "source": "paginator",
+    "operation": "SearchResources",
+    "expression": "matchingResources",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "43e24e228979e6a43b7073a61f0056a562b05b71142e73b0e37a82bcf6526aea"
+  },
+  {
+    "id": "80861f28d500045e",
+    "stratum": "field",
+    "service": "cloudfront",
+    "version": "2020-05-31",
+    "source": "paginator",
+    "operation": "ListDistributionTenantsByCustomization",
+    "expression": "DistributionTenantList",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "909eb47c1a00a966fb8284f3b7e0b08f20daedca36304f932f1fea0849362c71"
+  },
+  {
+    "id": "1fe772272a9ec031",
+    "stratum": "field",
+    "service": "lightsail",
+    "version": "2016-11-28",
+    "source": "paginator",
+    "operation": "GetRelationalDatabaseBundles",
+    "expression": "bundles",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9bbb39bf2da7cfd4294ce4f732dbca336b3cfea9904f048baa72a38d4a373ba0"
+  },
+  {
+    "id": "1c6db818ee487144",
+    "stratum": "field",
+    "service": "route53domains",
+    "version": "2014-05-15",
+    "source": "paginator",
+    "operation": "ListOperations",
+    "expression": "NextPageMarker",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e9a7125dfd76e86f52b1cca128ff33312ee8177b2809e2ff7b03fe9a56aaf3a0"
+  },
+  {
+    "id": "313b97e15d136bbf",
+    "stratum": "field",
+    "service": "workmail",
+    "version": "2017-10-01",
+    "source": "paginator",
+    "operation": "ListUsers",
+    "expression": "Users",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "3757d6ab667d82cbda5e5cef666b261437ad9d869826ab2788f7afd752305b00"
+  },
+  {
+    "id": "0b1ab4a2ef755e2e",
+    "stratum": "field",
+    "service": "sso-admin",
+    "version": "2020-07-20",
+    "source": "paginator",
+    "operation": "ListCustomerManagedPolicyReferencesInPermissionSet",
+    "expression": "CustomerManagedPolicyReferences",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "7f96e9f0328f0ea6a413e904978efbd1f32aec93c4021913dfb308bc8ef7300b"
+  },
+  {
+    "id": "3678b392118b7139",
+    "stratum": "field",
+    "service": "compute-optimizer-automation",
+    "version": "2025-09-22",
+    "source": "paginator",
+    "operation": "ListOrganizationalUnits",
+    "expression": "organizationalUnits",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "676ed7ed32ef2a871116929c6f58b474fa31bb700b7b636180d696403528395b"
+  },
+  {
+    "id": "37abc0786973f7ee",
+    "stratum": "field",
+    "service": "greengrassv2",
+    "version": "2020-11-30",
+    "source": "paginator",
+    "operation": "ListComponentVersions",
+    "expression": "componentVersions",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "08abce94315dfa9676c3d27ea37f46c29059144845570dc8872e96247d2ad099"
+  },
+  {
+    "id": "0c97425013ce2dcc",
+    "stratum": "field",
+    "service": "identitystore",
+    "version": "2020-06-15",
+    "source": "paginator",
+    "operation": "ListIdentityStores",
+    "expression": "IdentityStores",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "1f1fa25c402555681ed2d8cadbb5c2a8ee72bff49c9f54340c7abf45cb90e6d0"
+  },
+  {
+    "id": "c307482a0393fa17",
+    "stratum": "field",
+    "service": "mediaconnect",
+    "version": "2018-11-14",
+    "source": "paginator",
+    "operation": "ListRouterInputs",
+    "expression": "RouterInputs",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "3946eeda72ffc01e15a408d271c8f8117ea7c573957f99f02b696b3f93718f7a"
+  },
+  {
+    "id": "c271f5211f4ce59c",
+    "stratum": "field",
+    "service": "datasync",
+    "version": "2018-11-09",
+    "source": "paginator",
+    "operation": "ListAgents",
+    "expression": "Agents",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "f5280920b8b867bbdad6246baf70b64ee31fef017fa3b527883a2550b13fcbdc"
+  },
+  {
+    "id": "8a2f3e1cc92a30d2",
+    "stratum": "field",
+    "service": "simpledbv2",
+    "version": "2025-09-26",
+    "source": "paginator",
+    "operation": "ListExports",
+    "expression": "exportSummaries",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "8f68a53e38b477f59078d462a6a1526c44054412452a5ee5bc32abf8b2660c36"
+  },
+  {
+    "id": "3c17ca35ee118811",
+    "stratum": "field",
+    "service": "amp",
+    "version": "2020-08-01",
+    "source": "paginator",
+    "operation": "ListWorkspaces",
+    "expression": "workspaces",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9e22f8ac6936f377177542dc0c665181de220fa66bb5454d8ec7107ad13a36e4"
+  },
+  {
+    "id": "e03681fd9eb05368",
+    "stratum": "field",
+    "service": "signin",
+    "version": "2023-01-01",
+    "source": "paginator",
+    "operation": "ListResourcePermissionStatements",
+    "expression": "permissionStatements",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "65f899d4a2887f29fc4658494b184f87469b88e0f057bbb1a3e2ace4f9480fcc"
+  },
+  {
+    "id": "fdc2969b483aaf6d",
+    "stratum": "field",
+    "service": "rtbfabric",
+    "version": "2023-05-15",
+    "source": "paginator",
+    "operation": "ListRequesterGateways",
+    "expression": "gatewayIds",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "8e391e721cbc2d6b0232703d473b6f11f0d786cc38f268bd6468de86446b8c56"
+  },
+  {
+    "id": "8a28dcf6c8619aa6",
+    "stratum": "field",
+    "service": "redshift",
+    "version": "2012-12-01",
+    "source": "paginator",
+    "operation": "DescribeClusterParameterGroups",
+    "expression": "ParameterGroups",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "610b207055a5cd5d4762e1d2858be5ffe613256122dce9cc36a0406dcbb60808"
+  },
+  {
+    "id": "d79a40a70c5cbc9c",
+    "stratum": "field",
+    "service": "connectcases",
+    "version": "2022-10-03",
+    "source": "paginator",
+    "operation": "ListCaseRules",
+    "expression": "caseRules",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "44bdac2b6ea86febf056aabc84678c21443639bf69a5e0e03f2cb73708161119"
+  },
+  {
+    "id": "68f2829eb13372de",
+    "stratum": "field",
+    "service": "devicefarm",
+    "version": "2015-06-23",
+    "source": "paginator",
+    "operation": "ListUploads",
+    "expression": "uploads",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "6d03ead327b97f82da51954f09cbed1470d97e49462f396a6f8b71e7bb94cb78"
+  },
+  {
+    "id": "7b93b374760c8a74",
+    "stratum": "field",
+    "service": "partnercentral-selling",
+    "version": "2022-07-26",
+    "source": "paginator",
+    "operation": "ListEngagements",
+    "expression": "EngagementSummaryList",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "2b0cf402bb24993921e3184928aeeb0f0dbea98065106943943c5109b91c51b1"
+  },
+  {
+    "id": "0ab905ccc372775d",
+    "stratum": "field",
+    "service": "application-signals",
+    "version": "2024-04-15",
+    "source": "paginator",
+    "operation": "ListServiceLevelObjectives",
+    "expression": "SloSummaries",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "62a6041b1d8fe505f4b0c8df59e493d624f2b0069a2176b7d9723352ea1be9b6"
+  },
+  {
+    "id": "50e242b64d3c0cd7",
+    "stratum": "field",
+    "service": "account",
+    "version": "2021-02-01",
+    "source": "paginator",
+    "operation": "ListRegions",
+    "expression": "Regions",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "6c0cafab5695c54aac2ed4882389065908b10f66aa5b93bf0a13891425a54412"
+  },
+  {
+    "id": "a2ba32650d230216",
+    "stratum": "field",
+    "service": "mediaconvert",
+    "version": "2017-08-29",
+    "source": "paginator",
+    "operation": "ListQueues",
+    "expression": "Queues",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "7e6a55332d6d5dc1c52992330f3145a006c509dde65fafe9de7ad44f3e181b14"
+  },
+  {
+    "id": "4b70a3df0668daa5",
+    "stratum": "field",
+    "service": "deadline",
+    "version": "2023-10-12",
+    "source": "paginator",
+    "operation": "ListMeteredProducts",
+    "expression": "meteredProducts",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "8fb0827b6e2849d267e6c7687d562e2827b9c0a9e6943c53693223c4860181d3"
+  },
+  {
+    "id": "459f222e26c74b0c",
+    "stratum": "field",
+    "service": "mwaa",
+    "version": "2020-07-01",
+    "source": "paginator",
+    "operation": "ListEnvironments",
+    "expression": "Environments",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "37061d8d4a57e01d7c69bc5dffa05d8baee5d32f1a8b249fabfb4f71d29c4771"
+  },
+  {
+    "id": "a5dc118b47616b43",
+    "stratum": "field",
+    "service": "polly",
+    "version": "2016-06-10",
+    "source": "paginator",
+    "operation": "ListSpeechSynthesisTasks",
+    "expression": "SynthesisTasks",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "73e3c24eff20c71de4e262372816c6cd804de72d8a8646970071842ea49c2574"
+  },
+  {
+    "id": "ac185528da1ef783",
+    "stratum": "field",
+    "service": "timestream-query",
+    "version": "2018-11-01",
+    "source": "paginator",
+    "operation": "ListScheduledQueries",
+    "expression": "ScheduledQueries",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "73499fb1493e98c904a7865f36d5bbd605385be3675bcb31c6cf6d13c7e3986a"
+  },
+  {
+    "id": "6fe2006579bc3fde",
+    "stratum": "field",
+    "service": "chime",
+    "version": "2018-05-01",
+    "source": "paginator",
+    "operation": "ListAccounts",
+    "expression": "Accounts",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "62152235c95f42adaa2061bc0304ccd5bfe4d5092428f29abbd41ca0b3db411a"
+  },
+  {
+    "id": "b395385452271efa",
+    "stratum": "field",
+    "service": "account-access-runtime",
+    "version": "2018-05-10",
+    "source": "paginator",
+    "operation": "ListRoles",
+    "expression": "roles",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "a451f7d8be33e71c897b44c0f4d1aedba5e2ecf4e19a0dfbff4b852d96290449"
+  },
+  {
+    "id": "e43304b5b965f72f",
+    "stratum": "field",
+    "service": "inspector2",
+    "version": "2020-06-08",
+    "source": "paginator",
+    "operation": "ListAccountPermissions",
+    "expression": "permissions",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e41aa363d123055bc3a2ff3b87d3a1477c8b5c3974430c2ea5b24ac9ea8d7dc8"
+  },
+  {
+    "id": "f0f28a69d9cb0c76",
+    "stratum": "field",
+    "service": "managedblockchain-query",
+    "version": "2023-05-04",
+    "source": "paginator",
+    "operation": "ListTokenBalances",
+    "expression": "tokenBalances",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e58796bdef4aa605735348a8ebb5196c9e2dc0bc68d7ef7fe5c7b4f3afc92a62"
+  },
+  {
+    "id": "7650912cc16c52be",
+    "stratum": "field",
+    "service": "globalaccelerator",
+    "version": "2018-08-08",
+    "source": "paginator",
+    "operation": "ListCustomRoutingAccelerators",
+    "expression": "Accelerators",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "5a2c102e47b7fd95b6ff8a3b80a2f95057b08bdcbe849460aed67f968ec93d95"
+  },
+  {
+    "id": "75b35a5eca9dd576",
+    "stratum": "field",
+    "service": "mailmanager",
+    "version": "2023-10-17",
+    "source": "paginator",
+    "operation": "ListArchives",
+    "expression": "Archives",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "436756e42224901aeeb41792d40422394b9e2570b7a0ed53cbccadcba532a2ca"
+  },
+  {
+    "id": "f45f4e205a05281a",
+    "stratum": "field",
+    "service": "backup-gateway",
+    "version": "2021-01-01",
+    "source": "paginator",
+    "operation": "ListGateways",
+    "expression": "Gateways",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e81ea10693736d38fc83c90718a05e0f928da626bc02118b3a9de221b11311cf"
+  },
+  {
+    "id": "2e568fb2e9ba61c2",
+    "stratum": "chain",
+    "service": "ssm-incidents",
+    "version": "2018-05-10",
+    "source": "waiter",
+    "operation": "GetReplicationSet",
+    "expression": "replicationSet.status",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "010bbc50caef2a001fa3b41fb5e4067546d426cf63f9b121ea483d5299b6f6df"
+  },
+  {
+    "id": "760b03d066485403",
+    "stratum": "chain",
+    "service": "athena",
+    "version": "2017-05-18",
+    "source": "paginator",
+    "operation": "GetQueryResults",
+    "expression": "ResultSet.Rows",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "3251abf193bb0cb193ed157f96311ff5a7edada6c6939e10a4f5569fa36a5c8a"
+  },
+  {
+    "id": "d68c7fcf1555a812",
+    "stratum": "chain",
+    "service": "continuum",
+    "version": "2022-07-26",
+    "source": "waiter",
+    "operation": "GetCodeScan",
+    "expression": "scan.status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "b3dcbfe598e1eb4b40a9ed18e852f34c3fce6554bf765d71694c0649b56c7ca4"
+  },
+  {
+    "id": "6c641c68b79d4c70",
+    "stratum": "chain",
+    "service": "route53-recovery-control-config",
+    "version": "2020-11-02",
+    "source": "waiter",
+    "operation": "DescribeRoutingControl",
+    "expression": "RoutingControl.Status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9b69380c2fd99fbc611873c2cf9fe79fe52a2b6f5767f9030696a5bb70372cb0"
+  },
+  {
+    "id": "164eb21883f3d6ac",
+    "stratum": "chain",
+    "service": "bedrock-agentcore-control",
+    "version": "2023-06-05",
+    "source": "waiter",
+    "operation": "GetMemory",
+    "expression": "memory.status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "7d421f8e063b4d39484500c75000267ef194fdadd352eaad5a02380eea6c6ede"
+  },
+  {
+    "id": "1b97d6c868e114ea",
+    "stratum": "chain",
+    "service": "ecs",
+    "version": "2014-11-13",
+    "source": "waiter",
+    "operation": "DescribeDaemon",
+    "expression": "daemon.status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e421e15f9f1e9650cbdb5e3a62471e2dca245331c765058f21054b531c79edff"
+  },
+  {
+    "id": "87396872904cfc30",
+    "stratum": "chain",
+    "service": "iotsitewise",
+    "version": "2019-12-02",
+    "source": "waiter",
+    "operation": "DescribePortal",
+    "expression": "portalStatus.state",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "6f992f6e0d053b1031fa0af764d12a6835e5be30b9e5be32cdc272d4bc84bfd9"
+  },
+  {
+    "id": "ff9f5bea1dd3bf43",
+    "stratum": "chain",
+    "service": "ecr",
+    "version": "2015-09-21",
+    "source": "paginator",
+    "operation": "DescribeImageScanFindings",
+    "expression": "imageScanFindings.enhancedFindings",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c7499989ef64f36bb6daa90e3816495c7c4ca8b8def09df57227fe3089a8eab2"
+  },
+  {
+    "id": "0a6ac38af5c8375c",
+    "stratum": "chain",
+    "service": "codedeploy",
+    "version": "2014-10-06",
+    "source": "waiter",
+    "operation": "GetDeployment",
+    "expression": "deploymentInfo.status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "47cb4bcbaff4a5d858a5ec589402e214d6e0c6fffdc3f9c0888eb56ed7040a48"
+  },
+  {
+    "id": "924f6fd530366019",
+    "stratum": "chain",
+    "service": "acm",
+    "version": "2015-12-08",
+    "source": "waiter",
+    "operation": "DescribeAcmeEndpoint",
+    "expression": "AcmeEndpoint.Status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "79ec92c2eff4d2c6f8c41de2ff84bf9ee5f8045250de2089a9ccb8ecb2bab100"
+  },
+  {
+    "id": "aee5b65d883fb33c",
+    "stratum": "chain",
+    "service": "route53",
+    "version": "2013-04-01",
+    "source": "waiter",
+    "operation": "GetChange",
+    "expression": "ChangeInfo.Status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c1f2b3f938e7de7b4e7085ea2978ba2700ff39ec7f38862a689e0049c3698ca0"
+  },
+  {
+    "id": "b0bb3a6f9002191f",
+    "stratum": "chain",
+    "service": "transcribe",
+    "version": "2017-10-26",
+    "source": "waiter",
+    "operation": "GetMedicalScribeJob",
+    "expression": "MedicalScribeJob.MedicalScribeJobStatus",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "6d0cd11973eda360867a39c1b80f448239d12409cab6d9fe8ddb0e1111f68259"
+  },
+  {
+    "id": "2ff86ae1738a7db3",
+    "stratum": "chain",
+    "service": "groundstation",
+    "version": "2019-05-23",
+    "source": "waiter",
+    "operation": "DescribeContactVersion",
+    "expression": "version.status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "2b43f50717130749d63c69279411bcc2f3a4977101f4c429195bddd9ac603c97"
+  },
+  {
+    "id": "ee83382335276bf8",
+    "stratum": "chain",
+    "service": "proton",
+    "version": "2020-07-20",
+    "source": "waiter",
+    "operation": "GetServiceTemplateVersion",
+    "expression": "serviceTemplateVersion.status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "d8ab0c83f501d6171ba8edec56612c166a0e45ff2d31a936926c21b215d8c2b2"
+  },
+  {
+    "id": "6394d7751b7e2e9e",
+    "stratum": "chain",
+    "service": "neptune",
+    "version": "2014-10-31",
+    "source": "paginator",
+    "operation": "DescribeEngineDefaultParameters",
+    "expression": "EngineDefaults.Parameters",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "1fd1536e41c4c0190d41a243871fe8c84daffc3680e6e1573a7381e88639dd0c"
+  },
+  {
+    "id": "9a2c7154dc07ba23",
+    "stratum": "chain",
+    "service": "emr",
+    "version": "2009-03-31",
+    "source": "waiter",
+    "operation": "DescribeStep",
+    "expression": "Step.Status.State",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "a710f74c243fb87feeb402bd66d7d8523cd26ea17c2369bce71d0203da42941d"
+  },
+  {
+    "id": "05c7912e9a8bf488",
+    "stratum": "chain",
+    "service": "kinesis",
+    "version": "2013-12-02",
+    "source": "paginator",
+    "operation": "DescribeStream",
+    "expression": "StreamDescription.Shards",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "10d06d647aa7f5eda7a2cfe636a1e008352bec9747f5b2549e02691b237028de"
+  },
+  {
+    "id": "35d7490e00531f87",
+    "stratum": "chain",
+    "service": "devops-guru",
+    "version": "2020-12-01",
+    "source": "paginator",
+    "operation": "GetResourceCollection",
+    "expression": "ResourceCollection.Tags",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "2c709f8696255faafd8590d39622ffefe1a857416eff60762d688a855215e556"
+  },
+  {
+    "id": "a9e64756b010909d",
+    "stratum": "chain",
+    "service": "codeguru-reviewer",
+    "version": "2019-09-19",
+    "source": "waiter",
+    "operation": "DescribeRepositoryAssociation",
+    "expression": "RepositoryAssociation.State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "2cb630bca139ab2544283d40543908b0e6264f46f5f0c79b71b6bc381660e039"
+  },
+  {
+    "id": "985973a8d7f4fa4e",
+    "stratum": "chain",
+    "service": "eventbridgev2",
+    "version": "2025-05-15",
+    "source": "waiter",
+    "operation": "DescribeSubscriber",
+    "expression": "SubscriberDetails.MskDetails.ConnectivityState",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "0e645c3db743e74dfc4fde87fbd10f99e07f819522043d32463331da30f3244e"
+  },
+  {
+    "id": "ce6eea2abcdba67e",
+    "stratum": "chain",
+    "service": "transfer",
+    "version": "2018-11-05",
+    "source": "waiter",
+    "operation": "DescribeServer",
+    "expression": "Server.State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "61a9644d6a0311639447ad11f395c49540c4716a53ce170f81f9c382f592a8b7"
+  },
+  {
+    "id": "53c51d368a287cc9",
+    "stratum": "chain",
+    "service": "dynamodb",
+    "version": "2012-08-10",
+    "source": "waiter",
+    "operation": "DescribeTable",
+    "expression": "Table.TableStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "fd08cb551f694d861520c4d070d2590ba517897a0afff56423ae5a6234147b7e"
+  },
+  {
+    "id": "77beff852519453b",
+    "stratum": "chain",
+    "service": "elb-proxy",
+    "version": "2026-11-20",
+    "source": "waiter",
+    "operation": "GetProxyUpdate",
+    "expression": "state.validationStatus",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "2bb972c5f6e787d4d6cb7f537a29f37b562bf3160597c63eb2860a1d43805277"
+  },
+  {
+    "id": "aeb9f6ef507052b4",
+    "stratum": "chain",
+    "service": "cloudfront",
+    "version": "2020-05-31",
+    "source": "paginator",
+    "operation": "ListOriginAccessControls",
+    "expression": "OriginAccessControlList.NextMarker",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "0c1ee61211d4ba4523ddbd65b0e68437f9619b5f07c9c4e33b8d3be10c78c05d"
+  },
+  {
+    "id": "b09f7e4a643591e4",
+    "stratum": "chain",
+    "service": "mediaconnect",
+    "version": "2018-11-14",
+    "source": "waiter",
+    "operation": "GetSourceEndpoint",
+    "expression": "SourceEndpoint.RegistrationState",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "393f3e21cb3bffcd838a8b6fc038fccda866b0fa33c20019f20cfad858361421"
+  },
+  {
+    "id": "a195e258a9b51563",
+    "stratum": "chain",
+    "service": "interconnect",
+    "version": "2022-07-26",
+    "source": "waiter",
+    "operation": "GetConnection",
+    "expression": "connection.state",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "f72ccecc3182992e87c7b443894297329b4b7f1e64e6933da3da792ba6f95ee4"
+  },
+  {
+    "id": "e9fc76330d92a1dc",
+    "stratum": "chain",
+    "service": "amp",
+    "version": "2020-08-01",
+    "source": "waiter",
+    "operation": "DescribeAnomalyDetector",
+    "expression": "anomalyDetector.status.statusCode",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "32e7f7ba42b823b9a7b983c0deb369588d7e0c5bd6cfa77164a23461bd09a48b"
+  },
+  {
+    "id": "3c8233a2303aa769",
+    "stratum": "chain",
+    "service": "healthlake",
+    "version": "2017-07-01",
+    "source": "waiter",
+    "operation": "DescribeFHIRDatastore",
+    "expression": "DatastoreProperties.DatastoreStatus",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "1d7071b0369364802683850b2b9f8b1916a64fad89fc0479d22853bb6c309add"
+  },
+  {
+    "id": "0fdb6df765a2116e",
+    "stratum": "chain",
+    "service": "cloudcontrol",
+    "version": "2021-09-30",
+    "source": "waiter",
+    "operation": "GetResourceRequestStatus",
+    "expression": "ProgressEvent.OperationStatus",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "4e25af900998582ded14931205e88d5e2e2b5b84801eb86f01638e371db5ba65"
+  },
+  {
+    "id": "5cefcd82fcbdbd5f",
+    "stratum": "chain",
+    "service": "redshift",
+    "version": "2012-12-01",
+    "source": "paginator",
+    "operation": "DescribeDefaultClusterParameters",
+    "expression": "DefaultClusterParameters.Marker",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "054934b203d78562b1a01f534248da637c75c09d0d98efb9bab77bd4a51ff7ab"
+  },
+  {
+    "id": "18f809404e7ed1c7",
+    "stratum": "chain",
+    "service": "network-firewall",
+    "version": "2020-11-12",
+    "source": "waiter",
+    "operation": "DescribeFirewallPolicy",
+    "expression": "FirewallPolicyResponse.FirewallPolicyStatus",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e2dd9258c2c12b00c5594daec015f806c060ba6d424227137e49e7b0274ae0e5"
+  },
+  {
+    "id": "fe5bcff43aadb85a",
+    "stratum": "chain",
+    "service": "polly",
+    "version": "2016-06-10",
+    "source": "waiter",
+    "operation": "GetVoice",
+    "expression": "Voice.Status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "6d300ef0a00ce7dfb08d2706f9bb16dfd278a2c16bc95a66d1c4a71029a69281"
+  },
+  {
+    "id": "c11d7f9d518d8019",
+    "stratum": "chain",
+    "service": "resiliencehubv2",
+    "version": "2026-02-17",
+    "source": "waiter",
+    "operation": "GetService",
+    "expression": "service.resourceDiscovery.status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "92678005ebd4a353ab492d34e14636cf742d0f29395635b23e498d3b11f9d223"
+  },
+  {
+    "id": "0e10e1a88f3baf92",
+    "stratum": "chain",
+    "service": "rds",
+    "version": "2014-10-31",
+    "source": "paginator",
+    "operation": "DescribeEngineDefaultClusterParameters",
+    "expression": "EngineDefaults.Marker",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "61a8bb5c8d285b56768954345243aa0ca5d7191f3994345c1569cafc28ba4cbc"
+  },
+  {
+    "id": "28a01eccc18026ef",
+    "stratum": "chain",
+    "service": "medialive",
+    "version": "2017-10-14",
+    "source": "waiter",
+    "operation": "GetSignalMap",
+    "expression": "MonitorDeployment.Status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "40e41c86e800c6642c7045ac09f77cbf35b82ca27bb0c5aa316fccb03d7aa1c5"
+  },
+  {
+    "id": "1b606bde3c33d15d",
+    "stratum": "chain",
+    "service": "imagebuilder",
+    "version": "2019-12-02",
+    "source": "waiter",
+    "operation": "GetImage",
+    "expression": "image.state.status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9d56eb54ba9392bbb81421d4d85b7909b7a810457a923cb99f87c53fd7253528"
+  },
+  {
+    "id": "4bb65e818f8f9290",
+    "stratum": "chain",
+    "service": "eks",
+    "version": "2017-11-01",
+    "source": "waiter",
+    "operation": "DescribeNodegroup",
+    "expression": "nodegroup.status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9e9f2239248d3ba1daf9343debccfd53824d270df52fadac6807922c6e37aec3"
+  },
+  {
+    "id": "e5a942f151a3fa59",
+    "stratum": "chain",
+    "service": "lambda",
+    "version": "2015-03-31",
+    "source": "waiter",
+    "operation": "GetFunction",
+    "expression": "Configuration.LastUpdateStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "476b5286b3f17adbfe3e699a11308d44535fc2110ad5367d9c4afb3966555094"
+  },
+  {
+    "id": "15e0b72b1efba4e1",
+    "stratum": "chain",
+    "service": "route53-recovery-control-config",
+    "version": "2020-11-02",
+    "source": "waiter",
+    "operation": "DescribeControlPanel",
+    "expression": "ControlPanel.Status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "dd4a5a0a5c1726a81a390b6b47ae4bdae0eea33d00b49e5080b63dd81d978388"
+  },
+  {
+    "id": "958387ff48caaf29",
+    "stratum": "chain",
+    "service": "ecs",
+    "version": "2014-11-13",
+    "source": "waiter",
+    "operation": "DescribeDaemonTaskDefinition",
+    "expression": "daemonTaskDefinition.status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "91d2e08722345609d051aac9b1f778161e56181870804221613925e75d6993f6"
+  },
+  {
+    "id": "9b436ab20f03c095",
+    "stratum": "chain",
+    "service": "iotsitewise",
+    "version": "2019-12-02",
+    "source": "waiter",
+    "operation": "DescribeAssetModel",
+    "expression": "assetModelStatus.state",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "4a160952cab30e97e5648b18e0230e402dd52ddf3202f6b6b9d692bac1684dd5"
+  },
+  {
+    "id": "7604ec2366d3dd6a",
+    "stratum": "chain",
+    "service": "ecr",
+    "version": "2015-09-21",
+    "source": "paginator",
+    "operation": "DescribeImageScanFindings",
+    "expression": "imageScanFindings.findings",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e0e9c2678904e01b024f640d0d07a2194fec54d3b3c133576ab5c8dff03c9f9a"
+  },
+  {
+    "id": "ed54047bf96938fb",
+    "stratum": "chain",
+    "service": "acm",
+    "version": "2015-12-08",
+    "source": "waiter",
+    "operation": "DescribeAcmeDomainValidation",
+    "expression": "AcmeDomainValidation.Status",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "d6f2f55a57a58c8f9791f7759cc1bb8c5d8a6baf24fec735545740dacb217885"
+  },
+  {
+    "id": "449cf3252b994cb0",
+    "stratum": "chain",
+    "service": "route53",
+    "version": "2013-04-01",
+    "source": "waiter",
+    "operation": "GetHealthCheckSource",
+    "expression": "HealthCheckSource.HealthCheckSourceStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "d63747f4d3c4008c79be8aecdcc1ba644d6d17627008ddc86c6578d0c0eb977c"
+  },
+  {
+    "id": "650f35c968bcb42f",
+    "stratum": "chain",
+    "service": "transcribe",
+    "version": "2017-10-26",
+    "source": "waiter",
+    "operation": "DescribeLanguageModel",
+    "expression": "LanguageModel.ModelStatus",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "abaee9b69a4e0324bf9ee2fc8c839a7abf3b2e33dfe1e4a895c2ea42fc78c114"
+  },
+  {
+    "id": "8c90d1c2c7e892b8",
+    "stratum": "chain",
+    "service": "proton",
+    "version": "2020-07-20",
+    "source": "waiter",
+    "operation": "GetEnvironment",
+    "expression": "environment.deploymentStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "18dc2da0c7c155b43cf29f2253dddc1a4921dfef99665fe7b5283d3d0572bda0"
+  },
+  {
+    "id": "a61d1b8a99f33041",
+    "stratum": "chain",
+    "service": "emr",
+    "version": "2009-03-31",
+    "source": "waiter",
+    "operation": "DescribeCluster",
+    "expression": "Cluster.Status.State",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "4e0e300a28175ccd856ec9e20b92daa778d72edef535811ebe10a3173f7ea7c8"
+  },
+  {
+    "id": "d5d2f8da828f62b0",
+    "stratum": "chain",
+    "service": "kinesis",
+    "version": "2013-12-02",
+    "source": "paginator",
+    "operation": "DescribeStream",
+    "expression": "StreamDescription.HasMoreShards",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "79d351fbce7047413120797470d3d32f858e81b356caddea32b6fd710023c10d"
+  },
+  {
+    "id": "04eba819e584e796",
+    "stratum": "chain",
+    "service": "devops-guru",
+    "version": "2020-12-01",
+    "source": "paginator",
+    "operation": "GetResourceCollection",
+    "expression": "ResourceCollection.CloudFormation.StackNames",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "f86f6425ff9f033caf82c7801a7ef3dde447c564165194100469df2a9ee636a8"
+  },
+  {
+    "id": "6a3426b24e36bf83",
+    "stratum": "chain",
+    "service": "codeguru-reviewer",
+    "version": "2019-09-19",
+    "source": "waiter",
+    "operation": "DescribeCodeReview",
+    "expression": "CodeReview.State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "ae60947840d3ecc7e0e5aea4460a5110b0e9eab8f82cbb43ab364d38cbde7d70"
+  },
+  {
+    "id": "89fe06f023fc9b41",
+    "stratum": "chain",
+    "service": "dynamodb",
+    "version": "2012-08-10",
+    "source": "waiter",
+    "operation": "DescribeExport",
+    "expression": "ExportDescription.ExportStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "dc00a3dd356cc7db7568c64996fdafc2673afe64860183844d29701b8abe6380"
+  },
+  {
+    "id": "fcaa18dacdec94f8",
+    "stratum": "chain",
+    "service": "elb-proxy",
+    "version": "2026-11-20",
+    "source": "waiter",
+    "operation": "GetProxy",
+    "expression": "status.code",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "dd2cfad2a8399a1047555b94238f24a021a6a113bf6be8725a63a6e65d96202e"
+  },
+  {
+    "id": "d0be8da1d82b17e0",
+    "stratum": "chain",
+    "service": "cloudfront",
+    "version": "2020-05-31",
+    "source": "paginator",
+    "operation": "ListStreamingDistributions",
+    "expression": "StreamingDistributionList.Items",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "4ea1a6dfb100538c2cc409cd6edb68df6994bbb32fc8b2c624b68a75ff62bf36"
+  },
+  {
+    "id": "4665138c61d3910f",
+    "stratum": "chain",
+    "service": "mediaconnect",
+    "version": "2018-11-14",
+    "source": "waiter",
+    "operation": "DescribeFlow",
+    "expression": "Flow.Status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "d98d8205940d85a878a3dacd3fe6859b6fd75fc342a42abb887ca4c9e22a30d6"
+  },
+  {
+    "id": "649f2a8e06285071",
+    "stratum": "chain",
+    "service": "amp",
+    "version": "2020-08-01",
+    "source": "waiter",
+    "operation": "DescribeScraper",
+    "expression": "scraper.status.statusCode",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "099c56934d3521e34f8fd7bde20a36bdb4d0045a81246b0b64eebb6ebbf4616e"
+  },
+  {
+    "id": "fc5b745d7dc869f9",
+    "stratum": "chain",
+    "service": "healthlake",
+    "version": "2017-07-01",
+    "source": "waiter",
+    "operation": "DescribeFHIRImportJob",
+    "expression": "ImportJobProperties.JobStatus",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "22f6f38385a71f5c5aa54bc46419da85d8ef860dd880196007f98dc251a4769b"
+  },
+  {
+    "id": "588d00cc5fba7a97",
+    "stratum": "chain",
+    "service": "redshift",
+    "version": "2012-12-01",
+    "source": "paginator",
+    "operation": "DescribeDefaultClusterParameters",
+    "expression": "DefaultClusterParameters.Parameters",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "40ec474bab615a8fd921c9d9442c7510e7cc72f767bf25d948f88fcbd1123057"
+  },
+  {
+    "id": "161bb48e03418be1",
+    "stratum": "chain",
+    "service": "resiliencehubv2",
+    "version": "2026-02-17",
+    "source": "waiter",
+    "operation": "GetService",
+    "expression": "service.assessmentStatus",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "d9a47d117661d415af4a0438ee5853ce3fc291cacd0fd53bcc0d66e7f2bc1ac2"
+  },
+  {
+    "id": "ed35f5a29892a6d6",
+    "stratum": "chain",
+    "service": "eks",
+    "version": "2017-11-01",
+    "source": "waiter",
+    "operation": "DescribeUpdate",
+    "expression": "update.status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "0559e1dcd30b60fad98393e3e01dd37633fc7b55915ffaeaba58a4f6094718af"
+  },
+  {
+    "id": "59e9918eb6ab0b16",
+    "stratum": "chain",
+    "service": "lambda",
+    "version": "2015-03-31",
+    "source": "waiter",
+    "operation": "GetFunction",
+    "expression": "Configuration.State",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "75021e2c176a145e95fa174ea5b25127ad58935a1abb26606eb3320dd853be20"
+  },
+  {
+    "id": "5af5aa0dadadff23",
+    "stratum": "chain",
+    "service": "route53-recovery-control-config",
+    "version": "2020-11-02",
+    "source": "waiter",
+    "operation": "DescribeCluster",
+    "expression": "Cluster.Status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9d03e1ff9083171f3645fadfc1910802813eaa1606b5b2017c8acb62d624bade"
+  },
+  {
+    "id": "47f594a2de8e035b",
+    "stratum": "chain",
+    "service": "iotsitewise",
+    "version": "2019-12-02",
+    "source": "waiter",
+    "operation": "DescribeAsset",
+    "expression": "assetStatus.state",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "8f72d462d4dbbf2af7662254790009f922d91ce133f420c90de35fe2cdfd4e5a"
+  },
+  {
+    "id": "cede379afe9164dc",
+    "stratum": "chain",
+    "service": "ecr",
+    "version": "2015-09-21",
+    "source": "waiter",
+    "operation": "DescribeImageScanFindings",
+    "expression": "imageScanStatus.status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "f86d0502ea7304621148cc9186dc91307ac776a357fc6c79c068d9dafacb4cfc"
+  },
+  {
+    "id": "c80b04e4b21c894b",
+    "stratum": "chain",
+    "service": "acm",
+    "version": "2015-12-08",
+    "source": "waiter",
+    "operation": "DescribeCertificate",
+    "expression": "Certificate.Status",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "65f3ac45e82fde79fada9ccca589f0a9e0e9c1798628fcc16af99cb1155322ca"
+  },
+  {
+    "id": "5042eaa405c9e7da",
+    "stratum": "chain",
+    "service": "transcribe",
+    "version": "2017-10-26",
+    "source": "waiter",
+    "operation": "GetCallAnalyticsJob",
+    "expression": "CallAnalyticsJob.CallAnalyticsJobStatus",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "145a2b2f5d02a2fa78fa3a06322a41d511cb56bdfb0ae4ecbd6cc480f668c88e"
+  },
+  {
+    "id": "e64e10187793056b",
+    "stratum": "chain",
+    "service": "proton",
+    "version": "2020-07-20",
+    "source": "waiter",
+    "operation": "GetService",
+    "expression": "service.status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "270172621022abd0e6a41b17fcca6d36ae979a545eb879bcaa9e6303d2c2020f"
+  },
+  {
+    "id": "a5eeec0a64acb0ac",
+    "stratum": "chain",
+    "service": "kinesis",
+    "version": "2013-12-02",
+    "source": "waiter",
+    "operation": "DescribeStream",
+    "expression": "StreamDescription.StreamStatus",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "143bfd7db0f9a99c2a456930f5dca38843b36f2a80aa8df536cbcc9043abcdf4"
+  },
+  {
+    "id": "9d6ce5a9c197bb43",
+    "stratum": "chain",
+    "service": "dynamodb",
+    "version": "2012-08-10",
+    "source": "waiter",
+    "operation": "DescribeBulkOperation",
+    "expression": "BulkOperationDescription.BulkOperationStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "0c8f38c4c6d34ddbde78812679cd1673d7674198bcbcbb9d291d287c375b12d2"
+  },
+  {
+    "id": "53c1cae86fd39975",
+    "stratum": "chain",
+    "service": "elb-proxy",
+    "version": "2026-11-20",
+    "source": "waiter",
+    "operation": "GetProxyUpdate",
+    "expression": "state.propagationStatus",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "95d7cc0fd4b6fb39e0e05824264a2a3e8235828213207bc1bf0d2c9f7ba86871"
+  },
+  {
+    "id": "4b7f52245a1e32be",
+    "stratum": "chain",
+    "service": "cloudfront",
+    "version": "2020-05-31",
+    "source": "paginator",
+    "operation": "ListInvalidationsForDistributionTenant",
+    "expression": "InvalidationList.NextMarker",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "bcebc58637a10d481431ef092b41e2acf5a428b16e46c980638e0c81264f50bf"
+  },
+  {
+    "id": "b6a7275531f36c46",
+    "stratum": "chain",
+    "service": "mediaconnect",
+    "version": "2018-11-14",
+    "source": "waiter",
+    "operation": "GetRouterOutput",
+    "expression": "RouterOutput.RoutedState",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "83e8e580fd0bdd2e42b26fbb82dac6eb9110103c23471d88209183a03299e413"
+  },
+  {
+    "id": "7bddf36dacc77b9b",
+    "stratum": "chain",
+    "service": "amp",
+    "version": "2020-08-01",
+    "source": "waiter",
+    "operation": "DescribeWorkspace",
+    "expression": "workspace.status.statusCode",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "f6a08e2f24d6b3fed44e7f62876dba500ebe963f23bcc8e4b06c64d1f3bac408"
+  },
+  {
+    "id": "670f54ba5ba7841c",
+    "stratum": "chain",
+    "service": "healthlake",
+    "version": "2017-07-01",
+    "source": "waiter",
+    "operation": "DescribeFHIRExportJob",
+    "expression": "ExportJobProperties.JobStatus",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "bd406d9f50b7b2ddb7280aa69ef752ccd4584b6bc5f03d7313a4de019d9f612a"
+  },
+  {
+    "id": "67fbae59f82c4b88",
+    "stratum": "chain",
+    "service": "eks",
+    "version": "2017-11-01",
+    "source": "waiter",
+    "operation": "DescribeCluster",
+    "expression": "cluster.status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "e09989a2d818325473882ef4709eb232fc6d98d215e6f003e178d05fc8a3c052"
+  },
+  {
+    "id": "9655ec2999faa704",
+    "stratum": "chain",
+    "service": "transcribe",
+    "version": "2017-10-26",
+    "source": "waiter",
+    "operation": "GetMedicalTranscriptionJob",
+    "expression": "MedicalTranscriptionJob.TranscriptionJobStatus",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "682afca87909f0b54a3e3bb987d2c41b07622657f0fb27efbecda3e175e2bdb3"
+  },
+  {
+    "id": "46a1ceca11175f91",
+    "stratum": "chain",
+    "service": "proton",
+    "version": "2020-07-20",
+    "source": "waiter",
+    "operation": "GetService",
+    "expression": "service.pipeline.deploymentStatus",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "ba4862e0a774f027844dcc137b3bee4be838b51c41f02ef1628eb212bb4f8ad2"
+  },
+  {
+    "id": "48474c0301385163",
+    "stratum": "chain",
+    "service": "kinesis",
+    "version": "2013-12-02",
+    "source": "waiter",
+    "operation": "DescribeChannel",
+    "expression": "ChannelDescription.ChannelStatus",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "244db7f841eb41dbc6b3e8dfd37002260fe89613622bea254ca6bc2ef7f4d682"
+  },
+  {
+    "id": "4b353205080ca820",
+    "stratum": "chain",
+    "service": "dynamodb",
+    "version": "2012-08-10",
+    "source": "waiter",
+    "operation": "DescribeImport",
+    "expression": "ImportTableDescription.ImportStatus",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "2ea24fc29c2598e67d2ebae2dff1affade8cacddec321de0bf27d90b16f53f04"
+  },
+  {
+    "id": "54492fb244ecc0a4",
+    "stratum": "chain",
+    "service": "cloudfront",
+    "version": "2020-05-31",
+    "source": "paginator",
+    "operation": "ListInvalidations",
+    "expression": "InvalidationList.Items",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c9f4ebc61e671ca1680b197bbff25a832fe9356950fc94bcd41d54d360d9ecd1"
+  },
+  {
+    "id": "00318c3da01816dc",
+    "stratum": "chain",
+    "service": "mediaconnect",
+    "version": "2018-11-14",
+    "source": "waiter",
+    "operation": "GetSourceEndpoint",
+    "expression": "SourceEndpoint.ConnectionState",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "ea9fde1b49963500011645e103c798dae6809fb1247374b3ca88620b297c7d74"
+  },
+  {
+    "id": "aec3ea224279efd8",
+    "stratum": "projection",
+    "service": "elb",
+    "version": "2012-06-01",
+    "source": "waiter",
+    "operation": "DescribeInstanceHealth",
+    "expression": "InstanceStates[].State",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 5,
+      "official": 1
+    },
+    "digest": "0b600b3e10de437cefa713d95cecddc9d00c1d3c238165d9a98420d1153ed230"
+  },
+  {
+    "id": "28ff6c9803ee0884",
+    "stratum": "projection",
+    "service": "ses",
+    "version": "2010-12-01",
+    "source": "waiter",
+    "operation": "GetIdentityVerificationAttributes",
+    "expression": "VerificationAttributes.*.VerificationStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "5dbcf80edabb9d89e46bc17a1d25847a6136e8f1acd8001c4be5d68c182f07a5"
+  },
+  {
+    "id": "24e03295f42fa9cf",
+    "stratum": "projection",
+    "service": "ecs",
+    "version": "2014-11-13",
+    "source": "waiter",
+    "operation": "DescribeServices",
+    "expression": "length(services[?!(length(deployments) == `1` && runningCount == desiredCount)]) == `0`",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "35836e36c3f62c25f11231ffafb99821ea4b0ef35a2f193ac63c23925c9f7872"
+  },
+  {
+    "id": "099654c0a5f49294",
+    "stratum": "projection",
+    "service": "rekognition",
+    "version": "2016-06-27",
+    "source": "waiter",
+    "operation": "DescribeProjectVersions",
+    "expression": "ProjectVersionDescriptions[].Status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "bc441ee425dae557c1b3fa7ea84fca529a03fc4fe6781d55a357e235ecc63331"
+  },
+  {
+    "id": "b2779f84241f65c3",
+    "stratum": "projection",
+    "service": "acm",
+    "version": "2015-12-08",
+    "source": "waiter",
+    "operation": "DescribeCertificate",
+    "expression": "Certificate.DomainValidationOptions[].ValidationStatus",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9c5bf28371840d9fd604d61f6e99cd3a63f40d8dd94a6fe006f02402bb1632a6"
+  },
+  {
+    "id": "f0d29d7897ea20eb",
+    "stratum": "projection",
+    "service": "neptune",
+    "version": "2014-10-31",
+    "source": "waiter",
+    "operation": "DescribeDBInstances",
+    "expression": "DBInstances[].DBInstanceStatus",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "17df452a23f5b849355c60a9bdfbc92ea7d4d4ebee19f83a2d3b687baf77590f"
+  },
+  {
+    "id": "5e29c22a19fc2439",
+    "stratum": "projection",
+    "service": "machinelearning",
+    "version": "2014-12-12",
+    "source": "waiter",
+    "operation": "DescribeDataSources",
+    "expression": "Results[].Status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e883ce4086e647d579fe2986991f3d0c6c4be0e32f60a3c7f27b6b31a2b352d9"
+  },
+  {
+    "id": "edff6b50a42bca7a",
+    "stratum": "projection",
+    "service": "cloudformation",
+    "version": "2010-05-15",
+    "source": "waiter",
+    "operation": "DescribeStacks",
+    "expression": "Stacks[].StackStatus",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "ef6eacad312cb007975eae4efa65987d34289702a92d7826e153ef025a173513"
+  },
+  {
+    "id": "de2302681f9f8636",
+    "stratum": "projection",
+    "service": "dynamodb",
+    "version": "2012-08-10",
+    "source": "waiter",
+    "operation": "DescribeKinesisStreamingDestination",
+    "expression": "KinesisDataStreamDestinations[].DestinationStatus",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "7cd74edab2cb706bdfe48ac1ba551a6161c7a7de893303dcd50b8cfbb7b608ed"
+  },
+  {
+    "id": "e4b5879c153bfd1e",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeImageUsageReports",
+    "expression": "ImageUsageReports[].State",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c1d04138e87c1bb540dd5c6eebd35c0d64771dd3e7447fd71bf6996b3dc1be89"
+  },
+  {
+    "id": "af69e83cb326a60d",
+    "stratum": "projection",
+    "service": "redshift",
+    "version": "2012-12-01",
+    "source": "waiter",
+    "operation": "DescribeClusters",
+    "expression": "Clusters[].ClusterStatus",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "130c9fe0261a15113e7e6cb24ea6540e0db761a00b4e8e3494e8d56bf0caa36e"
+  },
+  {
+    "id": "067ad0e738518490",
+    "stratum": "projection",
+    "service": "resiliencehubv2",
+    "version": "2026-02-17",
+    "source": "waiter",
+    "operation": "ListReports",
+    "expression": "reportGenerationResults[].status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9fd8317e1a63c00d0debd44ec116b52261893d059a7565e7dc43f1ed31a7e1e1"
+  },
+  {
+    "id": "100a2ed841dfaa98",
+    "stratum": "projection",
+    "service": "inspector2",
+    "version": "2020-06-08",
+    "source": "waiter",
+    "operation": "ListConnectors",
+    "expression": "items[].health.connectorStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "991509784d9189c663a245c42a86873d0a21dca82501271e6d2e3dbf469d27e3"
+  },
+  {
+    "id": "34ba28936756a8c5",
+    "stratum": "projection",
+    "service": "ds",
+    "version": "2015-04-16",
+    "source": "waiter",
+    "operation": "DescribeHybridADUpdate",
+    "expression": "UpdateActivities.SelfManagedInstances[].Status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "2897a236d3a985e8958e79b6319a32f505f705987572f18758ecd39e8066c4fc"
+  },
+  {
+    "id": "ad3f675ae741ed00",
+    "stratum": "projection",
+    "service": "elbv2",
+    "version": "2015-12-01",
+    "source": "waiter",
+    "operation": "DescribeLoadBalancers",
+    "expression": "LoadBalancers[].State.Code",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "5e1b4982bc376d35ccdc48658c698c7098a9bb596c7ed275f62f349e05fa86ca"
+  },
+  {
+    "id": "b4907ee10158f7f9",
+    "stratum": "projection",
+    "service": "appstream",
+    "version": "2016-12-01",
+    "source": "waiter",
+    "operation": "DescribeFleets",
+    "expression": "Fleets[].State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "396f8062615e9651b3c43a7a73663a1ee2c46ae3e5b157ceb056bce0d24b89b8"
+  },
+  {
+    "id": "3ebe9d9f8f7deaf5",
+    "stratum": "projection",
+    "service": "cloudwatch",
+    "version": "2010-08-01",
+    "source": "waiter",
+    "operation": "DescribeAlarms",
+    "expression": "length(CompositeAlarms[]) > `0`",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "3e32cbdf908ded2000401af479bb4dcd4ecade75bcca3f45c8d7175f60b06d25"
+  },
+  {
+    "id": "702751cc529b248a",
+    "stratum": "projection",
+    "service": "elasticache",
+    "version": "2015-02-02",
+    "source": "waiter",
+    "operation": "DescribeCacheClusters",
+    "expression": "CacheClusters[].CacheClusterStatus",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 2
+    },
+    "digest": "d5b913113207290d9e6fb8b836cf6ab88a775b8a9c75b5cf0820aff5e67cba5c"
+  },
+  {
+    "id": "28a9a822d6c8b2f0",
+    "stratum": "projection",
+    "service": "elasticbeanstalk",
+    "version": "2010-12-01",
+    "source": "waiter",
+    "operation": "DescribeEnvironments",
+    "expression": "Environments[].Status",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "9ddb68ecbacbc5b1c4a9a9499cd9a93b378ffe6ac1f0e8eebba2e16cdf9f3d36"
+  },
+  {
+    "id": "e790790ff84b4cac",
+    "stratum": "projection",
+    "service": "dms",
+    "version": "2016-01-01",
+    "source": "waiter",
+    "operation": "DescribeEndpoints",
+    "expression": "Endpoints[].Status",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "3c78c1fe9c1207299f4e33f4158229bb0bf2766726c68746b0b06428512cdf39"
+  },
+  {
+    "id": "d9b9578a1f5fadb4",
+    "stratum": "projection",
+    "service": "ecs",
+    "version": "2014-11-13",
+    "source": "waiter",
+    "operation": "DescribeDaemonDeployments",
+    "expression": "failures[].reason",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "4cd6053ba3a91c905a08d3cf293c1fea80f5fd1304d9049577528950b93db727"
+  },
+  {
+    "id": "dd339826c919fc4b",
+    "stratum": "projection",
+    "service": "dynamodb",
+    "version": "2012-08-10",
+    "source": "waiter",
+    "operation": "DescribeKinesisStreamingDestination",
+    "expression": "length(KinesisDataStreamDestinations) > `0`  && length(KinesisDataStreamDestinations[?DestinationStatus == 'DISABLED' || DestinationStatus == 'ENABLE_FAILED']) ==  length(KinesisDataStreamDestinations)",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "21dd2814ca104d4e2e94903242a75bca589dd2112295578b66667c3e386256e4"
+  },
+  {
+    "id": "abfc9be47dbc4704",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeImportSnapshotTasks",
+    "expression": "ImportSnapshotTasks[].SnapshotTaskDetail.Status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "7a836084748dba7245a6d9043cbfd638e2827c1a1f90dba1da0aa6ef3bdc2c8b"
+  },
+  {
+    "id": "772c9115bc657d92",
+    "stratum": "projection",
+    "service": "redshift",
+    "version": "2012-12-01",
+    "source": "waiter",
+    "operation": "DescribeClusters",
+    "expression": "Clusters[].RestoreStatus.Status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "ac336d3fc9798aa7d0b5e0b50abae8670bf50fb950765619fdb9fe692ffac0d5"
+  },
+  {
+    "id": "54d330b89aaa2cb4",
+    "stratum": "projection",
+    "service": "resiliencehubv2",
+    "version": "2026-02-17",
+    "source": "waiter",
+    "operation": "ListReports",
+    "expression": "length(reportGenerationResults[]) == `0`",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "a030183e7dc6ddeb93d7d674f3d9a93d27796bc72cad23d5c7a3d907137a2e31"
+  },
+  {
+    "id": "53aed3bc65fbf453",
+    "stratum": "projection",
+    "service": "inspector2",
+    "version": "2020-06-08",
+    "source": "waiter",
+    "operation": "ListConnectors",
+    "expression": "items[].enablementStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "bcd9e9a8519c6d4beba5d9394e683258e1fb87ad78ce655dc05527519a1b3f72"
+  },
+  {
+    "id": "8dfc717784c10916",
+    "stratum": "projection",
+    "service": "rds",
+    "version": "2014-10-31",
+    "source": "waiter",
+    "operation": "DescribeDBSnapshots",
+    "expression": "DBSnapshots[].Status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "aed922a0cf15bbfe426eefbaacb763e27beb267f335f5c4013a4a88a3764ae0d"
+  },
+  {
+    "id": "3c0995c60aa6150e",
+    "stratum": "projection",
+    "service": "elbv2",
+    "version": "2015-12-01",
+    "source": "waiter",
+    "operation": "DescribeTargetHealth",
+    "expression": "TargetHealthDescriptions[].TargetHealth.State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 5,
+      "official": 2
+    },
+    "digest": "ba2f3bf0d90238e8e919e7345ee161b89e52cc8149829b87b3a7bd50fed5f5b7"
+  },
+  {
+    "id": "ac6a651a31b7fb0e",
+    "stratum": "projection",
+    "service": "cloudwatch",
+    "version": "2010-08-01",
+    "source": "waiter",
+    "operation": "DescribeAlarms",
+    "expression": "length(MetricAlarms[]) > `0`",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "efc494403f3cc2b4211cd1da46f56b574ac4386125de7661b363b5efeb63c907"
+  },
+  {
+    "id": "d189db8fa90e2f07",
+    "stratum": "projection",
+    "service": "elasticache",
+    "version": "2015-02-02",
+    "source": "waiter",
+    "operation": "DescribeReplicationGroups",
+    "expression": "ReplicationGroups[].Status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "13d64e09ea83bd0094b13d530637418405e46fe47b2a25528643c569548706f2"
+  },
+  {
+    "id": "f695b3cf497d9d67",
+    "stratum": "projection",
+    "service": "dms",
+    "version": "2016-01-01",
+    "source": "waiter",
+    "operation": "DescribeMetadataModelImports",
+    "expression": "Requests[].Status",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "615c8dc0bf2e89b9663d15c878c04f2f6284de50396a431f92403847f56902e5"
+  },
+  {
+    "id": "8d7688afa59fd3ed",
+    "stratum": "projection",
+    "service": "ecs",
+    "version": "2014-11-13",
+    "source": "waiter",
+    "operation": "DescribeTasks",
+    "expression": "tasks[].lastStatus",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "6ceddaede74434c8590312c78625a7f0c0ba9bcce3f9ebcea7f7fd430641eecc"
+  },
+  {
+    "id": "be90c2d342e68ed9",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeImages",
+    "expression": "Images[].State",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "c898b9440d9206c5f9f5bc401cc494e310023666411eca669cc483dd0918fc29"
+  },
+  {
+    "id": "af87253f16887b8d",
+    "stratum": "projection",
+    "service": "redshift",
+    "version": "2012-12-01",
+    "source": "waiter",
+    "operation": "DescribeClusterSnapshots",
+    "expression": "Snapshots[].Status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "e4119f365cd66f0a57e2d83def6374cc1614cfcb26adbe8bc6d8088f7bfec8db"
+  },
+  {
+    "id": "061f1e5fa71b7087",
+    "stratum": "projection",
+    "service": "resiliencehubv2",
+    "version": "2026-02-17",
+    "source": "waiter",
+    "operation": "ListFailureModeAssessments",
+    "expression": "assessmentSummaries[].assessmentStatus",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "8486829fc4e73013d40993c911d420fe864339415bf9be8ca5d7f0ff36c61648"
+  },
+  {
+    "id": "493a55bb415b1fa3",
+    "stratum": "projection",
+    "service": "rds",
+    "version": "2014-10-31",
+    "source": "waiter",
+    "operation": "DescribeTenantDatabases",
+    "expression": "TenantDatabases[].Status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "cceb30415c64d6c6d2d482421a92cce0a00bb80ad09a475b8e6db02bf9b80d3e"
+  },
+  {
+    "id": "f6fa7a09082b3fc8",
+    "stratum": "projection",
+    "service": "cloudwatch",
+    "version": "2010-08-01",
+    "source": "waiter",
+    "operation": "DescribeAlarms",
+    "expression": "length(LogAlarms[]) > `0`",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c0742c211a015da7d6afa8ed504fc6a81a05966e33020cc344acee6fb7aa9abd"
+  },
+  {
+    "id": "9d731cfdf0963fa8",
+    "stratum": "projection",
+    "service": "ecs",
+    "version": "2014-11-13",
+    "source": "waiter",
+    "operation": "DescribeServices",
+    "expression": "services[].status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "d9a02ffa9e22e7a8c0af322405e0d11c6152506c4863e3a0a4d691a7ad34b315"
+  },
+  {
+    "id": "83ffe25aaa6d3bbf",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeVpcs",
+    "expression": "Vpcs[].State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "f7d733aa393746385d96f4265ab910f6028f013d36a5085057e27f3950ff396f"
+  },
+  {
+    "id": "7294801f985bfd83",
+    "stratum": "projection",
+    "service": "resiliencehubv2",
+    "version": "2026-02-17",
+    "source": "waiter",
+    "operation": "ListFailureModeAssessments",
+    "expression": "length(assessmentSummaries[]) == `0`",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "f44c898f935477647d1fa6ffa536c529583934d953a605f74b0151c3aa3ed031"
+  },
+  {
+    "id": "929953b71ee61a73",
+    "stratum": "projection",
+    "service": "rds",
+    "version": "2014-10-31",
+    "source": "waiter",
+    "operation": "DescribeDBClusters",
+    "expression": "DBClusters[].Status",
+    "split": "A",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "65981d46c81b7820f5edf36e0b31658a531557502f525a1f514f542a6871b69c"
+  },
+  {
+    "id": "5baa71a96178c98f",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeBundleTasks",
+    "expression": "BundleTasks[].State",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 5,
+      "official": 0
+    },
+    "digest": "9e647ef02679a083dff7c5dc545bfc94fa63b07ec137c85935957efbd4840c18"
+  },
+  {
+    "id": "1d7573d73148fc30",
+    "stratum": "projection",
+    "service": "rds",
+    "version": "2014-10-31",
+    "source": "waiter",
+    "operation": "DescribeDBClusterSnapshots",
+    "expression": "DBClusterSnapshots[].Status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "0124733bb78470cc85917201dfab59cfb10094472a158aafaaaa5fdcf882f97f"
+  },
+  {
+    "id": "94fc69d171a90773",
+    "stratum": "projection",
+    "service": "ecs",
+    "version": "2014-11-13",
+    "source": "waiter",
+    "operation": "DescribeDaemonDeployments",
+    "expression": "daemonDeployments[].status",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "8b7af71c21054a98d6176e807e18b9e59990aeac6176c9da1e2831a6ed37666d"
+  },
+  {
+    "id": "c0faf4aa68929e66",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeVolumes",
+    "expression": "Volumes[].State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 2
+    },
+    "digest": "4d3e3a99fd471acf666d04a7be3fbea99f1b96815b900a33fe3f835fd95775bc"
+  },
+  {
+    "id": "65b7b16ed98387e5",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeExportTasks",
+    "expression": "ExportTasks[].State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "46bb66552d60bbcbe60e06be57400698961e083ed75bc52d2c4bc079327208e6"
+  },
+  {
+    "id": "f86908102a712fc8",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeStoreImageTasks",
+    "expression": "StoreImageTaskResults[].StoreTaskState",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "1f9a7dcf44108d8e42119da9b5592137bbb55511c311c49ccbadd382ba3f17ac"
+  },
+  {
+    "id": "797fe8914d8fa415",
+    "stratum": "projection",
+    "service": "dms",
+    "version": "2016-01-01",
+    "source": "waiter",
+    "operation": "DescribeReplicationTasks",
+    "expression": "ReplicationTasks[].Status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "6566420eba5267ac1cf4c834a30029d8d6558a1512e2c7c9f8f5a492c5e083ce"
+  },
+  {
+    "id": "e3738943610029bf",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeInstances",
+    "expression": "length(Reservations[]) > `0`",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "41df6ffeb499eb089f63dfa35d8c66a5447dfda07bdfb39fb80399fa2360393a"
+  },
+  {
+    "id": "fe4000ff441da3bc",
+    "stratum": "projection",
+    "service": "dms",
+    "version": "2016-01-01",
+    "source": "waiter",
+    "operation": "DescribeConnections",
+    "expression": "Connections[].Status",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "83e13efb6594ba3cb93b75f7cd7bd26c091d42f57b43f7fe8da6aa692f552e6b"
+  },
+  {
+    "id": "637b33a4ccec46a8",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeSecurityGroupVpcAssociations",
+    "expression": "length(SecurityGroupVpcAssociations[]) == `0`",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "76fc1d359fe755dbfbed16a1c741bd1164f66610650a7653119da96bf86fced3"
+  },
+  {
+    "id": "764a0e9ded26a5c5",
+    "stratum": "projection",
+    "service": "dms",
+    "version": "2016-01-01",
+    "source": "waiter",
+    "operation": "DescribeReplicationInstances",
+    "expression": "ReplicationInstances[].ReplicationInstanceStatus",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "f3f6149e4739387b1b4e2f35313c16a0ceff3dce8796e33b3def2e7ad9675b69"
+  },
+  {
+    "id": "7822a47866ff86cf",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeSnapshots",
+    "expression": "Snapshots[].State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 2
+    },
+    "digest": "6a807e00c2bea4be2bc6ddb1b9d555b18845f263ad41be73063cc9524802d469"
+  },
+  {
+    "id": "eaa6af473b168985",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeInstanceStatus",
+    "expression": "InstanceStatuses[].SystemStatus.Status",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "c2623493255f03b59a6de7b255b5bcbf25de91acdd6734e780164901d771ad15"
+  },
+  {
+    "id": "2535063d10d5e2ae",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeInstanceStatus",
+    "expression": "InstanceStatuses[].InstanceStatus.Status",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "32b149859ec755944c1a91bf1bd30e335fb1a8682ba4f3ee98ab8008bb9f5e89"
+  },
+  {
+    "id": "517ca18b25afb9a3",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeVpcPeeringConnections",
+    "expression": "VpcPeeringConnections[].Status.Code",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "0034495b48919a416b2fbe5f05c281d722b3cd646ee8ca6b16c71654e7f515f2"
+  },
+  {
+    "id": "29dd6a9d1c851914",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeSecurityGroups",
+    "expression": "length(SecurityGroups[].GroupId) > `0`",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "15bb0f72939eff8a47d3e3439194dbea064187f0f65397b46e3110ec4f03b8e1"
+  },
+  {
+    "id": "63d98b8d2aa1f3ec",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeSecondarySubnets",
+    "expression": "SecondarySubnets[].State",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "6b5424e1464d27fb553a53dff7dc2a391fd1af079a44b07cebccd215463ecf02"
+  },
+  {
+    "id": "4095bf206ad4fbb5",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeVpnConnections",
+    "expression": "VpnConnections[].State",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 5,
+      "official": 0
+    },
+    "digest": "8c8a45e74955f4784e301f84f54efb43fd3f6fef7ae405a7832945ecab7ad10d"
+  },
+  {
+    "id": "b65c3d6867831902",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeNetworkInterfaces",
+    "expression": "NetworkInterfaces[].Status",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "d9cbe202b128fbc9905de4eacae17f4eddd3509aebc2516afdad7aec7cd5a4bf"
+  },
+  {
+    "id": "6d33d715cb795668",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeNatGateways",
+    "expression": "NatGateways[].State",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "d99018bee4315f8ad04dd903dfe7a3a70411c6c4899926de827477be163c5b86"
+  },
+  {
+    "id": "48affd77f7307e14",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeImages",
+    "expression": "length(Images[]) > `0`",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "89aa73dedb43c40eaf23e2373e73da4e9cbb7bdc59172381fff70edde01e728b"
+  },
+  {
+    "id": "5ced7bf82b587e68",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeInstances",
+    "expression": "Reservations[].Instances[].State.Name",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "be8dad9d9bc916381d9f1d6703ed8c534e731caf71ad70c169a51ce17a841ee3"
+  },
+  {
+    "id": "3ed2cb5079af48b9",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeSpotInstanceRequests",
+    "expression": "SpotInstanceRequests[].Status.Code",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "affba720bc64721e658ff54bc5008d8d088421fbfefa5add0a63cc73d6049fec"
+  },
+  {
+    "id": "0a6a4f2cdbf13bf6",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeCustomerGateways",
+    "expression": "CustomerGateways[].State",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 5,
+      "official": 1
+    },
+    "digest": "165cd6ef98a23b5f49d59ba86987930e703417ea25bbc9205aebb1a71d3636e4"
+  },
+  {
+    "id": "ab00c9f05f20e431",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeSecondaryNetworks",
+    "expression": "SecondaryNetworks[].State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "8680a66f438b122276a0914604bac4288491999d5f479d353e3407fbe239436e"
+  },
+  {
+    "id": "9c2ee0b830441fa4",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeInternetGateways",
+    "expression": "length(InternetGateways[].InternetGatewayId) > `0`",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "a8c85234acb76a82eb196c79100797864b2930f95cbd217bbb676dbe62a40627"
+  },
+  {
+    "id": "28c4c2baf8edfcae",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeSubnets",
+    "expression": "Subnets[].State",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "d1a79f3d98e4017f229faa1489fd7f5a7894d65a8e9cf20d089b4c43b418052c"
+  },
+  {
+    "id": "4f0ce7177c4a2cd2",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeSecurityGroupVpcAssociations",
+    "expression": "SecurityGroupVpcAssociations[].State",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "b63409092379db912133072b83fc147d1e090ebe01622f45f18a9f8891b932a5"
+  },
+  {
+    "id": "ac70e3e7401a33d9",
+    "stratum": "projection",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "DescribeConversionTasks",
+    "expression": "ConversionTasks[].State",
+    "split": "B",
+    "control": false,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "161625934a6cdbe47f4e1d77fb802d1fbb5ddaf5f56a8016d2a864a30d84037b"
+  },
+  {
+    "id": "830770a9a125a2dd",
+    "stratum": "other",
+    "service": "s3",
+    "version": "2006-03-01",
+    "source": "paginator",
+    "operation": "ListObjects",
+    "expression": "NextMarker || Contents[-1].Key",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 1
+    },
+    "digest": "13f8ca7b37f6796141e83d98b2460ad8c194fba2f683c33ae5d55c7cd16693b3"
+  },
+  {
+    "id": "96e249d961aaf9d2",
+    "stratum": "other",
+    "service": "importexport",
+    "version": "2010-06-01",
+    "source": "paginator",
+    "operation": "ListJobs",
+    "expression": "Jobs[-1].JobId",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "891d7a6cd84e1bbf38012f3c6582d0e9027539b2140c0ab44c18b417c6273a88"
+  },
+  {
+    "id": "56ea774c1544273b",
+    "stratum": "other",
+    "service": "kinesis",
+    "version": "2013-12-02",
+    "source": "paginator",
+    "operation": "DescribeStream",
+    "expression": "StreamDescription.Shards[-1].ShardId",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "6d054f4c73412cd8b76688a3790123bb4e5896b9f2fd861e771d1b64c98cb697"
+  },
+  {
+    "id": "3b98183a25fc8a2e",
+    "stratum": "other",
+    "service": "ec2",
+    "version": "2016-11-15",
+    "source": "waiter",
+    "operation": "GetPasswordData",
+    "expression": "length(PasswordData) > `0`",
+    "split": "B",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "477cc76253dae85b7187871a0982a53b600c414f0f5c4fbdaa81faadaa135ed2"
+  },
+  {
+    "id": "568efd02cd4115ff",
+    "stratum": "other",
+    "service": "inspector2",
+    "version": "2020-06-08",
+    "source": "waiter",
+    "operation": "ListConnectors",
+    "expression": "length(items) == `0`",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "c3c2fcba1478032038739e1edb1897787eb22d7f1be9369009fe7df098849cb6"
+  },
+  {
+    "id": "9ee20aca387a5668",
+    "stratum": "other",
+    "service": "rds",
+    "version": "2014-10-31",
+    "source": "waiter",
+    "operation": "DescribeDBInstances",
+    "expression": "length(DBInstances) == `0`",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "50efb6cf4ce25fd282389afa60db85f12e20d0845caf84a25c41d0596e4af832"
+  },
+  {
+    "id": "8d2b1a68bbd5ddba",
+    "stratum": "other",
+    "service": "neptune-graph",
+    "version": "2023-11-29",
+    "source": "waiter",
+    "operation": "GetImportTask",
+    "expression": "status != 'CANCELLING' && status != 'CANCELLED'",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "0078d8228b3e2c014ff47e0c4e08d2ae48c4a4fd82ef248c03d454071e4692a5"
+  },
+  {
+    "id": "51539cf03befb68e",
+    "stratum": "other",
+    "service": "rds",
+    "version": "2014-10-31",
+    "source": "waiter",
+    "operation": "DescribeTenantDatabases",
+    "expression": "length(TenantDatabases) == `0`",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "b44631ee1703f5c234a7fb7b3247f7ffd5853e6483766b94133622aa4725f273"
+  },
+  {
+    "id": "07cf40497203a486",
+    "stratum": "other",
+    "service": "rds",
+    "version": "2014-10-31",
+    "source": "waiter",
+    "operation": "DescribeDBSnapshots",
+    "expression": "length(DBSnapshots) == `0`",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "12880aa82cf4ce8b2bc0f18b20af05425da22886d3b4bb9838d510a2c5adc6f9"
+  },
+  {
+    "id": "938e0470f2ecd5c5",
+    "stratum": "other",
+    "service": "rds",
+    "version": "2014-10-31",
+    "source": "waiter",
+    "operation": "DescribeDBClusterSnapshots",
+    "expression": "length(DBClusterSnapshots) == `0`",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "14f6b7bf702ce38b867bb9e91b14d84985605a064b6b74dab9a8c2bd40cbefbd"
+  },
+  {
+    "id": "69459d0c3510dd5b",
+    "stratum": "other",
+    "service": "neptune-graph",
+    "version": "2023-11-29",
+    "source": "waiter",
+    "operation": "GetGraph",
+    "expression": "status != 'DELETING'",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "47b26e0fd173c5e808970b074292fdd33410bbd86452afbb3f3a0bb1b2d1ce98"
+  },
+  {
+    "id": "80d4361f4c6daf2b",
+    "stratum": "other",
+    "service": "rds",
+    "version": "2014-10-31",
+    "source": "waiter",
+    "operation": "DescribeDBClusters",
+    "expression": "length(DBClusters) == `0`",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "4e79341fb1829d5630a582da962b9504412bc950a5a63882935718525f91bdb4"
+  },
+  {
+    "id": "d020cf49988fc581",
+    "stratum": "other",
+    "service": "neptune-graph",
+    "version": "2023-11-29",
+    "source": "waiter",
+    "operation": "GetGraph",
+    "expression": "status != 'STOPPING'",
+    "split": "A",
+    "control": true,
+    "cases": {
+      "public": 4,
+      "shape": 6,
+      "drift": 6,
+      "official": 0
+    },
+    "digest": "9c3d69dad2865e4e5204aac77922fab1c7f755eaa7d1499eb6908a849db4bf06"
+  }
+]
