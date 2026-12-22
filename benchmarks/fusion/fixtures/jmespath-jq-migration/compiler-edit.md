@@ -42,3 +42,5 @@ On the new compliance panel, the four-example gate gave the hybrid 4 paired gain
 On the new compliance panel, the supplemental gate gave the hybrid 2 paired gains and 0 paired losses against the always-direct control. Calling Qwen only on misses used 25,402 input and 70,635 output tokens across 40 calls. Always-direct used 26,659 input and 70,697 output tokens across 42 calls.
 
 Replay the published comparison with `node edit-score.mjs | cmp - edit-results.json`. The native caller and its example command are in the fixture README. Running it on representative documents can expose translation errors. A passing set of examples cannot certify equivalence on arbitrary JSON.
+
+The stricter hybrid skipped two particularly short Qwen responses. It saved 62 of 70,697 output tokens (0.09%) and 2.1 of 1,294.8 summed model-server seconds. Native verification adds work. This run does not establish a latency improvement. Charging all six construction attempts to this first batch gives 46 model calls for the strict hybrid and 35 for the four-example hybrid, versus 42 for either always-direct control. A later batch can reuse the library.
