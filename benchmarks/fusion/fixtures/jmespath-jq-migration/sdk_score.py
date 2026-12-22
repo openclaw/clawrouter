@@ -261,6 +261,24 @@ def compare(panel, library, direct, audit):
     novel, details = filtered_cases(rows, audit)
     result["independenceAudit"] = details
     result["matchedNovelHeld"] = summarize([r for r in novel if r[0]["control"]], True)
+    # Equal weight per normalized syntax pattern exposes repeated field names in the aggregate.
+    patterns = {r["id"]: r["structure"] for r in audit["rows"]}
+    groups = defaultdict(list)
+    for row in controls:
+        groups[patterns[row[0]["id"]]].append(row)
+    structural = {}
+    for pattern, group in sorted(groups.items()):
+        entry = {"queries": len(group)}
+        for name, order in {
+            "direct": [],
+            "lookupThenDirect": ORDERS["lookup"],
+            "shippedThenDirect": ORDERS["shipped"],
+            "lookupFirstThenDirect": ORDERS["lookupFirst"],
+        }.items():
+            c, _ = observe(group, True, order, True)
+            entry[name] = c["correct"]
+        structural[pattern] = entry
+    result["strictByStructure"] = structural
     for field in ("split", "stratum"):
         for k in sorted({r[0][field] for r in controls}):
             subset = [r for r in controls if r[0][field] == k]
