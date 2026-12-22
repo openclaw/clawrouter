@@ -1,0 +1,335 @@
+{
+  "panels": {
+    "original": {
+      "queries": 42,
+      "parentFull": 5,
+      "edits": {
+        "llama": {
+          "proposedFull": 0,
+          "appliedFull": 5,
+          "checkedHeld": 5,
+          "checkedFull": 5,
+          "checkedUses": 0,
+          "globalGains": [],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        },
+        "qwen": {
+          "proposedFull": 0,
+          "appliedFull": 5,
+          "checkedHeld": 5,
+          "checkedFull": 5,
+          "checkedUses": 0,
+          "globalGains": [],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        },
+        "llama-resolved": {
+          "proposedFull": 5,
+          "appliedFull": 5,
+          "checkedHeld": 5,
+          "checkedFull": 5,
+          "checkedUses": 3,
+          "globalGains": [],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        },
+        "qwen-resolved": {
+          "proposedFull": 0,
+          "appliedFull": 5,
+          "checkedHeld": 5,
+          "checkedFull": 5,
+          "checkedUses": 0,
+          "globalGains": [],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        }
+      },
+      "examples": {
+        "caller": {
+          "calls": 0,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "elapsedNs": 0,
+          "delivered": 13,
+          "full": 5,
+          "wrongAmongDelivered": 8,
+          "abstained": 29,
+          "firstPassing": {
+            "llama-resolved": 2,
+            "qwen": 11
+          }
+        },
+        "extraCases": 0
+      },
+      "stress": {
+        "caller": {
+          "calls": 0,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "elapsedNs": 0,
+          "delivered": 5,
+          "full": 5,
+          "wrongAmongDelivered": 0,
+          "abstained": 37,
+          "firstPassing": {
+            "qwen": 5
+          }
+        },
+        "extraCases": 781
+      }
+    },
+    "transfer": {
+      "queries": 42,
+      "parentFull": 5,
+      "edits": {
+        "llama": {
+          "proposedFull": 0,
+          "appliedFull": 5,
+          "checkedHeld": 5,
+          "checkedFull": 5,
+          "checkedUses": 0,
+          "globalGains": [],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        },
+        "qwen": {
+          "proposedFull": 0,
+          "appliedFull": 5,
+          "checkedHeld": 5,
+          "checkedFull": 5,
+          "checkedUses": 0,
+          "globalGains": [],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        },
+        "llama-resolved": {
+          "proposedFull": 6,
+          "appliedFull": 6,
+          "checkedHeld": 5,
+          "checkedFull": 5,
+          "checkedUses": 1,
+          "globalGains": [
+            "transfer-filters-3"
+          ],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        },
+        "qwen-resolved": {
+          "proposedFull": 0,
+          "appliedFull": 5,
+          "checkedHeld": 5,
+          "checkedFull": 5,
+          "checkedUses": 0,
+          "globalGains": [],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        }
+      },
+      "examples": {
+        "caller": {
+          "calls": 0,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "elapsedNs": 0,
+          "delivered": 13,
+          "full": 5,
+          "wrongAmongDelivered": 8,
+          "abstained": 29,
+          "firstPassing": {
+            "qwen": 12,
+            "llama-resolved": 1
+          }
+        },
+        "extraCases": 0,
+        "directOnly": {
+          "calls": 42,
+          "promptTokens": 26659,
+          "outputTokens": 70697,
+          "elapsedNs": 1294844314380,
+          "delivered": 5,
+          "full": 3,
+          "wrongAmongDelivered": 2,
+          "abstained": 37,
+          "firstPassing": {
+            "direct-raw": 5
+          }
+        },
+        "compiledThenDirect": {
+          "calls": 29,
+          "promptTokens": 18648,
+          "outputTokens": 55786,
+          "elapsedNs": 1018463075003,
+          "delivered": 15,
+          "full": 7,
+          "wrongAmongDelivered": 8,
+          "abstained": 27,
+          "firstPassing": {
+            "qwen": 12,
+            "llama-resolved": 1,
+            "direct-raw": 2
+          }
+        },
+        "wins": [
+          "transfer-functions-1",
+          "transfer-functions-4",
+          "transfer-functions-5",
+          "transfer-pipe-1"
+        ],
+        "losses": []
+      },
+      "stress": {
+        "caller": {
+          "calls": 0,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "elapsedNs": 0,
+          "delivered": 2,
+          "full": 2,
+          "wrongAmongDelivered": 0,
+          "abstained": 40,
+          "firstPassing": {
+            "qwen": 2
+          }
+        },
+        "extraCases": 794,
+        "directOnly": {
+          "calls": 42,
+          "promptTokens": 26659,
+          "outputTokens": 70697,
+          "elapsedNs": 1294844314380,
+          "delivered": 1,
+          "full": 1,
+          "wrongAmongDelivered": 0,
+          "abstained": 41,
+          "firstPassing": {
+            "direct-raw": 1
+          }
+        },
+        "compiledThenDirect": {
+          "calls": 40,
+          "promptTokens": 25402,
+          "outputTokens": 70635,
+          "elapsedNs": 1292724689755,
+          "delivered": 3,
+          "full": 3,
+          "wrongAmongDelivered": 0,
+          "abstained": 39,
+          "firstPassing": {
+            "qwen": 2,
+            "direct-raw": 1
+          }
+        },
+        "wins": [
+          "transfer-functions-1",
+          "transfer-functions-5"
+        ],
+        "losses": []
+      }
+    },
+    "aws": {
+      "queries": 16,
+      "parentFull": 0,
+      "edits": {
+        "llama": {
+          "proposedFull": 0,
+          "appliedFull": 0,
+          "checkedHeld": 0,
+          "checkedFull": 0,
+          "checkedUses": 0,
+          "globalGains": [],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        },
+        "qwen": {
+          "proposedFull": 0,
+          "appliedFull": 0,
+          "checkedHeld": 0,
+          "checkedFull": 0,
+          "checkedUses": 0,
+          "globalGains": [],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        },
+        "llama-resolved": {
+          "proposedFull": 1,
+          "appliedFull": 1,
+          "checkedHeld": 0,
+          "checkedFull": 0,
+          "checkedUses": 0,
+          "globalGains": [
+            "aws-10"
+          ],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        },
+        "qwen-resolved": {
+          "proposedFull": 0,
+          "appliedFull": 0,
+          "checkedHeld": 0,
+          "checkedFull": 0,
+          "checkedUses": 0,
+          "globalGains": [],
+          "globalLosses": [],
+          "checkedGains": [],
+          "checkedLosses": []
+        }
+      },
+      "examples": {
+        "caller": {
+          "calls": 0,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "elapsedNs": 0,
+          "delivered": 4,
+          "full": 0,
+          "wrongAmongDelivered": 4,
+          "abstained": 12,
+          "firstPassing": {
+            "qwen": 4
+          }
+        },
+        "extraCases": 0
+      },
+      "stress": {
+        "caller": {
+          "calls": 0,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "elapsedNs": 0,
+          "delivered": 0,
+          "full": 0,
+          "wrongAmongDelivered": 0,
+          "abstained": 16,
+          "firstPassing": {}
+        },
+        "extraCases": 356
+      }
+    }
+  },
+  "generation": {
+    "llama": {
+      "calls": 2,
+      "promptTokens": 3709,
+      "outputTokens": 3036,
+      "elapsedNs": 106698677334
+    },
+    "qwen": {
+      "calls": 2,
+      "promptTokens": 3707,
+      "outputTokens": 3523,
+      "elapsedNs": 101663464251
+    }
+  }
+}

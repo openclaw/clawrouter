@@ -15,3 +15,30 @@ Both returned proposals failed strict admission. Llama named an exact string wit
 ### Stress the delivery gate before returning a filter
 
 The four-example caller returned 13 transfer filters but only five passed the entire suite. On AWS, none of four deliveries passed every held case. Freeze a separate conservative gate on the same frozen candidates. Generate additional documents from only the caller's first public input. Use bounded, deterministic type substitutions at the root value and nested collection paths. Put a fresh identifying member in each probe so its byte representation cannot silently coincide with a held document. Obtain expected values from JMESPath and discard probes on which the reference raises a domain error. Check per-query disjointness with held documents after probe construction, without consulting held outputs. Recompute delivery, delivery errors, abstentions, conditional direct calls, and correct answers lost by the stronger gate. Compare at fixed model artifacts; extra native executions are real work. These are synthetic tests added after the weak gate was observed. Report both gates even if the stricter one only suppresses answers.
+
+### What the editors changed
+
+Neither editor supplied an admissible strict edit. The Llama edit identified the right code but claimed two matches for a literal that occurred four times. Of four possible placements, only the fourth satisfied all four inventory checks. The Qwen edit had three candidate placements. Its empty-list fix also changed the result on a missing field, which disqualified it.
+
+Applying the execution-selected Llama edit to the Qwen compiler yielded 5/42 full original solves, 6/42 new compliance solves and 1/16 AWS solves. The unedited Qwen compiler scored 5/42, 5/42 and 0/16. These are two additional queries from one diagnosed defect. In both cases, choosing the incumbent whenever it passed the four public examples hid the improvement.
+
+### What the caller actually delivered
+
+Each cell shows fully correct deliveries / incorrect deliveries / abstentions. An incorrect delivery passed all checks used for selection and failed at least one reserved input. Serving calls exclude the six one-time compiler and editor attempts, including the timeout. No additional paid inference was used.
+
+| Panel | Gate | Compiler library only | Library + informed Qwen on a miss | Always ask informed Qwen | Serving calls (hybrid / always) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Original (42) | 4 examples | 5 / 8 / 29 | — | — | — |
+| Original (42) | 4 examples + probes | 5 / 0 / 37 | — | — | — |
+| New compliance (42) | 4 examples | 5 / 8 / 29 | 7 / 8 / 27 | 3 / 2 / 37 | 29 / 42 |
+| New compliance (42) | 4 examples + probes | 2 / 0 / 40 | 3 / 0 / 39 | 1 / 0 / 41 | 40 / 42 |
+| AWS CLI (16) | 4 examples | 0 / 4 / 12 | — | — | — |
+| AWS CLI (16) | 4 examples + probes | 0 / 0 / 16 | — | — | — |
+
+The extra native checks used 781 new documents on original, 794 new documents on transfer, 356 new documents on aws. Reference outputs came from JMESPath. Every probe was disjoint from the evaluation documents for its expression. The four-example gate informed the decision to build the supplemental gate, so results on these same queries are exploratory.
+
+On the new compliance panel, the four-example gate gave the hybrid 4 paired gains and 0 paired losses against the always-direct control. Calling Qwen only on misses used 18,648 input and 55,786 output tokens across 29 calls. Always-direct used 26,659 input and 70,697 output tokens across 42 calls.
+
+On the new compliance panel, the supplemental gate gave the hybrid 2 paired gains and 0 paired losses against the always-direct control. Calling Qwen only on misses used 25,402 input and 70,635 output tokens across 40 calls. Always-direct used 26,659 input and 70,697 output tokens across 42 calls.
+
+Replay the published comparison with `node edit-score.mjs | cmp - edit-results.json`. The native caller and its example command are in the fixture README. Running it on representative documents can expose translation errors. A passing set of examples cannot certify equivalence on arbitrary JSON.
