@@ -16,6 +16,27 @@ export async function measure(edits, grades, base) {
     const report = panels[panel] ??= { queries: 0, parentFull: 0, edits: {} };
     report.queries++;
     report.parentFull += Number(full(parent));
+    const caller = report.caller ??= {
+      delivered: 0,
+      full: 0,
+      wrongAmongDelivered: 0,
+      abstained: 0,
+      firstPassing: {},
+    };
+    const direct = base.rows[i].scores;
+    const order = [
+      ['parent', parent],
+      ...['qwen', 'llama'].filter((k) => edits.edits[k].accepted).map((k) => [k + '-edit', scores[k]]),
+      ['repeat', direct.repeat],
+      ['recovered', direct.recovered],
+    ];
+    const first = order.find(([, s]) => s.available && s.public.every(Boolean));
+    if (first) {
+      caller.delivered++;
+      caller.full += Number(full(first[1]));
+      caller.wrongAmongDelivered += Number(!full(first[1]));
+      caller.firstPassing[first[0]] = (caller.firstPassing[first[0]] ?? 0) + 1;
+    } else caller.abstained++;
     for (const [name, candidate] of Object.entries(scores)) {
       const s = report.edits[name] ??= {
         proposedFull: 0,

@@ -30,6 +30,14 @@ Testing the original example alone left 14 held failures among 15 passing anchor
 
 After looking at responses, we registered a secondary replay of complete single-line code spans. We stripped exactly one enclosing pair of backticks and selected that interpretation only when it gained a public pass and preserved every prior pass. Twenty Qwen, eight Llama and five Gemma direct answers had that shape. Fourteen, four and one respectively gained a public pass. Qwen direct rose from one full solve to two. Llama stayed at three and Gemma at two. The corrected blind routes needed 75 calls. Qwen → Qwen solved two, Qwen → Llama and Qwen → Gemma solved three. The backticks cost five extra calls in the original pipeline. They explain little of the held shortfall. For instance, a slice projection retained three nulls where the source returned an empty array, and a missing object field produced an execution error where the source returned null. The correction used the same answers and did not replay feedback to a modified draft.
 
+## Use a checked translation
+
+The [reusable compiler comparison](reusable-compiler.md) and [counterexample repair](compiler-edit.md) supply a local caller for an existing JMESPath query. Provide a JSON array containing representative input documents in `examples.json`. The caller runs the frozen compilers in the pinned offline Python container and executes their filters with jq 1.8.2. It prints a filter only if its output matches the source query on every supplied document. A failed check returns a nonzero exit status when every candidate fails. Success covers the supplied examples. Running the caller requires jmespath.py 1.1.0, the pinned arm64 Python image and the cached jq binary from the native benchmark. No model weights or API credentials are required.
+
+```sh
+python3 -B migrate.py "$cache" 'Volumes[0]' --examples examples.json
+```
+
 ## Reproduce
 
 The public grades contain the request and answer digests, stop reason, usage and per-case verdicts. They omit completion text. Node can replay routing entirely from these observations. Native regrading uses jmespath.py 1.1.0, the arm64 jq 1.8.2 release and the pinned arm64 Python container in `grade.py`. The local model journals are required for native replay. A new collection is a new experiment; even the same model and seed may yield different bytes.
