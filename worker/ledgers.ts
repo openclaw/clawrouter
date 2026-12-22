@@ -208,7 +208,7 @@ export class UsageLedgerObject implements DurableObject {
         return json(result);
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
-        const category = /SQLITE_FULL|database or disk is full|storage limit/i.test(message) ? "storage_full"
+        const category = usageTransportFailure(error) === "storage_full" ? "storage_full"
           : /SQLITE|SQL error/i.test(message) ? "sql" : "other";
         console.log(JSON.stringify({ event: "usage_report_read_failed", category, databaseSize: this.sql.databaseSize }));
         return json({ kind: "unavailable", reason: "source", category });
