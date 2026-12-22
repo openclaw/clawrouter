@@ -1,0 +1,130 @@
+[
+  {
+    "id": "aws-1",
+    "split": "aws",
+    "expression": "Volumes[0]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "0ee709d61760a4376f25f2f8a12003723747a43d8483becc7a1a2462f5cb4c2a"
+  },
+  {
+    "id": "aws-2",
+    "split": "aws",
+    "expression": "Volumes[0:2:1]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "1bb93d2f036c4e9fae098b3189bb1f2af667f418e7d910153940adf48307d817"
+  },
+  {
+    "id": "aws-3",
+    "split": "aws",
+    "expression": "Volumes[::2]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "3af212b8e82f75bdc7314cb4ca9a8af128b303a8e807ea86ce68441a6e8a1fa0"
+  },
+  {
+    "id": "aws-4",
+    "split": "aws",
+    "expression": "Volumes[::-2]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "f41009ffcabe525c8740cf50244e9eac8ad78f4e061eb59f66d78d34634c439c"
+  },
+  {
+    "id": "aws-5",
+    "split": "aws",
+    "expression": "Volumes[*].Attachments",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "90cc2841a804c96c98afe180dba00a17bb35abb95802644c10d57eeca39ba909"
+  },
+  {
+    "id": "aws-6",
+    "split": "aws",
+    "expression": "Volumes[*].Attachments[*].State",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "69368f926d10abb524f50f43be30fad7a289513945abd377a8c5d9917b2878cb"
+  },
+  {
+    "id": "aws-7",
+    "split": "aws",
+    "expression": "Volumes[*].Attachments[].State",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "51fd5f6c3c7a38293ffa467e28cb81d493bf9f8363a03abbd1b983e19c961d1f"
+  },
+  {
+    "id": "aws-8",
+    "split": "aws",
+    "expression": "Volumes[*].Attachments[?State==`attached`].VolumeId",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "961d7a55895a3b6b40b8f0e72f28e8076ff49e24b819ab3159ed11dce44131c8"
+  },
+  {
+    "id": "aws-9",
+    "split": "aws",
+    "expression": "Volumes[*].Attachments[?State==`attached`].VolumeId[]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "9a130d98ddc0e29628a88e719f7b26573032cfb56d339b81f0d17c39da653974"
+  },
+  {
+    "id": "aws-10",
+    "split": "aws",
+    "expression": "Volumes[?Size < `20`].VolumeId",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "7369f39d9b6d67436cd2b79739c83689e357efd124e834087c8d92983e3f8336"
+  },
+  {
+    "id": "aws-11",
+    "split": "aws",
+    "expression": "Volumes[*].Attachments[].InstanceId | [0]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "2bb721c358d0e07a91d776b835168a90c51180e32f1fba9b00be1f4db792eef0"
+  },
+  {
+    "id": "aws-12",
+    "split": "aws",
+    "expression": "Volumes[].[VolumeId, VolumeType]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "48830ef7de21ba724c809e5d407f60303e637ca8fb34a4a3cc73c31ea8a7c5ef"
+  },
+  {
+    "id": "aws-13",
+    "split": "aws",
+    "expression": "Volumes[].[VolumeId, VolumeType, Attachments[].[InstanceId, State]]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "22955789361b55d7abfd1b99c5efadb0267182968e3d6fe2a74a471899055c1b"
+  },
+  {
+    "id": "aws-14",
+    "split": "aws",
+    "expression": "Volumes[].[VolumeId, VolumeType, Attachments[].[InstanceId, State][]][]",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "293a930e99952459905cbbbab5b4c70dc2c1575d127722b1f4853d844dca77ca"
+  },
+  {
+    "id": "aws-15",
+    "split": "aws",
+    "expression": "Volumes[].{VolumeId: VolumeId, VolumeType: VolumeType, InstanceId: Attachments[0].InstanceId, State: Attachments[0].State}",
+    "public": 4,
+    "held": 8,
+    "caseSha256": "bcfc1f7f4f2f8a59a775bcd02f3e38d507cf89271e4cf1d464979135bfcb71a4"
+  },
+  {
+    "id": "aws-16",
+    "split": "aws",
+    "expression": "sort_by(Volumes, &VolumeId)[].{VolumeId: VolumeId, VolumeType: VolumeType, InstanceId: Attachments[0].InstanceId, State: Attachments[0].State}",
+    "public": 4,
+    "held": 7,
+    "caseSha256": "c358602b1c105fc9ad2af38c158e6b67900b0af9f47cc8a651edd5b7275ff047"
+  }
+]
