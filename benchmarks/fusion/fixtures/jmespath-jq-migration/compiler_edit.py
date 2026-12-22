@@ -79,13 +79,20 @@ def edit_request(family, source, code, case, output):
     return req
 
 
+def unique_fields(items):
+    fields = dict(items)
+    if len(fields) != len(items):
+        raise ValueError("duplicate field in editor response")
+    return fields
+
+
 def replacements(receipt):
     if receipt["stop"] != "stop" or receipt["message_role"] != "assistant":
         return None
     text = receipt["answer"].strip()
     fence = re.fullmatch(r"```(?:json)?[ \t]*\n(.*?)\n```", text, re.DOTALL)
     try:
-        obj = json.loads(fence[1] if fence else text)
+        obj = json.loads(fence[1] if fence else text, object_pairs_hook=unique_fields)
     except ValueError:
         return None
     return obj["edits"] if isinstance(obj, dict) and set(obj) == {"edits"} else None

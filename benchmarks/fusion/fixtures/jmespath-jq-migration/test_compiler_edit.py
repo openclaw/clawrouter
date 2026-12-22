@@ -4,11 +4,21 @@ import hashlib
 import unittest
 from unittest.mock import patch
 
-from compiler_edit import apply_edits
+from compiler_edit import apply_edits, replacements
 from migrate import build_pool, migrate
 
 
 class EditChecks(unittest.TestCase):
+    def test_duplicate_keys_are_rejected_instead_of_changing_the_patch(self):
+        response = {
+            "stop": "stop",
+            "message_role": "assistant",
+            "answer": '{"edits":[{"old":"wrong","old":"1","new":"0","count":1}]}',
+        }
+        self.assertIsNone(replacements(response))
+        response["answer"] = '{"edits":[],"edits":[{"old":"1","new":"0","count":1}]}'
+        self.assertIsNone(replacements(response))
+
     def test_count_must_match_and_result_must_parse(self):
         src = "def emit(n): return 'old'"
         self.assertIsNone(apply_edits(src, [{"old": "old", "new": "new", "count": 2}]))
