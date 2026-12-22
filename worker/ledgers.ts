@@ -276,20 +276,22 @@ export class UsageLedgerObject implements DurableObject {
       ), recent AS (SELECT k.value AS credentialId,
         COALESCE(SUM(r.request_count), 0) AS calls, COALESCE(SUM(r.total_tokens), 0) AS tokens,
         -- Cap the index walk before filtering former owners. A miss means unknown, not unused.
-        (SELECT MAX(occurred_at_ms) FROM (
+        (SELECT CASE WHEN COUNT(*) > 64 AND MAX(CASE WHEN position <= 64 THEN owned_at END) IS NULL THEN -1
+          ELSE MAX(CASE WHEN position <= 64 THEN owned_at END) END FROM (
+          SELECT ROW_NUMBER() OVER () AS position, CASE WHEN json_quote(event_owner) IN (SELECT value FROM json_each(?)) THEN occurred_at_ms END AS owned_at FROM (
           SELECT occurred_at_ms, COALESCE(principal_key, principal_id) AS event_owner
           FROM usage_events INDEXED BY usage_events_policy_credential
           WHERE policy_id = ? AND credential_id = k.value AND occurred_at_ms >= ?
-          ORDER BY occurred_at_ms DESC LIMIT 64
-        ) WHERE json_quote(event_owner) IN (SELECT value FROM json_each(?))) AS lastActiveAt
+          ORDER BY occurred_at_ms DESC LIMIT 65
+        ))) AS lastActiveAt
         FROM json_each(?) AS k LEFT JOIN usage_rollups AS r INDEXED BY usage_rollups_owner
           ON r.principal_key IN (SELECT value FROM json_each(?)) AND r.policy_id = ? AND r.credential_key = json_quote(k.value)
           AND r.principal_nontext = 0 AND r.day_start_ms >= ? AND r.day_start_ms < ?
         GROUP BY k.value)
         SELECT credentialId, recent.calls + COALESCE(h.calls, 0) AS calls, recent.tokens + COALESCE(h.tokens, 0) AS tokens,
-          CASE WHEN recent.lastActiveAt IS NULL OR h.lastActiveAt > recent.lastActiveAt THEN h.lastActiveAt ELSE recent.lastActiveAt END AS lastActiveAt
+          CASE WHEN recent.lastActiveAt = -1 THEN NULL WHEN recent.lastActiveAt IS NULL OR h.lastActiveAt > recent.lastActiveAt THEN h.lastActiveAt ELSE recent.lastActiveAt END AS lastActiveAt
         FROM recent LEFT JOIN historical h ON h.key_id = recent.credentialId ORDER BY credentialId`,
-        from, until, from, until, policyId, owner, cutoff, ids, policyId, cutoff, owners, ids, owners, policyId, from, until));
+        from, until, from, until, policyId, owner, cutoff, ids, owners, policyId, cutoff, ids, owners, policyId, from, until));
       return json({ from, activity });
     }
     if (request.method === "GET" && url.pathname === "/snapshot") {

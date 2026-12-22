@@ -21,6 +21,16 @@ UTC daily history by tenant, policy, provider and model without user, key or
 request IDs. Daily history is not an event archive and does not extend the
 public report window. Request content retention is a separate policy.
 
+There is no fixed age limit on daily history. At **8 GB (8,000,000,000 bytes)**
+per policy database, maintenance removes the oldest finished UTC day first.
+A day must be outside the 30-day window and settled for 15 minutes. Each
+transaction removes at most 256 daily groups. A persisted watermark finishes
+that day across restarts and prevents a late batch recreating partial history.
+The next day is selected only if the database is still at or above 8 GB.
+Pruning never shortens recent event detail, the quarter-hour reporting window
+or duplicate protection. This is a cleanup threshold, not a hard size guarantee
+when the protected data alone exceeds 8 GB.
+
 Ordinary ledgers wait one day after installing the schema before folding,
 allowing existing reports to finish. At 9.25 GiB a ledger with complete
 attribution and rollups can compact up to 256 older rows before creating the

@@ -6,6 +6,7 @@ import { jsonCounter, reportCounters, twinCte, twinOwnedColumns } from "./usage-
 import { withUsageReportPair, type ReportSql } from "./usage-report-store.ts";
 
 const batchSize = 256;
+const archivePressureBytes = 8_000_000_000;
 const emergencyBytes = 9.25 * 1024 ** 3;
 const dimensions = [
   "tenant_id",
@@ -54,14 +55,16 @@ const dayKey = "tenant_id, policy_id, day_start_ms, provider, model";
 
 const page =
   "SELECT rowid FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms >= ? AND occurred_at_ms < ? ORDER BY occurred_at_ms, rowid DESC LIMIT ?";
+const storedTokens = (field: string) =>
+  `CASE WHEN typeof(e.${field}) = 'integer' AND e.${field} BETWEEN 0 AND 9007199254740991 THEN e.${field} END`;
 const grouped = (
   selection: string,
 ) => `WITH ${twinCte("SELECT " + twinOwnedColumns() + " FROM usage_events WHERE rowid IN (" + selection + ")")},
   enriched AS (SELECT source.*, source.occurred_at_ms - source.occurred_at_ms % ${reportCellSlotMs} AS slot_ms,
     e.grant_key, e.grant_lane, e.credential_id AS ledger_key, e.principal_nontext, CASE WHEN source.principal_key IS NULL THEN e.principal_id END AS legacy_principal,
     ${jsonCounter("e.event_json", "cached_input_tokens")} AS grant_read, ${jsonCounter("e.event_json", "cache_write_input_tokens")} AS grant_write,
-    e.total_tokens, e.cost_basis, e.actual_cost_micros,
-    e.input_tokens AS legacy_input, e.output_tokens AS legacy_output FROM source JOIN usage_events e ON e.id = source.id)
+    ${storedTokens("total_tokens")} AS total_tokens, e.cost_basis, e.actual_cost_micros,
+    ${storedTokens("input_tokens")} AS legacy_input, ${storedTokens("output_tokens")} AS legacy_output FROM source JOIN usage_events e ON e.id = source.id)
   SELECT ${dimensions.join(", ")}, MAX(occurred_at_ms) AS last_ms,
     ${reportCounters.map(([name, expr]) => `SUM(${expr}) AS "${name}"`).join(", ")},
     COUNT(*) AS request_count, SUM(status = 'success') AS success_count, SUM(status != 'success') AS error_count,
@@ -77,9 +80,12 @@ const insertQuarter = `INSERT INTO usage_quarters (${[...dimensions, "last_ms", 
 
 function schema(sql: ReportSql, now: number) {
   sql.exec(
-    "CREATE TABLE IF NOT EXISTS usage_tier_transition (id INTEGER PRIMARY KEY CHECK(id=1), activate_ms INTEGER NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS usage_tier_transition (id INTEGER PRIMARY KEY CHECK(id=1), activate_ms INTEGER NOT NULL, prune_through_ms INTEGER NOT NULL DEFAULT -1)",
   );
-  sql.exec("INSERT OR IGNORE INTO usage_tier_transition VALUES (1, ?)", now + reportDayMs);
+  sql.exec(
+    "INSERT OR IGNORE INTO usage_tier_transition (id, activate_ms) VALUES (1, ?)",
+    now + reportDayMs,
+  );
   sql.exec(
     `CREATE TABLE IF NOT EXISTS usage_quarters (${dimensions.map((k) => k + (k === "legacy_principal" ? " NOT NULL DEFAULT x''" : " NOT NULL")).join(", ")}, last_ms INTEGER NOT NULL, ${counts}, PRIMARY KEY (${dimensions.join(", ")})) WITHOUT ROWID`,
   );
@@ -91,7 +97,10 @@ function schema(sql: ReportSql, now: number) {
   );
   sql.exec("CREATE INDEX IF NOT EXISTS usage_quarter_time ON usage_quarters (slot_ms)");
   sql.exec(
-    `CREATE TABLE IF NOT EXISTS usage_day_history (tenant_id TEXT NOT NULL, policy_id TEXT NOT NULL, day_start_ms INTEGER NOT NULL, provider TEXT NOT NULL, model NOT NULL, ${counts}, PRIMARY KEY (${dayKey})) WITHOUT ROWID`,
+    `CREATE TABLE IF NOT EXISTS usage_day_history (tenant_id TEXT NOT NULL, policy_id TEXT NOT NULL, day_start_ms INTEGER NOT NULL, provider TEXT NOT NULL, model NOT NULL, archived_ms INTEGER NOT NULL DEFAULT 0, ${counts}, PRIMARY KEY (day_start_ms, tenant_id, policy_id, provider, model)) WITHOUT ROWID`,
+  );
+  sql.exec(
+    "CREATE INDEX IF NOT EXISTS usage_day_history_age ON usage_day_history(day_start_ms, archived_ms DESC)",
   );
   sql.exec(
     "CREATE TABLE IF NOT EXISTS usage_receipts (id TEXT PRIMARY KEY, occurred_at_ms INTEGER NOT NULL) WITHOUT ROWID",
@@ -101,10 +110,10 @@ function schema(sql: ReportSql, now: number) {
     WHEN EXISTS (SELECT 1 FROM usage_receipts WHERE id = NEW.id) BEGIN SELECT RAISE(IGNORE); END`);
 }
 
-function compact(sql: ReportSql, now: number, bootstrap = false) {
+function compact(sql: ReportSql, now: number, bootstrap = false, limit = batchSize) {
   const from = now - reportRetentionMs;
   const before = now - reportDayMs;
-  const groups = [...sql.exec(grouped(page), from, before, batchSize)];
+  const groups = [...sql.exec(grouped(page), from, before, limit)];
   const deleted: Record<string, unknown>[] = [];
   const remove = () => {
     deleted.push(
@@ -112,7 +121,7 @@ function compact(sql: ReportSql, now: number, bootstrap = false) {
         `DELETE FROM usage_events WHERE rowid IN (${page}) RETURNING id, occurred_at_ms`,
         from,
         before,
-        batchSize,
+        limit,
       ),
     );
   };
@@ -158,15 +167,18 @@ function hasEligibleDetail(sql: ReportSql, now: number) {
 
 export function ensureUsageTiers(sql: ReportSql, now: number) {
   const emergency = (sql.databaseSize ?? 0) >= emergencyBytes;
-  if (emergency && ready(sql) && hasEligibleDetail(sql, now)) {
-    withUsageReportPair(sql, () => compact(sql, now, true));
-  } else if (
+  const initial =
     emergency &&
-    ![...sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'usage_tier_transition'")].length
-  ) {
-    withUsageReportPair(sql, () =>
-      expireUsageDetail(sql, now - reportRetentionMs, batchSize, undefined, now),
-    );
+    ![...sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'usage_tier_transition'")].length;
+  if (initial) {
+    withUsageReportPair(sql, () => {
+      const { days, deleted } = takeExpired(sql, now - reportRetentionMs, batchSize);
+      if (deleted < batchSize && ready(sql)) compact(sql, now, true, batchSize - deleted);
+      else schema(sql, now);
+      archiveDays(sql, days);
+    });
+  } else if (emergency && ready(sql) && hasEligibleDetail(sql, now)) {
+    withUsageReportPair(sql, () => compact(sql, now, true));
   } else schema(sql, now);
   if (emergency)
     sql.exec("UPDATE usage_tier_transition SET activate_ms = 0 WHERE id = 1 AND activate_ms != 0");
@@ -183,6 +195,39 @@ function activation(sql: ReportSql): number {
   );
 }
 
+function archiveTarget(sql: ReportSql) {
+  const [first] = [
+    ...sql.exec(
+      `SELECT day_start_ms, archived_ms FROM usage_day_history ORDER BY day_start_ms, archived_ms DESC LIMIT 1`,
+    ),
+  ];
+  if (!first) return null;
+  const day = Number(first.day_start_ms);
+  const through = Number(
+    [...sql.exec("SELECT prune_through_ms FROM usage_tier_transition WHERE id=1")][0]
+      .prune_through_ms,
+  );
+  if (day <= through) return { day, due: 0 };
+  if ((sql.databaseSize ?? 0) < archivePressureBytes) return null;
+  const latest = Number(first.archived_ms);
+  return { day, due: Math.max(day + reportDayMs + reportRetentionMs, latest + reportCellSlotMs) };
+}
+
+function pruneDailyHistory(sql: ReportSql, now: number) {
+  const target = archiveTarget(sql);
+  if (!target || target.due > now) return;
+  sql.exec(
+    "UPDATE usage_tier_transition SET prune_through_ms = MAX(prune_through_ms, ?) WHERE id = 1",
+    target.day,
+  );
+  sql.exec(
+    `DELETE FROM usage_day_history WHERE (${dayKey}) IN
+    (SELECT ${dayKey} FROM usage_day_history WHERE day_start_ms = ? LIMIT ?)`,
+    target.day,
+    batchSize,
+  );
+}
+
 export function nextTierMaintenance(sql: ReportSql): number {
   const oldest = (table: string, key: string) =>
     Number(
@@ -191,6 +236,7 @@ export function nextTierMaintenance(sql: ReportSql): number {
   const batchTime = (at: number) => (Math.floor(at / reportCellSlotMs) + 1) * reportCellSlotMs;
   return (
     Math.min(
+      archiveTarget(sql)?.due ?? Infinity,
       Math.max(activation(sql), batchTime(oldest("usage_events", "occurred_at_ms") + reportDayMs)),
       batchTime(oldest("usage_receipts", "occurred_at_ms") + reportRetentionMs),
       oldest("usage_quarters", "slot_ms") + reportRetentionMs + reportCellSlotMs,
@@ -201,6 +247,7 @@ export function nextTierMaintenance(sql: ReportSql): number {
 export function maintainUsageTiers(sql: ReportSql, now: number) {
   if ((sql.databaseSize ?? 0) >= emergencyBytes)
     sql.exec("UPDATE usage_tier_transition SET activate_ms = 0 WHERE id = 1 AND activate_ms != 0");
+  pruneDailyHistory(sql, now);
   const cutoff = now - reportRetentionMs;
   sql.exec(
     "DELETE FROM usage_receipts WHERE id IN (SELECT id FROM usage_receipts WHERE occurred_at_ms < ? ORDER BY occurred_at_ms LIMIT ?)",
@@ -217,34 +264,36 @@ export function maintainUsageTiers(sql: ReportSql, now: number) {
     ),
   ];
   archiveDays(sql, days);
-  if (days.length)
-    sql.exec("UPDATE usage_report_visibility SET epoch = lower(hex(randomblob(16))) WHERE id = 1");
+
   if (usageTierActive(sql, now) && ready(sql) && hasEligibleDetail(sql, now)) {
     withUsageReportPair(sql, () => compact(sql, now));
   }
 }
 
 function archiveDays(sql: ReportSql, days: Record<string, unknown>[]) {
-  for (const row of days)
+  if (!days.length) return;
+  const through = Number(
+    [...sql.exec("SELECT prune_through_ms FROM usage_tier_transition WHERE id = 1")][0]
+      .prune_through_ms,
+  );
+  for (const row of days) {
+    const day = Math.floor(Number(row.slot_ms) / reportDayMs) * reportDayMs;
+    if (day <= through) continue;
     sql.exec(
-      `INSERT INTO usage_day_history (${dayKey}, ${metrics.join(", ")})
-    VALUES (?, ?, ?, ?, COALESCE(?,x''), ${metrics.map(() => "?").join(", ")}) ON CONFLICT DO UPDATE SET ${add}`,
+      `INSERT INTO usage_day_history (${dayKey}, archived_ms, ${metrics.join(", ")})
+    VALUES (?, ?, ?, ?, COALESCE(?,x''), ?, ${metrics.map(() => "?").join(", ")}) ON CONFLICT DO UPDATE SET archived_ms = excluded.archived_ms, ${add}`,
       String(row.tenant_id),
       String(row.policy_id),
-      Math.floor(Number(row.slot_ms) / reportDayMs) * reportDayMs,
+      day,
       String(row.provider),
       typeof row.model === "string" ? row.model : null,
+      Date.now(),
       ...metrics.map((k) => Number(row[k])),
     );
+  }
 }
 
-export function expireUsageDetail(
-  sql: ReportSql,
-  cutoff: number,
-  batch: number,
-  eventId?: string,
-  bootstrap?: number,
-) {
+function takeExpired(sql: ReportSql, cutoff: number, batch: number, eventId?: string) {
   const selection =
     eventId === undefined
       ? "SELECT rowid FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms < ? ORDER BY occurred_at_ms, rowid DESC LIMIT ?"
@@ -256,7 +305,11 @@ export function expireUsageDetail(
   ].length;
   if (days.reduce((n, g) => n + Number(g.calls), 0) !== deleted)
     throw new Error("usage archive count mismatch");
-  if (bootstrap !== undefined) schema(sql, bootstrap);
+  return { days, deleted };
+}
+
+export function expireUsageDetail(sql: ReportSql, cutoff: number, batch: number, eventId?: string) {
+  const { days, deleted } = takeExpired(sql, cutoff, batch, eventId);
   archiveDays(sql, days);
   return deleted;
 }

@@ -342,3 +342,144 @@ test("pressure activates all readers on a running shard and historical key activ
     JSON.stringify(plan),
   );
 });
+
+test("8 GB reclaims oldest archived days only, in bounded batches, until pressure clears", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  const sql = f.state.storage.sql;
+  const insert = f.db.prepare(
+    `INSERT INTO usage_day_history(tenant_id,policy_id,day_start_ms,provider,model,calls) VALUES('tenant','policy',?,'openai',?,1)`,
+  );
+  for (let i = 0; i < 310; i++) insert.run(start - 60 * day, "m" + i);
+  insert.run(start - 50 * day, "mid");
+  insert.run(start - 40 * day, "new");
+  f.at(start + 2 * day);
+  await f.ingest(l, { ...f.event(3), occurred_at_ms: Date.now() });
+  await f.ingest(l, f.event(4));
+  sql.databaseSize = 7999999999;
+  await l.alarm();
+  const count = () => f.read("SELECT COUNT(*) n FROM usage_day_history").n;
+  assert.equal(count(), 312);
+  sql.databaseSize = 8000000000;
+  await l.alarm();
+  assert.equal(count(), 56);
+  sql.databaseSize = 7900000000;
+  await f.open().alarm();
+  assert.equal(count(), 2);
+  await l.alarm();
+  assert.equal(count(), 2);
+  sql.databaseSize = 8000000001;
+  await l.alarm();
+  assert.equal(count(), 1);
+  assert.equal(f.read("SELECT model FROM usage_day_history").model, "new");
+  for (const table of ["usage_events", "usage_receipts", "usage_quarters"])
+    assert.equal(f.read("SELECT COUNT(*) n FROM " + table).n, 1);
+  assert.equal((await (await f.ingest(l, f.event(4))).json()).outcome, "duplicate");
+});
+
+test("full legacy ledger with expired backlog and one small retained event can create its schema", async (t) => {
+  const f = setup(t);
+  f.open();
+  f.db.exec(
+    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
+  );
+  for (let i = 0; i < 800; i++) f.insert(f.event(i));
+  f.at(start + 32 * day);
+  f.insert({ ...f.event(801), occurred_at_ms: Date.now() - 2 * day, metadata: "" });
+  f.db.exec("VACUUM");
+  f.db.exec("PRAGMA max_page_count=" + f.read("PRAGMA page_count").page_count);
+  f.state.storage.sql.databaseSize = 10 * 1024 ** 3;
+  const restored = f.open();
+  f.state.storage.sql.databaseSize = 1000000;
+  for (let i = 0; i < 6; i++) await restored.alarm();
+  assert.equal(f.read("SELECT SUM(calls) n FROM usage_day_history").n, 800);
+  assert.equal(f.read("SELECT SUM(calls) n FROM usage_quarters").n, 1);
+});
+
+test("historical fractional token counts cannot block a valid charge", async (t) => {
+  const f = setup(t);
+  f.open();
+  f.insert({ ...f.event(1), input_tokens: 1.5, output_tokens: 2.5, total_tokens: 4.5 });
+  f.insert(f.event(2));
+  f.at(start + 2 * day);
+  f.state.storage.sql.databaseSize = 10 * 1024 ** 3;
+  f.open();
+  assert.deepEqual(
+    {
+      ...f.read(
+        "SELECT SUM(request_count) n,SUM(actual_cost_micros) charge,SUM(input_tokens) i,SUM(output_tokens) o,SUM(total_tokens) tokens FROM usage_quarters",
+      ),
+    },
+    { n: 2, charge: 14, i: 9, o: 3, tokens: 12 },
+  );
+});
+
+test("a report cut survives archiving only invisible old quarters", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  await f.ingest(l, f.event(1));
+  f.at(start + 2 * day);
+  await l.alarm();
+  f.at(start + 32 * day);
+  const floor = Date.now() - day,
+    cut = openUsageReportCut(f.state.storage.sql, floor, Date.now());
+  await l.alarm();
+  validateUsageVisibility(f.state.storage.sql, cut, floor, Date.now());
+  assert.equal(f.read("SELECT SUM(calls) n FROM usage_day_history").n, 1);
+});
+
+test("historical activity does not hide a truncated lookup with a newer unobserved call", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  await f.ingest(l, f.event(1));
+  f.at(start + 3 * day);
+  await l.alarm();
+  const read = async () =>
+    (
+      await (
+        await l.fetch(
+          new Request("https://ledger/credential-activity", {
+            method: "POST",
+            body: JSON.stringify({
+              policyId: "policy",
+              principal: "alice@example.com",
+              credentialIds: ["key-a"],
+              now: Date.now(),
+            }),
+          }),
+        )
+      ).json()
+    ).activity[0];
+  assert.equal((await read()).lastActiveAt, f.event(1).occurred_at_ms);
+  f.insert({ ...f.event(2), occurred_at_ms: Date.now() - 500 });
+  for (let i = 0; i < 64; i++)
+    f.insert({
+      ...f.event(100 + i),
+      policy_id: "policy",
+      principal_id: "bob@example.com",
+      occurred_at_ms: Date.now() - 100 + i,
+    });
+  assert.equal((await read()).lastActiveAt, null);
+});
+
+test("one expired row cannot crowd out a full batch of retained detail at the page cap", async (t) => {
+  const f = setup(t);
+  f.open();
+  f.db.exec(
+    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
+  );
+  f.at(start + 32 * day);
+  f.insert({ ...f.event(0), metadata: "" });
+  for (let i = 1; i <= 800; i++)
+    f.insert({ ...f.event(i), occurred_at_ms: Date.now() - 2 * day - i });
+  f.db.exec("VACUUM");
+  f.db.exec("PRAGMA max_page_count=" + f.read("PRAGMA page_count").page_count);
+  f.state.storage.sql.databaseSize = 10 * 1024 ** 3;
+  const restored = f.open();
+  assert.equal(f.read("SELECT SUM(calls) n FROM usage_day_history").n, 1);
+  assert.equal(f.read("SELECT SUM(calls) n FROM usage_quarters").n, 255);
+  assert.equal(
+    (await (await f.ingest(restored, { ...f.event(800), occurred_at_ms: 0 })).json()).outcome,
+    "duplicate",
+  );
+});
