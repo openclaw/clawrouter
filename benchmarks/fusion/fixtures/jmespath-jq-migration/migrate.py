@@ -13,6 +13,7 @@ from compiler_edit import apply_edits
 from compiler_library import emit_filters
 from delivery_probes import probes
 from draws import program
+from field_lookup import field_filter
 from format_sensitivity import span
 from grade import HERE, execute, passes
 from resolve_edits import apply_resolved
@@ -92,7 +93,16 @@ def verified_filter(cache, candidates, cases):
     return None
 
 
-def migrate(cache, expression, documents, sources, *, fallback=None, stress=False):
+def migrate(
+    cache,
+    expression,
+    documents,
+    sources,
+    *,
+    fallback=None,
+    stress=False,
+    lookup_first=False,
+):
     if jmespath.__version__ != "1.1.0":
         raise ValueError("expected jmespath.py 1.1.0")
     if not isinstance(documents, list) or not documents:
@@ -101,6 +111,13 @@ def migrate(cache, expression, documents, sources, *, fallback=None, stress=Fals
     cases = [{"input": doc, "expected": tree.search(doc)} for doc in documents]
     if stress:
         cases.extend(probes(tree, documents[0]))
+    if lookup_first:
+        candidate = field_filter(tree.parsed)
+        if (
+            candidate is not None
+            and verified_filter(cache, [candidate], cases) is not None
+        ):
+            return candidate
     compiled = emit_filters(sources, [tree.parsed])
     result = verified_filter(cache, (row[0] for row in compiled), cases)
     if result is not None or fallback is None:
@@ -129,6 +146,11 @@ if __name__ == "__main__":
         action="store_true",
         help="also verify native behavior on generated variations of the first supplied document",
     )
+    p.add_argument(
+        "--lookup-first",
+        action="store_true",
+        help="try a deterministic, checked jq lookup first for field names and dotted field chains",
+    )
     a = p.parse_args()
     pool = build_pool(
         json.loads((HERE / "compiler-library.json").read_bytes()),
@@ -142,6 +164,7 @@ if __name__ == "__main__":
         pool,
         fallback=local_qwen if a.local_fallback else None,
         stress=a.stress,
+        lookup_first=a.lookup_first,
     )
     if result is None:
         p.exit(1, "No candidate matched the source query on every supplied example.\n")

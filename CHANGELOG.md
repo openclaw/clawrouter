@@ -1,5 +1,7 @@
 # Changelog
 
+- Let the local query migration tool verify a deterministic jq field lookup before running generated compilers.
+
 - Translate JMESPath to jq with reusable compilers, verify the filter on supplied JSON, and optionally test additional inputs or call a pinned local model on a miss.
 
 - Use CodeQL Action 4.39.7 for the upstream fix to token redaction in debug artifacts.
