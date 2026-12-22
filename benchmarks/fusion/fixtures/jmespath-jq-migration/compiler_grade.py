@@ -7,8 +7,9 @@ from pathlib import Path
 
 import jmespath
 
+from aws_examples import aws_tasks
 from compiler_draws import compiler_records, jobs, transfer
-from corpus import frozen
+from corpus import frozen, manifest
 from draws import capture, program, stamp
 from format_sensitivity import span
 from grade import HERE, execute, passes, run_native
@@ -31,7 +32,11 @@ def grades(cache):
     seal, compilers = compiler_records(cache)
     controls_seal, controls = capture(cache, "reusable-controls", prompts, "replay")
     old, new = frozen(cache), transfer(cache)
-    cases = old + new
+    aws = aws_tasks(cache)
+    if manifest(aws) != json.loads((HERE / "compiler-aws-panel.json").read_bytes()):
+        raise ValueError("external cases differ")
+    cases = old + new + aws
+    panels = ["original"] * len(old) + ["transfer"] * len(new) + ["aws"] * len(aws)
     labels = list(compilers)
     sources = [source_code(compilers[k][1]) for k in labels]
     trees = [jmespath.compile(t["expression"]).parsed for t in cases]
@@ -55,7 +60,7 @@ def grades(cache):
                         outputs["span-" + family] = alternate
             row = {
                 "id": t["id"],
-                "panel": "transfer" if i >= len(old) else "original",
+                "panel": panels[i],
                 "scores": {},
             }
             for name, code in outputs.items():
