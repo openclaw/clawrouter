@@ -54,8 +54,9 @@ def build_pool(library, edits, resolved=None):
 
 
 def local_qwen(task):
-    from informed_direct import informed_request
     from local_receipts import ENDPOINT, JUDGE, check_installed
+
+    from informed_direct import informed_request
 
     req = informed_request(task)
     check_installed([JUDGE])

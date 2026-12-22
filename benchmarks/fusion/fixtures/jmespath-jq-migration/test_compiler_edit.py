@@ -1,11 +1,13 @@
 """Regression cases for edit application and the checked migration caller."""
 
 import hashlib
+import io
+import json
 import unittest
 from unittest.mock import Mock, patch
 
 from compiler_edit import apply_edits, replacements
-from migrate import build_pool, migrate
+from migrate import build_pool, local_qwen, migrate
 
 
 class EditChecks(unittest.TestCase):
@@ -72,6 +74,33 @@ class EditChecks(unittest.TestCase):
                 migrate(None, "n", docs, ["src"], fallback=fallback), ".wrong"
             )
             fallback.assert_not_called()
+
+    def test_local_transport_uses_the_same_query_request_as_the_control(self):
+        from local_receipts import ENDPOINT, JUDGE
+
+        from informed_direct import informed_request
+
+        task = {"expression": "n", "public": [{"input": {"n": 2}, "expected": 2}]}
+        response = {
+            "done": True,
+            "model": JUDGE,
+            "message": {"role": "assistant", "content": ".n"},
+            "done_reason": "stop",
+        }
+        with (
+            patch("local_receipts.check_installed") as pinned,
+            patch(
+                "urllib.request.urlopen",
+                return_value=io.BytesIO(json.dumps(response).encode()),
+            ) as post,
+        ):
+            self.assertEqual(local_qwen(task), ".n")
+        req = post.call_args.args[0]
+        self.assertEqual(req.full_url, ENDPOINT + "/api/chat")
+        self.assertEqual(json.loads(req.data), informed_request(task))
+        self.assertEqual(
+            [call.args for call in pinned.call_args_list], [([JUDGE],), ([JUDGE],)]
+        )
 
     def test_fallback_cannot_change_its_verification_case(self):
         def malicious(task):
