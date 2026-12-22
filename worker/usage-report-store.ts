@@ -288,11 +288,11 @@ function sourceCte(query: UsageReportQuery, source: UsageVisibilityCut["source"]
   const twin = twinCte("SELECT " + twinOwnedColumns() + from);
   return { cte: twin + `, filtered AS MATERIALIZED (SELECT ${select} FROM source WHERE ${filters.where})`, bindings: [...range.bindings, ...filters.bindings] };
 }
-function quarterRange(q: UsageReportQuery, from = q.range.from) {
+function quarterRange(q: UsageReportQuery, from = q.range.from, to = q.range.to) {
   const scope = q.principal === undefined ? [] : [q.principal];
   return {
     from: 'usage_quarters AS c WHERE c.tenant_id = ? AND c.policy_id = ?' + (scope.length ? ' AND c.principal_key = ?' : '') + ' AND c.slot_ms >= ? AND c.slot_ms < ?',
-    bindings: [q.tenantId, q.policyId, ...scope, from, q.range.to],
+    bindings: [q.tenantId, q.policyId, ...scope, from, to],
   };
 }
 function quarterHistory(sql: ReportSql, q: UsageReportQuery, now: number, mode: 'day' | 'minute' | 'events') {
@@ -301,13 +301,22 @@ function quarterHistory(sql: ReportSql, q: UsageReportQuery, now: number, mode: 
   const active = q.range.from < now - reportDayMs && tables.has('usage_tier_transition') &&
     [...sql.exec('SELECT 1 FROM usage_tier_transition WHERE id = 1 AND activate_ms <= ?', now)].length > 0;
   if (mode === 'events' && active) return { rows: 0, limited: true };
-  const from = mode === 'day' || q.range.from >= now - reportDayMs ? q.range.from : Math.floor(q.range.from / reportCellSlotMs) * reportCellSlotMs;
+  const detailStart = q.range.from < now - reportDayMs ? Math.floor(q.range.from / reportCellSlotMs) * reportCellSlotMs : q.range.from;
+  const from = mode === 'day' ? q.range.from : detailStart;
   const range = quarterRange(q, from), limit = mode === 'day' ? completeUsageLimits.cellRows + 1 : 1;
   const rows = [...sql.exec('SELECT COUNT(*) AS n FROM (SELECT 1 FROM ' + range.from + ' LIMIT ' + limit + ')', ...range.bindings)][0].n;
   exact(rows);
   if (mode === 'minute' && rows) throw new UsageVisibilityError('unavailable', 'resolution');
   if (rows > completeUsageLimits.cellRows) capacity();
+  if (!active && !rows && detailStart < from) {
+    const prefix = quarterRange(q, detailStart, from);
+    const probeRows = [...sql.exec('SELECT 1 FROM ' + prefix.from + ' LIMIT 1', ...prefix.bindings)].length;
+    return { rows, limited: probeRows > 0, probeRows };
+  }
   return { rows, limited: active || rows > 0 };
+}
+function limitsEventDetail(sql: ReportSql, query: UsageReportQuery, capturedAt: number) {
+  return query.range.from < capturedAt - reportDayMs && quarterHistory(sql, query, capturedAt, 'events').limited;
 }
 function quarterUnion(q: UsageReportQuery, buckets: UsageReportRange['buckets'], bindings: Array<string | number | null>) {
   const range = quarterRange(q), filters = reportFilters(q, true);
@@ -339,7 +348,7 @@ export function queryUsageEvents(sql: ReportSql, query: UsageReportQuery, limit:
   if (cut) validateUsageVisibility(sql, cut, query.range.from);
   const history = reportHistory(sql, cut);
   const now = cut?.createdAt ?? query.range.retentionStart + reportRetentionMs, detailFrom = now - reportDayMs;
-  const detailLimited = query.range.from < detailFrom && quarterHistory(sql, query, now, 'events').limited;
+  const detailLimited = limitsEventDetail(sql, query, now);
   if (detailLimited) {
     reportWhere(query);
     history.historyComplete = false;
@@ -554,13 +563,11 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
   return done(viaCells ?? raw);
 }
 function measureAggregate(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, cut: UsageVisibilityCut, plan?: 'report' | 'raw' | 'cells') {
-  const { rows: quarters, limited } = quarterHistory(sql, q, cut.createdAt, x.query.grain);
+  const { rows: quarters, limited, probeRows = 0 } = quarterHistory(sql, q, cut.createdAt, x.query.grain);
   const work = plan === 'report' ? measureReport(sql, x, q, cut, quarters) : plan ? measurePlan(sql, x, q, cut, plan) : candidateSize(sql, q, cut);
   if (limited) work.detailLimited = true;
-  if (quarters) {
-    work.cellRows = (work.cellRows ?? 0) + quarters;
-    if (work.probe) work.probe.rows += quarters;
-  }
+  if (quarters) work.cellRows = (work.cellRows ?? 0) + quarters;
+  if (work.probe) work.probe.rows += quarters + probeRows;
   return { work, quarters };
 }
 function groupPage(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, work: UsageCandidateSize, quarters: number): UsageGroupPage {
@@ -688,8 +695,8 @@ export function dispatchCompleteUsageShard(sql: ReportSql, input: unknown, now =
     if ((x.action === 'events' || x.action === 'preflight' && x.limit !== undefined) && (!Number.isInteger(x.limit) || x.limit! < 1 || x.limit! > 100)) invalidSource();
     const q = shardQuery(x);
     const eventRead = x.action === 'events' || x.action === 'preflight' && x.limit !== undefined;
-    const detailLimited = eventRead && q.range.from < now - reportDayMs && quarterHistory(sql, q, now, 'events').limited;
-    if (detailLimited) q.range.from = Math.min(q.range.to, now - reportDayMs);
+    const detailLimited = eventRead && limitsEventDetail(sql, q, x.cut.createdAt);
+    if (detailLimited) q.range.from = Math.min(q.range.to, x.cut.createdAt - reportDayMs);
     const eventMax={rows:completeUsageLimits.candidateRows,bytes:completeUsageLimits.inputBytes};
     if(x.action==='preflight' && x.limit!==undefined){
       const max=x.allowance??eventMax;exact(max.rows);exact(max.bytes);

@@ -439,7 +439,12 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
         const remeasure=work?.plan!==undefined&&measuredFrom!==start&&(work.plan==='cells'&&slot(measuredFrom)!==slot(start)||!fitsShard(work));
         return remeasure?shardCall<UsageCandidateSize>(env,op,p,{action:'preflight',query,cut:p.cut,allowance:negotiate}).then(probed):work;});
     }
-    let value:CompleteUsageReport|CompleteUsageEvents|{valid:true};const readAt=Date.now(), coverage=coverageFor(resolved,capture,base);
+    let value:CompleteUsageReport|CompleteUsageEvents|{valid:true};const coverage=coverageFor(resolved,capture,base);
+    const applyDetailLimits = () => {
+      const capturedAt = sizes.reduce((latest, size, i) => size.detailLimited ? Math.max(latest, capture.vector[i].cut.createdAt) : latest, 0);
+      Object.assign(coverage, usageHistoryLimits(query.from, capturedAt));
+      return coverage.detailFrom ?? query.from;
+    };
     if(input.kind==='validate')value={valid:true};
     else if(input.kind==='events'){
       op.diagnostic.stage='events';
@@ -458,12 +463,13 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
           rows-=size.rows;bytes-=size.bytes;if(rows<0||bytes<0)failComplete('unavailable','capacity');sizes.push(size);
         }
       }else sizes=await op.map(capture.vector,(p,i)=>measure(p,i));
+      if (purpose === 'export' && sizes.some(size => size.detailLimited)) failComplete('restart','mutation');
+      const floor = applyDetailLimits();
       const permitted=allowances(sizes);
       const pages=await op.map(capture.vector,async(p,i)=>{op.work(permitted[i]);const page=await shardCall<{events:CompleteUsageEvent[];hasMore:boolean;work:UsageCandidateSize}>(env,op,p,{action:'events',query,cut:p.cut,...pageArgs(i),allowance:permitted[i]});
         if(page.work?.plan!==sizes[i].plan)failComplete('unavailable','source');return page;});
       const ordered=pages.flatMap((p,shard)=>{if(!Array.isArray(p.events)||p.events.length>limit||typeof p.hasMore!=='boolean')failComplete('unavailable','source');return p.events.map(event=>({event,shard}));}).sort(eventOrder);
       for(let i=0;i<ordered.length;i++){const row=ordered[i];nonnegative(row.event.occurredAt);if(typeof row.event.id!=='string'||row.event.occurredAt<query.from||row.event.occurredAt>=query.to||i&&eventOrder(ordered[i-1],row)>=0||before&&eventOrder({event:{occurredAt:before.at,id:before.id},shard:before.shard},row)>=0)failComplete('unavailable','source');}
-      const floor = sizes.some(size => size.detailLimited) ? readAt - reportDayMs : query.from;
       const visible = ordered.filter(row => row.event.occurredAt >= floor);
       const selected=visible.slice(0,limit),last=selected.at(-1),more=visible.length>limit||pages.some(p=>p.hasMore && p.events.at(-1)!.occurredAt >= floor);
       if(more&&!last)failComplete('unavailable','source');
@@ -471,11 +477,11 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
       value={events:selected.map(r=>r.event),nextCursor:next?.cursor??null,coverage};
     }else{
       if (purpose === 'export' && sizes.some(size => size.detailLimited)) invalid('Individual event exports are limited to the last 24 hours; narrow the range.');
+      applyDetailLimits();
       const report=await completeGroups(env,op,capture,query,sizes);
       if(purpose==='export'&&report.metrics.calls>50000)failComplete('unavailable','capacity');
       value={...report,coverage,cut:input.cut??null};
     }
-    if (sizes.some(size => size.detailLimited)) Object.assign(coverage, usageHistoryLimits(query.from, readAt));
     op.diagnostic.stage='validate';
     await finalValidation(env,verify,op,resolved,capture,query);
     op.diagnostic.stage='publish';

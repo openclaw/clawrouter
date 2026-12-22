@@ -41,6 +41,7 @@ test("legacy reads add compacted quarters without reassigning historical owners 
     principal_key: "alice@example.com",
     principal_nontext: 0,
     key_id: "key",
+    ledger_key: "key",
     model: event.model,
     provider: event.provider,
     status: "success",

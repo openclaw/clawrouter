@@ -4,6 +4,7 @@ import { completeFixture, complete } from "./usage-complete-fixture.mjs";
 import { personalUsage } from "../usage-report.ts";
 import { dispatchCompleteUsageShard, withUsageReportPair } from "../usage-report-store.ts";
 import { maintainUsageReportCells } from "../usage-report-cells.ts";
+import { observeUsageClock } from "../usage-report-visibility.ts";
 import { ensureUsageTiers, maintainUsageTiers } from "../usage-tiers.ts";
 import { reportCellSlotMs as slot } from "../usage-report-protocol.ts";
 
@@ -218,4 +219,73 @@ test("historical exports refuse incomplete event lists without blocking aggregat
       .calls,
     1,
   );
+});
+
+for (const intent of ["export", "browse"]) {
+  test(`${intent} keeps the two-shard detail boundary through preflight, execution and pagination`, async (t) => {
+    let now = Math.floor(Date.now() / slot) * slot - day;
+    t.mock.method(Date, "now", () => now);
+    const f = await completeFixture(t, 2);
+    const shards = [...f.shards.values()];
+    for (const { sql } of shards) ensureUsageTiers(sql, now);
+    now += day + 1000;
+    const boundary = now - day + 50;
+    const query = { ...f.query, from: intent === "export" ? boundary : boundary - slot, to: now };
+    await f.ingest(0, f.event("earlier", { occurred_at_ms: boundary - 1 }));
+    await f.ingest(1, f.event("edge", { occurred_at_ms: boundary }));
+    await f.ingest(0, f.event("newer", { occurred_at_ms: boundary + 1000 }));
+    observeUsageClock(shards[1].sql, now + 50);
+    const report = complete(await f.read({ intent, query }));
+    assert.equal(report.metrics.calls, intent === "export" ? 2 : 3);
+    assert.equal(report.coverage.detailFrom, intent === "export" ? undefined : boundary);
+    const page = async (cursor) => {
+      const result = complete(
+        await f.continuation({ kind: "events", query, cut: report.cut, pageSize: 1, cursor }),
+      );
+      assert.deepEqual(result.coverage, report.coverage);
+      return result;
+    };
+    now += 100;
+    const first = await page();
+    assert.deepEqual(
+      first.events.map((e) => e.id),
+      ["newer"],
+    );
+    assert.ok(first.nextCursor);
+    f.hook = ({ body }) => {
+      if (body.action === "preflight") now += 100;
+    };
+    const last = await page(first.nextCursor);
+    assert.deepEqual(
+      last.events.map((e) => e.id),
+      ["edge"],
+    );
+    assert.equal(last.nextCursor, null);
+    assert.deepEqual(complete(await f.continuation({ kind: "validate", query, cut: report.cut })), {
+      valid: true,
+    });
+  });
+}
+
+test("a partial historical slot discloses missing detail without charging excluded totals", async (t) => {
+  const { f, sql, query, at } = await fixture(t);
+  sql.exec("UPDATE usage_tier_transition SET activate_ms = ?", f.now + day);
+  const partial = { ...query, from: at + 1, to: at + slot };
+  const report = complete(await f.read({ intent: "browse", query: partial }));
+  assert.equal(report.metrics.calls, 0);
+  assert.equal(report.coverage.detailFrom, f.now - day);
+  const { work } = complete(
+    dispatchCompleteUsageShard(sql, {
+      action: "capture",
+      tenantId: "tenant",
+      policyId: "p0",
+      query: partial,
+      allowance: { plan: "report", rows: 0, bytes: 0 },
+    }),
+  );
+  assert.equal(work.cellRows ?? 0, 0);
+  assert.equal(work.rows, 0);
+  assert.equal(work.probe.rows, 1);
+  assert.equal(work.detailLimited, true);
+  await assert.rejects(f.read({ intent: "export", query: partial }), (e) => e.status === 400);
 });

@@ -6,7 +6,7 @@ export const utilityFormats = new Set(["openai.models", "anthropic.models", "ope
 const counterFields = ["input_tokens", "output_tokens", "cached_input_tokens", "cache_write_input_tokens", "reasoning_output_tokens", "actual_cost_micros", "reporting_known_cost_micros", "reporting_estimated_cost_micros"];
 const textFields = ["model", "credential_id", "cost_basis", "grant_lane", "request_format", "capability", "reporting_estimate_reason"];
 const jsonText = (json: string, field: string) => "CASE WHEN json_valid(" + json + ") THEN CASE WHEN json_type(" + json + ", '$." + field + "') = 'text' THEN json_extract(" + json + ", '$." + field + "') END END";
-const jsonCounter = (json: string, field: string) => {
+export const jsonCounter = (json: string, field: string) => {
   const value = "json_extract(" + json + ", '$." + field + "')";
   return "CASE WHEN json_valid(" + json + ") THEN CASE WHEN json_type(" + json + ", '$." + field + "') IN ('integer', 'real') AND " + value + " BETWEEN 0 AND 9007199254740991 AND " + value + " = CAST(" + value + " AS INTEGER) THEN CAST(" + value + " AS INTEGER) END END";
 };

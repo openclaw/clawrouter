@@ -1,4 +1,4 @@
-import { ensureUsageTiers, maintainUsageTiers, nextTierMaintenance, usageTierActive } from "./usage-tiers.ts";
+import { expireUsageDetail, ensureUsageTiers, maintainUsageTiers, nextTierMaintenance, usageTierActive } from "./usage-tiers.ts";
 import { usageTransportFailure, type UsageEventScope } from "./usage-ledger-client.ts";
 import { withUsageRetention, maintainUsageVisibility } from "./usage-report-visibility.ts";
 import { reportRetentionMs } from "./usage-report-range.ts";
@@ -268,11 +268,11 @@ export class UsageLedgerObject implements DurableObject {
       const owners = JSON.stringify(rollupPrincipalKeys(this.sql, owner));
       const ids = JSON.stringify(credentialIds), until = from + 7 * usageDayMs;
       const activity = rows(this.sql.exec(`WITH historical AS MATERIALIZED (
-        SELECT key_id, MAX(last_ms) AS lastActiveAt,
+        SELECT ledger_key AS key_id, MAX(last_ms) AS lastActiveAt,
           SUM(CASE WHEN slot_ms >= ? AND slot_ms < ? THEN request_count ELSE 0 END) AS calls,
           SUM(CASE WHEN slot_ms >= ? AND slot_ms < ? THEN total_tokens ELSE 0 END) AS tokens
         FROM usage_quarters WHERE policy_id = ? AND principal_key = ? AND principal_nontext = 0
-          AND slot_ms >= ? AND key_id IN (SELECT value FROM json_each(?)) GROUP BY key_id
+          AND slot_ms >= ? AND ledger_key IN (SELECT value FROM json_each(?)) GROUP BY ledger_key
       ), recent AS (SELECT k.value AS credentialId,
         COALESCE(SUM(r.request_count), 0) AS calls, COALESCE(SUM(r.total_tokens), 0) AS tokens,
         -- Cap the index walk before filtering former owners. A miss means unknown, not unused.
@@ -368,9 +368,9 @@ export class UsageLedgerObject implements DurableObject {
     // A retained ID owns its first payload and time, even if a replay carries an
     // expired timestamp. Cleanup and admission use the same retention boundary.
     if (first(this.sql.exec("SELECT id FROM usage_events WHERE id = ?", event.id))) return { eventId: event.id, outcome: "duplicate" };
-    if (event.occurred_at_ms < cutoff) return { eventId: event.id, outcome: "expired_by_retention" };
     const receipt = first<{ occurred_at_ms: number }>(this.sql.exec("SELECT occurred_at_ms FROM usage_receipts WHERE id = ?", event.id));
     if (receipt && receipt.occurred_at_ms >= cutoff) return { eventId: event.id, outcome: "duplicate" };
+    if (event.occurred_at_ms < cutoff) return { eventId: event.id, outcome: "expired_by_retention" };
     event.policy_id ||= event.key_id;
     this.state.storage.transactionSync(() => withUsageReportPair(this.sql, () => {
       if (receipt) this.sql.exec("DELETE FROM usage_receipts WHERE id = ? AND occurred_at_ms < ?", event.id, cutoff);
@@ -491,7 +491,7 @@ export class UsageLedgerObject implements DurableObject {
     };
     const totals = (filter: SqlRange, own = false): UsageTotals => {
       const historical = !own || scope.kind === "admin" ? quarters : restrict(quarters, scope.kind === "credential"
-        ? { where: "principal_key = x'' AND legacy_principal = x'' AND principal_nontext = 0 AND key_id = ?", params: [scope.id] }
+        ? { where: "principal_key = x'' AND legacy_principal = x'' AND principal_nontext = 0 AND ledger_key = ?", params: [scope.id] }
         : { where: "principal_key = NULLIF(?, '')", params: [normalizeEmail(scope.id) ?? ""] });
       const day = rolled ? "day_start_ms" : "CAST(occurred_at_ms / 86400000 AS INTEGER) * 86400000";
       const result = rows(this.sql.exec(`WITH compact AS MATERIALIZED (
@@ -512,7 +512,7 @@ export class UsageLedgerObject implements DurableObject {
     else {
       const current = this.principalTotals(source, columns, rolled, pending, table());
       snapshot.principals = compacted ? mergePrincipalUsage([...current, ...this.principalTotals(quarters, rollupSummaryColumns, true, null,
-        `(SELECT policy_id, slot_ms, json_quote(COALESCE(NULLIF(principal_key, x''), NULLIF(legacy_principal, x''))) AS principal_key, json_quote(NULLIF(key_id, x'')) AS credential_key,
+        `(SELECT policy_id, slot_ms, json_quote(COALESCE(NULLIF(principal_key, x''), NULLIF(legacy_principal, x''))) AS principal_key, json_quote(NULLIF(ledger_key, x'')) AS credential_key,
           request_count, success_count, error_count, total_tokens, actual_cost_micros, unpriced_request_count, input_tokens, output_tokens FROM usage_quarters)`)]) : current;
     }
     return snapshot;
@@ -580,13 +580,10 @@ export class UsageLedgerObject implements DurableObject {
     let more = false;
     this.state.storage.transactionSync(() => withUsageReportPair(this.sql, () => withUsageRetention(this.sql, cutoff, () => {
       if (eventId !== undefined) {
-        this.sql.exec("DELETE FROM usage_events WHERE id = ? AND occurred_at_ms < ?", eventId, cutoff);
+        expireUsageDetail(this.sql, cutoff, batch, eventId);
         this.sql.exec("DELETE FROM usage_report_events WHERE id = ? AND occurred_at_ms < ?", eventId, cutoff);
       }
-      const deleted = rows(this.sql.exec(`DELETE FROM usage_events WHERE rowid IN (
-        SELECT rowid FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms < ? ORDER BY occurred_at_ms LIMIT ?
-      ) RETURNING 1`, cutoff, batch));
-      more = deleted.length === batch || rows(this.sql.exec(`DELETE FROM usage_report_events WHERE rowid IN (
+      more = expireUsageDetail(this.sql, cutoff, batch) === batch || rows(this.sql.exec(`DELETE FROM usage_report_events WHERE rowid IN (
         SELECT rowid FROM usage_report_events INDEXED BY usage_report_retention WHERE occurred_at_ms < ? ORDER BY occurred_at_ms LIMIT ?
       ) RETURNING 1`, cutoff, batch)).length === batch;
     })));

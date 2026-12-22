@@ -173,3 +173,172 @@ test("an existing tier schema recovers from pressure on reopen before the first 
   assert.equal(f.read("SELECT activate_ms FROM usage_tier_transition").activate_ms, 0);
   assert.equal(f.read("SELECT COUNT(*) n FROM usage_events").n, 0);
 });
+
+test("an expiring event reaches daily history even before the transition starts", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  const at = start - 30 * day + 3600000;
+  for (let i = 1; i <= 8; i++) await f.ingest(l, { ...f.event(i), occurred_at_ms: at });
+  f.at(start + 3600001);
+  assert.equal(
+    (await (await f.ingest(l, { ...f.event(8), occurred_at_ms: Date.now() })).json()).outcome,
+    "stored",
+  );
+  await l.alarm();
+  await f.open().alarm();
+  assert.deepEqual(
+    { ...f.read("SELECT SUM(calls) calls,SUM(actual_cost_micros) charge FROM usage_day_history") },
+    { calls: 8, charge: 56 },
+  );
+  assert.equal(f.read("SELECT COUNT(*) n FROM usage_events").n, 1);
+});
+
+test("a compacted receipt resolves even a replay with an expired timestamp", async (t) => {
+  const f = setup(t),
+    l = f.open(),
+    e = f.event(1);
+  await f.ingest(l, e);
+  f.at(start + 2 * day);
+  await l.alarm();
+  assert.equal(
+    (await (await f.ingest(f.open(), { ...e, occurred_at_ms: 0 })).json()).outcome,
+    "duplicate",
+  );
+  f.at(start + 31 * day);
+  assert.equal(
+    (await (await f.ingest(f.open(), { ...e, occurred_at_ms: Date.now() })).json()).outcome,
+    "stored",
+  );
+});
+
+test("older writers with valid raw email aliases keep personal totals across migration", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  f.insert({ ...f.event(1), principal_id: " Alice@Example.com " });
+  f.db.exec("UPDATE usage_events SET principal_key=NULL");
+  f.at(start + 2 * day);
+  const get = async () =>
+    (
+      await l.fetch(
+        new Request("https://ledger/daily-usage", {
+          method: "POST",
+          body: JSON.stringify({
+            policyId: "policy",
+            scope: { kind: "principal", id: "alice@example.com" },
+            now: Date.now(),
+          }),
+        }),
+      )
+    ).json();
+  const before = await get();
+  assert.equal(before[0].calls, 1);
+  await l.alarm();
+  assert.deepEqual(await get(), before);
+});
+
+test("malformed historical cache counters cannot strand an emergency upgrade", async (t) => {
+  const f = setup(t);
+  f.open();
+  f.insert({ ...f.event(1), cached_input_tokens: 1.5 });
+  f.insert(f.event(2));
+  f.db.exec("UPDATE usage_events SET event_json='broken' WHERE id='event-2'");
+  f.state.storage.sql.databaseSize = 10 * 1024 ** 3;
+  f.at(start + 2 * day);
+  f.open();
+  assert.equal(f.read("SELECT SUM(request_count) n FROM usage_quarters").n, 2);
+  assert.equal(f.read("SELECT SUM(actual_cost_micros) n FROM usage_quarters").n, 14);
+});
+
+test("an interrupted daily archive retains the original and retry accounts only once", async (t) => {
+  const f = setup(t),
+    l = f.open(),
+    event = f.event(1);
+  await f.ingest(l, event);
+  f.at(start + 31 * day);
+  f.db.exec(
+    "CREATE TRIGGER fail_day BEFORE INSERT ON usage_day_history BEGIN SELECT RAISE(ABORT,'daily failed'); END",
+  );
+  await assert.rejects(l.alarm(), /daily failed/);
+  assert.equal(f.read("SELECT COUNT(*) AS n FROM usage_events").n, 1);
+  f.db.exec("DROP TRIGGER fail_day");
+  await f.open().alarm();
+  await f.open().alarm();
+  assert.equal(f.read("SELECT SUM(actual_cost_micros) AS n FROM usage_day_history").n, 7);
+  assert.equal(f.read("SELECT COUNT(*) AS n FROM usage_events").n, 0);
+});
+
+test("an expired-only full prior store frees pages before creating the archive", async (t) => {
+  const f = setup(t);
+  f.open();
+  f.db.exec(
+    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition",
+  );
+  for (let i = 0; i < 1000; i++) f.insert(f.event(i));
+  f.db.exec("VACUUM");
+  const pages = f.read("PRAGMA page_count").page_count;
+  f.db.exec("PRAGMA max_page_count=" + pages);
+  f.state.storage.sql.databaseSize = 10 * 1024 ** 3;
+  f.at(start + 31 * day);
+  const ledger = f.open();
+  for (let i = 0; i < 8; i++) await ledger.alarm();
+  assert.equal(f.read("SELECT SUM(calls) n FROM usage_day_history").n, 1000);
+  assert.equal(f.read("SELECT COUNT(*) n FROM usage_events").n, 0);
+  assert.equal(
+    (await (await f.ingest(ledger, { ...f.event(2000), occurred_at_ms: Date.now() })).json())
+      .outcome,
+    "stored",
+  );
+});
+
+test("credential ownership never falls back to unverified JSON after compaction", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  f.insert({ ...f.event(1), credential_id: "key" });
+  f.db.exec("UPDATE usage_events SET principal_id=NULL, principal_key=NULL, credential_id=NULL");
+  f.at(start + 2 * day);
+  const count = async () =>
+    (
+      await (
+        await l.fetch(
+          new Request("https://ledger/snapshot?policy_id=policy&events=credential&event_owner=key"),
+        )
+      ).json()
+    ).personal.summary.requestCount;
+  assert.equal(await count(), 0);
+  await l.alarm();
+  assert.equal(await count(), 0);
+});
+
+test("pressure activates all readers on a running shard and historical key activity seeks by owner", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  await f.ingest(l, { ...f.event(1), occurred_at_ms: start - 2 * day });
+  f.state.storage.sql.databaseSize = 10 * 1024 ** 3;
+  await l.alarm();
+  assert.equal(f.read("SELECT activate_ms n FROM usage_tier_transition").n, 0);
+  assert.equal(f.read("SELECT sum(calls) n FROM usage_quarters").n, 1);
+  await l.fetch(
+    new Request("https://ledger/credential-activity", {
+      method: "POST",
+      body: JSON.stringify({
+        policyId: "policy",
+        principal: "alice@example.com",
+        credentialIds: ["key-a"],
+        now: start,
+      }),
+    }),
+  );
+  const sql = f.queries.findLast((q) => q.includes("WITH historical AS MATERIALIZED"));
+  const plan = f.db
+    .prepare("EXPLAIN QUERY PLAN " + sql)
+    .all(...Array((sql.match(/\?/g) ?? []).length).fill(null));
+  assert.ok(
+    plan.some(
+      (r) =>
+        r.detail.includes("usage_quarter_activity") &&
+        r.detail.includes("principal_key=?") &&
+        r.detail.includes("ledger_key=?"),
+    ),
+    JSON.stringify(plan),
+  );
+});

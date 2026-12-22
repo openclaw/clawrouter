@@ -15,6 +15,7 @@ that crosses compaction must restart rather than mix two versions of history.
 A maintenance transaction computes the totals, removes the same event rows,
 and stores their IDs and timestamps as duplicate receipts. A transaction
 failure rolls back all three. Receipts expire at the original 30-day boundary.
+Raw events expiring before their first fold go directly to daily history.
 Once an entire slot leaves the window, maintenance merges it into internal
 UTC daily history by tenant, policy, provider and model without user, key or
 request IDs. Daily history is not an event archive and does not extend the
@@ -24,12 +25,18 @@ Ordinary ledgers wait one day after installing the schema before folding,
 allowing existing reports to finish. At 9.25 GiB a ledger with complete
 attribution and rollups can compact up to 256 older rows before creating the
 tier tables within the same transaction, including on a full SQLite store.
-Alarms continue in bounded batches. The space recovered depends on event
+Alarms continue in bounded batches. Normal expiration timers group work by
+quarter hour; backlogs wake sooner. The space recovered depends on event
 size and the number of distinct groups. Physical expiration is asynchronous.
-This change cannot reconstruct discarded detail. Recovery must keep a
-tier-aware reader; older versions recognize only the original rows. The
-receipt trigger prevents an older ingestion path from recreating a compacted
-ID, but such a writer cannot acknowledge those duplicates itself.
+Individual detail cannot be reconstructed after compaction. The native
+cutover from `275e2ff0c` changes the payload fingerprint. Its automatic
+recovery bundle (`scripts/build-native-recovery.mjs`) keeps the current
+Worker, including `UsageLedgerObject`, while restoring the prior native
+payload. The supported recovery and forward builds therefore read the same
+accounting tables and recognize the same receipts. An arbitrary manual
+rollback to an older Worker is **not** equivalent: that reader omits compacted
+rows and its writer cannot acknowledge duplicates blocked by the receipt
+trigger.
 
 ## Home
 
