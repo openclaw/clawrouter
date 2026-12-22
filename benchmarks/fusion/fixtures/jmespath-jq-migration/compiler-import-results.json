@@ -1,0 +1,41 @@
+{
+  "panels": {
+    "aws": {
+      "original": {
+        "emitted": 0,
+        "full": 0,
+        "public": 0
+      },
+      "withJson": {
+        "emitted": 13,
+        "full": 0,
+        "public": 0
+      }
+    },
+    "original": {
+      "original": {
+        "emitted": 1,
+        "full": 0,
+        "public": 0
+      },
+      "withJson": {
+        "emitted": 36,
+        "full": 0,
+        "public": 1
+      }
+    },
+    "transfer": {
+      "original": {
+        "emitted": 2,
+        "full": 0,
+        "public": 0
+      },
+      "withJson": {
+        "emitted": 36,
+        "full": 1,
+        "public": 2
+      }
+    }
+  },
+  "request": "9214dc0f0eff925c1d34f95d617c69b4b9061b289eb8557df5f9818879a46be9"
+}

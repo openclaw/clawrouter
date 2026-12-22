@@ -19,3 +19,19 @@ A separate per-query control isolates the richer domain instructions. Freeze it 
 The original Llama attempt had a 300-second client read deadline. The resumed Qwen calls and the fresh Llama draw used 900 seconds. The cost report includes each received duration and explicitly compares both Qwen completions with the original 300-second limit. A timed-out call has unknown usage. Equality of scheduled calls alone does not imply equal resource use.
 
 A diagnostic after observing zero complete suites from the recovered Llama compiler found a missing standard-library import. Its field emitter references `json.dumps`. Adding only `import json` made a one-field smoke query emit a valid filter. Measure that single packaging correction separately across all three panels, without changing the frozen compiler pool or sending another request. Report how many filters can be emitted, how many pass the public panel, and how many survive all cases. This follow-up uses the same previously graded tasks.
+
+### Native reproduction
+
+The compiler library is small enough to ship in the fixture. Each nonempty source has a request identifier and a SHA-256 digest. From this directory, with the pinned jmespath.py, jq and offline container image described in the fixture README, run:
+
+```sh
+python3 -B inputs.py "$cache" --fetch
+python3 -B aws_examples.py "$cache" --fetch
+python3 -B compiler_grade.py "$cache" --check-bundle
+python3 -B import_sensitivity.py "$cache" | cmp - compiler-import-results.json
+node compiler-score.mjs | cmp - compiler-results.json
+```
+
+Native replay checked all four recorded compiler attempts on all 100 expressions, including the unavailable artifacts. The 400 result vectors matched the published grades. The per-query controls publish usage and per-case grades; regenerating their native results from the same responses requires the original sealed receipts.
+
+Adding the missing import to Llama increased the number of filters emitted from 3 to 85 across the 100 expressions. Only one of the 85 passed its full suite, on the transfer panel. Generating executable text and translating the source expression correctly are separate checks.
