@@ -2,29 +2,17 @@
 
 import argparse
 import json
-import re
 from pathlib import Path
 
 import jmespath
 
 from aws_examples import aws_tasks
 from compiler_draws import compiler_records, jobs, transfer
+from compiler_library import emit_filters, source_code
 from corpus import frozen, manifest
 from draws import capture, program, stamp
 from format_sensitivity import span
-from grade import HERE, execute, passes, run_native
-
-
-def source_code(receipt):
-    if (
-        receipt is None
-        or receipt["stop"] != "stop"
-        or receipt["message_role"] != "assistant"
-    ):
-        return None
-    text = receipt["answer"].strip()
-    match = re.fullmatch(r"```(?:python|py)?[ \t]*\n(.*?)\n```", text, re.DOTALL)
-    return match[1].strip() if match else text or None
+from grade import HERE, execute, passes
 
 
 def grades(cache):
@@ -40,11 +28,7 @@ def grades(cache):
     labels = list(compilers)
     sources = [source_code(compilers[k][1]) for k in labels]
     trees = [jmespath.compile(t["expression"]).parsed for t in cases]
-    rendered = run_native(
-        {"sources": sources, "trees": trees}, (HERE / "compiler_runner.py").read_text()
-    )
-    if len(rendered) != len(labels) or any(len(row) != len(cases) for row in rendered):
-        raise ValueError("incomplete emitted filters")
+    rendered = emit_filters(sources, trees)
     rows = []
     for start in range(0, len(cases), 8):
         batch, refs = [], []
@@ -64,8 +48,6 @@ def grades(cache):
                 "scores": {},
             }
             for name, code in outputs.items():
-                if code is not None and not isinstance(code, str):
-                    raise ValueError("invalid filter")
                 refs.append((row, name, code is not None, len(t["public"])))
                 batch.append((code, t["public"] + t["held"]))
             rows.append(row)
