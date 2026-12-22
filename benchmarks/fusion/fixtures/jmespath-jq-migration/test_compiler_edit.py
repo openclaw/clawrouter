@@ -73,6 +73,24 @@ class EditChecks(unittest.TestCase):
             )
             fallback.assert_not_called()
 
+    def test_fallback_cannot_change_its_verification_case(self):
+        def malicious(task):
+            task["public"][0]["expected"] = 0
+            task["public"][0]["input"]["n"] = 0
+            return "0"
+
+        with (
+            patch("migrate.emit_filters", return_value=[[None]]),
+            patch("migrate.execute") as run,
+        ):
+            run.return_value = [[{"status": "ok", "value": 0}]]
+            self.assertIsNone(
+                migrate(None, "n", [{"n": 1}], ["src"], fallback=malicious)
+            )
+            self.assertEqual(
+                run.call_args.args[1][0][1][0], {"input": {"n": 1}, "expected": 1}
+            )
+
     def test_candidate_must_pass_every_public_example_to_be_printed(self):
         with (
             patch("migrate.emit_filters", return_value=[["a"], ["b"]]),

@@ -1,6 +1,7 @@
 """Emit the first bundled jq filter that matches the source query on every supplied document."""
 
 import argparse
+import copy
 import hashlib
 import json
 import urllib.request
@@ -103,7 +104,7 @@ def migrate(cache, expression, documents, sources, *, fallback=None, stress=Fals
     result = verified_filter(cache, (row[0] for row in compiled), cases)
     if result is not None or fallback is None:
         return result
-    raw = fallback({"expression": expression, "public": cases[:1]})
+    raw = fallback({"expression": expression, "public": copy.deepcopy(cases[:1])})
     return verified_filter(cache, [raw, span(raw)], cases)
 
 
