@@ -40,6 +40,12 @@ def align(panel, library, direct):
         raise ValueError("incomplete or duplicated query inventory")
     if len({v["request"] for v in direct["receipts"].values()}) != len(selected):
         raise ValueError("control request repeated")
+    for record in direct["receipts"].values():
+        if any(
+            type(record[k]) is not int or record[k] < 0
+            for k in ("elapsedNs", "promptTokens", "outputTokens")
+        ):
+            raise ValueError("invalid serving receipt")
     controls = {r["id"]: r for r in direct["rows"]}
     rows = []
     for meta, lib in zip(panel, library["rows"], strict=True):
