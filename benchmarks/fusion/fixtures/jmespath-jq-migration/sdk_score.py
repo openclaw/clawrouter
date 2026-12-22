@@ -268,6 +268,7 @@ def compare(panel, library, direct, audit):
             for name, order in {
                 "direct": [],
                 "lookupThenDirect": ORDERS["lookup"],
+                "lookupFirstThenDirect": ORDERS["lookupFirst"],
                 "parentThenDirect": ORDERS["parent"],
                 "shippedThenDirect": ORDERS["shipped"],
                 "editFirstThenDirect": ORDERS["editFirst"],

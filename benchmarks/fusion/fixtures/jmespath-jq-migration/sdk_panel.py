@@ -13,6 +13,7 @@ import jmespath
 
 from corpus import digest, encode
 from delivery_probes import probes
+from field_lookup import field_path
 from inputs import HERE
 
 STRATA = ("field", "chain", "projection", "other")
@@ -28,16 +29,6 @@ def walk(node):
     yield node
     for child in node["children"]:
         yield from walk(child)
-
-
-def field_path(tree):
-    if tree["type"] == "field":
-        return [tree["value"]]
-    if tree["type"] == "subexpression" and all(
-        c["type"] == "field" for c in tree["children"]
-    ):
-        return [c["value"] for c in tree["children"]]
-    return None
 
 
 def stratum(tree):

@@ -42,6 +42,8 @@ jq -f images.jq other-input.json
 
 Use `--lookup-first` to try a deterministic jq filter for a field or a dotted field chain before invoking the bundled compilers. It checks every supplied document, preserves false values, and returns null when an intermediate value is missing or has the wrong type. Combine it with `--stress` to check generated variations and `--local-fallback` to call the local writer if all candidates fail.
 
+The [larger SDK migration experiment](sdk-transfer.md) compares the checked caller, field lookup and a matched direct writer across service-disjoint cohorts.
+
 ## Reproduce
 
 The public grades contain the request and answer digests, stop reason, usage and per-case verdicts. They omit completion text. Node can replay routing entirely from these observations. Native regrading uses jmespath.py 1.1.0, the arm64 jq 1.8.2 release and the pinned arm64 Python container in `grade.py`. The local model journals are required for native replay. A new collection is a new experiment; even the same model and seed may yield different bytes.

@@ -49,14 +49,14 @@ def check(cache, sdk):
         documents = [c["input"] for c in row["public"]]
         for strict in (False, True):
             public = groups[0] + (groups[1] if strict else [])
-            for route in ("shipped", "direct"):
+            for route in ("shipped", "lookupFirst", "direct"):
                 calls = []
 
                 writer = partial(
                     replay_writer, request_id=request_id, calls=calls, record=record
                 )
                 start = time.monotonic()
-                if route == "shipped":
+                if route in ORDERS:
                     answer = migrate(
                         cache,
                         row["expression"],
@@ -64,8 +64,9 @@ def check(cache, sdk):
                         sources,
                         fallback=writer,
                         stress=strict,
+                        lookup_first=route == "lookupFirst",
                     )
-                    lead = decisions(grades[i], ORDERS["shipped"], strict)
+                    lead = decisions(grades[i], ORDERS[route], strict)
                 else:
                     raw = writer(row)
                     answer = verified_filter(cache, [raw, span(raw)], public)

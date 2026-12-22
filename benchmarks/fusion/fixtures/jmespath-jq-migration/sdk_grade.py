@@ -12,27 +12,19 @@ from compiler_library import emit_filters
 from corpus import digest, encode
 from delivery_probes import probes
 from draws import program, stamp
+from field_lookup import field_filter
 from format_sensitivity import span
 from grade import HERE, execute, passes
 from migrate import build_pool
 from resolve_edits import apply_resolved
 from sdk_direct import controls
-from sdk_panel import field_path, frozen, manifest
+from sdk_panel import frozen, manifest
 
 GROUPS = ("public", "probes", "shape", "drift", "official")
 
 
 def read(name):
     return json.loads((HERE / name).read_bytes())
-
-
-def simple_filter(tree):
-    path = field_path(tree)
-    if path is None:
-        return None
-    return " | ".join(
-        f'if type == "object" then .[{json.dumps(k)}] else null end' for k in path
-    )
 
 
 def library_sources():
@@ -61,7 +53,7 @@ def library_programs(rows):
     filters = emit_filters(list(sources.values()), trees)
     return [
         {
-            "lookup": simple_filter(t),
+            "lookup": field_filter(t),
             **{label: col[i] for label, col in zip(sources, filters, strict=True)},
         }
         for i, t in enumerate(trees)
