@@ -565,3 +565,47 @@ test("legacy grant cache coercion survives folding and SQL reduces many owners t
   assert.equal(rows, 1);
   assert.equal(f.read("SELECT SUM(cachedInputTokens) AS n FROM usage_quarters").n, 476);
 });
+
+test("full recent-only ledger reopens by reclaiming an unread projection without dropping detail", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  for (let i = 0; i < 350; i++) await f.ingest(l, f.event(i));
+  f.insert(f.event(351));
+  assert.equal(f.read("SELECT COUNT(*) n FROM usage_report_events").n, 350);
+  f.db.exec(
+    "DROP TRIGGER usage_compacted_duplicate; DROP TABLE usage_quarters; DROP TABLE usage_receipts; DROP TABLE usage_day_history; DROP TABLE usage_tier_transition; VACUUM",
+  );
+  f.db.exec("PRAGMA max_page_count=" + f.read("PRAGMA page_count").page_count);
+  f.state.storage.sql.databaseSize = 10000000000;
+  const upgraded = f.open();
+  assert.equal(f.read("SELECT COUNT(*) n FROM usage_events").n, 351);
+  assert.equal(f.read("SELECT COUNT(*) n FROM usage_report_events").n, 0);
+  assert.equal((await (await f.ingest(upgraded, f.event(352))).json()).outcome, "stored");
+});
+
+test("daily accumulation beyond SQLite integer range retains exact parts and never blocks expiration", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  for (let i = 0; i < 1025; i++)
+    f.insert({
+      ...f.event(i),
+      credential_id: `key-${i}`,
+      policy_id: "policy",
+      provider: "openai",
+      input_tokens: Number.MAX_SAFE_INTEGER,
+    });
+  f.at(start + 2 * day);
+  for (let i = 0; i < 6; i++) await l.alarm();
+  f.at(start + 32 * day);
+  for (let i = 0; i < 6; i++) await l.alarm();
+  const parts = f.db.prepare("SELECT calls,input_tokens FROM usage_day_history").all();
+  assert.equal(
+    parts.reduce((n, r) => n + BigInt(r.input_tokens), 0n),
+    1025n * BigInt(Number.MAX_SAFE_INTEGER),
+  );
+  assert.equal(
+    parts.reduce((n, r) => n + r.calls, 0),
+    1025,
+  );
+  assert.equal(f.read("SELECT COUNT(*) n FROM usage_quarters").n, 0);
+});

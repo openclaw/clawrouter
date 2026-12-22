@@ -1,11 +1,15 @@
-import { withUsageCellTransfer } from "./usage-report-cells.ts";
+import { maintainUsageReportCells, withUsageCellTransfer } from "./usage-report-cells.ts";
 import { usageTierActive, usageTierActivation, usageTierEmergency } from "./usage-tier-policy.ts";
 import { reportDayMs, reportRetentionMs } from "./usage-report-range.ts";
 import { reportCellSlotMs } from "./usage-report-protocol.ts";
 import { attributionPending } from "./usage-rollups.ts";
 import { normalizeEmail } from "./utils.ts";
 import { reportCounters, twinCte, twinOwnedColumns } from "./usage-report-twin.ts";
-import { withUsageReportPair, type ReportSql } from "./usage-report-store.ts";
+import {
+  reclaimUsageReportProjection,
+  withUsageReportPair,
+  type ReportSql,
+} from "./usage-report-store.ts";
 
 const batchSize = 256;
 const archivePressureBytes = 8_000_000_000;
@@ -52,6 +56,26 @@ const counts = metrics
   .map((name) => `"${name}" INTEGER NOT NULL DEFAULT 0 CHECK(typeof("${name}") = 'integer')`)
   .join(", ");
 const add = metrics.map((name) => `"${name}" = "${name}" + excluded."${name}"`).join(", ");
+const exactAddition = metrics
+  .map((name) => `("${name}" + excluded."${name}") BETWEEN -9007199254740991 AND 9007199254740991`)
+  .join(" AND ");
+const largeRow = [
+  "input_tokens",
+  "output_tokens",
+  "total_tokens",
+  "legacy_input",
+  "legacy_output",
+  "grant_read",
+  "grant_write",
+  "cached_input_tokens",
+  "cache_write_input_tokens",
+  "reasoning_output_tokens",
+  "actual_cost_micros",
+  "recorded_charge_micros",
+  "reporting_cost_micros",
+]
+  .map((k) => `${k} > 4398046511103`)
+  .join(" OR ");
 const dayKey = "tenant_id, policy_id, day_start_ms, provider, model";
 
 const page =
@@ -80,10 +104,29 @@ const grouped = (
     COALESCE(SUM(legacy_input), 0) AS input_tokens, COALESCE(SUM(legacy_output), 0) AS output_tokens,
     COALESCE(SUM(grant_read), 0) - COALESCE(SUM(cached_input_tokens), 0) AS grant_read_delta,
     COALESCE(SUM(grant_write), 0) - COALESCE(SUM(cache_write_input_tokens), 0) AS grant_write_delta
-  FROM enriched GROUP BY ${dimensions.join(", ")}`;
-const insertQuarter = `INSERT INTO usage_quarters (${[...dimensions, "last_ms", ...metrics].join(", ")})
-  VALUES (${[...dimensions, "last_ms", ...metrics].map((k) => (nullable.has(k) ? "COALESCE(?, x'')" : "?")).join(", ")})
-  ON CONFLICT DO UPDATE SET last_ms = MAX(last_ms, excluded.last_ms), ${add}`;
+  FROM enriched GROUP BY ${dimensions.join(", ")}, CASE WHEN ${largeRow} THEN id END`;
+function counterWriter(table: string, fields: string[], timeUpdate: string) {
+  const columns = [...fields, ...metrics];
+  const insert = `INSERT INTO ${table} (${columns.join(", ")}, part) VALUES (${columns.map((k) => (nullable.has(k) ? "COALESCE(?, x'')" : "?")).join(", ")}, `;
+  const merge = `${insert}x'') ON CONFLICT DO UPDATE SET ${timeUpdate}, ${add} WHERE ${exactAddition} RETURNING 1`;
+  return (sql: ReportSql, ...args: (string | number | null)[]) => {
+    if (
+      ![...sql.exec(merge, ...args)].length &&
+      ![...sql.exec(`${insert}randomblob(16)) RETURNING 1`, ...args)].length
+    )
+      throw new Error("usage group was not stored");
+  };
+}
+const insertQuarter = counterWriter(
+  "usage_quarters",
+  [...dimensions, "last_ms"],
+  "last_ms = MAX(last_ms, excluded.last_ms)",
+);
+const insertDay = counterWriter(
+  "usage_day_history",
+  [...dayKey.split(", "), "archived_ms"],
+  "archived_ms = excluded.archived_ms",
+);
 
 function schema(sql: ReportSql, now: number) {
   sql.exec(
@@ -94,7 +137,7 @@ function schema(sql: ReportSql, now: number) {
     now + reportDayMs,
   );
   sql.exec(
-    `CREATE TABLE IF NOT EXISTS usage_quarters (${dimensions.map((k) => k + (k === "legacy_principal" ? " NOT NULL DEFAULT x''" : " NOT NULL")).join(", ")}, last_ms INTEGER NOT NULL, ${counts}, PRIMARY KEY (${dimensions.join(", ")})) WITHOUT ROWID`,
+    `CREATE TABLE IF NOT EXISTS usage_quarters (${dimensions.map((k) => k + (k === "legacy_principal" ? " NOT NULL DEFAULT x''" : " NOT NULL")).join(", ")}, last_ms INTEGER NOT NULL, part BLOB NOT NULL DEFAULT x'', ${counts}, PRIMARY KEY (${dimensions.join(", ")}, part)) WITHOUT ROWID`,
   );
   sql.exec(
     "CREATE INDEX IF NOT EXISTS usage_quarter_owner ON usage_quarters (tenant_id, policy_id, principal_key, slot_ms)",
@@ -107,7 +150,7 @@ function schema(sql: ReportSql, now: number) {
   );
   sql.exec("CREATE INDEX IF NOT EXISTS usage_quarter_time ON usage_quarters (slot_ms)");
   sql.exec(
-    `CREATE TABLE IF NOT EXISTS usage_day_history (tenant_id TEXT NOT NULL, policy_id TEXT NOT NULL, day_start_ms INTEGER NOT NULL, provider TEXT NOT NULL, model NOT NULL, archived_ms INTEGER NOT NULL DEFAULT 0, ${counts}, PRIMARY KEY (day_start_ms, tenant_id, policy_id, provider, model)) WITHOUT ROWID`,
+    `CREATE TABLE IF NOT EXISTS usage_day_history (tenant_id TEXT NOT NULL, policy_id TEXT NOT NULL, day_start_ms INTEGER NOT NULL, provider TEXT NOT NULL, model NOT NULL, archived_ms INTEGER NOT NULL DEFAULT 0, part BLOB NOT NULL DEFAULT x'', ${counts}, PRIMARY KEY (day_start_ms, tenant_id, policy_id, provider, model, part)) WITHOUT ROWID`,
   );
   sql.exec(
     "CREATE INDEX IF NOT EXISTS usage_day_history_age ON usage_day_history(day_start_ms, archived_ms DESC)",
@@ -148,8 +191,8 @@ function compact(sql: ReportSql, now: number, bootstrap = false, limit = batchSi
         g.legacy_principal = null;
       }
     }
-    sql.exec(
-      insertQuarter,
+    insertQuarter(
+      sql,
       ...[...dimensions, "last_ms", ...metrics].map((name) => g[name] as string | number | null),
     );
   }
@@ -181,6 +224,8 @@ export function ensureUsageTiers(sql: ReportSql, now: number) {
     emergency &&
     ![...sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'usage_tier_transition'")].length;
   if (initial) {
+    reclaimUsageReportProjection(sql);
+    maintainUsageReportCells(sql, now);
     withUsageReportPair(sql, () => {
       const { days, deleted } = takeExpired(sql, now - reportRetentionMs, batchSize);
       if (deleted < batchSize && ready(sql)) compact(sql, now, true, batchSize - deleted);
@@ -220,8 +265,8 @@ function pruneDailyHistory(sql: ReportSql, now: number) {
     target.day,
   );
   sql.exec(
-    `DELETE FROM usage_day_history WHERE (${dayKey}) IN
-    (SELECT ${dayKey} FROM usage_day_history WHERE day_start_ms = ? LIMIT ?)`,
+    `DELETE FROM usage_day_history WHERE (${dayKey}, part) IN
+    (SELECT ${dayKey}, part FROM usage_day_history WHERE day_start_ms = ? LIMIT ?)`,
     target.day,
     batchSize,
   );
@@ -257,7 +302,7 @@ export function maintainUsageTiers(sql: ReportSql, now: number) {
     cutoff,
     batchSize,
   );
-  const keys = dimensions.join(", ");
+  const keys = [...dimensions, "part"].join(", ");
   const old = `SELECT ${keys} FROM usage_quarters WHERE slot_ms <= ? - ${reportCellSlotMs} ORDER BY slot_ms LIMIT ?`;
   const days = [
     ...sql.exec(
@@ -282,9 +327,8 @@ function archiveDays(sql: ReportSql, days: Record<string, unknown>[]) {
   for (const row of days) {
     const day = Math.floor(Number(row.slot_ms) / reportDayMs) * reportDayMs;
     if (day <= through) continue;
-    sql.exec(
-      `INSERT INTO usage_day_history (${dayKey}, archived_ms, ${metrics.join(", ")})
-    VALUES (?, ?, ?, ?, COALESCE(?,x''), ?, ${metrics.map(() => "?").join(", ")}) ON CONFLICT DO UPDATE SET archived_ms = excluded.archived_ms, ${add}`,
+    insertDay(
+      sql,
       String(row.tenant_id),
       String(row.policy_id),
       day,
