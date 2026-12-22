@@ -361,8 +361,9 @@ export class UsageLedgerObject implements DurableObject {
     const urgent = (retentionPending ?? this.retentionDue(this.retentionCutoff(now))) || !usageRollupProgress(this.sql).complete
       || !first<{ complete: number }>(this.sql.exec("SELECT complete FROM usage_attribution_migration WHERE id = 1"))!.complete
       || cells && (usageReportProjectionReclaimDue(this.sql) || usageReportProjectionRepairDue(this.sql));
-    const due = !cells || urgent ? null : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
-    const tier = urgent ? soon : nextTierMaintenance(this.sql);
+    if (urgent) return this.state.storage.setAlarm(soon);
+    const due = !cells ? null : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
+    const tier = nextTierMaintenance(this.sql);
     const incoming = insertedAt === undefined ? Infinity : detailDeadline(this.sql, insertedAt);
     const next = Math.max(soon, Math.min(now + usageDayMs, due ?? Infinity, incoming, alarm !== null || tier <= now ? tier : Infinity));
     if (alarm === null || alarm > next) await this.state.storage.setAlarm(next);
