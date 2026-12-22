@@ -311,3 +311,82 @@ test("cross-shard clipping does not offer a cursor to an invisible lookahead", a
   );
   assert.equal(page.nextCursor, null);
 });
+
+test("a minute query entirely below the cut floor stays outside retention even with an overlapping quarter", async (t) => {
+  let now = Math.floor(Date.now() / slot) * slot + 240000;
+  t.mock.method(Date, "now", () => now);
+  const f = await completeFixture(t, 1),
+    [s] = f.shards.values();
+  const cutoff = now - 30 * day;
+  await f.ingest(0, f.event("old-edge", { occurred_at_ms: cutoff + 1 }));
+  s.sql.exec("UPDATE usage_tier_transition SET activate_ms=0");
+  await s.ledger.alarm();
+  assert.equal(s.sql.exec("SELECT COUNT(*) n FROM usage_quarters")[0].n, 1);
+  const result = await f.read({
+    query: { ...f.query, from: cutoff, to: cutoff + 360000, grain: "minute" },
+  });
+  assert.equal(result.kind, "outside_retained_range");
+});
+
+test("an unpinned personal read discloses the ledger clock when a boundary row folds in transit", async (t) => {
+  const { f, sql, advance } = await fixture(t);
+  const from = f.now - day;
+  await f.ingest(0, f.event("in-transit", { occurred_at_ms: from }));
+  advance(100);
+  const [s] = f.shards.values();
+  s.transactionSync(() => maintainUsageTiers(sql, Date.now()));
+  const params = new URLSearchParams({
+    from: new Date(from).toISOString(),
+    to: new Date(f.now).toISOString(),
+  });
+  const page = await personalUsage(
+    f.env,
+    [{ tenantId: "tenant", policyId: "p0" }],
+    "alice@example.com",
+    params,
+    true,
+    f.now,
+  );
+  assert.equal(page.historyComplete, false);
+  assert.equal(page.detailFrom, from + 100);
+});
+
+test("a running ledger crossing emergency pressure hides aged detail before the alarm", async (t) => {
+  const f = await completeFixture(t, 1),
+    [s] = f.shards.values();
+  await f.ingest(0, f.event("old", { occurred_at_ms: f.now - 2 * day }));
+  s.sql.databaseSize = 10 * 1024 ** 3;
+  const page = await personalUsage(
+    f.env,
+    [{ tenantId: "tenant", policyId: "p0" }],
+    "alice@example.com",
+    new URLSearchParams(),
+    true,
+    f.now,
+  );
+  assert.equal(page.historyComplete, false);
+  assert.equal(page.events.length, 0);
+});
+
+test("legacy reports translate a quarter-cap refusal into an actionable error", async (t) => {
+  const { f, sql } = await fixture(t);
+  const exec = sql.exec;
+  let measured = false;
+  sql.exec = (query, ...args) => {
+    if (query.includes("SELECT COUNT(*) AS n FROM (SELECT 1 FROM usage_quarters")) {
+      measured = true;
+      return [{ n: 1000001 }];
+    }
+    return exec(query, ...args);
+  };
+  await assert.rejects(
+    personalUsage(
+      f.env,
+      [{ tenantId: "tenant", policyId: "p0" }],
+      "alice@example.com",
+      new URLSearchParams(),
+    ),
+    (e) => e.status === 422,
+  );
+  assert.ok(measured);
+});

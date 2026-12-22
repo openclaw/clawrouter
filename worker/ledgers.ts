@@ -6,7 +6,7 @@ import { searchJsonBytes } from "./minimax-search-operation.ts";
 import { musicCoverControlHeader, musicCoverControlVersion, musicCoverUnavailable, readCoverControlRequest, type MiniMaxMusicCoverControl } from "./minimax-music-cover-control.ts";
 import type { MiniMaxSearchOperation } from "./minimax-search-operation.ts";
 import { ensureUsageReportSchema, insertUsageReportEvent, withUsageReportPair, queryUsageReport, queryUsageEvents, migrateUsageReport, usageReportProjectionLive, usageReportProjectionReclaimDue, reclaimUsageReportProjection, armUsageReportProjectionRepair, usageReportProjectionRepairDue, repairUsageReportProjection } from "./usage-report-store.ts";
-import { type UsageReportMigrationOptions, type UsageReportQuery, type UsageEventPosition } from "./usage-report-protocol.ts";
+import { UsageVisibilityError, type UsageReportMigrationOptions, type UsageReportQuery, type UsageEventPosition } from "./usage-report-protocol.ts";
 import { nextDailyReset, nextWeeklyReset } from "./policy-limits.ts";
 import type { GrantUsageSnapshot, GrantUsageRow, GrantUsageTotals } from "../shared/contracts";
 import type { BudgetChargeRequest, BudgetReserveRequest, BudgetSettleRequest, Env, QueueMessage, UsageEvent } from "./types";
@@ -219,7 +219,12 @@ export class UsageLedgerObject implements DurableObject {
       const body = await request.json<{ query: UsageReportQuery; limit: number; before?: UsageEventPosition; includeEqualId?: boolean }>();
       const { range } = body.query;
       range.from = Math.max(range.from, Math.min(range.to, this.retentionCutoff(Date.now())));
-      return json(url.pathname === "/personal-report" ? queryUsageReport(this.sql, body.query) : queryUsageEvents(this.sql, body.query, body.limit, body.before, body.includeEqualId));
+      try {
+        return json(url.pathname === "/personal-report" ? queryUsageReport(this.sql, body.query) : queryUsageEvents(this.sql, body.query, body.limit, body.before, body.includeEqualId));
+      } catch (error) {
+        if (error instanceof UsageVisibilityError && error.reason === "capacity") return errorResponse("usage_range_too_large", "choose a shorter usage range", 422);
+        throw error;
+      }
     }
     // Private object binding only. No public Worker route dispatches this operation.
     // Empty options are deliberately a read-only dry run; historical apply is explicit.
@@ -410,9 +415,13 @@ export class UsageLedgerObject implements DurableObject {
     };
     const historical = this.sql.exec(`SELECT strftime('%Y-%m-%d', slot_ms / 1000, 'unixepoch') AS day,
       provider, NULLIF(grant_key, x'') AS grantKey, NULLIF(grant_lane, x'') AS grantLane, NULLIF(model, x'') AS model,
-      request_count AS requests, input_tokens AS inputTokens, output_tokens AS outputTokens,
-      cachedInputTokens + grant_read_delta AS cacheReadTokens, cacheWriteInputTokens + grant_write_delta AS cacheWriteTokens, actual_cost_micros AS costMicros
-      FROM usage_quarters WHERE policy_id = ? AND slot_ms >= ? AND slot_ms <= ?`, policyId, retainedSince, until);
+      SUM(request_count) AS requests, SUM(input_tokens) AS inputTokens, SUM(output_tokens) AS outputTokens,
+      SUM(cachedInputTokens + grant_read_delta) AS cacheReadTokens, SUM(cacheWriteInputTokens + grant_write_delta) AS cacheWriteTokens,
+      SUM(actual_cost_micros) AS costMicros
+      FROM usage_quarters INDEXED BY usage_quarter_grants WHERE policy_id = ?
+        AND CAST(slot_ms / ${usageDayMs} AS INTEGER) BETWEEN ? AND ? AND slot_ms >= ? AND slot_ms <= ?
+      GROUP BY CAST(slot_ms / ${usageDayMs} AS INTEGER), provider, grant_key, grant_lane, model LIMIT 8193`,
+      policyId, Math.floor(retainedSince / usageDayMs), Math.floor(until / usageDayMs), retainedSince, until);
     const overflow = collect(historical as unknown as Iterable<GrantUsageRow>);
     if (overflow) return overflow;
     // Bound SQLite's grouping sorter by input rows, not output groups. Rowid

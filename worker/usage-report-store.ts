@@ -6,7 +6,7 @@ import { UsageVisibilityError, type UsageVisibilityCut } from "./usage-report-pr
 import type { PersonalUsageEvent, UsageReportRange } from "../shared/usage-report.ts";
 import type { UsageEvent } from "./types.ts";
 import { normalizeEmail } from "./utils.ts";
-import { reportDayMs, reportRetentionMs } from "./usage-report-range.ts";
+import { reportDayMs, reportRetentionMs, usageEmergencyBytes } from "./usage-report-range.ts";
 import { reportingCost, recordedAccountingAmount, usageCounter as counter } from "./usage-report-cost.ts";
 import { utilityFormats, twinCte, twinOwnedColumns, reportCounters } from "./usage-report-twin.ts";
 import { cellDim, cellPauseReason, usableCells } from "./usage-report-cells.ts";
@@ -296,10 +296,11 @@ function quarterRange(q: UsageReportQuery, from = q.range.from, to = q.range.to)
   };
 }
 function quarterHistory(sql: ReportSql, q: UsageReportQuery, now: number, mode: 'day' | 'minute' | 'events') {
+  if (q.range.from >= q.range.to) return { rows: 0, limited: false };
   const tables = new Set([...sql.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('usage_quarters', 'usage_tier_transition')")].map(r => r.name));
   if (!tables.has('usage_quarters')) return { rows: 0, limited: false };
-  const active = q.range.from < now - reportDayMs && tables.has('usage_tier_transition') &&
-    [...sql.exec('SELECT 1 FROM usage_tier_transition WHERE id = 1 AND activate_ms <= ?', now)].length > 0;
+  const active = q.range.from < now - reportDayMs && ((sql.databaseSize ?? 0) >= usageEmergencyBytes || tables.has('usage_tier_transition') &&
+    [...sql.exec('SELECT 1 FROM usage_tier_transition WHERE id = 1 AND activate_ms <= ?', now)].length > 0);
   if (mode === 'events' && active) return { rows: 0, limited: true };
   const detailStart = q.range.from < now - reportDayMs ? Math.floor(q.range.from / reportCellSlotMs) * reportCellSlotMs : q.range.from;
   const from = mode === 'day' ? q.range.from : detailStart;
@@ -329,7 +330,8 @@ export function queryUsageReport(sql: ReportSql, query: UsageReportQuery, cut?: 
   if (cut) validateUsageVisibility(sql, cut, query.range.from);
   const history = reportHistory(sql, cut), column = { model: "model", provider: "provider", key: "key_id" }[query.groupBy];
   const source = sourceCte(query, history.historySource, cut, true);
-  const tiers = quarterHistory(sql, query, cut?.createdAt ?? query.range.retentionStart + reportRetentionMs, 'day');
+  const now = cut?.createdAt ?? Math.max(Date.now(), query.range.retentionStart + reportRetentionMs);
+  const tiers = quarterHistory(sql, query, now, 'day');
   const historical = tiers.rows ? quarterUnion(query, query.range.buckets, source.bindings) : '';
   const result = [...sql.exec(
     "WITH " + source.cte + ", weighted AS MATERIALIZED (" + weightedRows('filtered', dayBucket(query.range.buckets)) + historical + ")" +
@@ -342,12 +344,12 @@ export function queryUsageReport(sql: ReportSql, query: UsageReportQuery, cut?: 
     ...source.bindings)] as unknown as UsageAggregateRow[];
   for (const row of result) checkAggregate(row);
   const groups = new Set(result.filter(row => row.dimension === "group").map(row => row.value));
-  return { rows: result, groupsTruncated: groups.size > 100, ...history, ...(tiers.limited ? { detailLimited: true } : {}) };
+  return { rows: result, groupsTruncated: groups.size > 100, ...history, ...(tiers.limited ? { detailLimited: true, detailFrom: now - reportDayMs } : {}) };
 }
 export function queryUsageEvents(sql: ReportSql, query: UsageReportQuery, limit: number, before?: UsageEventPosition, includeEqualId = false, cut?: UsageVisibilityCut): { events: PersonalUsageEvent[]; detailLimited?: true } & UsageReportHistory {
   if (cut) validateUsageVisibility(sql, cut, query.range.from);
   const history = reportHistory(sql, cut);
-  const now = cut?.createdAt ?? query.range.retentionStart + reportRetentionMs, detailFrom = now - reportDayMs;
+  const now = cut?.createdAt ?? Math.max(Date.now(), query.range.retentionStart + reportRetentionMs), detailFrom = now - reportDayMs;
   const detailLimited = limitsEventDetail(sql, query, now);
   if (detailLimited) {
     reportWhere(query);
@@ -370,7 +372,7 @@ export function queryUsageEvents(sql: ReportSql, query: UsageReportQuery, limit:
       ...bindings, ...filters.bindings, limit + 1)
     : sql.exec("SELECT " + n.detail + from + order, ...bindings, limit + 1);
   const events = [...rows].map(row => decodeDetail(row[n.detail], history.projectionComplete));
-  return { events, ...history, ...(detailLimited ? { detailLimited: true } : {}) };
+  return { events, ...history, ...(detailLimited ? { detailLimited: true, detailFrom } : {}) };
 }
 function decodeDetail(value: unknown, projected: boolean): PersonalUsageEvent {
   const raw = JSON.parse(String(value));

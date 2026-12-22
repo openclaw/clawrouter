@@ -71,7 +71,7 @@ export function compareUsageIds(a: string | null, b: string | null): number {
   for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i] - y[i];
   return x.length - y.length;
 }
-function mergedHistory(shards: UsageReportHistory[]): Required<UsageReportHistory> {
+function mergedHistory(shards: UsageReportHistory[]): Required<Omit<UsageReportHistory, "detailFrom">> {
   return {
     historyComplete: shards.every(s => s.historyComplete),
     projectionComplete: shards.every(s => s.projectionComplete !== false),
@@ -93,7 +93,10 @@ export function mergeUsageReports(shards: UsageReportShard[], query: ReturnType<
   }
   report.groupsTruncated ||= groups.size > 100;
   report.groups = [...groups.values()].sort((a, b) => compareUsageIds(a.value, b.value)).slice(0, 100);
-  return shards.some(s => s.detailLimited) ? Object.assign(report, usageHistoryLimits(query.range.from, now)) : report;
+  return shards.some(s => s.detailLimited) ? Object.assign(report, usageHistoryLimits(query.range.from, latestDetailClock(shards, now))) : report;
+}
+function latestDetailClock(shards: UsageReportHistory[], now: number) {
+  return shards.reduce((at, shard) => Math.max(at, (shard.detailFrom ?? now - reportDayMs) + reportDayMs), now);
 }
 function usageHistoryLimits(from: number, now: number) {
   return from < now - reportDayMs ? { detailFrom: now - reportDayMs, historicalBucketMs: reportCellSlotMs } : {};
@@ -126,15 +129,16 @@ export async function personalUsage(env: Env, policies: Policy[], principalId: s
     const shard = JSON.stringify([policy.tenantId, policy.policyId]);
     const request: UsageReportQuery = { ...query, range: sqlRange, principal, ...policy };
     const response = await usageStub(env, policy.tenantId, policy.policyId).fetch("https://clawrouter.internal/" + (events ? "personal-events" : "personal-report"), { method: "POST", body: JSON.stringify({ query: request, limit: query.limit, before: cursor?.position, includeEqualId: cursor ? compareUsageIds(shard, cursor.position.shard) < 0 : false }) });
+    if (response.status === 422) throw new HttpError(422, "usage_range_too_large", "choose a shorter usage range");
     if (!response.ok) throw new HttpError(503, "usage_report_unavailable", "personal usage is unavailable; retry later");
     const result = await response.json<UsageReportShard | EventShard>();
     return events ? { ...result, shard } : result;
   });
   if (!events) return mergeUsageReports(shards as UsageReportShard[], query, now);
-  const detailLimited = shards.some(s => s.detailLimited);
-  const pages = (shards as EventShard[]).map(s => detailLimited ? { ...s, events: s.events.filter(e => e.occurredAt >= now - reportDayMs) } : s);
+  const detailLimited = shards.some(s => s.detailLimited), clock = latestDetailClock(shards, now);
+  const pages = (shards as EventShard[]).map(s => detailLimited ? { ...s, events: s.events.filter(e => e.occurredAt >= clock - reportDayMs) } : s);
   const merged = mergeUsageEvents(pages, query.limit), last = merged.events.at(-1);
-  return { ...(detailLimited ? usageHistoryLimits(query.range.from, now) : {}), events: merged.events, historyComplete: merged.historyComplete, projectionComplete: merged.projectionComplete, historySource: merged.historySource, nextCursor: merged.hasMore && last ? encodeCursor({ v: 1, binding, now: cursor?.now ?? now, position: { at: last.occurredAt, id: last.id, shard: merged.lastShard! } }) : null };
+  return { ...(detailLimited ? usageHistoryLimits(query.range.from, clock) : {}), events: merged.events, historyComplete: merged.historyComplete, projectionComplete: merged.projectionComplete, historySource: merged.historySource, nextCursor: merged.hasMore && last ? encodeCursor({ v: 1, binding, now: cursor?.now ?? now, position: { at: last.occurredAt, id: last.id, shard: merged.lastShard! } }) : null };
 }
 
 /** Operator/private tooling only: deliberately not wired to any public route.

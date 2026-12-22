@@ -2,6 +2,7 @@ import { usageDateLabel, usageDateStart } from "../shared/usage-calendar.ts";
 import type { UsageReportRange } from "../shared/usage-report.ts";
 import { HttpError } from "./http-error.ts";
 
+export const usageEmergencyBytes = 9.25 * 1024 ** 3;
 export const reportDayMs = 86_400_000;
 export const reportRetentionMs = 30 * reportDayMs;
 export const reportCutTtlMs = 15 * 60_000;

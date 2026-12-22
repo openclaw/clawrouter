@@ -531,3 +531,37 @@ test("a late write advances a pending alarm to the coming detail deadline", asyn
   await f.ingest(l, { ...f.event(1), occurred_at_ms: Date.now() - 23 * 3600000 });
   assert.equal(alarm, Date.now() + 3600000 + 900000 + 1);
 });
+
+test("legacy grant cache coercion survives folding and SQL reduces many owners to one daily group", async (t) => {
+  const f = setup(t),
+    l = f.open();
+  for (let i = 0; i < 120; i++)
+    f.insert({
+      ...f.event(i),
+      policy_id: "policy",
+      provider: "openai",
+      principal_id: `owner${i}@example.com`,
+      cached_input_tokens: i === 0 ? "12x" : 4,
+      cache_write_input_tokens: i === 1 ? "3.0" : 0,
+    });
+  f.at(start + 2 * day);
+  const grants = async () =>
+    (
+      await (
+        await l.fetch(new Request("https://ledger/grant-usage?policy_id=policy&days=7"))
+      ).json()
+    ).grants;
+  const before = await grants();
+  assert.equal(before[0].cacheReadTokens, 488);
+  await l.alarm();
+  const execute = f.state.storage.sql.exec;
+  let rows = 0;
+  f.state.storage.sql.exec = (s, ...args) => {
+    const result = execute(s, ...args);
+    if (s.includes("FROM usage_quarters") && s.includes("cacheReadTokens")) rows += result.length;
+    return result;
+  };
+  assert.deepEqual(await grants(), before);
+  assert.equal(rows, 1);
+  assert.equal(f.read("SELECT SUM(cachedInputTokens) AS n FROM usage_quarters").n, 476);
+});

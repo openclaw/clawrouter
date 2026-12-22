@@ -1,14 +1,13 @@
 import { withUsageCellTransfer } from "./usage-report-cells.ts";
-import { reportDayMs, reportRetentionMs } from "./usage-report-range.ts";
+import { reportDayMs, reportRetentionMs, usageEmergencyBytes } from "./usage-report-range.ts";
 import { reportCellSlotMs } from "./usage-report-protocol.ts";
 import { attributionPending } from "./usage-rollups.ts";
 import { normalizeEmail } from "./utils.ts";
-import { jsonCounter, reportCounters, twinCte, twinOwnedColumns } from "./usage-report-twin.ts";
+import { reportCounters, twinCte, twinOwnedColumns } from "./usage-report-twin.ts";
 import { withUsageReportPair, type ReportSql } from "./usage-report-store.ts";
 
 const batchSize = 256;
 const archivePressureBytes = 8_000_000_000;
-const emergencyBytes = 9.25 * 1024 ** 3;
 const dimensions = [
   "tenant_id",
   "policy_id",
@@ -58,12 +57,16 @@ const page =
   "SELECT rowid FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms >= ? AND occurred_at_ms < ? ORDER BY occurred_at_ms, rowid DESC LIMIT ?";
 const storedCounter = (field: string) =>
   `CASE WHEN typeof(e.${field}) = 'integer' AND e.${field} BETWEEN 0 AND 9007199254740991 THEN e.${field} END`;
+function grantCounter(field: string) {
+  const value = `CAST(json_extract(e.event_json, '$.${field}') AS NUMERIC)`;
+  return `CASE WHEN json_valid(e.event_json) THEN CASE WHEN ${value} BETWEEN 0 AND 9007199254740991 AND ${value} = CAST(${value} AS INTEGER) THEN CAST(${value} AS INTEGER) END END`;
+}
 const grouped = (
   selection: string,
 ) => `WITH ${twinCte("SELECT " + twinOwnedColumns() + " FROM usage_events WHERE rowid IN (" + selection + ")")},
   enriched AS (SELECT source.*, source.occurred_at_ms - source.occurred_at_ms % ${reportCellSlotMs} AS slot_ms,
     e.grant_key, e.grant_lane, e.credential_id AS ledger_key, e.principal_nontext, CASE WHEN source.principal_key IS NULL THEN e.principal_id END AS legacy_principal,
-    ${jsonCounter("e.event_json", "cached_input_tokens")} AS grant_read, ${jsonCounter("e.event_json", "cache_write_input_tokens")} AS grant_write,
+    ${grantCounter("cached_input_tokens")} AS grant_read, ${grantCounter("cache_write_input_tokens")} AS grant_write,
     ${storedCounter("total_tokens")} AS total_tokens,
     CASE WHEN ${attributionPending("e.")} AND json_valid(e.event_json) THEN json_extract(e.event_json, '$.cost_basis') ELSE e.cost_basis END AS cost_basis,
     ${storedCounter("actual_cost_micros")} AS actual_cost_micros,
@@ -97,6 +100,9 @@ function schema(sql: ReportSql, now: number) {
   );
   sql.exec(
     "CREATE INDEX IF NOT EXISTS usage_quarter_activity ON usage_quarters (policy_id, principal_key, ledger_key, slot_ms)",
+  );
+  sql.exec(
+    `CREATE INDEX IF NOT EXISTS usage_quarter_grants ON usage_quarters (policy_id, CAST(slot_ms / ${reportDayMs} AS INTEGER), provider, grant_key, grant_lane, model)`,
   );
   sql.exec("CREATE INDEX IF NOT EXISTS usage_quarter_time ON usage_quarters (slot_ms)");
   sql.exec(
@@ -169,7 +175,7 @@ function hasEligibleDetail(sql: ReportSql, now: number) {
 }
 
 export function ensureUsageTiers(sql: ReportSql, now: number) {
-  const emergency = (sql.databaseSize ?? 0) >= emergencyBytes;
+  const emergency = (sql.databaseSize ?? 0) >= usageEmergencyBytes;
   const initial =
     emergency &&
     ![...sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'usage_tier_transition'")].length;
@@ -192,7 +198,7 @@ export function usageTierActive(sql: ReportSql, now: number): boolean {
 }
 
 function activation(sql: ReportSql): number {
-  if ((sql.databaseSize ?? 0) >= emergencyBytes) return 0;
+  if ((sql.databaseSize ?? 0) >= usageEmergencyBytes) return 0;
   return Number(
     [...sql.exec("SELECT activate_ms FROM usage_tier_transition WHERE id = 1")][0].activate_ms,
   );
@@ -252,7 +258,7 @@ export function nextTierMaintenance(sql: ReportSql): number {
 }
 
 export function maintainUsageTiers(sql: ReportSql, now: number) {
-  if ((sql.databaseSize ?? 0) >= emergencyBytes)
+  if ((sql.databaseSize ?? 0) >= usageEmergencyBytes)
     sql.exec("UPDATE usage_tier_transition SET activate_ms = 0 WHERE id = 1 AND activate_ms != 0");
   pruneDailyHistory(sql, now);
   const cutoff = now - reportRetentionMs;

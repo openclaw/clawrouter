@@ -21,7 +21,7 @@ export interface UsageReportQuery { principal: string | undefined; tenantId: str
 export interface UsageReportMigrationEffect { lane: UsageCostLane; costClass: UsageCostClass; calls: number; proposedReportingMicros: number | null; recordedChargeMicros: number }
 export interface UsageReportMigrationOptions { apply?: boolean; batchSize?: number; now?: number; afterRowid?: number }
 export interface UsageAggregateRow extends UsageMetrics { recordedChargeMicros: number; chargeReportedCalls: number; dimension: string; value: string | number | null; lane: UsageCostLane; costClass: UsageCostClass; amountMicros: number }
-export interface UsageReportHistory { historyComplete: boolean; projectionComplete?: boolean; historySource?: "projection" | "retained_ledger" }
+export interface UsageReportHistory { detailFrom?: number; historyComplete: boolean; projectionComplete?: boolean; historySource?: "projection" | "retained_ledger" }
 export interface UsageReportShard extends UsageReportHistory { detailLimited?: true; rows: UsageAggregateRow[]; groupsTruncated: boolean }
 export interface UsageEventPosition { at: number; id: string }
 
