@@ -1,5 +1,6 @@
 import { withUsageCellTransfer } from "./usage-report-cells.ts";
-import { reportDayMs, reportRetentionMs, usageEmergencyBytes } from "./usage-report-range.ts";
+import { usageTierActive, usageTierActivation, usageTierEmergency } from "./usage-tier-policy.ts";
+import { reportDayMs, reportRetentionMs } from "./usage-report-range.ts";
 import { reportCellSlotMs } from "./usage-report-protocol.ts";
 import { attributionPending } from "./usage-rollups.ts";
 import { normalizeEmail } from "./utils.ts";
@@ -175,7 +176,7 @@ function hasEligibleDetail(sql: ReportSql, now: number) {
 }
 
 export function ensureUsageTiers(sql: ReportSql, now: number) {
-  const emergency = (sql.databaseSize ?? 0) >= usageEmergencyBytes;
+  const emergency = usageTierEmergency(sql);
   const initial =
     emergency &&
     ![...sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'usage_tier_transition'")].length;
@@ -191,17 +192,6 @@ export function ensureUsageTiers(sql: ReportSql, now: number) {
   } else schema(sql, now);
   if (emergency)
     sql.exec("UPDATE usage_tier_transition SET activate_ms = 0 WHERE id = 1 AND activate_ms != 0");
-}
-
-export function usageTierActive(sql: ReportSql, now: number): boolean {
-  return now >= activation(sql);
-}
-
-function activation(sql: ReportSql): number {
-  if ((sql.databaseSize ?? 0) >= usageEmergencyBytes) return 0;
-  return Number(
-    [...sql.exec("SELECT activate_ms FROM usage_tier_transition WHERE id = 1")][0].activate_ms,
-  );
 }
 
 function archiveTarget(sql: ReportSql) {
@@ -239,7 +229,7 @@ function pruneDailyHistory(sql: ReportSql, now: number) {
 
 const batchTime = (at: number) => (Math.floor(at / reportCellSlotMs) + 1) * reportCellSlotMs;
 export function detailDeadline(sql: ReportSql, at: number): number {
-  return Math.max(activation(sql), batchTime(at + reportDayMs)) + 1;
+  return Math.max(usageTierActivation(sql), batchTime(at + reportDayMs)) + 1;
 }
 
 export function nextTierMaintenance(sql: ReportSql): number {
@@ -258,7 +248,7 @@ export function nextTierMaintenance(sql: ReportSql): number {
 }
 
 export function maintainUsageTiers(sql: ReportSql, now: number) {
-  if ((sql.databaseSize ?? 0) >= usageEmergencyBytes)
+  if (usageTierEmergency(sql))
     sql.exec("UPDATE usage_tier_transition SET activate_ms = 0 WHERE id = 1 AND activate_ms != 0");
   pruneDailyHistory(sql, now);
   const cutoff = now - reportRetentionMs;

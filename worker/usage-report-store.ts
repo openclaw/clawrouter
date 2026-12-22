@@ -6,7 +6,8 @@ import { UsageVisibilityError, type UsageVisibilityCut } from "./usage-report-pr
 import type { PersonalUsageEvent, UsageReportRange } from "../shared/usage-report.ts";
 import type { UsageEvent } from "./types.ts";
 import { normalizeEmail } from "./utils.ts";
-import { reportDayMs, reportRetentionMs, usageEmergencyBytes } from "./usage-report-range.ts";
+import { usageTierActive } from "./usage-tier-policy.ts";
+import { reportDayMs, reportRetentionMs } from "./usage-report-range.ts";
 import { reportingCost, recordedAccountingAmount, usageCounter as counter } from "./usage-report-cost.ts";
 import { utilityFormats, twinCte, twinOwnedColumns, reportCounters } from "./usage-report-twin.ts";
 import { cellDim, cellPauseReason, usableCells } from "./usage-report-cells.ts";
@@ -299,8 +300,7 @@ function quarterHistory(sql: ReportSql, q: UsageReportQuery, now: number, mode: 
   if (q.range.from >= q.range.to) return { rows: 0, limited: false };
   const tables = new Set([...sql.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('usage_quarters', 'usage_tier_transition')")].map(r => r.name));
   if (!tables.has('usage_quarters')) return { rows: 0, limited: false };
-  const active = q.range.from < now - reportDayMs && ((sql.databaseSize ?? 0) >= usageEmergencyBytes || tables.has('usage_tier_transition') &&
-    [...sql.exec('SELECT 1 FROM usage_tier_transition WHERE id = 1 AND activate_ms <= ?', now)].length > 0);
+  const active = q.range.from < now - reportDayMs && tables.has('usage_tier_transition') && usageTierActive(sql, now);
   if (mode === 'events' && active) return { rows: 0, limited: true };
   const detailStart = q.range.from < now - reportDayMs ? Math.floor(q.range.from / reportCellSlotMs) * reportCellSlotMs : q.range.from;
   const from = mode === 'day' ? q.range.from : detailStart;

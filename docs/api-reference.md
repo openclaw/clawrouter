@@ -836,12 +836,19 @@ Cost follows existing accounting prices (API-equivalent manifest value, or the
 policy's fixed tariff), not subscription invoice spend. Failed recorded requests
 also count; usage remains a single final-attempt event per request.
 
-Only retained events within the rolling requested range are read. A 31-day
-request cannot restore data beyond 30-day retention. Legacy null attribution
+The requested rolling range is limited to 30 days, even for `days=31`.
+Recent events are selected by their timestamps. After tier activation,
+individual detail is limited to 24 hours. Compaction irreversibly replaces
+older detail with totals selected by the start of each 15-minute UTC slot.
+For example, a range beginning at 12:04 UTC excludes a compacted 12:10 call
+because its slot began at 12:00. The internal daily archive does not extend
+this endpoint’s range. See [usage storage tiers](personal-usage-reporting.md#storage-tiers).
+
+Legacy null attribution
 remains a separate group. The response is bounded to 8,192 daily groups and
 returns HTTP 422 if exceeded; request a shorter range rather than relying on
 partial totals. Invalid scope/range returns HTTP 400; an unknown policy returns
-HTTP 404. The additive SQLite migration preserves every existing event.
+HTTP 404.
 
 ### Credential expiry, daily/weekly budgets, and service tiers
 

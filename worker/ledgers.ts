@@ -1,4 +1,5 @@
-import { detailDeadline, expireUsageDetail, ensureUsageTiers, maintainUsageTiers, nextTierMaintenance, usageTierActive } from "./usage-tiers.ts";
+import { detailDeadline, expireUsageDetail, ensureUsageTiers, maintainUsageTiers, nextTierMaintenance } from "./usage-tiers.ts";
+import { usageTierActive } from "./usage-tier-policy.ts";
 import { usageTransportFailure, type UsageEventScope } from "./usage-ledger-client.ts";
 import { withUsageRetention, maintainUsageVisibility } from "./usage-report-visibility.ts";
 import { reportRetentionMs } from "./usage-report-range.ts";
