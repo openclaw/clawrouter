@@ -1,10 +1,15 @@
 import type { CompiledEndpoint, CompiledModel, CompiledProvider, ToolPricing } from "./provider-snapshot.ts";
 
-const source = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool";
+const sourcesByTool = {
+  web_search: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+  web_fetch: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool",
+};
 
-export function qualifiedAnthropicSearch(provider: CompiledProvider, model: CompiledModel, endpoint: CompiledEndpoint): boolean {
+export type ClaudeWebTool = keyof typeof sourcesByTool;
+
+export function qualifiedAnthropicWebTool(provider: CompiledProvider, model: CompiledModel, endpoint: CompiledEndpoint, tool: ClaudeWebTool): boolean {
   const sources = model.nativeCapabilities?.endpoints.messages?.sources;
-  if (provider.id !== "anthropic" || endpoint.id !== "messages" || !Array.isArray(sources) || !sources.some(url => url === source)) return false;
+  if (provider.id !== "anthropic" || endpoint.id !== "messages" || !Array.isArray(sources) || !sources.some(url => url === sourcesByTool[tool])) return false;
   const capabilities = provider.capabilities.filter(capability => capability.endpoint === endpoint.id);
   return provider.base_urls.default === "https://api.anthropic.com"
     && Object.values(provider.base_urls).every(url => url === provider.base_urls.default)
@@ -18,5 +23,5 @@ export function qualifiedAnthropicSearch(provider: CompiledProvider, model: Comp
 
 export function qualifiedAnthropicSearchTariff(card: ToolPricing | undefined): boolean {
   return card?.version === "anthropic-web-search-2026-10-21" && card.effectiveAt === "2026-10-21"
-    && card.source === source + "#usage-and-pricing" && card.webSearchMicrosPerCall === 10_000;
+    && card.source === sourcesByTool.web_search + "#usage-and-pricing" && card.webSearchMicrosPerCall === 10_000;
 }

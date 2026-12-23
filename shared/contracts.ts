@@ -32,7 +32,7 @@ export interface CatalogOffer {
   requestPricing?: import("./request-pricing").RequestPricing;
   // Fresh-request completeness under this key; advisory, not a grant or a
   // reservation. Dispatch revalidates the actual request and current authority.
-  hostedToolAdmission?: { version: "clawrouter.hosted-tool-admission.v1"; web_search: "admitted" | "pricing_required" };
+  hostedToolAdmission?: { version: "clawrouter.hosted-tool-admission.v1"; web_search?: "admitted" | "pricing_required"; web_fetch?: "admitted" | "pricing_required" };
 }
 export interface ClientCatalogProvider {
   id: string;

@@ -288,9 +288,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/sonnet-5-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            sources: [https://platform.claude.com/docs/en/models/sonnet-5-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool]
             checkedAt: "2026-12-22"
-            hostedTools: [web_search]
+            hostedTools: [web_search, web_fetch]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
@@ -330,9 +330,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/haiku-5-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            sources: [https://platform.claude.com/docs/en/models/haiku-5-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool]
             checkedAt: "2026-12-22"
-            hostedTools: [web_search]
+            hostedTools: [web_search, web_fetch]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
@@ -380,9 +380,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            sources: [https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool]
             checkedAt: "2026-12-22"
-            hostedTools: [web_search]
+            hostedTools: [web_search, web_fetch]
       pricingRef: anthropic-claude-opus-5-5-standard-2026-10-11
       pricing:
         effectiveAt: "2026-10-11"
@@ -435,9 +435,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/fable-5-2/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            sources: [https://platform.claude.com/docs/en/models/fable-5-2/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool]
             checkedAt: "2026-12-22"
-            hostedTools: [web_search]
+            hostedTools: [web_search, web_fetch]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
@@ -506,9 +506,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/mythos-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            sources: [https://platform.claude.com/docs/en/models/mythos-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool]
             checkedAt: "2026-12-22"
-            hostedTools: [web_search]
+            hostedTools: [web_search, web_fetch]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
@@ -578,9 +578,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/haiku-4-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            sources: [https://platform.claude.com/docs/en/models/haiku-4-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool]
             checkedAt: "2026-12-22"
-            hostedTools: [web_search]
+            hostedTools: [web_search, web_fetch]
       pricingRef: anthropic-claude-haiku-4-5-standard-2026-06-22
       pricing:
         effectiveAt: "2026-06-22"
@@ -601,9 +601,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/sonnet-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            sources: [https://platform.claude.com/docs/en/models/sonnet-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool]
             checkedAt: "2026-12-22"
-            hostedTools: [web_search]
+            hostedTools: [web_search, web_fetch]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
@@ -642,9 +642,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/opus-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            sources: [https://platform.claude.com/docs/en/models/opus-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool]
             checkedAt: "2026-12-22"
-            hostedTools: [web_search]
+            hostedTools: [web_search, web_fetch]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000

@@ -1504,8 +1504,12 @@
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
           },
+          "properties": { "messages": { "$ref": "#/$defs/nativeEndpointCapabilities" } },
           "additionalProperties": {
-            "$ref": "#/$defs/nativeEndpointCapabilities"
+            "allOf": [
+              { "$ref": "#/$defs/nativeEndpointCapabilities" },
+              { "properties": { "hostedTools": { "items": { "const": "web_search" } } } }
+            ]
           }
         }
       }
@@ -1672,7 +1676,7 @@
           "minimum": 0,
           "maximum": 9007199254740991
         },
-        "hostedTools": { "type": "array", "minItems": 1, "maxItems": 1, "uniqueItems": true, "items": { "const": "web_search" } },
+        "hostedTools": { "type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true, "items": { "enum": ["web_search", "web_fetch"] } },
         "supportedServiceTiers": {
           "type": "array",
           "minItems": 1,
