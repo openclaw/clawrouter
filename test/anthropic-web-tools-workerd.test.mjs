@@ -59,6 +59,20 @@ async function fixture(t, providerLimit = null) {
   await kv.put("connections/anthropic", JSON.stringify({ providerId: "anthropic", enabled: true, monthlyBudgetMicros: providerLimit }));
   const origin = await mf.ready;
   const headers = id => ({ authorization: "Bearer clawrouter-live-" + id + "-" + secret, "content-type": "application/json" });
+  const searchOffer = async (id, verdict) => {
+    const response = await fetch(new URL("/v1/catalog", origin), { headers: headers(id), signal: AbortSignal.timeout(10_000) });
+    assert.equal(response.status, 200);
+    const catalog = await response.json();
+    assert.equal(catalog.scope.credentialId, id);
+    const provider = catalog.providers.find(row => row.id === "anthropic");
+    const model = provider.models.find(row => row.upstream === "claude-opus-5-5");
+    assert.deepEqual(model.nativeCapabilities.endpoints.messages.hostedTools, ["web_search"]);
+    const offer = provider.offers.find(row => row.modelId === model.id && row.endpoint === "messages" && row.transport === "http" && row.routeKind === "native");
+    assert.equal(offer.route, "/v1/native/anthropic/v1/messages");
+    assert.equal(offer.eligible, true);
+    assert.deepEqual(offer.hostedToolAdmission, { version: "clawrouter.hosted-tool-admission.v1", web_search: verdict });
+    return offer.route;
+  };
   const send = (id, { stream = false, fetchOnly = false, mode = "normal", maxUses = 3, route = "/v1/messages", modifiers = {} } = {}) => fetch(new URL(route, origin), { method: "POST", headers: { ...headers(id), "x-request-id": id + "-" + mode + "-" + stream }, body: JSON.stringify({ model: route.startsWith("/v1/native/") ? "claude-opus-5-5" : "anthropic/claude-opus-5-5", max_tokens: 32, ...modifiers, messages: [{ role: "user", content: mode }], stream, tools: [{ type: fetchOnly ? "web_fetch_20250910" : "web_search_20250305", name: fetchOnly ? "web_fetch" : "web_search", ...(maxUses === null ? {} : { max_uses: maxUses }) }] }), signal: AbortSignal.timeout(10_000) });
   const usage = async (id, count) => {
     const deadline = Date.now() + 5000; let value;
@@ -71,16 +85,17 @@ async function fixture(t, providerLimit = null) {
   };
   const ledger = async id => { const ns = await mf.getDurableObjectNamespace("BUDGET_LEDGER", "router"); return (await ns.get(ns.idFromName("fixture:" + id)).fetch("https://budget/fixture-charges")).json(); };
   const count = async () => (await (await mf.getWorker("upstream")).fetch("https://api.anthropic.com/fixture-count")).json();
-  return { send, usage, ledger, count };
+  return { send, usage, ledger, count, searchOffer };
 }
 
 // $4/M input, $0.20/M cache read, $5/M 5m write, $8/M 1h write, $20/M output.
 const tokenCost = 4000 + 20 + 50 + 160 + 400;
-test("Claude web search bills authoritative cumulative JSON/SSE usage once, including unmetered keys", { timeout: 60_000 }, async t => {
+test("admitted native Claude search bills authoritative cumulative JSON/SSE usage once, including unmetered keys", { timeout: 60_000 }, async t => {
   const f = await fixture(t);
   for (const id of ["soft", "unmetered"]) {
+    const route = await f.searchOffer(id, "admitted");
     for (const stream of [false, true]) {
-      const response = await f.send(id, { stream, route: stream ? "/v1/native/anthropic/v1/messages" : "/v1/messages" });
+      const response = await f.send(id, { stream, route });
       assert.equal(response.status, 200, await response.clone().text());
       assert.match(await response.text(), /server_tool_use/);
     }
@@ -89,6 +104,7 @@ test("Claude web search bills authoritative cumulative JSON/SSE usage once, incl
       assert.equal(event.input_tokens, 1130); assert.equal(event.output_tokens, 20);
       assert.deepEqual(event.hosted_tool_calls, { web_search: 2 }); assert.equal(event.hosted_tool_calls_complete, true);
       assert.equal(event.hosted_tool_cost_micros, 20000); assert.equal(event.actual_cost_micros, 20000 + tokenCost);
+      assert.equal(event.hosted_tool_pricing_ref, "anthropic-web-search-2026-10-21");
       assert.equal(event.cost_basis, "manifest_pricing"); assert.equal(event.content_retained, false);
       assert.doesNotMatch(JSON.stringify(event), /synthetic private query|fixture-pool-anthropic-key/);
     }
@@ -146,22 +162,22 @@ test("Claude fetch has token costs only; missing search counters keep measured t
 });
 
 test("max_uses bounds search fees but not cumulative server-loop tokens: hard budgets never dispatch", { timeout: 60_000 }, async t => {
-  const f = await fixture(t);
+  const f = await fixture(t), route = await f.searchOffer("reserve", "pricing_required");
   for (const fetchOnly of [false, true]) for (const maxUses of [1, null, -1, "2"]) {
-    const response = await f.send("reserve", { fetchOnly, maxUses });
+    const response = await f.send("reserve", { fetchOnly, maxUses, route });
     assert.equal(response.status, 400); assert.equal(response.headers.get("x-clawrouter-error-code"), "pricing_required"); await response.text();
   }
   assert.equal(await f.count(), 0); assert.deepEqual(await f.ledger("reserve"), []);
-  const fixed = await f.send("fixed"); assert.equal(fixed.status, 200); await fixed.text();
+  const fixed = await f.send("fixed", { route: await f.searchOffer("fixed", "admitted") }); assert.equal(fixed.status, 200); await fixed.text();
   const report = await f.usage("fixed", 1);
   assert.equal(report.usage.events[0].actual_cost_micros, 7); assert.equal(report.usage.events[0].cost_basis, "policy_fixed");
   assert.equal(report.budget.spentMicros, 7); assert.equal(await f.count(), 1);
 });
 
 test("a provider-only hard budget also rejects an unqualified Claude server loop before dispatch", { timeout: 60_000 }, async t => {
-  const f = await fixture(t, 1_000_000);
+  const f = await fixture(t, 1_000_000), route = await f.searchOffer("unmetered", "pricing_required");
   for (const fetchOnly of [false, true]) for (const maxUses of [1, null]) {
-    const response = await f.send("unmetered", { fetchOnly, maxUses });
+    const response = await f.send("unmetered", { fetchOnly, maxUses, route });
     assert.equal(response.status, 400); assert.equal(response.headers.get("x-clawrouter-error-code"), "pricing_required"); await response.text();
   }
   assert.equal(await f.count(), 0); assert.deepEqual(await f.ledger("unmetered"), []);
