@@ -131,7 +131,7 @@ export function accountingReceipt(facts: AccountingFacts, outcome: AccountingOut
   const image = model?.pricing?.unit === "image_token";
   const searchCount = tokens?.webSearchRequests ?? null;
   const hosted = claudeWeb?.search ? { webSearch: searchCount ?? 0, complete: searchCount !== null } : outcome.hostedSearch;
-  const searchPrice = claudeWeb ?? facts.hostedSearchPrice;
+  const searchPrice = claudeWeb?.version !== undefined ? claudeWeb : facts.hostedSearchPrice;
   const hostedEvent = hosted && (searchPrice || hosted.webSearch > 0);
   // OpenAI stays soft-only. Claude uses the authoritative usage counter for
   // soft and unmetered settlement; fixed policy tariffs remain unchanged.
@@ -308,7 +308,7 @@ export function createProxyAccounting(options: AccountingContext) {
     nativeSpeech: selection.provider.id === "openrouter" && selection.capability === "audio.speech" && selection.endpoint.request_format === "openai.audio_speech",
     nativeMusic: selection.capability === "music.generate" && selection.endpoint.request_format === "openai.chat_completions",
     ...(selection.endpoint.request_format === "anthropic.messages" && capability !== "llm.count_tokens"
-      ? { anthropicWebPrice: anthropicWebPrice(selection.endpoint.toolPricing, selection.body) } : {}),
+      ? { anthropicWebPrice: anthropicWebPrice(selection.endpoint.toolPricing, selection.body, selection) } : {}),
     hostedSearchPrice: hostedSearchPrice(selection.endpoint.toolPricing, selection.body, model?.upstream, request.headers.has("x-codex-turn-state")),
     ...(selection.endpoint.request_format === "anthropic.messages" && !Array.isArray(selection.body) ? { anthropicRequest: anthropicModifiers(selection.body) } : {}),
     // Counting is not generation: neither model rates nor a fixed request tariff apply.

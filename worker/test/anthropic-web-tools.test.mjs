@@ -13,9 +13,20 @@ const provider = snapshot.providers.find(row => row.id === "anthropic");
 const endpoint = provider.endpoints.find(row => row.id === "messages");
 const model = provider.models.find(row => row.id === "anthropic/claude-opus-5-5");
 const body = { max_tokens: 32, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2 }] };
+const fetchTool = { type: "web_fetch_20250910", name: "web_fetch", max_content_tokens: 64, max_uses: 1 };
 const usage = { speed: "standard", inference_geo: "global", service_tier: "standard", input_tokens: 1000, output_tokens: 20, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, server_tool_use: { web_search_requests: 2 } };
 const message = counters => ({ type: "message", content: [], usage: counters });
 const frames = counters => [{ type: "message_start", message: message({ ...usage, output_tokens: 0, server_tool_use: { web_search_requests: 1 } }) }, { type: "message_delta", usage: counters }, { type: "message_delta", usage: { output_tokens: 20 } }, { type: "message_stop" }];
+
+test("token-only fetch recognition cannot substitute for a search tariff or another provider's receipt", () => {
+  const scope = { provider, model, endpoint }, request = { tools: [fetchTool] };
+  assert.deepEqual(anthropicWebPrice(undefined, request, scope), { search: false, usageComplete: true });
+  for (const tools of [[...request.tools, body.tools[0]], [...request.tools, { type: "web_search_20990101" }], [...request.tools, { type: "mcp_toolset" }]])
+    assert.equal(anthropicWebPrice(undefined, { tools }, scope), undefined);
+  for (const override of [{ provider: { ...provider, id: "anthropic-vertex" } }, { model: null }, { endpoint: { ...endpoint, id: "count_tokens" } },
+    { model: { ...model, nativeCapabilities: { ...model.nativeCapabilities, endpoints: { messages: { ...model.nativeCapabilities.endpoints.messages, hostedTools: ["web_search"] } } } } }])
+    assert.equal(anthropicWebPrice(undefined, request, { ...scope, ...override }), undefined);
+});
 
 function receipt(request, tokens, selectedModel = model) {
   const cost = estimateCost(selectedModel, request, null, "llm.messages", endpoint);
@@ -37,9 +48,21 @@ test("every Claude Messages card advertising search settles the published per-se
   }
 });
 
-test("known search tariffs do not qualify even a max_uses=1 hard budget; no-max and provider-only stay closed", () => {
-  for (const max_uses of [undefined, null, 0, 1, 2, -1, 1.5, "1", Number.MAX_SAFE_INTEGER]) {
-    const request = { ...body, tools: [{ ...body.tools[0], max_uses }] };
+test("classic fetch settles measured tokens only; mixed calls price searches but never fetches", () => {
+  const counters = { ...usage, server_tool_use: { web_fetch_requests: 1 } };
+  const onlyFetch = receipt({ ...body, tools: [fetchTool] }, extractUsageTokens(message(counters)));
+  assert.equal(onlyFetch.actual_cost_micros, 4400); assert.equal(onlyFetch.cost_basis, "manifest_pricing");
+  assert.equal(onlyFetch.hosted_tool_cost_micros, undefined); assert.equal(onlyFetch.hosted_tool_pricing_ref, undefined);
+  const mixed = receipt({ ...body, tools: [...body.tools, fetchTool] }, extractUsageTokens(message({
+    ...usage, server_tool_use: { web_fetch_requests: 1, web_search_requests: 2 },
+  })));
+  assert.deepEqual(mixed.hosted_tool_calls, { web_search: 2 }); assert.equal(mixed.hosted_tool_cost_micros, 20_000);
+  assert.equal(mixed.actual_cost_micros, 24_400); assert.equal(mixed.cost_basis, "manifest_pricing");
+});
+
+test("neither max_uses nor max_content_tokens qualifies a server loop under any finite reserve scope", () => {
+  for (const tool of [body.tools[0], fetchTool]) for (const max_uses of [undefined, null, 0, 1, 2, -1, 1.5, "1", Number.MAX_SAFE_INTEGER]) {
+    const request = { ...body, tools: [{ ...tool, max_uses }] };
     const cost = estimateCost(model, request, null, "llm.messages", endpoint);
     assert.equal(cost.pricingGap, "hosted_tool_usage");
     for (const [policy, provider, daily, weekly] of [[100000, null], [null, 100000], [100000, 100000], [null, null, 100000], [null, null, null, 100000]]) {

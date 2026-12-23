@@ -94,6 +94,7 @@ export function validateProviderModels(manifest) {
         if (decision.limits?.image && !facts.input?.includes("image")) fail("decision image limits require image input");
       }
       if (facts.hostedTools && manifest.id !== "anthropic") {
+        if (facts.hostedTools.length !== 1 || facts.hostedTools[0] !== "web_search") fail("hosted web fetch requires first-party Anthropic Messages");
         if (!["openai", "xai"].includes(manifest.id) || id !== "responses" || endpoint.path !== "/v1/responses"
           || (endpoint.method ?? "POST") !== "POST" || endpoint.requestFormat !== "openai.responses" || endpoint.responseFormat !== "openai.responses"
           || !supported.some(capability => capability.id === "llm.responses")) fail("hosted tools require a qualified Responses endpoint");

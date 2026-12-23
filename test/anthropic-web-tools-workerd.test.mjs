@@ -24,7 +24,8 @@ export default { async fetch(request) {
   calls++;
   const body = await request.json(), mode = body.messages[0].content;
   if (new URL(request.url).pathname !== "/v1/messages" || request.headers.get("x-api-key") !== "fixture-pool-anthropic-key" || body.model !== "claude-opus-5-5") throw new Error("unexpected synthetic request");
-  const search = body.tools.some(tool => tool.name === "web_search");
+  const [tool] = body.tools, search = tool.type === "web_search_20250305" && tool.name === "web_search";
+  if (!search && (tool.type !== "web_fetch_20250910" || tool.name !== "web_fetch" || tool.max_content_tokens !== 64 || tool.max_uses !== 3)) throw new Error("unexpected fetch declaration");
   const usage = { input_tokens: 1000, output_tokens: 20, cache_read_input_tokens: 100, cache_creation_input_tokens: 30, cache_creation: { ephemeral_5m_input_tokens: 10, ephemeral_1h_input_tokens: 20 }, server_tool_use: search ? { web_search_requests: mode === "invalid" ? -1 : mode === "zero" ? 0 : 2 } : { web_fetch_requests: 3 } };
   Object.assign(usage, { speed: "standard", inference_geo: "global", service_tier: "standard" });
   if (mode === "fast-us" || mode === "fast-us-unreported") Object.assign(usage, {
@@ -51,29 +52,29 @@ async function fixture(t, providerLimit = null) {
   const mf = await startWorkerdFixture(temporary, router, upstream);
   t.after(async () => { await mf.dispose(); await rm(temporary, { recursive: true, force: true }); });
   const kv = await mf.getKVNamespace("POLICY_KV", "router"), secret = "web-tools-fixture-secret", limit = 1_000_000;
-  for (const [id, mode, fixed, policyLimit] of [["soft", "soft", null, limit], ["reserve", "reserve", null, limit], ["unmetered", "reserve", null, null], ["fixed", "reserve", 7, limit]]) {
-    await kv.put("policies/" + id, JSON.stringify({ enabled: true, generation: "g1", providers: ["anthropic"], tenantId: "fixture", monthlyBudgetMicros: policyLimit, requestCostMicros: fixed, retainRequestContent: false, budgetMode: mode }));
+  for (const [id, mode, fixed, policyLimit] of [["soft", "soft", null, limit], ["reserve", "reserve", null, limit], ["unmetered", "reserve", null, null], ["daily", "reserve", null, null], ["weekly", "reserve", null, null], ["fixed", "reserve", 7, limit]]) {
+    await kv.put("policies/" + id, JSON.stringify({ enabled: true, generation: "g1", providers: ["anthropic"], tenantId: "fixture", monthlyBudgetMicros: policyLimit, ...(id === "daily" ? { dailyBudgetMicros: limit } : id === "weekly" ? { weeklyBudgetMicros: limit } : {}), requestCostMicros: fixed, retainRequestContent: false, budgetMode: mode }));
     await kv.put("credentials/" + id, JSON.stringify({ enabled: true, secretSha256: createHash("sha256").update(secret).digest("hex"), policyId: id, policyGeneration: "g1" }));
     await kv.put("oauth/" + id + "/anthropic", JSON.stringify({ provider: "anthropic", kind: "api_key", enabled: true, credential: "fixture-pool-anthropic-key", updatedAt: "2026-01-01T00:00:00Z" }));
   }
   await kv.put("connections/anthropic", JSON.stringify({ providerId: "anthropic", enabled: true, monthlyBudgetMicros: providerLimit }));
   const origin = await mf.ready;
   const headers = id => ({ authorization: "Bearer clawrouter-live-" + id + "-" + secret, "content-type": "application/json" });
-  const searchOffer = async (id, verdict) => {
+  const nativeWebOffer = async (id, verdict) => {
     const response = await fetch(new URL("/v1/catalog", origin), { headers: headers(id), signal: AbortSignal.timeout(10_000) });
     assert.equal(response.status, 200);
     const catalog = await response.json();
     assert.equal(catalog.scope.credentialId, id);
     const provider = catalog.providers.find(row => row.id === "anthropic");
     const model = provider.models.find(row => row.upstream === "claude-opus-5-5");
-    assert.deepEqual(model.nativeCapabilities.endpoints.messages.hostedTools, ["web_search"]);
+    assert.deepEqual(model.nativeCapabilities.endpoints.messages.hostedTools, ["web_search", "web_fetch"]);
     const offer = provider.offers.find(row => row.modelId === model.id && row.endpoint === "messages" && row.transport === "http" && row.routeKind === "native");
     assert.equal(offer.route, "/v1/native/anthropic/v1/messages");
     assert.equal(offer.eligible, true);
-    assert.deepEqual(offer.hostedToolAdmission, { version: "clawrouter.hosted-tool-admission.v1", web_search: verdict });
+    assert.deepEqual(offer.hostedToolAdmission, { version: "clawrouter.hosted-tool-admission.v1", web_search: verdict, web_fetch: verdict });
     return offer.route;
   };
-  const send = (id, { stream = false, fetchOnly = false, mode = "normal", maxUses = 3, route = "/v1/messages", modifiers = {} } = {}) => fetch(new URL(route, origin), { method: "POST", headers: { ...headers(id), "x-request-id": id + "-" + mode + "-" + stream }, body: JSON.stringify({ model: route.startsWith("/v1/native/") ? "claude-opus-5-5" : "anthropic/claude-opus-5-5", max_tokens: 32, ...modifiers, messages: [{ role: "user", content: mode }], stream, tools: [{ type: fetchOnly ? "web_fetch_20250910" : "web_search_20250305", name: fetchOnly ? "web_fetch" : "web_search", ...(maxUses === null ? {} : { max_uses: maxUses }) }] }), signal: AbortSignal.timeout(10_000) });
+  const send = (id, { stream = false, fetchOnly = false, mode = "normal", maxUses = 3, route = "/v1/messages", modifiers = {} } = {}) => fetch(new URL(route, origin), { method: "POST", headers: { ...headers(id), "x-request-id": id + "-" + mode + "-" + stream }, body: JSON.stringify({ model: route.startsWith("/v1/native/") ? "claude-opus-5-5" : "anthropic/claude-opus-5-5", max_tokens: 32, ...modifiers, messages: [{ role: "user", content: mode }], stream, tools: [{ type: fetchOnly ? "web_fetch_20250910" : "web_search_20250305", name: fetchOnly ? "web_fetch" : "web_search", ...(fetchOnly ? { max_content_tokens: 64 } : {}), ...(maxUses === null ? {} : { max_uses: maxUses }) }] }), signal: AbortSignal.timeout(10_000) });
   const usage = async (id, count) => {
     const deadline = Date.now() + 5000; let value;
     do {
@@ -85,33 +86,42 @@ async function fixture(t, providerLimit = null) {
   };
   const ledger = async id => { const ns = await mf.getDurableObjectNamespace("BUDGET_LEDGER", "router"); return (await ns.get(ns.idFromName("fixture:" + id)).fetch("https://budget/fixture-charges")).json(); };
   const count = async () => (await (await mf.getWorker("upstream")).fetch("https://api.anthropic.com/fixture-count")).json();
-  return { send, usage, ledger, count, searchOffer };
+  return { send, usage, ledger, count, nativeWebOffer };
 }
 
 // $4/M input, $0.20/M cache read, $5/M 5m write, $8/M 1h write, $20/M output.
 const tokenCost = 4000 + 20 + 50 + 160 + 400;
-test("admitted native Claude search bills authoritative cumulative JSON/SSE usage once, including unmetered keys", { timeout: 60_000 }, async t => {
+test("admitted native Claude web tools settle cumulative JSON/SSE tokens, but only search has a fee", { timeout: 60_000 }, async t => {
   const f = await fixture(t);
   for (const id of ["soft", "unmetered"]) {
-    const route = await f.searchOffer(id, "admitted");
-    for (const stream of [false, true]) {
-      const response = await f.send(id, { stream, route });
+    const route = await f.nativeWebOffer(id, "admitted");
+    for (const stream of [false, true]) for (const fetchOnly of [false, true]) {
+      const response = await f.send(id, { stream, route, fetchOnly, mode: fetchOnly ? "fetch" : "search" });
       assert.equal(response.status, 200, await response.clone().text());
-      assert.match(await response.text(), /server_tool_use/);
+      assert.match(await response.text(), fetchOnly ? /web_fetch_requests/ : /web_search_requests/);
     }
-    const report = await f.usage(id, 2);
-    for (const event of report.usage.events) {
+    const report = await f.usage(id, 4);
+    for (const stream of [false, true]) for (const mode of ["search", "fetch"]) {
+      const event = report.usage.events.find(row => row.request_id === id + "-" + mode + "-" + stream);
+      assert.ok(event);
       assert.equal(event.input_tokens, 1130); assert.equal(event.output_tokens, 20);
-      assert.deepEqual(event.hosted_tool_calls, { web_search: 2 }); assert.equal(event.hosted_tool_calls_complete, true);
-      assert.equal(event.hosted_tool_cost_micros, 20000); assert.equal(event.actual_cost_micros, 20000 + tokenCost);
-      assert.equal(event.hosted_tool_pricing_ref, "anthropic-web-search-2026-10-21");
+      assert.deepEqual(event.hosted_tool_calls, mode === "search" ? { web_search: 2 } : undefined);
+      assert.equal(event.hosted_tool_calls_complete, mode === "search" ? true : undefined);
+      assert.equal(event.hosted_tool_cost_micros, mode === "search" ? 20000 : undefined);
+      assert.equal(event.actual_cost_micros, mode === "search" ? 20000 + tokenCost : tokenCost);
+      assert.equal(event.hosted_tool_pricing_ref, mode === "search" ? "anthropic-web-search-2026-10-21" : undefined);
       assert.equal(event.cost_basis, "manifest_pricing"); assert.equal(event.content_retained, false);
       assert.doesNotMatch(JSON.stringify(event), /synthetic private query|fixture-pool-anthropic-key/);
     }
-    if (id === "soft") { assert.equal(report.budget.spentMicros, 2 * (20000 + tokenCost)); assert.deepEqual(await f.ledger(id), Array.from({ length: 2 }, () => ({ settled: 1, reserved_micros: 20000 + tokenCost }))); }
+    if (id === "soft") {
+      assert.equal(report.budget.spentMicros, 4 * tokenCost + 40_000);
+      const charges = await f.ledger(id);
+      assert.ok(charges.every(row => row.settled === 1));
+      assert.deepEqual(charges.map(row => row.reserved_micros).sort((a, b) => a - b), [tokenCost, tokenCost, tokenCost + 20000, tokenCost + 20000]);
+    }
     else assert.equal(report.budget.spentMicros, null);
   }
-  assert.equal(await f.count(), 4);
+  assert.equal(await f.count(), 8);
 });
 
 test("fast + US multiply only Claude tokens, never the search fee, on soft and unmetered JSON/SSE", { timeout: 60_000 }, async t => {
@@ -161,21 +171,31 @@ test("Claude fetch has token costs only; missing search counters keep measured t
   assert.equal((await f.ledger("soft")).length, n);
 });
 
-test("max_uses bounds search fees but not cumulative server-loop tokens: hard budgets never dispatch", { timeout: 60_000 }, async t => {
-  const f = await fixture(t), route = await f.searchOffer("reserve", "pricing_required");
+test("request caps never bound cumulative server-loop tokens under monthly, daily or weekly reserve; fixed costs stay fixed", { timeout: 60_000 }, async t => {
+  const f = await fixture(t), route = await f.nativeWebOffer("reserve", "pricing_required");
   for (const fetchOnly of [false, true]) for (const maxUses of [1, null, -1, "2"]) {
     const response = await f.send("reserve", { fetchOnly, maxUses, route });
     assert.equal(response.status, 400); assert.equal(response.headers.get("x-clawrouter-error-code"), "pricing_required"); await response.text();
   }
+  for (const id of ["daily", "weekly"]) {
+    const response = await f.send(id, { route: await f.nativeWebOffer(id, "pricing_required"), fetchOnly: true, maxUses: 1 });
+    assert.equal(response.status, 400); assert.equal(response.headers.get("x-clawrouter-error-code"), "pricing_required"); await response.text();
+  }
   assert.equal(await f.count(), 0); assert.deepEqual(await f.ledger("reserve"), []);
-  const fixed = await f.send("fixed", { route: await f.searchOffer("fixed", "admitted") }); assert.equal(fixed.status, 200); await fixed.text();
-  const report = await f.usage("fixed", 1);
-  assert.equal(report.usage.events[0].actual_cost_micros, 7); assert.equal(report.usage.events[0].cost_basis, "policy_fixed");
-  assert.equal(report.budget.spentMicros, 7); assert.equal(await f.count(), 1);
+  const fixedRoute = await f.nativeWebOffer("fixed", "admitted");
+  for (const fetchOnly of [false, true]) {
+    const response = await f.send("fixed", { route: fixedRoute, fetchOnly, mode: fetchOnly ? "fetch" : "search" });
+    assert.equal(response.status, 200, await response.text());
+  }
+  const report = await f.usage("fixed", 2);
+  for (const event of report.usage.events) {
+    assert.equal(event.actual_cost_micros, 7); assert.equal(event.cost_basis, "policy_fixed");
+  }
+  assert.equal(report.budget.spentMicros, 14); assert.equal(await f.count(), 2);
 });
 
 test("a provider-only hard budget also rejects an unqualified Claude server loop before dispatch", { timeout: 60_000 }, async t => {
-  const f = await fixture(t, 1_000_000), route = await f.searchOffer("unmetered", "pricing_required");
+  const f = await fixture(t, 1_000_000), route = await f.nativeWebOffer("unmetered", "pricing_required");
   for (const fetchOnly of [false, true]) for (const maxUses of [1, null]) {
     const response = await f.send("unmetered", { fetchOnly, maxUses, route });
     assert.equal(response.status, 400); assert.equal(response.headers.get("x-clawrouter-error-code"), "pricing_required"); await response.text();

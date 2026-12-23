@@ -1,4 +1,5 @@
 import { hostedToolPricingGap, claudeSearchTypes } from "./hosted-tool-pricing.ts";
+import { qualifiedAnthropicWebTool } from "../shared/anthropic-hosted-web.ts";
 import type { DeepSeekSearchRequestPricing, ImageRequestPricing, OutcomeRequestPricing } from "../shared/request-pricing.ts";
 import type { ValidatedNativeUsage } from "./native-response.ts";
 import { actualImageCost, estimateImageCost } from "./image-generation.ts";
@@ -7,7 +8,7 @@ import { googleImageRequest } from "./google-image-classification.ts";
 import { googleAudioRequest } from "./google-audio-classification.ts";
 import { jsonBodyBytes } from "./json-body.ts";
 import { claudeImageBlockBound, type InlineImageBound } from "./image-input-bound.ts";
-import type { CharacterPricing, CompiledEndpoint, ModelPricing, ServiceTierPricing, TokenPricing, TokenRates } from "./types";
+import type { CharacterPricing, CompiledEndpoint, CompiledModel, CompiledProvider, ModelPricing, ServiceTierPricing, TokenPricing, TokenRates } from "./types";
 import { googleField, googleInt32, googleRequestServiceTier, googleServiceTier } from "./google-protocol.ts";
 import { retainedToolBase, type ToolKnowledge } from "./responses-tool-evidence.ts";
 import type { ToolPricing } from "./types";
@@ -39,16 +40,22 @@ export function hostedSearchPrice(card: ToolPricing | undefined, body: unknown, 
 // max_uses caps the search fee, not repeated model-input processing. Never use
 // one context window (or max_content_tokens) to admit a hard-budget server loop.
 const claudeFetchTypes = new Set(["web_fetch_20250910", "web_fetch_20260209", "web_fetch_20260309", "web_fetch_20260318"]);
-export interface AnthropicWebPrice extends HostedSearchPrice { search: boolean; usageComplete: boolean }
-export function anthropicWebPrice(card: ToolPricing | undefined, body: unknown): AnthropicWebPrice | undefined {
-  if (!card || !isObject(body) || !Array.isArray(body.tools)) return undefined;
+export type AnthropicWebPrice = { usageComplete: boolean } & (HostedSearchPrice & { search: boolean } | { search: false; version?: never; microsPerCall?: never });
+export function anthropicWebPrice(card: ToolPricing | undefined, body: unknown, scope?: { provider: CompiledProvider; model: CompiledModel | null; endpoint: CompiledEndpoint }): AnthropicWebPrice | undefined {
+  if (!card && scope?.provider.id !== "anthropic" || !isObject(body) || !Array.isArray(body.tools)) return undefined;
   const tools = body.tools;
   const web = tools.filter(tool => isObject(tool) && (claudeSearchTypes.has(String(tool.type)) || claudeFetchTypes.has(String(tool.type))));
   if (!web.length) return undefined;
+  const search = web.some(tool => isObject(tool) && claudeSearchTypes.has(String(tool.type)));
+  const declared = scope?.model?.nativeCapabilities?.endpoints.messages?.hostedTools;
+  if (!card && (search || !scope?.model || scope.model.nativeCapabilities?.version !== "clawrouter.native-capabilities.v1"
+    || !Array.isArray(declared) || !declared.includes("web_fetch")
+    || !qualifiedAnthropicWebTool(scope.provider, scope.model, scope.endpoint, "web_fetch"))) return undefined;
   // Other server tools, MCP and compaction keep their independent pricing gaps.
   // Top-level token counters cannot attest separately billed iterations.
   const usageComplete = requestPricingGap(undefined, { ...body, tools: tools.filter(tool => !web.includes(tool)) }, "anthropic.messages") === null;
-  return { version: card.version, microsPerCall: card.webSearchMicrosPerCall, usageComplete, search: web.some(tool => isObject(tool) && claudeSearchTypes.has(String(tool.type))) };
+  if (!card) return usageComplete ? { search: false, usageComplete } : undefined;
+  return { version: card.version, microsPerCall: card.webSearchMicrosPerCall, usageComplete, search };
 }
 
 export function hostedSearchCost(price: HostedSearchPrice | undefined, count: number): number | null {
