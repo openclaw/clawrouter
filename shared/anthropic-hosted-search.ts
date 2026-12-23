@@ -4,7 +4,7 @@ const source = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/we
 
 export function qualifiedAnthropicSearch(provider: CompiledProvider, model: CompiledModel, endpoint: CompiledEndpoint): boolean {
   const sources = model.nativeCapabilities?.endpoints.messages?.sources;
-  if (provider.id !== "anthropic" || endpoint.id !== "messages" || !Array.isArray(sources) || !sources.includes(source)) return false;
+  if (provider.id !== "anthropic" || endpoint.id !== "messages" || !Array.isArray(sources) || !sources.some(url => url === source)) return false;
   const capabilities = provider.capabilities.filter(capability => capability.endpoint === endpoint.id);
   return provider.base_urls.default === "https://api.anthropic.com"
     && Object.values(provider.base_urls).every(url => url === provider.base_urls.default)

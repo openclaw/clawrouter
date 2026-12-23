@@ -15,7 +15,7 @@ test("only documented first-party Messages models declare hosted search", () => 
     const native = model_index[model.id].nativeCapabilities;
     assert.equal(native.version, "clawrouter.native-capabilities.v1");
     assert.deepEqual(native.endpoints.messages.hostedTools, ["web_search"]);
-    assert.ok(native.endpoints.messages.sources.includes(searchSource));
+    assert.ok(native.endpoints.messages.sources.some(url => url === searchSource));
     assert.equal(native.endpoints.count_tokens?.hostedTools, undefined);
   }
   for (const mutate of [
@@ -23,6 +23,7 @@ test("only documented first-party Messages models declare hosted search", () => 
     manifest => { manifest.endpoints.messages.path = "/v1/other"; },
     manifest => { manifest.models.entries[0].nativeCapabilities.endpoints.count_tokens.hostedTools = ["web_search"]; },
     manifest => { manifest.models.entries[0].nativeCapabilities.endpoints.messages.sources = ["https://example.org"]; },
+    manifest => { manifest.models.entries[0].nativeCapabilities.endpoints.messages.sources = [searchSource + "-copy"]; },
     manifest => { delete manifest.endpoints.messages.toolPricing; },
     manifest => { manifest.endpoints.messages.toolPricing.webSearchMicrosPerCall = 0; },
   ]) {
