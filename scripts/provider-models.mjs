@@ -93,7 +93,7 @@ export function validateProviderModels(manifest) {
         if (decision.limits?.maxStateAndQuestionTokens > decision.limits?.maxRequestTokens) fail("decision state/question limit exceeds request limit");
         if (decision.limits?.image && !facts.input?.includes("image")) fail("decision image limits require image input");
       }
-      if (facts.hostedTools) {
+      if (facts.hostedTools && manifest.id !== "anthropic") {
         if (!["openai", "xai"].includes(manifest.id) || id !== "responses" || endpoint.path !== "/v1/responses"
           || (endpoint.method ?? "POST") !== "POST" || endpoint.requestFormat !== "openai.responses" || endpoint.responseFormat !== "openai.responses"
           || !supported.some(capability => capability.id === "llm.responses")) fail("hosted tools require a qualified Responses endpoint");

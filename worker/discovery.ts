@@ -1,3 +1,8 @@
+import { qualifiedAnthropicSearch, qualifiedAnthropicSearchTariff } from "../shared/anthropic-hosted-search.ts";
+import { transportForGrant } from "../shared/provider-bindings.ts";
+import { policyRequestCost } from "../shared/request-pricing.ts";
+import { anthropicPricing } from "./anthropic-pricing.ts";
+import { modelForEndpoint } from "./model-pricing.ts";
 import { isMiniMaxVideoModel } from "../shared/minimax-video-binding.ts";
 import { qualifyMiniMaxEnvironmentBinding } from "./native-media-credential.ts";
 import { isPublishedMusicInputSupport } from "../shared/native-capabilities.ts";
@@ -10,7 +15,9 @@ import { assertSingleOpenAiAccount } from "./openai-public-account.ts";
 import { assertSearchTariff, isStandaloneSearch } from "./standalone-search.ts";
 import { allowedServiceTiers, effectiveTierConfig, teamServerPolicyId } from "../shared/service-tiers.ts";
 import { policyAllowsModel } from "./policy-models.ts";
-import { catalogProviderOfferReferences } from "./provider-offers.ts";
+import { catalogProviderOfferReferences, resolveProviderOffer } from "./provider-offers.ts";
+import type { CompiledEndpoint } from "../shared/provider-snapshot.ts";
+import type { ProviderOfferReference } from "../shared/provider-products.ts";
 import type { CatalogOffer, ClientCatalog, ClientCatalogModel, ClientCatalogProvider, EntitlementsResponse, FusionConfig, SessionResponse } from "../shared/contracts";
 import { fusionCatalogReadiness } from "./fusion-readiness";
 import { concreteOpenAiSelection, isSelectionFailure, type ProxySelection } from "./proxy-selection";
@@ -143,7 +150,7 @@ export function catalogResponse(request: Request, env: Env, context?: ExecutionC
     return import("./copilot-public-proxy.ts").then(({ proxyCopilotDiscovery }) => proxyCopilotDiscovery(request, env, context,
       view => copilotDiscoveryPieces(view, "catalog")));
   }
-  return discoveryResponse(request, env, "catalog", catalogProjection);
+  return discoveryResponse(request, env, "catalog-messages-search-v1", catalogProjection);
 }
 
 // A compact observation filters only registered server metadata. Produce one
@@ -221,13 +228,29 @@ export function* copilotDiscoveryPieces(view: CopilotPublicDiscoveryView, varian
 function supportsHostedSearch(provider: CompiledProvider, model: CompiledModel, endpointId: string): boolean {
   const endpoint = provider.endpoints.find(endpoint => endpoint.id === endpointId);
   const facts = model.nativeCapabilities?.endpoints[endpointId];
-  return ["openai", "xai"].includes(provider.id) && endpointId === "responses" && endpoint?.path === "/v1/responses"
+  const responses = ["openai", "xai"].includes(provider.id) && endpointId === "responses" && endpoint?.path === "/v1/responses"
     && endpoint.method === "POST" && endpoint.request_format === "openai.responses" && endpoint.response_format === "openai.responses"
-    && model.capabilities.includes("llm.responses") && modelSupportsEndpoint(provider, model, endpoint)
+    && model.capabilities.includes("llm.responses");
+  return !!endpoint && (responses || qualifiedAnthropicSearch(provider, model, endpoint)) && modelSupportsEndpoint(provider, model, endpoint)
     && model.nativeCapabilities?.version === "clawrouter.native-capabilities.v1"
     && Array.isArray(facts?.hostedTools) && facts.hostedTools.length === 1 && facts.hostedTools[0] === "web_search"
     && Array.isArray(facts.sources) && facts.sources.length > 0 && facts.sources.every(source => typeof source === "string" && source.startsWith("https://"))
     && typeof facts.checkedAt === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(facts.checkedAt);
+}
+
+function qualifiedClaudeSearchProducts(provider: CompiledProvider, grants: Array<UpstreamGrant | null>, offers: ProviderOfferReference[]): boolean {
+  return grants.length > 0 && grants.every(grant => {
+    if (grant && grant.kind !== "api_key" && grant.kind !== "subscription") return false;
+    const transport = transportForGrant(provider, grant);
+    return (!transport?.baseUrl || transport.baseUrl === "https://api.anthropic.com") && (!transport?.endpointPaths.messages || transport.endpointPaths.messages === "/v1/messages")
+      && offers.some(offer => resolveProviderOffer(provider, offer.id, grant, { mode: "http" }) !== null);
+  });
+}
+
+function measuredClaudeSearchPrice(model: CompiledModel, endpoint: CompiledEndpoint): boolean {
+  const selected = modelForEndpoint(model, endpoint.id);
+  return qualifiedAnthropicSearchTariff(endpoint.toolPricing) && !!selected.pricing_ref && selected.pricing?.unit == null
+    && !selected.pricing?.unpricedCosts?.length && !!anthropicPricing(selected.pricing, selected.upstream, {});
 }
 
 function supportsPublishedMusicInput(provider: CompiledProvider, model: CompiledModel, endpointId: string): boolean {
@@ -649,13 +672,17 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env, polic
         const native: CatalogOffer = { ...common, routeKind: keyScope ? nativeEnabled ? "native" : "manifest" : "playground", route: keyScope && nativeEnabled ? `/v1/native/${provider.id}${endpoint.path}` : `/v1/${keyScope ? "" : "playground/"}proxy/${provider.id}/${endpoint.id}` };
         const unified = !manifestOnlyPublicCatalog(endpoint.request_format) && endpoint.request_format !== "featherless.catalog" && model && unifiedPathForEndpoint(provider, endpoint);
         let hostedToolAdmission: CatalogOffer["hostedToolAdmission"];
-        if (keyScope && mode === "http" && common.eligible && model && (provider.id === "xai" || unified === "/v1/responses") && supportsHostedSearch(provider, model, endpoint.id)) {
-          const hosted = operationAffordability(auth, connection, model, capability, endpoint, context.observation, { tools: [{ type: "web_search" }] }, provider.id);
-          if (hosted.status !== "exact-blocked" || hosted.reasonCode === "pricing_required") hostedToolAdmission = {
-            version: "clawrouter.hosted-tool-admission.v1", web_search: hosted.reasonCode === "pricing_required" ? "pricing_required" : "admitted",
-          };
+        const claude = provider.id === "anthropic" && native.routeKind === "native" && endpoint.id === "messages"
+          && qualifiedClaudeSearchProducts(provider, context.productGrants, productOffers);
+        if (keyScope && mode === "http" && common.eligible && model && (claude || provider.id === "xai" || unified === "/v1/responses") && supportsHostedSearch(provider, model, endpoint.id)) {
+          const tool = claude ? { type: "web_search_20250305", name: "web_search" } : { type: "web_search" };
+          const hosted = operationAffordability(auth, connection, model, capability, endpoint, context.observation, { tools: [tool] }, provider.id);
+          if (hosted.reasonCode === "pricing_required" || hosted.status !== "exact-blocked" && (!claude || !hosted.reasonCode)) {
+            const unpriced = claude && policyRequestCost(auth.policy, capability) == null && !measuredClaudeSearchPrice(model, endpoint);
+            hostedToolAdmission = { version: "clawrouter.hosted-tool-admission.v1", web_search: hosted.reasonCode === "pricing_required" || unpriced ? "pricing_required" : "admitted" };
+          }
         }
-        if (provider.id === "xai" && hostedToolAdmission) native.hostedToolAdmission = hostedToolAdmission;
+        if ((claude || provider.id === "xai") && hostedToolAdmission) native.hostedToolAdmission = hostedToolAdmission;
         return [...(mode === "http" || nativeEnabled ? [native] : []), ...(unified ? [{ ...common, ...(provider.id === "openai" && hostedToolAdmission ? { hostedToolAdmission } : {}), routeKind: "unified" as const, route: keyScope ? unified : `/v1/playground${unified}` }] : [])];
       });
     });

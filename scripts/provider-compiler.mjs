@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { Validator } from "@cfworker/json-schema";
+import { qualifiedAnthropicSearch, qualifiedAnthropicSearchTariff } from "../shared/anthropic-hosted-search.ts";
 import { compileProviderProducts } from "./provider-products.mjs";
 import { compileProviderOffers } from "./provider-offers.mjs";
 import { compileProviderModels, validateProviderModels } from "./provider-models.mjs";
@@ -94,7 +95,7 @@ function compileProvider(manifest, ids) {
   const quota = normalizeQuota(manifest.quota);
   const products = compileProviderProducts(manifest);
   const offerDefinitions = compileProviderOffers(manifest, products);
-  return {
+  const provider = {
     id: manifest.id,
     ...(products ? { products } : {}),
     ...(offerDefinitions ? { offer_definitions: offerDefinitions } : {}),
@@ -118,6 +119,14 @@ function compileProvider(manifest, ids) {
     meter: billing.meter,
     quota,
   };
+  if (provider.id === "anthropic") for (const model of models) {
+    for (const [id, facts] of Object.entries(model.nativeCapabilities?.endpoints ?? {})) {
+      const endpoint = endpoints.find(endpoint => endpoint.id === id);
+      if (facts.hostedTools && (!qualifiedAnthropicSearch(provider, model, endpoint) || !qualifiedAnthropicSearchTariff(endpoint.toolPricing)))
+        throw new Error(`model ${model.id} nativeCapabilities hosted tools require sourced first-party Messages and qualified toolPricing`);
+    }
+  }
+  return provider;
 }
 
 function validateManifest(manifest) {

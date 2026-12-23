@@ -22,13 +22,28 @@ function receipt(request, tokens, selectedModel = model) {
   return accountingReceipt({ model: selectedModel, fixed: null, cost, requestFormat: "anthropic.messages", event: {}, startedAtMs: 0, anthropicWebPrice: anthropicWebPrice(endpoint.toolPricing, request) }, { occurredAtMs: 1, statusCode: 200, status: "success", billable: true, tokens, reservation: { reservations: [], reservedMicros: 0 }, contentRef: null });
 }
 
+test("every Claude Messages card advertising search settles the published per-search fee in addition to its own token rate", () => {
+  const advertised = provider.models.filter(row => row.nativeCapabilities?.endpoints.messages?.hostedTools?.includes("web_search"));
+  assert.ok(advertised.length > 0);
+  for (const selected of advertised) {
+    const tokens = extractUsageTokens({ ...message(usage), model: selected.upstream });
+    const tokenCost = Math.ceil((usage.input_tokens * selected.pricing.inputMicrosPerMillion + usage.output_tokens * selected.pricing.outputMicrosPerMillion) / 1_000_000);
+    for (const type of ["web_search_20250305", "web_search_20260209", "web_search_20260318"]) {
+      const event = receipt({ ...body, tools: [{ type, name: "web_search" }] }, tokens, selected);
+      assert.equal(event.hosted_tool_cost_micros, 20_000, selected.id);
+      assert.equal(event.actual_cost_micros, tokenCost + 20_000, selected.id);
+      assert.equal(event.cost_basis, "manifest_pricing", selected.id);
+    }
+  }
+});
+
 test("known search tariffs do not qualify even a max_uses=1 hard budget; no-max and provider-only stay closed", () => {
   for (const max_uses of [undefined, null, 0, 1, 2, -1, 1.5, "1", Number.MAX_SAFE_INTEGER]) {
     const request = { ...body, tools: [{ ...body.tools[0], max_uses }] };
     const cost = estimateCost(model, request, null, "llm.messages", endpoint);
     assert.equal(cost.pricingGap, "hosted_tool_usage");
-    for (const [policy, provider] of [[100000, null], [null, 100000], [100000, 100000]]) {
-      assert.throws(() => validateBudgetReservation("llm.messages", cost, policy, { monthlyBudgetMicros: provider }), error => error.code === "pricing_required");
+    for (const [policy, provider, daily, weekly] of [[100000, null], [null, 100000], [100000, 100000], [null, null, 100000], [null, null, null, 100000]]) {
+      assert.throws(() => validateBudgetReservation("llm.messages", cost, policy, { monthlyBudgetMicros: provider }, daily, null, weekly), error => error.code === "pricing_required");
     }
   }
   assert.equal(requestPricingGap(model.pricing, { tools: [{ type: "web_search_20990101" }] }, "anthropic.messages"), "hosted_tool_fee", "future tariff remains unqualified");

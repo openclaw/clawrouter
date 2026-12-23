@@ -288,8 +288,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/sonnet-5-5/overview]
-            checkedAt: "2026-10-21"
+            sources: [https://platform.claude.com/docs/en/models/sonnet-5-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            checkedAt: "2026-12-22"
+            hostedTools: [web_search]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
@@ -329,8 +330,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/haiku-5-5/overview]
-            checkedAt: "2026-10-21"
+            sources: [https://platform.claude.com/docs/en/models/haiku-5-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            checkedAt: "2026-12-22"
+            hostedTools: [web_search]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
@@ -374,6 +376,13 @@ models:
       displayName: "Claude Opus 5.5"
       upstream: claude-opus-5-5
       capabilities: [llm.messages, llm.count_tokens]
+      nativeCapabilities: &anthropicSearchCapabilities
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          messages:
+            sources: [https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            checkedAt: "2026-12-22"
+            hostedTools: [web_search]
       pricingRef: anthropic-claude-opus-5-5-standard-2026-10-11
       pricing:
         effectiveAt: "2026-10-11"
@@ -389,6 +398,7 @@ models:
       displayName: "Claude Opus 5"
       upstream: claude-opus-5
       capabilities: [llm.messages, llm.count_tokens]
+      nativeCapabilities: *anthropicSearchCapabilities
       pricingRef: anthropic-claude-opus-5-standard-2026-08-27
       pricing:
         effectiveAt: "2026-08-27"
@@ -404,6 +414,7 @@ models:
       displayName: "Claude Sonnet 5"
       upstream: claude-sonnet-5
       capabilities: [llm.messages, llm.count_tokens]
+      nativeCapabilities: *anthropicSearchCapabilities
       pricingRef: anthropic-claude-sonnet-5-standard-2026-08-27
       pricing:
         effectiveAt: "2026-08-27"
@@ -424,8 +435,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/fable-5-2/overview]
-            checkedAt: "2026-11-10"
+            sources: [https://platform.claude.com/docs/en/models/fable-5-2/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            checkedAt: "2026-12-22"
+            hostedTools: [web_search]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
@@ -459,6 +471,7 @@ models:
       displayName: "Claude Fable 5.1"
       upstream: claude-fable-5-1
       capabilities: [llm.messages, llm.count_tokens]
+      nativeCapabilities: *anthropicSearchCapabilities
       pricingRef: anthropic-claude-fable-5-1-standard-2026-09-01
       pricing:
         effectiveAt: "2026-09-01"
@@ -474,6 +487,7 @@ models:
       displayName: "Claude Fable 5"
       upstream: claude-fable-5
       capabilities: [llm.messages, llm.count_tokens]
+      nativeCapabilities: *anthropicSearchCapabilities
       pricingRef: anthropic-claude-fable-5-standard-2026-08-28
       pricing:
         effectiveAt: "2026-08-28"
@@ -492,8 +506,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/mythos-5/overview]
-            checkedAt: "2026-11-03"
+            sources: [https://platform.claude.com/docs/en/models/mythos-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            checkedAt: "2026-12-22"
+            hostedTools: [web_search]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
@@ -527,6 +542,7 @@ models:
       displayName: "Claude Opus 4.8"
       upstream: claude-opus-4-8
       capabilities: [llm.messages, llm.count_tokens]
+      nativeCapabilities: *anthropicSearchCapabilities
       pricingRef: anthropic-claude-opus-4-8-standard-2026-06-22
       pricing:
         effectiveAt: "2026-06-22"
@@ -542,6 +558,7 @@ models:
       displayName: "Claude Sonnet 4.6"
       upstream: claude-sonnet-4-6
       capabilities: [llm.messages, llm.count_tokens]
+      nativeCapabilities: *anthropicSearchCapabilities
       pricingRef: anthropic-claude-sonnet-4-6-standard-2026-06-22
       pricing:
         effectiveAt: "2026-06-22"
@@ -557,6 +574,13 @@ models:
       displayName: "Claude Haiku 4.5"
       upstream: claude-haiku-4-5
       capabilities: [llm.messages, llm.count_tokens]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          messages:
+            sources: [https://platform.claude.com/docs/en/models/haiku-4-5/overview, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
+            checkedAt: "2026-12-22"
+            hostedTools: [web_search]
       pricingRef: anthropic-claude-haiku-4-5-standard-2026-06-22
       pricing:
         effectiveAt: "2026-06-22"
@@ -577,8 +601,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/sonnet-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort]
+            sources: [https://platform.claude.com/docs/en/models/sonnet-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
             checkedAt: "2026-12-22"
+            hostedTools: [web_search]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
@@ -617,8 +642,9 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           messages:
-            sources: [https://platform.claude.com/docs/en/models/opus-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort]
+            sources: [https://platform.claude.com/docs/en/models/opus-5-6/overview, https://platform.claude.com/docs/en/build-with-claude/effort, https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool]
             checkedAt: "2026-12-22"
+            hostedTools: [web_search]
             input: [text, image]
             contextWindow: 1000000
             maxOutputTokens: 128000
