@@ -12,6 +12,7 @@ export interface ContinuationOwner {
   policyGeneration: string;
 }
 export const continuationRetentionMs = 30 * 24 * 60 * 60_000;
+const legacyCounterRadix = 500_000;
 const continuationWarningBytes = 6 * 1024 ** 3;
 export type PricingEvidence = { version: 1; producerId: string } & ({ state: "pending" } | { state: "final"; knowledge: ToolKnowledge });
 export type EvidenceFinalization = { outcome: "qualified" | "producer_conflict" | "conflict" | "unavailable" };
@@ -36,8 +37,7 @@ export class HttpContinuationStore {
     if (!columns.has("background_stream")) storage.sql.exec("ALTER TABLE http_continuations ADD COLUMN background_stream INTEGER NOT NULL DEFAULT 0");
     storage.sql.exec("CREATE INDEX IF NOT EXISTS http_continuations_expiry ON http_continuations(expires_at_ms)");
     storage.sql.exec("CREATE INDEX IF NOT EXISTS http_continuations_background ON http_continuations(background_job_id) WHERE background_job_id IS NOT NULL");
-    storage.sql.exec("CREATE TABLE IF NOT EXISTS http_continuation_count (id INTEGER PRIMARY KEY CHECK(id = 1), count INTEGER NOT NULL)");
-    storage.sql.exec("INSERT OR IGNORE INTO http_continuation_count (id, count) VALUES (1, 0)");
+    initializeContinuationCount(storage);
   }
 
   handle(input: ContinuationInput, backgroundClosed = false, backgroundRetired = false, backgroundStream = false, registered?: () => void): Response {
@@ -120,6 +120,23 @@ export class HttpContinuationStore {
     const deadlines = [this.witnesses.nextDeadline(), [...this.storage.sql.exec<{ expires_at_ms: number }>("SELECT expires_at_ms FROM http_continuations ORDER BY expires_at_ms LIMIT 1")][0]?.expires_at_ms].filter((value): value is number => value !== undefined);
     return deadlines.length ? Math.min(...deadlines) : undefined;
   }
+}
+
+function initializeContinuationCount(storage: DurableObjectStorage): void {
+  const sql = storage.sql;
+  storage.transactionSync(() => {
+    sql.exec("CREATE TABLE IF NOT EXISTS http_continuation_count (id INTEGER PRIMARY KEY CHECK(id = 1), count INTEGER NOT NULL, carried INTEGER NOT NULL DEFAULT 0)");
+    if (![...sql.exec<{ name: string }>("PRAGMA table_info(http_continuation_count)")].some(column => column.name === "carried")) {
+      sql.exec("ALTER TABLE http_continuation_count ADD COLUMN carried INTEGER NOT NULL DEFAULT 0");
+    }
+    sql.exec("INSERT OR IGNORE INTO http_continuation_count (id, count) VALUES (1, 0)");
+    const remainder = `((NEW.count % ${legacyCounterRadix} + ${legacyCounterRadix}) % ${legacyCounterRadix})`;
+    sql.exec(`CREATE TRIGGER IF NOT EXISTS http_continuation_carry AFTER UPDATE OF count ON http_continuation_count
+      WHEN NEW.count >= ${legacyCounterRadix} OR NEW.count < 0 BEGIN
+        UPDATE http_continuation_count SET carried = NEW.carried + NEW.count - ${remainder}, count = ${remainder} WHERE id = NEW.id;
+      END`);
+    sql.exec("UPDATE http_continuation_count SET count = count WHERE id = 1 AND count >= ?", legacyCounterRadix);
+  });
 }
 
 function parseEvidence(value: string | null | undefined): PricingEvidence | null {

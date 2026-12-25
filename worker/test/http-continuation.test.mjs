@@ -1028,5 +1028,5 @@ test("a saved Responses turn at the old ceiling can call a tool and resume after
   assert.equal(third.output[0].content[0].text, "saved-result");
   assert.deepEqual(f.sent.map(s => s.headers.get("chatgpt-account-id")), Array(3).fill("synthetic-account-0"));
   assert.deepEqual(f.events.map(e => e.actual_cost_micros), [7, 7, 7]);
-  assert.equal(state.db.prepare("SELECT count FROM http_continuation_count").get().count, 1_000_002);
+  assert.equal(state.db.prepare("SELECT count + carried AS total FROM http_continuation_count").get().total, 1_000_002);
 });

@@ -298,7 +298,7 @@ test("a full legacy scope can finish pending evidence and bind a distinct follow
   f.state.restart();
   assert.deepEqual(await f.call("resolve"), { owners: [owner, owner], evidence: [final("token_only"), { ...pending, producerId: otherProducer }] });
   assert.equal(f.state.db.prepare("SELECT expires_at_ms FROM http_continuations WHERE binding_key = ?").get(keys[0]).expires_at_ms, expiry);
-  assert.equal(f.state.db.prepare("SELECT count FROM http_continuation_count").get().count, 1_000_001);
+  assert.equal(f.state.db.prepare("SELECT count + carried AS total FROM http_continuation_count").get().total, 1_000_001);
 });
 
 test("neither identity count nor byte pressure imposes a per-credential admission quota", async t => {
@@ -313,9 +313,30 @@ test("neither identity count nor byte pressure imposes a per-credential admissio
   assert.deepEqual(await call({ action: "resolve" }), { owners: [owner, owner], evidence: [final("token_only"), null] });
   assert.deepEqual(await call({ owner: { ...owner, lineage: "other" } }), { outcome: "conflict" });
   assert.deepEqual(await call({ responseClaim: { key: keys[0], producerId: otherProducer } }), { outcome: "producer_conflict" });
-  assert.equal(storage.db.prepare("SELECT count FROM http_continuation_count").get().count, 9_000_002);
+  assert.equal(storage.db.prepare("SELECT count + carried AS total FROM http_continuation_count").get().total, 9_000_002);
   const events = warnings.mock.calls.map(c => c.arguments[0]);
   assert.deepEqual(events.map(e => e.reason), ["storage_pressure", "conflict", "producer_conflict"]);
   assert.equal(events[0].databaseSize, storage.sql.databaseSize);
   assert.doesNotMatch(JSON.stringify(events), /fixture|lineage|[a-f0-9]{64}/);
+});
+
+test("rollback writers can admit, retry and expire across a counter rollover", async t => {
+  const storage = sqliteFixture(t), db = storage.db;
+  db.exec("CREATE TABLE http_continuation_count (id INTEGER PRIMARY KEY, count INTEGER NOT NULL); INSERT INTO http_continuation_count VALUES (1, 999999)");
+  const store = new HttpContinuationStore(storage);
+  const counter = () => db.prepare("SELECT count, count + carried AS total FROM http_continuation_count WHERE id = 1").get();
+  assert.equal(counter().total, 999_999);
+  assert.deepEqual(await store.handle({ action: "register", keys, owner, responseClaim }).json(), { outcome: "stored", claim: "owned" });
+  assert.equal(counter().total, 1_000_001);
+  db.exec("INSERT OR IGNORE INTO http_continuation_count (id, count) VALUES (1, 0)");
+  for (const delta of [0, 2, -256, 2]) {
+    const before = counter();
+    assert.ok(before.count + Math.max(0, delta) <= 1_000_000);
+    db.prepare("UPDATE http_continuation_count SET count = count + ? WHERE id = 1").run(delta);
+    assert.equal(counter().total, before.total + delta);
+    assert.ok(counter().count >= 0 && counter().count + 2 <= 1_000_000);
+  }
+  const reopened = new HttpContinuationStore(storage);
+  assert.equal(counter().total, 999_749);
+  assert.deepEqual(await reopened.handle({ action: "resolve", keys }).json(), { owners: [owner, owner], evidence: [pending, null] });
 });
