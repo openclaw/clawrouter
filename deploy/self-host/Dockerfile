@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24.22.1-slim AS build
+FROM node:26.15.0-slim AS build
 
 WORKDIR /app
 
@@ -15,7 +15,7 @@ COPY . .
 RUN pnpm provider:compile -- --output worker/generated/provider-snapshot.json \
   && pnpm --dir admin build
 
-FROM node:24.22.1-slim AS runtime
+FROM node:26.15.0-slim AS runtime
 
 # workerd's platform verifier needs the system root store in the slim image.
 RUN apt-get update \
