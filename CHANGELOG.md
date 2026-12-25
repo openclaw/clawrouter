@@ -1,5 +1,7 @@
 # Changelog
 
+- Schedule weekly dependency updates with the existing two-day npm cooldown and a seven-day cooldown for Docker and GitHub Actions.
+
 - Let the local query migration tool verify a deterministic jq field lookup before running generated compilers.
 
 - Translate JMESPath to jq with reusable compilers, verify the filter on supplied JSON, and optionally test additional inputs or call a pinned local model on a miss.
