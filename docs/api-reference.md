@@ -285,8 +285,11 @@ restarted with full input. Stateless requests and known environment/API-key
 continuations remain supported.
 
 Bindings expire 30 days after first publication, independently of upstream state
-retention. Each authorization scope admits up to one million hashed identities;
-it never evicts a live binding to admit another. Binding-store failure or capacity
+retention. Each authorization scope admits up to eight million hashed identities.
+After expiry cleanup, registration rejects a batch of new identities if it would
+exceed that count or if the scope’s SQLite database already uses at least 8 GiB.
+Existing bindings remain readable and can finish pricing evidence under pressure;
+live bindings are never evicted to admit another. Binding-store failure or capacity
 exhaustion returns `continuation_unavailable` before headers, or terminates an
 already-started stream. The upstream call can still incur charges. Response IDs
 on WebSockets can appear before their binding commits; every binding and pricing

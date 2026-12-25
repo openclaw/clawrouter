@@ -994,3 +994,39 @@ test("selection deadline returns a nonbillable 502 while rejection delivery reti
     await assertBudgets(f, [0]);
   }
 });
+
+test("a saved Responses turn at the old ceiling can call a tool and resume after restart", async t => {
+  const f = await fixture(t, true, { limit: 100_000_000 });
+  const saved = new Map();
+  f.response = ({ body }, index) => {
+    const id = `resp_saved_${index}`;
+    const parent = saved.get(body.previous_response_id);
+    const output = [];
+    if (index === 1) saved.set(id, body.input);
+    if (index === 2 && parent && body.tools?.[0].name === "lookup") {
+      saved.set(id, parent);
+      output.push({ type: "function_call", name: "lookup", call_id: "call_saved", arguments: "{}" });
+    }
+    if (index === 3 && parent && body.input[0].call_id === "call_saved") {
+      output.push({ type: "message", role: "assistant", content: [{ type: "output_text", text: parent + body.input[0].output }] });
+    }
+    return Response.json({ object: "response", id, status: "completed", output, usage: { input_tokens: 1, output_tokens: 1 } });
+  };
+  const turn = async body => {
+    const response = await f.request(body);
+    assert.equal(response.status, 200);
+    return JSON.parse(await f.consume(response));
+  };
+  const first = await turn({ input: "saved-" });
+  const [[, state]] = f.bindings();
+  state.db.exec("UPDATE http_continuation_count SET count = 1000000");
+  state.restart();
+  const second = await turn({ previous_response_id: first.id, input: "use lookup", tools: [{ type: "function", name: "lookup", parameters: { type: "object" } }] });
+  assert.equal(second.output[0].type, "function_call");
+  state.restart();
+  const third = await turn({ previous_response_id: second.id, input: [{ type: "function_call_output", call_id: second.output[0].call_id, output: "result" }] });
+  assert.equal(third.output[0].content[0].text, "saved-result");
+  assert.deepEqual(f.sent.map(s => s.headers.get("chatgpt-account-id")), Array(3).fill("synthetic-account-0"));
+  assert.deepEqual(f.events.map(e => e.actual_cost_micros), [7, 7, 7]);
+  assert.equal(state.db.prepare("SELECT count FROM http_continuation_count").get().count, 1_000_002);
+});
