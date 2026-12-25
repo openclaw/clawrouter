@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "stream-chain": "4.4.1",
-    "stream-json": "3.8.0"
+    "stream-json": "3.9.1"
   },
   "devDependencies": {
     "@cfworker/json-schema": "^4.1.8",
