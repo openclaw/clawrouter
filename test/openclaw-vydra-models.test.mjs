@@ -13,7 +13,7 @@ import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 import { overlayVydraGuardSource, restoreVydraGuardSource, vydraGuardPin, vydraGuardPrelude, withVydraGuardObservation } from "./helpers/openclaw-vydra-guard-observer.mjs";
 
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
-const sourceHead = "599bc4222a48594445c7d531c063be828be3482a";
+const sourceHead = "f769a88c6a4f1b3ef061a8e6d2592fd34d5de3ca";
 const video = JSON.parse(readFileSync(new URL("./fixtures/wan-output.json", import.meta.url)));
 const fixture = new URL("./fixtures/openclaw-vydra-models-contract.test.ts", import.meta.url);
 const asset = "https://example.com/clawrouter-vydra-fixture.mp4";
