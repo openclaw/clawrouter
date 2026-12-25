@@ -12,7 +12,8 @@ export interface ContinuationOwner {
   policyGeneration: string;
 }
 export const continuationRetentionMs = 30 * 24 * 60 * 60_000;
-export const continuationCapacity = 1_000_000;
+export const continuationCapacity = 8_000_000;
+export const continuationStorageLimit = 8 * 1024 ** 3;
 export type PricingEvidence = { version: 1; producerId: string } & ({ state: "pending" } | { state: "final"; knowledge: ToolKnowledge });
 export type EvidenceFinalization = { outcome: "qualified" | "producer_conflict" | "conflict" | "unavailable" };
 export type ContinuationInput = { action: "resolve" | "register" | "qualify" | "witness_register" | "witness_resolve"; witnesses?: CompactionWitness[]; keys: string[]; owner?: ContinuationOwner; responseClaim?: { key: string; producerId: string }; knowledge?: ToolKnowledge; backgroundJobId?: string; backgroundResponseId?: string };
@@ -22,6 +23,7 @@ type Row = { owner_json: string; pricing_evidence_json: string | null; backgroun
 // digests, routing ownership and bounded tool knowledge are stored; opaque
 // upstream state stays on wire.
 export class HttpContinuationStore {
+  private readonly lastWarning = new Map<string, number>();
   private readonly storage: DurableObjectStorage;
   private readonly witnesses: CompactionWitnessStore;
   constructor(storage: DurableObjectStorage) {
@@ -65,6 +67,7 @@ export class HttpContinuationStore {
         this.storage.sql.exec("UPDATE http_continuations SET pricing_evidence_json = ? WHERE binding_key = ?", JSON.stringify({ ...evidence, state: "final", knowledge: input.knowledge }), claim.key);
         return "qualified";
       });
+      if (outcome !== "qualified") this.warn("qualify", outcome, now);
       return json({ outcome } satisfies EvidenceFinalization);
     }
     const outcome = this.storage.transactionSync(() => {
@@ -82,14 +85,33 @@ export class HttpContinuationStore {
       this.expire(now);
       const missing = keys.filter((_, index) => !existing[index]);
       const count = [...this.storage.sql.exec<{ count: number }>("SELECT count FROM http_continuation_count WHERE id = 1")][0].count;
-      if (count + missing.length > continuationCapacity) return "capacity";
+      if (missing.length) {
+        const bytes = this.storage.sql.databaseSize;
+        const next = count + missing.length;
+        if (next > continuationCapacity || bytes >= continuationStorageLimit) {
+          this.warn("register", next > continuationCapacity ? "record_limit" : "storage_limit", now, count, bytes);
+          return "capacity";
+        }
+        if (next >= continuationCapacity * 0.8 || bytes >= continuationStorageLimit * 0.8) {
+          this.warn("register", "near_capacity", now, count, bytes);
+        }
+      }
       for (const key of missing) this.storage.sql.exec("INSERT INTO http_continuations (binding_key, owner_json, expires_at_ms, pricing_evidence_json, background_job_id, background_closed, background_stream) VALUES (?, ?, ?, ?, ?, ?, ?)", key, owner, now + continuationRetentionMs, key === claim?.key ? JSON.stringify({ version: 1, producerId: claim.producerId, state: "pending" }) : null, key === claim?.key ? input.backgroundJobId ?? null : null, backgroundClosed && key === claim?.key ? 1 : 0, backgroundStream && key === claim?.key ? 1 : 0);
       if (backgroundClosed && input.backgroundJobId) this.closeBackground(input.backgroundJobId);
       if (missing.length) this.storage.sql.exec("UPDATE http_continuation_count SET count = count + ? WHERE id = 1", missing.length);
       registered?.();
       return "stored";
     });
+    if (outcome === "conflict" || outcome === "producer_conflict") this.warn("register", outcome, now);
     return json({ outcome, ...(outcome === "stored" && claim ? { claim: this.get(claim.key, now)?.pricing_evidence_json === null ? "legacy_unknown" : "owned" } : {}) });
+  }
+
+  private warn(action: "register" | "qualify", reason: string, now: number, count?: number, databaseSize?: number): void {
+    const key = `${action}:${reason}`;
+    const previous = this.lastWarning.get(key);
+    if (previous !== undefined && now - previous < 60_000) return;
+    this.lastWarning.set(key, now);
+    console.warn({ event: "continuation_store_warning", action, reason, count, databaseSize, recordLimit: continuationCapacity, byteLimit: continuationStorageLimit });
   }
 
   closeBackground(id: string): void {

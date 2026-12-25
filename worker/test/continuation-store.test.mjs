@@ -1,7 +1,8 @@
 import "./typescript-setup.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { continuationCapacity, continuationRetentionMs } from "../continuation-store.ts";
+import { HttpContinuationStore, continuationCapacity, continuationRetentionMs, continuationStorageLimit } from "../continuation-store.ts";
+import { sqliteFixture } from "./sqlite-storage.mjs";
 import { continuationAuthority } from "./continuation-authority.mjs";
 import { HttpContinuation } from "../http-continuation.ts";
 const { estimateCost } = await import("../proxy-accounting.ts");
@@ -279,4 +280,45 @@ test("canceling a create during identity publication cannot start proof finaliza
   const publication = producer.publishFrame(identities("response"), completed("response"));
   await entered.promise; controller.abort(); gate.resolve(); await publication;
   assert.equal(qualifications, 0); assert.equal(f.rows()[0].state, "pending");
+});
+
+test("a full legacy scope can finish pending evidence and bind a distinct follow-up across restart", async t => {
+  const f = fixture(t);
+  await f.call("resolve");
+  const expiry = Date.now() + 60_000;
+  f.state.db.prepare("INSERT INTO http_continuations(binding_key, owner_json, expires_at_ms, pricing_evidence_json) VALUES (?, ?, ?, ?)")
+    .run(keys[0], JSON.stringify(owner), expiry, JSON.stringify(pending));
+  f.state.db.exec("UPDATE http_continuation_count SET count = 1000000");
+  f.state.restart();
+  assert.deepEqual(await f.call("qualify", { keys: [keys[0]], responseClaim, knowledge: "token_only" }), { outcome: "qualified" });
+  const child = { keys: [keys[1]], responseClaim: { key: keys[1], producerId: otherProducer } };
+  assert.deepEqual(await f.call("register", child), { outcome: "stored", claim: "owned" });
+  f.state.restart();
+  assert.deepEqual(await f.call("resolve"), { owners: [owner, owner], evidence: [final("token_only"), { ...pending, producerId: otherProducer }] });
+  assert.equal(f.state.db.prepare("SELECT expires_at_ms FROM http_continuations WHERE binding_key = ?").get(keys[0]).expires_at_ms, expiry);
+  assert.equal(f.state.db.prepare("SELECT count FROM http_continuation_count").get().count, 1_000_001);
+});
+
+test("byte pressure blocks only new bindings, warns before refusal and recovers without eviction", async t => {
+  const storage = sqliteFixture(t), store = new HttpContinuationStore(storage);
+  const warnings = t.mock.method(console, "warn", () => {});
+  const call = async extra => store.handle({ action: "register", keys, owner, ...extra }).json();
+  storage.sql.databaseSize = continuationStorageLimit * 0.81;
+  assert.deepEqual(await call({ keys: [keys[0]], responseClaim }), { outcome: "stored", claim: "owned" });
+  storage.sql.databaseSize = continuationStorageLimit;
+  for (let i = 0; i < 2; i++) assert.deepEqual(await call({ responseClaim }), { outcome: "capacity" });
+  assert.deepEqual(await call({ keys: [keys[0]], responseClaim }), { outcome: "stored", claim: "owned" });
+  assert.deepEqual(await call({ action: "qualify", keys: [keys[0]], responseClaim, knowledge: "token_only" }), { outcome: "qualified" });
+  assert.deepEqual(await call({ action: "resolve" }), { owners: [owner, null], evidence: [final("token_only"), null] });
+  assert.deepEqual(await call({ owner: { ...owner, lineage: "other" } }), { outcome: "conflict" });
+  assert.deepEqual(await call({ responseClaim: { key: keys[0], producerId: otherProducer } }), { outcome: "producer_conflict" });
+  storage.sql.databaseSize = continuationStorageLimit / 2;
+  assert.deepEqual(await call({ responseClaim }), { outcome: "stored", claim: "owned" });
+  storage.db.exec(`UPDATE http_continuation_count SET count = ${continuationCapacity}`);
+  assert.deepEqual(await call({ keys: ["c".repeat(64)] }), { outcome: "capacity" });
+  const events = warnings.mock.calls.map(c => c.arguments[0]);
+  assert.deepEqual(events.map(e => e.reason), ["near_capacity", "storage_limit", "conflict", "producer_conflict", "record_limit"]);
+  assert.equal(events[1].count, 1);
+  assert.equal(events[1].databaseSize, continuationStorageLimit);
+  assert.doesNotMatch(JSON.stringify(events), /fixture|lineage|[a-f0-9]{64}/);
 });
