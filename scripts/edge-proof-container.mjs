@@ -57,8 +57,8 @@ export const currentInputInventory = Object.freeze(
   },
   {
     "path": "package.json",
-    "blob": "31d68123c1c56c9c836818c7f2a18a5ff560417c",
-    "sha256": "3a18e3aa36238a6362eaefa809fb4622906d6a45801c107208eef31da2f4390d",
+    "blob": "707de119cc7d3e4f683b1902cce8a7ee62b466e5",
+    "sha256": "c3e884863ab940ee64c436c5172e2500c3001d26834d9ed31a2f19222338bc93",
     "bytes": 2888
   },
   {
@@ -195,8 +195,8 @@ export const currentInputInventory = Object.freeze(
   },
   {
     "path": "pnpm-lock.yaml",
-    "blob": "03ea9d7281b1758b82e42adfe77123728cebca89",
-    "sha256": "658fa28d75c8ae91176fce276af696f3bef198e452a9093d4e934233ed217eec",
+    "blob": "e0cfe3550b40d643876c51fe1f58b6a5d592bdfc",
+    "sha256": "8abeaceeba58564bc0d584978ddbafa1ef3602c649da155703884ef18c1f1577",
     "bytes": 59265
   },
   {
