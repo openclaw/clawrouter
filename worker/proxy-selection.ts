@@ -8,6 +8,7 @@ import { prepareNativeMiniMaxImage } from "./native-minimax-images.ts";
 import { isMiniMaxH3ImageFormat, isMiniMaxH3ImageModel, validateMiniMaxH3ImageRequest } from "./minimax-h3-images.ts";
 import { prepareNativeMiniMaxSpeech } from "./native-minimax-speech.ts";
 import { prepareNativeMiniMaxMusic } from "./native-minimax-music.ts";
+import { miniMaxMusicModels } from "./minimax-music.ts";
 import { miniMaxSpeechModels } from "./minimax-speech.ts";
 import { isBedrockEmbeddingModel } from "./provider-bedrock-embeddings.ts";
 import { googleAudioRequest } from "./google-audio-classification.ts";
@@ -73,7 +74,7 @@ export function validateSelectedInput(selection: ProxySelection): void {
   if (selection.provider.id === "github-copilot")
     throw new HttpError(400, "copilot_public_route_required", "Copilot requires its exact owner-bound native or manifest route");
   if (selection.provider.id === "minimax"
-    && ["music-2.6", "music-2.6-free", "music-cover", "music-cover-free"].includes(selection.model?.upstream ?? (!Array.isArray(selection.body) && typeof selection.body.model === "string" ? selection.body.model : ""))
+    && (miniMaxMusicModels as readonly string[]).includes(selection.model?.upstream ?? (!Array.isArray(selection.body) && typeof selection.body.model === "string" ? selection.body.model : ""))
     && (selection.endpoint.request_format !== "minimax.music" || selection.capability !== "music.generate"))
     throw new HttpError(400, "native_music_route_required", "MiniMax music requires its qualified native music route");
   if (selection.provider.id === "minimax" && (selection.model?.upstream === "image-01"

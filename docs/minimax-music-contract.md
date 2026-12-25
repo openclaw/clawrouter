@@ -2,8 +2,11 @@
 
 Frozen source: OpenClaw `31ad71a8addc1d42fbc5478f7e114860f5cbf6c7`,
 `extensions/minimax/music-generation-provider.ts`. Finite identities:
-`music-2.6`, `music-2.6-free`, `music-cover`, `music-cover-free`.
-No automatic migration to Music 3 or host-local implementation.
+`music-3.0`, `music-3.0-free`, `music-2.6`, `music-2.6-free`, `music-cover`,
+`music-cover-free`. Regular models (`miniMaxRegularMusicModels`:
+`music-3.0`, `music-3.0-free`, `music-2.6`, `music-2.6-free`) share the same
+`/v1/music_generation` contract; no automatic model rewriting or host-local
+implementation occurs.
 
 ## Availability and original product
 
@@ -39,8 +42,9 @@ rejections are deterministic offline proof, not actual provider-request proof.
 
 ## Request and concrete client correction
 
-`worker/minimax-music.ts` exports `miniMaxMusicModels`,
-`miniMaxMusicAvailability`, `prepareMiniMaxMusic(region, body)`,
+`worker/minimax-music.ts` exports `miniMaxRegularMusicModels`,
+`miniMaxMusicModels`, `miniMaxMusicAvailability`,
+`prepareMiniMaxMusic(region, body)`,
 `inspectMiniMaxCoverBase64(value): Readonly<{ decodedBytes: number }>`,
 `observeMiniMaxMusic(frames, request, complete)` and
 `readMiniMaxMusic(response, request, signal)`.
@@ -116,8 +120,9 @@ not playable MP3 or measured duration. No live call or deployment.
 `readMiniMaxMusicStream(response, model, signal)` is an additive inspection mode.
 The existing `readMiniMaxMusic` reader and unary response behavior remain intact.
 `prepareNativeMiniMaxMusic(selection)` now accepts an explicitly declared SSE
-endpoint for global `music-2.6` and `music-2.6-free`, `minimax.music` request and
-response formats, and `music.generate`. Input must explicitly select
+endpoint for global `music-3.0`, `music-3.0-free`, `music-2.6`, and
+`music-2.6-free`, `minimax.music` request and response formats, and
+`music.generate`. Input must explicitly select
 `stream:true`, hex MP3, 44100Hz and 256000bps within the existing 64KiB request
 bound. CN, cover and reference input remain unavailable in this leaf.
 The same SSE-capable endpoint also accepts explicit `stream:false` and returns

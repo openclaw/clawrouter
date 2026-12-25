@@ -2,7 +2,8 @@ import { mediaObject } from "./media-wire.ts";
 import { createJsonTokenizer } from "./json-tokens.ts";
 import { inputRetirement } from "./input-retirement.ts";
 
-export const miniMaxMusicModels = ["music-2.6", "music-2.6-free", "music-cover", "music-cover-free"] as const;
+export const miniMaxRegularMusicModels = ["music-3.0", "music-3.0-free", "music-2.6", "music-2.6-free"] as const;
+export const miniMaxMusicModels = [...miniMaxRegularMusicModels, "music-cover", "music-cover-free"] as const;
 // Regional documentation observations, not account entitlement, prices or routing authority.
 export const miniMaxMusicAvailability = {
   checkedAt: "2026-11-05",
@@ -18,7 +19,47 @@ export const miniMaxMusicAvailability = {
   },
 } as const;
 const origins = { global: "https://api.minimax.io", cn: "https://api.minimaxi.com" } as const;
-const maxAudio = 8 * 1024 * 1024, maxEnvelope = maxAudio * 5 + 64 * 1024, encoder = new TextEncoder();
+const maxAudio = 8 * 1024 * 1024, maxEnvelope = maxAudio * 5 + 64 * 1024, maxId3HeaderBytes = 64 * 1024, encoder = new TextEncoder();
+function id3v2Length(bytes: Uint8Array, available = bytes.length): number {
+  if (available < 10 || bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33
+    || bytes[3] === 0xff || bytes[4] === 0xff || (bytes[5] & 0x0f) !== 0
+    || (bytes[6] & 0x80) !== 0 || (bytes[7] & 0x80) !== 0 || (bytes[8] & 0x80) !== 0 || (bytes[9] & 0x80) !== 0) return -1;
+  const tagSize = (bytes[6] << 21) | (bytes[7] << 14) | (bytes[8] << 7) | bytes[9];
+  const footer = (bytes[5] & 0x10) !== 0 ? 10 : 0;
+  const total = 10 + tagSize + footer;
+  return total <= maxId3HeaderBytes ? total : -1;
+}
+function xingInfoFrameLength(bytes: Uint8Array, offset: number, available = bytes.length): number {
+  if (available - offset < 40) return 0;
+  if (bytes[offset] !== 0xff || (bytes[offset + 1] & 0xfe) !== 0xfa || (bytes[offset + 2] & 0xfc) !== 0xd0) return 0;
+  const padding = (bytes[offset + 2] >> 1) & 1;
+  const channelMode = (bytes[offset + 3] >> 6) & 3;
+  const tagAt = offset + (channelMode === 3 ? 21 : 36);
+  const isXing = bytes[tagAt] === 0x58 && bytes[tagAt + 1] === 0x69 && bytes[tagAt + 2] === 0x6e && bytes[tagAt + 3] === 0x67;
+  const isInfo = bytes[tagAt] === 0x49 && bytes[tagAt + 1] === 0x6e && bytes[tagAt + 2] === 0x66 && bytes[tagAt + 3] === 0x6f;
+  return isXing || isInfo ? 835 + padding : 0;
+}
+function mp3AudioPayloadStart(bytes: Uint8Array, available = bytes.length): { id3Len: number; payloadStart: number } {
+  const id3Len = id3v2Length(bytes, available);
+  if (id3Len <= 0 || id3Len >= available) return { id3Len: -1, payloadStart: -1 };
+  const xingLen = xingInfoFrameLength(bytes, id3Len, available);
+  const payloadStart = xingLen > 0 && id3Len + xingLen < available ? id3Len + xingLen : id3Len;
+  return { id3Len, payloadStart };
+}
+function mp3AudioPayloadStartHex(hexText: string): { id3Len: number; payloadStart: number } {
+  if (hexText.length < 20) return { id3Len: -1, payloadStart: -1 };
+  const header = new Uint8Array(10);
+  for (let i = 0; i < 10; i++) header[i] = Number.parseInt(hexText.slice(i * 2, i * 2 + 2), 16);
+  const id3Len = id3v2Length(header, 10);
+  if (id3Len <= 0 || id3Len * 2 >= hexText.length) return { id3Len: -1, payloadStart: -1 };
+  if ((id3Len + 40) * 2 <= hexText.length) {
+    const probe = new Uint8Array(40);
+    for (let i = 0; i < 40; i++) probe[i] = Number.parseInt(hexText.slice((id3Len + i) * 2, (id3Len + i) * 2 + 2), 16);
+    const xingLen = xingInfoFrameLength(probe, 0, 40);
+    if (xingLen > 0 && (id3Len + xingLen) * 2 < hexText.length) return { id3Len, payloadStart: id3Len + xingLen };
+  }
+  return { id3Len, payloadStart: id3Len };
+}
 type Json = Record<string, unknown>;
 export interface MiniMaxMusicRequest { origin: string; path: "/v1/music_generation"; body: Json; model: string; headers: Headers }
 export interface MiniMaxMusicObservation {
@@ -30,7 +71,7 @@ export function prepareMiniMaxMusic(region: keyof typeof origins, value: unknown
   const body = object(value); keys(body, ["model", "prompt", "lyrics", "lyrics_optimizer", "is_instrumental", "stream", "output_format", "audio_setting", "audio_url", "audio_base64"]);
   if (typeof body.model !== "string" || !(miniMaxMusicModels as readonly string[]).includes(body.model)
     || body.stream !== true && body.stream !== false || body.output_format !== "hex") fail("request");
-  if (body.stream === false && (region !== "global" || !["music-2.6", "music-2.6-free"].includes(body.model)
+  if (body.stream === false && (region !== "global" || !(miniMaxRegularMusicModels as readonly string[]).includes(body.model)
     || Object.hasOwn(body, "audio_url") || Object.hasOwn(body, "audio_base64"))) fail("unary_request");
   const settings = object(body.audio_setting); keys(settings, ["sample_rate", "bitrate", "format"]);
   if (settings.sample_rate !== 44100 || settings.bitrate !== 256000 || settings.format !== "mp3") fail("audio_settings");
@@ -99,15 +140,24 @@ export function observeMiniMaxMusic(values: unknown[], request: MiniMaxMusicRequ
     if (String(data.status) === "2") {
       terminal = true;
       // The frozen consumer suppresses terminal aggregate audio after deltas.
-      // Verify the prefix before accepting a terminal full-file replacement.
-      // An ambiguous final delta is rejected, never appended speculatively.
+      // Verify the prefix (or ID3v2 header expansion over identical MP3 payload)
+      // before accepting a terminal full-file replacement.
+      const deltaBytes = audioHex.length / 2;
       if (chunk) {
-        if (audioHex && !chunk.startsWith(audioHex)) fail("terminal_audio_mismatch");
+        if (audioHex && !chunk.startsWith(audioHex)) {
+          const deltaMeta = mp3AudioPayloadStartHex(audioHex), termMeta = mp3AudioPayloadStartHex(chunk);
+          if (!(deltaMeta.id3Len > 0 && termMeta.id3Len >= deltaMeta.id3Len && termMeta.payloadStart >= deltaMeta.payloadStart
+            && chunk.slice(termMeta.payloadStart * 2).startsWith(audioHex.slice(deltaMeta.payloadStart * 2))))
+            fail("terminal_audio_mismatch");
+        }
         audioHex = chunk;
       }
+      const totalBytes = audioHex.length / 2;
       const extra = frame.extra_info === undefined ? undefined : object(frame.extra_info);
       if (extra) {
-        if (extra.music_size !== undefined && extra.music_size !== audioHex.length / 2
+        if (extra.audio_size !== undefined && extra.audio_size !== totalBytes) fail("metadata");
+        if (extra.music_size !== undefined && extra.music_size !== totalBytes
+          && !(extra.audio_size === totalBytes && deltaBytes > 0 && extra.music_size === deltaBytes)
           || extra.music_sample_rate !== undefined && extra.music_sample_rate !== 44100
           || extra.bitrate !== undefined && extra.bitrate !== 256000) fail("metadata");
         if (extra.music_duration !== undefined) {
@@ -206,7 +256,7 @@ export async function readMiniMaxMusicStream(response: Response, model: string, 
   catch { regular = response.body.getReader(); }
   const reader = byob ?? regular!, input = inputRetirement(reader);
   const mime = response.headers.get("content-type"), encoding = response.headers.get("content-encoding"), length = response.headers.get("content-length");
-  if (!["music-2.6", "music-2.6-free"].includes(model) || response.status !== 200 || response.redirected || !response.body
+  if (!(miniMaxRegularMusicModels as readonly string[]).includes(model) || response.status !== 200 || response.redirected || !response.body
     || response.headers.has("content-range") || !mime || !/^text\/event-stream(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(mime.trim())
     || encoding !== null && encoding.trim().toLowerCase() !== "identity"
     || length !== null && (!/^(0|[1-9][0-9]*)$/.test(length) || Number(length) > maxEnvelope)) {
@@ -241,12 +291,21 @@ export async function readMiniMaxMusicStream(response: Response, model: string, 
 
 class BoundedMusicStream {
   private readonly audio = new Uint8Array(maxAudio);
+  private readonly termHeader = new Uint8Array(10);
+  private readonly termProbe = new Uint8Array(40);
   private size = 0;
   private previous = 0;
+  private deltaSize = 0;
+  private deltaId3Len = -1;
+  private deltaPayloadStart = -1;
+  private termId3Len = -1;
+  private termPayloadStart = -1;
+  private id3Shift = 0;
+  private id3Match = false;
   private count = 0;
   private nibble = -1;
   private prefix = true;
-  private aggregateOnly = false;
+  private compactedMode: "none" | "prefix" | "id3" = "none";
   private trailing = false;
   private hexUnits = 0;
   private terminal: Json | null = null;
@@ -256,7 +315,12 @@ class BoundedMusicStream {
   constructor(model: string) { this.model = model; }
   begin(): void {
     if (this.terminal || ++this.frames > 2048) fail("stream_frame");
-    this.previous = this.size; this.count = 0; this.nibble = -1; this.prefix = true; this.aggregateOnly = false; this.trailing = false; this.hexUnits = 0;
+    this.previous = this.size; this.deltaSize = this.size;
+    const detected = this.previous >= 10 ? mp3AudioPayloadStart(this.audio, this.previous) : { id3Len: -1, payloadStart: -1 };
+    this.deltaId3Len = detected.id3Len;
+    this.deltaPayloadStart = detected.payloadStart;
+    this.termId3Len = -1; this.termPayloadStart = -1; this.id3Shift = 0; this.id3Match = this.deltaId3Len > 0;
+    this.count = 0; this.nibble = -1; this.prefix = true; this.compactedMode = "none"; this.trailing = false; this.hexUnits = 0;
   }
   hex(text: string): void {
     this.hexUnits += text.length;
@@ -271,17 +335,81 @@ class BoundedMusicStream {
       if (value < 0 || this.trailing) fail("stream_hex");
       if (this.nibble < 0) { this.nibble = value; continue; }
       const byte = this.nibble * 16 + value; this.nibble = -1;
-      if (this.count >= maxAudio) fail("stream_audio_limit");
-      if (this.count < this.previous && this.audio[this.count] !== byte) this.prefix = false;
-      if (!this.aggregateOnly && this.previous + this.count >= maxAudio) {
-        // A delta no longer fits. Only a matching aggregate can still succeed.
-        // Compact its already-received suffix in place; never allocate a second file.
-        if (!this.prefix) fail("stream_audio_limit");
-        this.aggregateOnly = true;
-        if (this.count > this.previous) this.audio.copyWithin(this.previous, this.previous * 2, this.previous + this.count);
+      const c = this.count;
+      if (c >= maxAudio) fail("stream_audio_limit");
+      if (this.compactedMode === "none") {
+        if (c < this.previous && this.audio[c] !== byte) this.prefix = false;
+        if (this.id3Match) {
+          if (c < 10) {
+            this.termHeader[c] = byte;
+            if (c === 9) {
+              this.termId3Len = id3v2Length(this.termHeader, 10);
+              if (this.termId3Len >= this.deltaId3Len) {
+                this.termPayloadStart = this.termId3Len;
+                this.id3Shift = this.termId3Len - this.deltaId3Len;
+                if (this.previous + this.id3Shift > maxAudio) this.id3Match = false;
+              } else {
+                this.id3Match = false;
+              }
+            }
+          } else if (this.termId3Len > 0 && c >= this.termId3Len && c < this.termId3Len + 40) {
+            const probeIndex = c - this.termId3Len;
+            this.termProbe[probeIndex] = byte;
+            if (probeIndex === 39) {
+              const xingLen = xingInfoFrameLength(this.termProbe, 0, 40);
+              if (xingLen > 0 && this.deltaPayloadStart > this.deltaId3Len) {
+                this.termPayloadStart = this.termId3Len + xingLen;
+                this.id3Shift = this.termPayloadStart - this.deltaPayloadStart;
+                if (this.id3Shift < 0 || this.previous + this.id3Shift > maxAudio) this.id3Match = false;
+              } else {
+                this.termPayloadStart = this.termId3Len;
+                this.id3Shift = this.termId3Len - this.deltaId3Len;
+                if (this.id3Shift < 0 || this.previous + this.id3Shift > maxAudio) this.id3Match = false;
+                // Re-verify the 40 probed bytes if they are raw payload rather than a Xing/Info frame.
+                for (let i = 0; i < 40 && this.id3Match; i++) {
+                  const deltaIndex = this.termId3Len + i - this.id3Shift;
+                  if (deltaIndex < this.previous && this.audio[deltaIndex] !== this.termProbe[i]) this.id3Match = false;
+                }
+              }
+            }
+          } else if (this.termPayloadStart > 0 && c >= this.termPayloadStart) {
+            const deltaIndex = c - this.id3Shift;
+            if (deltaIndex < this.previous && this.audio[deltaIndex] !== byte) this.id3Match = false;
+          }
+        }
+        if (this.previous + c >= maxAudio) {
+          // A delta no longer fits. Only a matching aggregate (exact prefix or
+          // finalized MP3 ID3v2/Xing header over identical audio frames) can succeed.
+          if (this.prefix) {
+            this.compactedMode = "prefix";
+            if (c > this.previous) this.audio.copyWithin(this.previous, this.previous * 2, this.previous + c);
+          } else if (this.id3Match && this.termPayloadStart > 0 && c >= this.termPayloadStart) {
+            this.compactedMode = "id3";
+            const shift = this.id3Shift;
+            if (c - shift >= this.previous) {
+              this.audio.copyWithin(0, this.previous, this.previous + c);
+              this.previous = 0;
+            } else {
+              const saved = this.audio.slice(this.previous, this.previous + shift);
+              this.audio.copyWithin(c, c - shift, this.previous);
+              this.audio.copyWithin(shift, this.previous + shift, this.previous + c);
+              this.audio.set(saved, 0);
+              this.previous += shift;
+            }
+          } else {
+            fail("stream_audio_limit");
+          }
+        }
+        if (this.compactedMode === "none") this.audio[this.previous + c] = byte;
+        else if (this.compactedMode === "prefix") { if (c >= this.previous) this.audio[c] = byte; }
+        else { if (c < this.previous && this.audio[c] !== byte) this.id3Match = false; this.audio[c] = byte; }
+      } else if (this.compactedMode === "prefix") {
+        if (c < this.previous && this.audio[c] !== byte) this.prefix = false;
+        if (c >= this.previous) this.audio[c] = byte;
+      } else {
+        if (c < this.previous && this.audio[c] !== byte) this.id3Match = false;
+        this.audio[c] = byte;
       }
-      if (this.aggregateOnly) { if (this.count >= this.previous) this.audio[this.count] = byte; }
-      else this.audio[this.previous + this.count] = byte;
       this.count++;
     }
   }
@@ -292,18 +420,36 @@ class BoundedMusicStream {
     const data = object(frame.data);
     if (data.status !== 1 && data.status !== 2 && data.status !== "1" && data.status !== "2") fail("stream_status");
     if (String(data.status) === "1") {
-      if (this.aggregateOnly) fail("stream_audio_limit");
+      if (this.compactedMode !== "none") fail("stream_audio_limit");
       this.size = this.previous + this.count; return;
     }
     if (this.count) {
-      if (!this.prefix || this.count < this.previous) fail("stream_terminal_audio");
-      if (!this.aggregateOnly) this.audio.copyWithin(this.previous, this.previous * 2, this.previous + this.count);
+      // Handle short terminal frames (< termId3Len + 40 bytes) where probe did not finish.
+      if (this.id3Match && this.termId3Len > 0 && this.count > this.termId3Len && this.count < this.termId3Len + 40) {
+        const probeLen = this.count - this.termId3Len;
+        this.termPayloadStart = this.termId3Len;
+        this.id3Shift = this.termId3Len - this.deltaId3Len;
+        for (let i = 0; i < probeLen && this.id3Match; i++) {
+          const deltaIndex = this.termId3Len + i - this.id3Shift;
+          if (deltaIndex < this.previous && this.audio[deltaIndex] !== this.termProbe[i]) this.id3Match = false;
+        }
+      }
+      const prefixOk = this.prefix && this.count >= this.deltaSize;
+      const id3Ok = this.id3Match && this.termId3Len >= this.deltaId3Len && this.termPayloadStart > 0 && this.count >= this.deltaSize + this.id3Shift;
+      if (!prefixOk && !id3Ok) fail("stream_terminal_audio");
+      if (this.compactedMode === "none") {
+        if (prefixOk) this.audio.copyWithin(this.previous, this.previous * 2, this.previous + this.count);
+        else this.audio.copyWithin(0, this.previous, this.previous + this.count);
+      }
       this.size = this.count;
     }
     if (!this.size) fail("stream_empty");
     const extra = frame.extra_info === undefined ? undefined : object(frame.extra_info);
     if (extra) {
+      const audioSize = extra.audio_size;
+      if (audioSize !== undefined && audioSize !== this.size) fail("stream_metadata");
       if (extra.music_size !== undefined && extra.music_size !== this.size
+        && !(audioSize === this.size && this.deltaSize > 0 && extra.music_size === this.deltaSize)
         || extra.music_sample_rate !== undefined && extra.music_sample_rate !== 44100
         || extra.bitrate !== undefined && extra.bitrate !== 256000) fail("stream_metadata");
       if (extra.music_duration !== undefined) {
