@@ -1,5 +1,7 @@
 # Changelog
 
+- Keep the streaming JSON tokenizer and its stream-chain dependency on compatible published versions.
+
 - Restore the Vydra consumer CI checkout by pinning a public OpenClaw revision with the Kling motion-reference fix and byte-identical network guard source.
 
 - Schedule weekly dependency updates with the existing two-day npm cooldown and a seven-day cooldown for Docker and GitHub Actions.
