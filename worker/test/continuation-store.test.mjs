@@ -1,7 +1,7 @@
 import "./typescript-setup.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HttpContinuationStore, continuationCapacity, continuationRetentionMs, continuationStorageLimit } from "../continuation-store.ts";
+import { HttpContinuationStore, continuationRetentionMs } from "../continuation-store.ts";
 import { sqliteFixture } from "./sqlite-storage.mjs";
 import { continuationAuthority } from "./continuation-authority.mjs";
 import { HttpContinuation } from "../http-continuation.ts";
@@ -36,13 +36,15 @@ test("identity claims are atomic, immutable, deduplicated and retained from firs
   assert.equal(f.state.scheduled, rows[0].expires_at_ms);
 });
 
-test("capacity never evicts a live owner and failed multi-key claims insert nothing", async t => {
-  const f = fixture(t);
-  await f.call("resolve");
-  f.state.db.prepare("UPDATE http_continuation_count SET count = ?").run(continuationCapacity - 1);
-  assert.deepEqual(await f.call("register"), { outcome: "capacity" });
-  assert.equal(f.state.db.prepare("SELECT count(*) AS count FROM http_continuations").get().count, 0);
-  assert.equal(f.state.db.prepare("SELECT count FROM http_continuation_count").get().count, continuationCapacity - 1);
+test("an actual failed second insert rolls back the whole claim without evicting an existing owner", async t => {
+  const storage = sqliteFixture(t), store = new HttpContinuationStore(storage);
+  const existing = "c".repeat(64);
+  store.handle({ action: "register", keys: [existing], owner });
+  storage.db.exec(`CREATE TRIGGER fail_second BEFORE INSERT ON http_continuations WHEN NEW.binding_key = '${keys[1]}' BEGIN SELECT RAISE(ABORT, 'fixture write failure'); END`);
+  assert.throws(() => store.handle({ action: "register", keys, owner }), /fixture write failure/);
+  assert.deepEqual(await store.handle({ action: "resolve", keys }).json(), { owners: [null, null], evidence: [null, null] });
+  assert.deepEqual(await store.handle({ action: "resolve", keys: [existing] }).json(), { owners: [owner], evidence: [null] });
+  assert.equal(storage.db.prepare("SELECT count FROM http_continuation_count").get().count, 1);
 });
 
 test("idle records expire in bounded alarm batches with exact persisted counts", async t => {
@@ -299,26 +301,21 @@ test("a full legacy scope can finish pending evidence and bind a distinct follow
   assert.equal(f.state.db.prepare("SELECT count FROM http_continuation_count").get().count, 1_000_001);
 });
 
-test("byte pressure blocks only new bindings, warns before refusal and recovers without eviction", async t => {
+test("neither identity count nor byte pressure imposes a per-credential admission quota", async t => {
   const storage = sqliteFixture(t), store = new HttpContinuationStore(storage);
   const warnings = t.mock.method(console, "warn", () => {});
   const call = async extra => store.handle({ action: "register", keys, owner, ...extra }).json();
-  storage.sql.databaseSize = continuationStorageLimit * 0.81;
+  storage.db.exec("UPDATE http_continuation_count SET count = 9000000");
+  storage.sql.databaseSize = 9 * 1024 ** 3;
   assert.deepEqual(await call({ keys: [keys[0]], responseClaim }), { outcome: "stored", claim: "owned" });
-  storage.sql.databaseSize = continuationStorageLimit;
-  for (let i = 0; i < 2; i++) assert.deepEqual(await call({ responseClaim }), { outcome: "capacity" });
-  assert.deepEqual(await call({ keys: [keys[0]], responseClaim }), { outcome: "stored", claim: "owned" });
+  assert.deepEqual(await call({ responseClaim }), { outcome: "stored", claim: "owned" });
   assert.deepEqual(await call({ action: "qualify", keys: [keys[0]], responseClaim, knowledge: "token_only" }), { outcome: "qualified" });
-  assert.deepEqual(await call({ action: "resolve" }), { owners: [owner, null], evidence: [final("token_only"), null] });
+  assert.deepEqual(await call({ action: "resolve" }), { owners: [owner, owner], evidence: [final("token_only"), null] });
   assert.deepEqual(await call({ owner: { ...owner, lineage: "other" } }), { outcome: "conflict" });
   assert.deepEqual(await call({ responseClaim: { key: keys[0], producerId: otherProducer } }), { outcome: "producer_conflict" });
-  storage.sql.databaseSize = continuationStorageLimit / 2;
-  assert.deepEqual(await call({ responseClaim }), { outcome: "stored", claim: "owned" });
-  storage.db.exec(`UPDATE http_continuation_count SET count = ${continuationCapacity}`);
-  assert.deepEqual(await call({ keys: ["c".repeat(64)] }), { outcome: "capacity" });
+  assert.equal(storage.db.prepare("SELECT count FROM http_continuation_count").get().count, 9_000_002);
   const events = warnings.mock.calls.map(c => c.arguments[0]);
-  assert.deepEqual(events.map(e => e.reason), ["near_capacity", "storage_limit", "conflict", "producer_conflict", "record_limit"]);
-  assert.equal(events[1].count, 1);
-  assert.equal(events[1].databaseSize, continuationStorageLimit);
+  assert.deepEqual(events.map(e => e.reason), ["storage_pressure", "conflict", "producer_conflict"]);
+  assert.equal(events[0].databaseSize, storage.sql.databaseSize);
   assert.doesNotMatch(JSON.stringify(events), /fixture|lineage|[a-f0-9]{64}/);
 });
