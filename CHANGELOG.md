@@ -1,6 +1,6 @@
 # Changelog
 
-- Keep the streaming JSON tokenizer and its stream-chain dependency on compatible published versions.
+- Update the streaming JSON tokenizer and retain the deployed runtime's exact streaming dependencies for native recovery.
 
 - Restore the Vydra consumer CI checkout by pinning a public OpenClaw revision with the Kling motion-reference fix and byte-identical network guard source.
 
