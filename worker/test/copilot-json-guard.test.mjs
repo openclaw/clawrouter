@@ -122,7 +122,7 @@ test("actual tokenizer receives at most 1024 UTF-8 bytes without split raw surro
   const observerUrl = "data:text/javascript," + encodeURIComponent(`
     import {createJsonTokenizer as actual} from ${JSON.stringify(new URL("../json-tokens.ts", import.meta.url).href)};
     export const feeds=[];
-    export function createJsonTokenizer(accept){const real=actual(accept);return{
+    export function createJsonTokenizer(accept, maxDepth){const real=actual(accept, maxDepth);return{
       push(text){feeds.push({bytes:Buffer.byteLength(text),first:text.charCodeAt(0),last:text.charCodeAt(text.length-1)});real.push(text);},
       end(){real.end();}
     };}

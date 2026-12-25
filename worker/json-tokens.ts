@@ -13,8 +13,8 @@ const jsonParser = createParser as (options: ParserOptions) => TokenStage;
 // Adjacent string/number chunks of a feed arrive merged: stream-json splits a
 // cross-feed string at every escape and 256-unit run, and chunk boundaries
 // already follow arbitrary input boundaries, so consumers must not rely on them.
-export function createJsonTokenizer(accept: (token: Token) => void) {
-  const step = jsonParser({ packValues: false, jsonStreaming: false });
+export function createJsonTokenizer(accept: (token: Token) => void, maxDepth?: number) {
+  const step = jsonParser({ packValues: false, jsonStreaming: false, maxDepth });
   function feed(input: string | typeof none) {
     const tokens = step(input);
     if (tokens === none) return;

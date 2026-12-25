@@ -61,7 +61,7 @@ export function inspectCopilotJsonText(text: string, profile: "catalog" | "devic
         case "startString": case "startNumber": case "nullValue": case "trueValue": case "falseValue": value(); break;
         case "endKey": case "endString": case "endNumber": case "numberChunk": break;
       }
-    });
+    }, limit.depth);
     // The tokenizer materializes a feed's token vector before callbacks. Bound
     // each feed by UTF-8 BYTES and never split a raw surrogate pair.
     let start = 0, feedBytes = 0;
@@ -75,7 +75,7 @@ export function inspectCopilotJsonText(text: string, profile: "catalog" | "devic
     tokenizer.end();
     if (stats.values === 0 || depth !== 0) throw new SyntaxError("invalid_copilot_json");
   } catch (error) {
-    if (error === exceeded) throw error;
+    if (error instanceof RangeError) throw exceeded;
     throw new SyntaxError("invalid_copilot_json");
   }
   return Object.freeze(stats);
