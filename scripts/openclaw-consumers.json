@@ -4,7 +4,7 @@
   {"consumer":"pixverse-image","ref":"b0d33f09ba5d8d0e6db804f01cbf79dcf269a351","test":"test/openclaw-pixverse-image.test.mjs"},
   {"consumer":"opencode","ref":"694cfa8ec1d80a5573fa80d72d343e6e667d9cbb","test":"test/openclaw-opencode.test.mjs"},
   {"consumer":"baseten-decisions","ref":"761748e1824e2ee43e886fcce4376c3b20055015","test":"test/openclaw-baseten-decisions.test.mjs"},
-  {"consumer":"vydra-models","ref":"542958f2c02754de72361bfbdc016a724a4572f1","test":"test/openclaw-vydra-models.test.mjs"},
+  {"consumer":"vydra-models","ref":"f769a88c6a4f1b3ef061a8e6d2592fd34d5de3ca","test":"test/openclaw-vydra-models.test.mjs"},
   {"consumer":"perplexity-search","ref":"addccb3274d885d3e06fb4662e0a620e8829523a","test":"test/openclaw-perplexity-search.test.mjs"},
   {"consumer":"provider-responses","ref":"d8bb939408aa4d2be7df0161748edb52ebf3b1fb","test":"test/openclaw-provider-responses.test.mjs"},
   {"consumer":"radius","ref":"d8bb939408aa4d2be7df0161748edb52ebf3b1fb","test":"test/openclaw-radius.test.mjs"},

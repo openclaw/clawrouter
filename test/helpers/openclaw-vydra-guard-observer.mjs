@@ -6,7 +6,7 @@ import { open, realpath, lstat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { guardSourceFiles } from "./openclaw-guard-source-files.mjs";
 
-export const vydraGuardPin = "542958f2c02754de72361bfbdc016a724a4572f1";
+export const vydraGuardPin = "f769a88c6a4f1b3ef061a8e6d2592fd34d5de3ca";
 export const vydraGuardSources = Object.freeze([
   { path: "src/media-understanding/shared.ts", sha256: "712a4fde1ed05f51d22d439ed0ccc5957dc579849c054c5c129bdc2b4977459f" },
   { path: "src/infra/net/fetch-guard.ts", sha256: "b8a2b253eb3c217809e8113e224a0acf37d3cdb111f0c197d7acf03fedc817c8" },
