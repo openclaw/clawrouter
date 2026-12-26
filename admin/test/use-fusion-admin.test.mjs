@@ -119,8 +119,12 @@ test("an over-limit adviser draft cannot be silently truncated by check or save"
   const f = mount();
   const adviserModels = ["fixture/a", "fixture/b", "fixture/c", "fixture/d", "fixture/e"];
   f.render().fusion.setConfig(current => ({ ...current, adviserModels }));
-  await f.render().fusion.check();
-  await f.render().fusion.save(event);
+  const check = f.render().fusion.check();
+  assert.notEqual(f.render().captureHydration(), null);
+  await check;
+  const save = f.render().fusion.save(event);
+  assert.notEqual(f.render().captureHydration(), null);
+  await save;
   assert.equal(f.requests.length, 0);
   assert.match(f.render().fusion.error, /four or fewer/);
   assert.deepEqual(f.render().fusion.config.adviserModels, adviserModels);
