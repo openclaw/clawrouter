@@ -1,21 +1,10 @@
+import { bounded } from './fusion-bounded-operation.mjs';
 // Caller-side workflow. The caller owns model adapters, budget reservations,
 // isolated verification and artifact storage; this module makes no network calls.
 const isPassed = result => result.verification.runtimePassed && result.verification.compilerPassed;
 const acceptsDraft = result => isPassed(result) && result.verification.advisoryPassed !== false;
 const compilerOnly = result => result.verification.runtimePassed && !result.verification.compilerPassed;
 const validModel = id => typeof id === 'string' && Boolean(id.trim()) && id.length <= 256;
-
-async function bounded(signal, operation) {
-  signal.throwIfAborted();
-  let abort;
-  const stopped = new Promise((_, reject) => {
-    abort = () => reject(signal.reason);
-    signal.addEventListener('abort', abort, { once: true });
-    if (signal.aborted) abort();
-  });
-  try { return await Promise.race([Promise.resolve().then(() => { signal.throwIfAborted(); return operation(); }), stopped]); }
-  finally { signal.removeEventListener('abort', abort); }
-}
 
 /** Ordered workers share only verified artifacts. Callers own provider admission,
  * durable budget reservations, stage-specific checks and cancellation cleanup. */
