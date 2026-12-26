@@ -23,19 +23,30 @@ function width(text: string, offset: number): number {
     : code >= 0xd800 && code <= 0xdbff && next >= 0xdc00 && next <= 0xdfff ? 4 : 3;
 }
 
+function boundedUtf8Bytes(text: string, limit: number): number {
+  if (typeof text !== "string" || text.length > limit) throw new RangeError("copilot_json_limit");
+  let utf8Bytes = 0;
+  for (let offset = 0; offset < text.length;) {
+    const bytes = width(text, offset);
+    utf8Bytes += bytes;
+    if (utf8Bytes > limit) throw new RangeError("copilot_json_limit");
+    offset += bytes === 4 ? 2 : 1;
+  }
+  return utf8Bytes;
+}
+
+export function assertCopilotDeviceResponseByteLimit(text: string): void {
+  boundedUtf8Bytes(text, profiles.device.utf8Bytes);
+}
+
 // Operational admission statistics, not parsed-graph heap or authority proof.
 export function inspectCopilotJsonText(text: string, profile: "catalog" | "device"): CopilotJsonStats {
   const limit = profile === "catalog" ? profiles.catalog : profile === "device" ? profiles.device : undefined;
   const exceeded = new RangeError("copilot_json_limit");
-  if (!limit || typeof text !== "string" || text.length > limit.utf8Bytes) throw exceeded;
-  const stats = { utf8Bytes: 0, depth: 1, values: 0, containers: 0, members: 0, arrayEntries: 0, decodedStringUnits: 0 };
+  if (!limit) throw exceeded;
   // Preserve byte-limit precedence even when an oversized document is malformed.
-  for (let offset = 0; offset < text.length;) {
-    const bytes = width(text, offset);
-    stats.utf8Bytes += bytes;
-    if (stats.utf8Bytes > limit.utf8Bytes) throw exceeded;
-    offset += bytes === 4 ? 2 : 1;
-  }
+  const utf8Bytes = boundedUtf8Bytes(text, limit.utf8Bytes);
+  const stats = { utf8Bytes, depth: 1, values: 0, containers: 0, members: 0, arrayEntries: 0, decodedStringUnits: 0 };
   const stack = new Uint8Array(limit.depth);
   let depth = 0;
   const add = (key: "values" | "containers" | "members" | "arrayEntries" | "decodedStringUnits", amount = 1) => {
@@ -61,7 +72,7 @@ export function inspectCopilotJsonText(text: string, profile: "catalog" | "devic
         case "startString": case "startNumber": case "nullValue": case "trueValue": case "falseValue": value(); break;
         case "endKey": case "endString": case "endNumber": case "numberChunk": break;
       }
-    });
+    }, limit.depth);
     // The tokenizer materializes a feed's token vector before callbacks. Bound
     // each feed by UTF-8 BYTES and never split a raw surrogate pair.
     let start = 0, feedBytes = 0;
@@ -75,7 +86,7 @@ export function inspectCopilotJsonText(text: string, profile: "catalog" | "devic
     tokenizer.end();
     if (stats.values === 0 || depth !== 0) throw new SyntaxError("invalid_copilot_json");
   } catch (error) {
-    if (error === exceeded) throw error;
+    if (error instanceof RangeError) throw exceeded;
     throw new SyntaxError("invalid_copilot_json");
   }
   return Object.freeze(stats);

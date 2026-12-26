@@ -4,6 +4,8 @@
 
 - Run the self-hosted Docker image on Node.js 26 and install the pinned pnpm version during the image build.
 
+- Update the streaming JSON tokenizer, preserve Copilot device HTTP errors for bounded responses, and retain the deployed runtime's exact streaming dependencies for native recovery.
+
 - Restore the Vydra consumer CI checkout by pinning a public OpenClaw revision with the Kling motion-reference fix and byte-identical network guard source.
 
 - Schedule weekly dependency updates with the existing two-day npm cooldown and a seven-day cooldown for Docker and GitHub Actions.

@@ -3,13 +3,34 @@
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
-import { resolve, dirname } from 'node:path';
+import { mkdir, readFile, realpath, symlink, writeFile, rm } from 'node:fs/promises';
+import { resolve, dirname, join } from 'node:path';
 import { nativeProviderSnapshotPlugin } from './large-http-provider-snapshot.mjs';
 import { prepareLargeHttpRelease } from './prepare-large-http-release.mjs';
 import { fullSha } from './deploy-train-policy.mjs';
 import { archiveDeploymentSource } from './archive-deployment-source.mjs';
 const hash = b => createHash('sha256').update(b).digest('hex');
+
+async function linkNativeRecoveryDependencies(source, installedModules) {
+  const archived = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'));
+  const archiveModules = join(source, 'node_modules');
+  await mkdir(archiveModules, { mode: 0o700 });
+  for (const name of ['stream-chain', 'stream-json']) {
+    const version = archived.dependencies?.[name];
+    if (!version) continue;
+    let dependency = join(installedModules, name);
+    let installed = JSON.parse(await readFile(join(dependency, 'package.json'), 'utf8'));
+    if (installed.version !== version) {
+      dependency = join(installedModules, `native-recovery-${name}`);
+      installed = JSON.parse(await readFile(join(dependency, 'package.json'), 'utf8'));
+    }
+    if (installed.name !== name || installed.version !== version) {
+      throw new Error(`Installed recovery dependency does not match the archived ${name} pin`);
+    }
+    await symlink(await realpath(dependency), join(archiveModules, name), 'dir');
+  }
+}
+
 export async function prepareNativeRecovery({ state, configPath = '.wrangler.generated.toml', directory, syntheticRehearsal = false, previousAdminEmails }) {
   const nativeSource = fullSha(state.cutover.nativeSource);
   const require = createRequire(resolve('package.json'));
@@ -17,10 +38,8 @@ export async function prepareNativeRecovery({ state, configPath = '.wrangler.gen
   const config = getStaticTOMLValue(parseTOML(await readFile(configPath,'utf8')));
   const canonicalRequire = createRequire(require.resolve('wrangler/package.json'));
   const { build } = canonicalRequire('esbuild');
-  // Only source required by the native handler; not another checkout, install,
-  // full history or runtime tree. The archive's ancestors resolve the task's
-  // existing shared global dependency graph. Always delete it after consumption.
   const source = resolve(dirname(config.main),'recovery-source');
+  const installedModules = resolve('node_modules');
   await mkdir(source,{mode:0o700});
   let runtime;
   try {
@@ -29,7 +48,8 @@ export async function prepareNativeRecovery({ state, configPath = '.wrangler.gen
     const contract = execFileSync('git',['ls-tree','--name-only',nativeSource,'--',contractPath],{encoding:'utf8',timeout:30_000}).trim();
     const paths = ['worker','runtime','shared','package.json',...(contract === contractPath ? [contractPath] : [])];
     archiveDeploymentSource(nativeSource,source,paths);
-    const old = await build({absWorkingDir:source,nodePaths:[resolve('node_modules')],entryPoints:['runtime/large-http/main.ts'],bundle:true,write:false,minify:true,keepNames:true,
+    await linkNativeRecoveryDependencies(source, installedModules);
+    const old = await build({absWorkingDir:source,nodePaths:[installedModules],entryPoints:['runtime/large-http/main.ts'],bundle:true,write:false,minify:true,keepNames:true,
       format:'esm',platform:'node',target:'node24',define:{__CLAWROUTER_LARGE_RUNTIME__:'true'},plugins:[nativeProviderSnapshotPlugin()],logLevel:'silent'});
     runtime=old.outputFiles[0].contents;
   } finally { await rm(source,{recursive:true,force:true}); }

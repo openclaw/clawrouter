@@ -95,9 +95,13 @@ Blue is built from the **deployed control source**, with its exact reproduced
 native payload. Green uses candidate control/payload. Recovery uses candidate
 compatible control with the exact old native payload. The source, determining
 controller digest, artifact manifests, runtime pair and production starting version
-bind the automatic evidence. Synthetic fixture setup uses the current
-qualification source on both sides; its production imports still resolve to each
-side's own source. The baseline's other journal routes stay archived. This keeps
+bind the automatic evidence. The recovery build uses the streaming package pins
+from the archived native source. When those pins differ from the current ones,
+the main frozen install supplies the exact retained packages through
+`native-recovery-*` aliases. The recovery build links them only inside the
+temporary archive and verifies the resulting payload against the deployed
+digest. Synthetic fixture setup uses the current qualification source on both
+sides. Its production imports resolve to each side's own source. The baseline's other journal routes stay archived. This keeps
 setup diagnostics current without replacing the old credential or accounting
 implementation. There is no source-controlled
 qualification registry.

@@ -1,5 +1,5 @@
 import { copilotGithubDomain } from "./provider-copilot.ts";
-import { inspectCopilotJsonText } from "./copilot-json-guard.ts";
+import { assertCopilotDeviceResponseByteLimit, inspectCopilotJsonText } from "./copilot-json-guard.ts";
 
 const clientId = "Iv1.b507a08c87ecfe98";
 const responseLimit = 8 * 1024;
@@ -54,12 +54,17 @@ function safeSeconds(value: unknown, positive: boolean): number {
   requireDevice(typeof seconds === "number" && Number.isSafeInteger(seconds) && seconds >= (positive ? 1 : 0) && Number.isSafeInteger(seconds * 1000), "duration");
   return seconds * 1000;
 }
-function boundedText(text: string): boolean {
-  try { inspectCopilotJsonText(text, "device"); return true; }
-  catch (error) {
+function boundedText(text: string, success: boolean): boolean {
+  try {
+    if (!success) {
+      // Preserve the byte limit and HTTP status for error bodies we never decode.
+      assertCopilotDeviceResponseByteLimit(text);
+      return false;
+    }
+    inspectCopilotJsonText(text, "device");
+    return true;
+  } catch (error) {
     requireDevice(!(error instanceof RangeError), "response_limit");
-    // Preserve HTTP-status precedence over malformed JSON. Tokenization has
-    // already completed or failed; never defer resource admission to JSON.parse.
     return false;
   }
 }
@@ -101,8 +106,9 @@ export function prepareCopilotDeviceRequest(context: CopilotDeviceContext, curre
 
 export function decodeCopilotDeviceAuthorization(text: string, status: number, context: CopilotDeviceContext, currentOwner: string): CopilotDeviceAuthorization {
   const domain = boundDomain(context, currentOwner, contextFields);
-  const valid = boundedText(text);
-  requireDevice(ok(status), "http_status");
+  const success = ok(status);
+  const valid = boundedText(text, success);
+  requireDevice(success, "http_status");
   const value = json(text, valid);
   requireDevice(fields(value, ["device_code", "user_code", "verification_uri", "expires_in", "interval"]), "authorization_response");
   requireDevice(nonempty(value.device_code) && nonempty(value.user_code) && value.user_code.trim().length <= 64, "authorization_response");
@@ -126,8 +132,9 @@ export function decodeCopilotDevicePoll(text: string, status: number, authorizat
   requireDevice(Number.isSafeInteger(intervalMs) && intervalMs >= authorization.intervalMs, "poll_interval");
   const failure = (code: "invalid_response" | "http_error" | "provider_error"): CopilotDevicePollResult => ({ status: "error", code });
   try {
-    const valid = boundedText(text);
-    if (!ok(status)) return failure("http_error");
+    const success = ok(status);
+    const valid = boundedText(text, success);
+    if (!success) return failure("http_error");
     const value = json(text, valid);
     if (Object.hasOwn(value, "access_token")) {
       requireDevice(fields(value, ["access_token", "token_type", "scope"]), "token_response");
