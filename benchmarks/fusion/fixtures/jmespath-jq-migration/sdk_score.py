@@ -18,6 +18,10 @@ ORDERS = {
     "editFirst": ["edit", "parent", "recovered"],
 }
 DIRECT = ["raw", "span"]
+FALLBACK_ORDERS = {
+    "direct": [],
+    **{name + "ThenDirect": order for name, order in ORDERS.items()},
+}
 
 
 def load(name):
@@ -182,10 +186,7 @@ def summarize(rows, matched):
         for name, order in ORDERS.items():
             summary[name], seen[name] = observe(rows, strict, order, False)
         if matched:
-            for name, order in {
-                "direct": [],
-                **{n + "ThenDirect": v for n, v in ORDERS.items()},
-            }.items():
+            for name, order in FALLBACK_ORDERS.items():
                 summary[name], seen[name] = observe(rows, strict, order, True)
             summary["pairedCorrect"] = {
                 f"{left}-vs-{right}": paired(rows, seen[left], seen[right])
@@ -252,13 +253,13 @@ def strict_by_structure(controls, audit):
     structural = {}
     for pattern, group in sorted(groups.items()):
         entry = {"queries": len(group)}
-        for name, order in {
-            "direct": [],
-            "lookupThenDirect": ORDERS["lookup"],
-            "shippedThenDirect": ORDERS["shipped"],
-            "lookupFirstThenDirect": ORDERS["lookupFirst"],
-        }.items():
-            c, _ = observe(group, True, order, True)
+        for name in (
+            "direct",
+            "lookupThenDirect",
+            "shippedThenDirect",
+            "lookupFirstThenDirect",
+        ):
+            c, _ = observe(group, True, FALLBACK_ORDERS[name], True)
             entry[name] = c["correct"]
         structural[pattern] = entry
     return structural
@@ -290,15 +291,15 @@ def strict_matched_groups(controls):
         for k in sorted({r[0][field] for r in controls}):
             subset = [r for r in controls if r[0][field] == k]
             stats = {}
-            for name, order in {
-                "direct": [],
-                "lookupThenDirect": ORDERS["lookup"],
-                "lookupFirstThenDirect": ORDERS["lookupFirst"],
-                "parentThenDirect": ORDERS["parent"],
-                "shippedThenDirect": ORDERS["shipped"],
-                "editFirstThenDirect": ORDERS["editFirst"],
-            }.items():
-                counts, _ = observe(subset, True, order, True)
+            for name in (
+                "direct",
+                "lookupThenDirect",
+                "lookupFirstThenDirect",
+                "parentThenDirect",
+                "shippedThenDirect",
+                "editFirstThenDirect",
+            ):
+                counts, _ = observe(subset, True, FALLBACK_ORDERS[name], True)
                 stats[name] = {
                     k: counts[k] for k in ("correct", "wrong", "abstained", "calls")
                 }
