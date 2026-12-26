@@ -3,7 +3,7 @@ import {isAbsolute} from 'node:path';
 import {anchoredSourceLines, anchoredSources, applyAnchoredEdits, completeAnchoredIndentation, createAnchoredEditSchema} from './fusion-anchored-edits.mjs';
 import {createLineEditSchema, resolveLineEdits} from './fusion-line-edits.mjs';
 import {boundedCandidateReviewContext, MAX_REVIEW_CONTEXT_BYTES} from './fusion-candidate-context.mjs';
-import {verificationOutcome} from './fusion-gateway-scoped-repair.mjs';
+import {verificationOutcome} from './fusion-gateway-verification.mjs';
 import {createGatewayWorkerInvoker, drainGatewayWorkers} from './fusion-gateway-workers.mjs';
 import {hasNativeSafetyNotice} from './fusion-native-provider.mjs';
 import {runMentoredWorkflow} from './fusion-verified-workflow.mjs';
