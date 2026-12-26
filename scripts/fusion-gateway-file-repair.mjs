@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema, completeAnchoredIndentation } from './fusion-anchored-edits.mjs';
 import { admitFileCreations } from './fusion-file-creations.mjs';
 import { composeFileOperations } from './fusion-file-operations.mjs';
-import { verificationOutcome } from './fusion-gateway-scoped-repair.mjs';
+import { verificationOutcome } from './fusion-gateway-verification.mjs';
 import { createGatewayWorkerInvoker, drainGatewayWorkers } from './fusion-gateway-workers.mjs';
 import { runNativeCascade } from './fusion-native-cascade.mjs';
 import { hasNativeSafetyNotice } from './fusion-native-provider.mjs';
