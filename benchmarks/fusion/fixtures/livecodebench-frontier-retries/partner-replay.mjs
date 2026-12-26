@@ -1,3 +1,4 @@
+import {partnerDraws} from './ordered-draws.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -39,8 +40,7 @@ async function distribution(models, anchor, retry, cache) {
   for (const [i,a] of models[anchor].entries()) {
     const passes = a.checks.filter(c => c === 'pass').length;
     const s = bins[passes === a.checks.length ? 'allPass' : passes === 0 ? 'nonePass' : 'partialPass'];
-    for (const [j,b] of models[retry].entries()) {
-      if (anchor === retry && i === j) continue;
+    for (const b of partnerDraws(models, anchor, retry, i)) {
       const decision = await choosePair(a.checks, b.checks, cache);
       s.mass += weight;
       s.direct += weight * a.full;
