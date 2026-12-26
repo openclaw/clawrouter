@@ -1,22 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { runPublicCheckCascade } from '../../../../scripts/fusion-verified-workflow.mjs';
+import { replayNumericRoute } from './public-route.mjs';
 
 async function compare(row, first, second) {
   const initial = row.scores[first];
-  let selected = first;
-  const charged = [first];
+  const { selected, charged } = await replayNumericRoute(first, second ? [second] : [], row.scores);
   if (second) {
     const peer = row.scores[second];
-    const result = await runPublicCheckCascade({
-      artifact: first,
-      models: [second],
-      verify: ({ artifact }) => ({ 'case-1': row.scores[artifact].public }),
-      invoke: ({ model }) => ({ artifact: row.scores[model].available ? model : null, costMicros: null }),
-    });
-    charged.push(...result.steps.map((step) => step.model));
-    selected = result.artifact;
     assert.equal(charged.length, initial.public ? 1 : 2);
     assert.equal(selected, !initial.public && peer.public ? second : first);
   }
