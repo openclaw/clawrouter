@@ -1,9 +1,6 @@
 """Test whether four additional retrieval candidates change large-reader accuracy."""
 
-import argparse
-import json
 from collections import Counter
-from pathlib import Path
 
 from contextual_entity import choice_request, parse, rank
 from plan_shortlist_batch import plan as plan_batch
@@ -11,6 +8,7 @@ from qampari import FAMILIES, cost, hashed
 from retrieval_menu import lexical_width, menu_ids
 from shadowlink import select, title
 from shortlist_confirmation import FAMILIES_IN_ORDER, agree
+from study_cli import run_study
 from synthesize import checked_run, discordant_p, key, validate_receipt
 
 WIDTHS = (8, 12)
@@ -209,21 +207,7 @@ def evaluate(cases, journal):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=("acquire", "replay"))
-    p.add_argument("cache", type=Path)
-    p.add_argument("journal", type=Path)
-    p.add_argument("--expect-sha256")
-    a = p.parse_args()
-    result = checked_run(
-        transfer_cases(a.cache),
-        a.journal,
-        a.mode,
-        a.expect_sha256,
-        models=FAMILIES.values(),
-        evaluate=evaluate,
-    )
-    print(json.dumps(result, indent=2, sort_keys=True))
+    run_study(__doc__, transfer_cases, checked_run, evaluate, FAMILIES.values())
 
 
 if __name__ == "__main__":

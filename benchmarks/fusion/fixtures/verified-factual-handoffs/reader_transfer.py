@@ -1,6 +1,5 @@
 """Transfer a neutral output instruction to two sealed eight-title reader panels."""
 
-import argparse
 import json
 from collections import Counter
 from pathlib import Path
@@ -13,6 +12,7 @@ from qampari import FAMILIES, cost, hashed
 from retrieval_width import paired, validate_cached_reading
 from shadowlink import select
 from shortlist_confirmation import FAMILIES_IN_ORDER, Ballots, routes, shortlist
+from study_cli import run_study
 
 PANELS = ("shortlist-confirmation", "budgeted-shortlist")
 
@@ -155,21 +155,7 @@ def evaluate(data, journal):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=("acquire", "replay"))
-    p.add_argument("cache", type=Path)
-    p.add_argument("journal", type=Path)
-    p.add_argument("--expect-sha256")
-    a = p.parse_args()
-    result = checked_run(
-        originals(a.cache),
-        a.journal,
-        a.mode,
-        a.expect_sha256,
-        evaluate=evaluate,
-        models=FAMILIES.values(),
-    )
-    print(json.dumps(result, indent=2, sort_keys=True))
+    run_study(__doc__, originals, checked_run, evaluate, FAMILIES.values())
 
 
 if __name__ == "__main__":

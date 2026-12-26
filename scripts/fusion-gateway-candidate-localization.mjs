@@ -1,3 +1,4 @@
+import { fileDigests } from './fusion-file-digests.mjs';
 import assert from 'node:assert/strict';
 import {hash, validateEdits} from './fusion-workloads.mjs';
 import {runGatewaySourceDiscovery} from './fusion-gateway-discovery.mjs';
@@ -44,7 +45,7 @@ export async function runGatewayCandidateLocalization({transport, pricing, ledge
   const binding = freeze({baseRevision: input.modelInput.baseCommit,
     candidateManifestSha256: hash(JSON.stringify(candidate.map(file => ({path: file.path, sha256: hash(file.content)}))
       .sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0))),
-    candidateDigests: Object.fromEntries(candidate.map(file => [file.path, hash(file.content)]))});
+    candidateDigests: fileDigests(candidate)});
   let discovered;
   try {
     discovered = await runGatewaySourceDiscovery({transport, pricing, ledger, trialId, model,

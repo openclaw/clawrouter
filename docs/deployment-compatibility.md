@@ -249,3 +249,16 @@ The action is the supported entrypoint, not a new Cloudflare IAM boundary: an
 account administrator with a broad API token can still make out-of-band changes.
 Local development, tests and PR publication do not authorize any hosted change or
 production activation.
+
+## Responses continuation counter rollback
+
+The former Worker reads `http_continuation_count.count` before publication and
+rejects even a repeat claim above one million. On first opening a scope, the
+new Worker splits that singleton into `carried + count` without scanning or
+rewriting bindings. `count` is the low digit (radix 500,000), not occupancy.
+An SQLite trigger carries or borrows on the same transaction as either version's
+insert or expiry delta. The previous Worker can therefore publish batches of
+one or two identities after automatic rollback, including across another carry.
+The total remains exact. No credential, ownership, pricing or expiry changes.
+A scope never opened by the new Worker retains its previous behavior until it
+upgrades. The radix is not an admission threshold.

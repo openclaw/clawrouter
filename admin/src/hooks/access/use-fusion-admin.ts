@@ -44,11 +44,22 @@ export function useFusionAdmin({ request, allowDemo, gatewayOrigin, demoMode, po
     setPolicyId(next);
   }
 
+  function beginCommand(): number | null {
+    if (dirty.current === null || pending.current) return null;
+    pending.current = true;
+    return ++draftGeneration.current;
+  }
+
+  function reportCommandError(caught: unknown, generation: number) {
+    const message = errorMessage(caught);
+    if (generation === draftGeneration.current) setError(message);
+    setStatus(message);
+  }
+
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (dirty.current === null || pending.current) return;
-    pending.current = true;
-    const generation = ++draftGeneration.current;
+    const generation = beginCommand();
+    if (generation === null) return;
     try {
       setError("");
       setStatus("saving fusion model");
@@ -68,27 +79,22 @@ export function useFusionAdmin({ request, allowDemo, gatewayOrigin, demoMode, po
       if (!demoMode) await refresh();
       setStatus(generation === draftGeneration.current ? "saved fusion model" : "saved fusion model; newer draft is not saved");
     } catch (caught) {
-      const message = errorMessage(caught);
-      if (generation === draftGeneration.current) setError(message);
-      setStatus(message);
+      reportCommandError(caught, generation);
     } finally {
       pending.current = false;
     }
   }
 
   async function check() {
-    if (dirty.current === null || pending.current) return;
-    pending.current = true;
-    const generation = ++draftGeneration.current;
+    const generation = beginCommand();
+    if (generation === null) return;
     try {
       setError("");
       setStatus("checking fusion readiness");
       await checkConfig(configForRequest(config), policyId, generation);
       setStatus("checked fusion readiness");
     } catch (caught) {
-      const message = errorMessage(caught);
-      if (generation === draftGeneration.current) setError(message);
-      setStatus(message);
+      reportCommandError(caught, generation);
     } finally {
       pending.current = false;
     }

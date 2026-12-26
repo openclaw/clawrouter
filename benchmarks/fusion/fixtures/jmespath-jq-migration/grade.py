@@ -69,6 +69,21 @@ def passes(out, case):
     return out["status"] == "ok" and encode(out["value"]) == encode(case["expected"])
 
 
+def grade_filters(cache, submissions):
+    jobs = [(code, task["public"] + task["held"]) for code, task in submissions]
+    outcomes = execute(cache, jobs)
+    for (code, task), (_, cases), outputs in zip(
+        submissions, jobs, outcomes, strict=True
+    ):
+        checks = [passes(out, case) for out, case in zip(outputs, cases, strict=True)]
+        cut = len(task["public"])
+        yield {
+            "available": code is not None,
+            "public": checks[:cut],
+            "held": checks[cut:],
+        }
+
+
 def bounded(text):
     return text if len(text) <= 800 else text[:797] + "..."
 
@@ -151,20 +166,13 @@ def grades(cache):
             for task_id, arm in draws:
                 if task_id == ident:
                     rid, draw = draws[(ident, arm)]
-                    jobs.append((program(draw), t["public"] + t["held"]))
+                    jobs.append((program(draw), t))
                     targets.append((t, arm, stamp(rid, draw)))
-        outcomes = execute(cache, jobs)
         scores = {t["id"]: {} for t in subset}
-        for (t, arm, usage), out, job in zip(targets, outcomes, jobs, strict=True):
-            code, cases = job
-            passed = [passes(o, c) for o, c in zip(out, cases, strict=True)]
-            cut = len(t["public"])
-            scores[t["id"]][arm] = {
-                **usage,
-                "available": code is not None,
-                "public": passed[:cut],
-                "held": passed[cut:],
-            }
+        for (t, arm, usage), score in zip(
+            targets, grade_filters(cache, jobs), strict=True
+        ):
+            scores[t["id"]][arm] = {**usage, **score}
         for t, obs in zip(
             subset, observations[start : start + len(subset)], strict=True
         ):

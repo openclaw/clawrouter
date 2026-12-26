@@ -1,14 +1,13 @@
 """Compare a second model family against a second reading and retrieval alone."""
 
-import argparse
 import json
 import re
 from collections import Counter, defaultdict
-from pathlib import Path
 
 from qampari import FAMILIES, cost, hashed
 from shadowlink import select, title
 from source_maps import unique_object
+from study_cli import run_study
 from synthesize import checked_run, key, payload
 
 RANKERS = ("semantic", "semantic_pop", "tvsm", "vsm", "popularity")
@@ -256,21 +255,7 @@ def evaluate(data, journal):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=("acquire", "replay"))
-    p.add_argument("cache", type=Path)
-    p.add_argument("journal", type=Path)
-    p.add_argument("--expect-sha256")
-    a = p.parse_args()
-    result = checked_run(
-        select(a.cache),
-        a.journal,
-        a.mode,
-        a.expect_sha256,
-        evaluate=evaluate,
-        models=FAMILIES.values(),
-    )
-    print(json.dumps(result, indent=2, sort_keys=True))
+    run_study(__doc__, select, checked_run, evaluate, FAMILIES.values())
 
 
 if __name__ == "__main__":

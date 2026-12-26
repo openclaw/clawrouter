@@ -1,4 +1,5 @@
-import {createHash} from 'node:crypto';
+import { hash } from './fusion-workloads.mjs';
+import { fileDigests } from './fusion-file-digests.mjs';
 import {mkdir, readFile, realpath, rename, stat, writeFile} from 'node:fs/promises';
 import {dirname, isAbsolute, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -18,7 +19,6 @@ import {createDiscoveryRepairPlan} from './fusion-discovery-handoff.mjs';
 import {createGatewayTransport} from './fusion-gateway-transport.mjs';
 import {drainGatewayWorkers} from './fusion-gateway-workers.mjs';
 
-const hash = value => createHash('sha256').update(value).digest('hex');
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels',
@@ -32,7 +32,7 @@ const safeErrors = new Set(['invalid_scoped_config', 'scoped_input_too_large', '
   'invalid_scoped_catalog', 'invalid_scoped_gateway', 'invalid_scoped_verifier', 'scoped_output_exists', 'scoped_repair_aborted', 'invalid_scoped_resume']);
 
 function goContextReceipt({contextFiles, added, ...selection}) {
-  return {...selection, contextDigests: Object.fromEntries(contextFiles.map(file => [file.path, hash(file.content)])),
+  return {...selection, contextDigests: fileDigests(contextFiles),
     added: added.map(({path, sha256, matchedNames}) => ({path, sha256, matchedNames}))};
 }
 
@@ -346,7 +346,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     await writeFile(next, JSON.stringify(value, null, 2) + '\n', {flag: 'wx', mode: 0o600});
     await rename(next, resolve(output, name));
   };
-  let expectedDigests = Object.fromEntries(originals.map(file => [file.path, hash(file.content)]));
+  let expectedDigests = fileDigests(originals);
   let editPaths = config.files, workers = config.workers;
   let ledger;
   const persist = async () => {
@@ -372,7 +372,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       verifierSha256: verifierHash, sourceDigests: expectedDigests,
       ...(resume ? {resume: {...resume.provenance,
         ...(config.resumeContextFiles?.length ? {addedContextPaths: config.resumeContextFiles} : {})}} : {}),
-      contextDigests: Object.fromEntries(contextFiles.map(file => [file.path, hash(file.content)])), pricingPins: pricing.pins});
+      contextDigests: fileDigests(contextFiles), pricingPins: pricing.pins});
     let discovery;
     if (config.discovery) {
       const settings = config.discovery;

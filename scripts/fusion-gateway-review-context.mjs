@@ -1,9 +1,9 @@
+import { fileDigests } from './fusion-file-digests.mjs';
 import assert from 'node:assert/strict';
 import {anchoredSources} from './fusion-anchored-edits.mjs';
 import {SourceDiscovery} from './fusion-source-discovery.mjs';
 import {createDiscoveryRepairPlan} from './fusion-discovery-handoff.mjs';
 import {runGatewaySourceDiscovery} from './fusion-gateway-discovery.mjs';
-import {hash} from './fusion-workloads.mjs';
 
 const freeze = value => {
   if (value && typeof value === 'object') {
@@ -55,7 +55,7 @@ async function discoverReview({transport, pricing, ledger, trialId, model,
     : source.filter(file => !candidates.has(file.path)).map(file => file.path);
   const binding = freeze({baseRevision: input.modelInput.baseCommit,
     originalManifestSha256: base.receipt().sourceManifestSha256,
-    candidateDigests: Object.fromEntries(input.files.map(file => [file.path, hash(file.content)]))});
+    candidateDigests: fileDigests(input.files)});
   let discovery;
   try {
     discovery = await runGatewaySourceDiscovery({transport, pricing, ledger, trialId, model,
@@ -85,10 +85,10 @@ async function discoverReview({transport, pricing, ledger, trialId, model,
       'review_plan_source_limit');
       scope = {task: {...input.task, editPaths}, originals, files,
         expandedPaths: editPaths.filter(path => !candidates.has(path)),
-        expectedDigests: Object.fromEntries(originals.map(file => [file.path, hash(file.content)]))};
+        expectedDigests: fileDigests(originals)};
     }
     return freeze({...discovery, binding, contextFiles,
-      contextDigests: Object.fromEntries(contextFiles.map(file => [file.path, hash(file.content)])), ...scope});
+      contextDigests: fileDigests(contextFiles), ...scope});
   } catch (error) {
     if (error instanceof Error) error.reviewContext = freeze({binding,
       ...(discovery ? {costMicros: discovery.costMicros, costBasis: discovery.costBasis,
