@@ -12,7 +12,8 @@ export interface ContinuationOwner {
   policyGeneration: string;
 }
 export const continuationRetentionMs = 30 * 24 * 60 * 60_000;
-export const continuationCapacity = 1_000_000;
+const legacyCounterRadix = 500_000;
+const continuationWarningBytes = 6 * 1024 ** 3;
 export type PricingEvidence = { version: 1; producerId: string } & ({ state: "pending" } | { state: "final"; knowledge: ToolKnowledge });
 export type EvidenceFinalization = { outcome: "qualified" | "producer_conflict" | "conflict" | "unavailable" };
 export type ContinuationInput = { action: "resolve" | "register" | "qualify" | "witness_register" | "witness_resolve"; witnesses?: CompactionWitness[]; keys: string[]; owner?: ContinuationOwner; responseClaim?: { key: string; producerId: string }; knowledge?: ToolKnowledge; backgroundJobId?: string; backgroundResponseId?: string };
@@ -22,6 +23,7 @@ type Row = { owner_json: string; pricing_evidence_json: string | null; backgroun
 // digests, routing ownership and bounded tool knowledge are stored; opaque
 // upstream state stays on wire.
 export class HttpContinuationStore {
+  private readonly lastWarning = new Map<string, number>();
   private readonly storage: DurableObjectStorage;
   private readonly witnesses: CompactionWitnessStore;
   constructor(storage: DurableObjectStorage) {
@@ -35,8 +37,7 @@ export class HttpContinuationStore {
     if (!columns.has("background_stream")) storage.sql.exec("ALTER TABLE http_continuations ADD COLUMN background_stream INTEGER NOT NULL DEFAULT 0");
     storage.sql.exec("CREATE INDEX IF NOT EXISTS http_continuations_expiry ON http_continuations(expires_at_ms)");
     storage.sql.exec("CREATE INDEX IF NOT EXISTS http_continuations_background ON http_continuations(background_job_id) WHERE background_job_id IS NOT NULL");
-    storage.sql.exec("CREATE TABLE IF NOT EXISTS http_continuation_count (id INTEGER PRIMARY KEY CHECK(id = 1), count INTEGER NOT NULL)");
-    storage.sql.exec("INSERT OR IGNORE INTO http_continuation_count (id, count) VALUES (1, 0)");
+    initializeContinuationCount(storage);
   }
 
   handle(input: ContinuationInput, backgroundClosed = false, backgroundRetired = false, backgroundStream = false, registered?: () => void): Response {
@@ -65,6 +66,7 @@ export class HttpContinuationStore {
         this.storage.sql.exec("UPDATE http_continuations SET pricing_evidence_json = ? WHERE binding_key = ?", JSON.stringify({ ...evidence, state: "final", knowledge: input.knowledge }), claim.key);
         return "qualified";
       });
+      if (outcome !== "qualified") this.warn("qualify", outcome, now);
       return json({ outcome } satisfies EvidenceFinalization);
     }
     const outcome = this.storage.transactionSync(() => {
@@ -81,15 +83,23 @@ export class HttpContinuationStore {
       }
       this.expire(now);
       const missing = keys.filter((_, index) => !existing[index]);
-      const count = [...this.storage.sql.exec<{ count: number }>("SELECT count FROM http_continuation_count WHERE id = 1")][0].count;
-      if (count + missing.length > continuationCapacity) return "capacity";
       for (const key of missing) this.storage.sql.exec("INSERT INTO http_continuations (binding_key, owner_json, expires_at_ms, pricing_evidence_json, background_job_id, background_closed, background_stream) VALUES (?, ?, ?, ?, ?, ?, ?)", key, owner, now + continuationRetentionMs, key === claim?.key ? JSON.stringify({ version: 1, producerId: claim.producerId, state: "pending" }) : null, key === claim?.key ? input.backgroundJobId ?? null : null, backgroundClosed && key === claim?.key ? 1 : 0, backgroundStream && key === claim?.key ? 1 : 0);
       if (backgroundClosed && input.backgroundJobId) this.closeBackground(input.backgroundJobId);
       if (missing.length) this.storage.sql.exec("UPDATE http_continuation_count SET count = count + ? WHERE id = 1", missing.length);
       registered?.();
       return "stored";
     });
+    if (outcome !== "stored") this.warn("register", outcome, now);
+    else if (this.storage.sql.databaseSize >= continuationWarningBytes) this.warn("register", "storage_pressure", now);
     return json({ outcome, ...(outcome === "stored" && claim ? { claim: this.get(claim.key, now)?.pricing_evidence_json === null ? "legacy_unknown" : "owned" } : {}) });
+  }
+
+  private warn(action: "register" | "qualify", reason: string, now: number): void {
+    const key = `${action}:${reason}`;
+    const previous = this.lastWarning.get(key);
+    if (previous !== undefined && now - previous < 60_000) return;
+    this.lastWarning.set(key, now);
+    console.warn({ event: "continuation_store_warning", action, reason, databaseSize: this.storage.sql.databaseSize });
   }
 
   closeBackground(id: string): void {
@@ -110,6 +120,23 @@ export class HttpContinuationStore {
     const deadlines = [this.witnesses.nextDeadline(), [...this.storage.sql.exec<{ expires_at_ms: number }>("SELECT expires_at_ms FROM http_continuations ORDER BY expires_at_ms LIMIT 1")][0]?.expires_at_ms].filter((value): value is number => value !== undefined);
     return deadlines.length ? Math.min(...deadlines) : undefined;
   }
+}
+
+function initializeContinuationCount(storage: DurableObjectStorage): void {
+  const sql = storage.sql;
+  storage.transactionSync(() => {
+    sql.exec("CREATE TABLE IF NOT EXISTS http_continuation_count (id INTEGER PRIMARY KEY CHECK(id = 1), count INTEGER NOT NULL, carried INTEGER NOT NULL DEFAULT 0)");
+    if (![...sql.exec<{ name: string }>("PRAGMA table_info(http_continuation_count)")].some(column => column.name === "carried")) {
+      sql.exec("ALTER TABLE http_continuation_count ADD COLUMN carried INTEGER NOT NULL DEFAULT 0");
+    }
+    sql.exec("INSERT OR IGNORE INTO http_continuation_count (id, count) VALUES (1, 0)");
+    const remainder = `((NEW.count % ${legacyCounterRadix} + ${legacyCounterRadix}) % ${legacyCounterRadix})`;
+    sql.exec(`CREATE TRIGGER IF NOT EXISTS http_continuation_carry AFTER UPDATE OF count ON http_continuation_count
+      WHEN NEW.count >= ${legacyCounterRadix} OR NEW.count < 0 BEGIN
+        UPDATE http_continuation_count SET carried = NEW.carried + NEW.count - ${remainder}, count = ${remainder} WHERE id = NEW.id;
+      END`);
+    sql.exec("UPDATE http_continuation_count SET count = count WHERE id = 1 AND count >= ?", legacyCounterRadix);
+  });
 }
 
 function parseEvidence(value: string | null | undefined): PricingEvidence | null {
