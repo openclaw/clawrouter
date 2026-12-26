@@ -1,6 +1,5 @@
-import { verificationOutcome } from './fusion-gateway-verification.mjs';
 import assert from 'node:assert/strict';
-import { preflightGatewayScopedRepair, runGatewayScopedRepair } from './fusion-gateway-scoped-repair.mjs';
+import { preflightGatewayScopedRepair, runGatewayScopedRepair, verificationOutcome } from './fusion-gateway-scoped-repair.mjs';
 import { drainGatewayWorkers } from './fusion-gateway-workers.mjs';
 import { runSequentialWorkflow } from './fusion-verified-workflow.mjs';
 import { composeScopedEdits } from './fusion-verified-edit-union.mjs';
