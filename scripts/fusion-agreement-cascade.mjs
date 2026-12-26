@@ -1,19 +1,8 @@
+import { bounded } from './fusion-bounded-operation.mjs';
 import assert from 'node:assert/strict';
 import {types} from 'node:util';
 
 const modelId = value => typeof value === 'string' && Boolean(value.trim()) && value.length <= 256;
-async function bounded(signal, operation) {
-  signal.throwIfAborted();
-  let abort;
-  const stopped = new Promise((_, reject) => {
-    abort = () => reject(signal.reason);
-    signal.addEventListener('abort', abort, { once: true });
-    if (signal.aborted) abort();
-  });
-  try { return await Promise.race([Promise.resolve().then(() => { signal.throwIfAborted(); return operation(); }), stopped]); }
-  finally { signal.removeEventListener('abort', abort); }
-}
-
 function assertPrivateArtifact(root) {
   const seen = new Set(), pending = [root];
   while (pending.length) {

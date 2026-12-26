@@ -1,18 +1,7 @@
+import { bounded } from './fusion-bounded-operation.mjs';
 import assert from 'node:assert/strict';
 import { anchoredSources, applyAnchoredEdits } from './fusion-anchored-edits.mjs';
 import { mergeVerifiedEdits, validateEditUnionRecovery } from './fusion-verified-edit-union.mjs';
-
-async function bounded(signal, operation) {
-  signal.throwIfAborted();
-  let abort;
-  const stopped = new Promise((_, reject) => {
-    abort = () => reject(signal.reason);
-    signal.addEventListener('abort', abort, { once: true });
-    if (signal.aborted) abort();
-  });
-  try { return await Promise.race([Promise.resolve().then(() => { signal.throwIfAborted(); return operation(); }), stopped]); }
-  finally { signal.removeEventListener('abort', abort); }
-}
 
 export async function runEditUnionWorkflow({ task, originals, expectedDigests, models, budgetMicros,
   invoke, verify, onStep = () => {}, maxVerifications = 32, deadlineMs = 900000, signal: callerSignal,
