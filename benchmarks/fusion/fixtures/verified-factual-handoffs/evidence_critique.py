@@ -1,9 +1,7 @@
 """Test a grounded cross-family critique against a same-family critique and a wider reading."""
 
-import argparse
 import json
 from collections import Counter
-from pathlib import Path
 
 from contextual_entity import parse, rank
 from local_receipts import checked_run, key
@@ -11,6 +9,7 @@ from qampari import FAMILIES, cost, hashed
 from retrieval_width import menu_request, paired, validate_cached_reading
 from shadowlink import select
 from source_maps import unique_object
+from study_cli import run_study
 from synthesize import payload
 
 CRITICS = ("llama", "qwen")
@@ -197,21 +196,7 @@ def evaluate(cases, journal):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=("acquire", "replay"))
-    p.add_argument("cache", type=Path)
-    p.add_argument("journal", type=Path)
-    p.add_argument("--expect-sha256")
-    a = p.parse_args()
-    out = checked_run(
-        cohort(a.cache),
-        a.journal,
-        a.mode,
-        a.expect_sha256,
-        evaluate=evaluate,
-        models=FAMILIES.values(),
-    )
-    print(json.dumps(out, indent=2, sort_keys=True))
+    run_study(__doc__, cohort, checked_run, evaluate, FAMILIES.values())
 
 
 if __name__ == "__main__":
