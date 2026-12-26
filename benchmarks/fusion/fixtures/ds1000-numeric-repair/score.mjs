@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { runPublicCheckCascade } from '../../../../scripts/fusion-verified-workflow.mjs';
+import { replayNumericRoute } from './public-route.mjs';
 
 export const routes = {
   direct: [],
@@ -14,21 +14,6 @@ export const routes = {
   repairThenLlamaRepair: ['qwenRepair', 'llamaRepair'],
 };
 
-async function decide(models, publicRows) {
-  if (!models.length) return { choice: 'anchor', reads: ['anchor'] };
-  const result = await runPublicCheckCascade({
-    artifact: 'anchor',
-    models,
-    invoke: ({ model }) => {
-      assert.ok(publicRows[model], 'missing triggered attempt');
-      return { artifact: publicRows[model].available ? model : null, costMicros: null };
-    },
-    verify: ({ artifact }) => ({ 'case-1': publicRows[artifact].public }),
-  });
-  return { choice: result.artifact, reads: ['anchor', ...result.steps.map((s) => s.model)] };
-}
-
-// Retrospective upper bounds. These labels are never supplied to decide().
 function coverage(rows) {
   const report = {
     anchorFull: [],
@@ -77,8 +62,8 @@ export async function summarize(rows) {
           [k, v],
         ) => [k, { public: v.public, available: v.available }]),
       );
-      const plan = await decide(models, evidence);
-      const selected = scores[plan.choice], held = selected.held.every(Boolean);
+      const {selected: choice, charged} = await replayNumericRoute('anchor', models, evidence);
+      const selected = scores[choice], held = selected.held.every(Boolean);
       assert.ok(selected.held.length);
       assert.equal(selected.full, selected.public && held);
       if (held) out.solves.push(id);
@@ -86,7 +71,7 @@ export async function summarize(rows) {
       out.held += Number(held);
       out.full += Number(selected.full);
       out.falsePublicPass += Number(selected.public && !held);
-      for (const arm of plan.reads) {
+      for (const arm of charged) {
         out.calls++;
         out.legs[arm] = (out.legs[arm] ?? 0) + 1;
         const s = scores[arm];
