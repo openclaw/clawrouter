@@ -36,16 +36,8 @@ export function fusionCatalogReadiness(config: FusionConfig, resolve: (body: Rec
     const selected = resolve(buildAdviserBody({}, model, config, index));
     if (!selected) return { selection: null, availability: assess(null) };
     const selection = { ...selected, body: prepareAdviserBody(selected.body, selected.model, selected.endpoint, config, selected.providerId) };
-    // Dispatch reserves synthesis first. Only an exact fixed reservation can be
-    // subtracted from a request-free observation; variable calls remain conditional.
     if (synthesizer && synthesis.status !== "exact-blocked" && selection.availability.status !== "exact-blocked" && selection.observation) {
-      const reserved = policyRequestCost(synthesizer.auth.policy, "llm.chat") ?? 0;
-      const observation = {
-        dailyRemaining: remainingAfter(selection.observation.dailyRemaining ?? null, samePolicyLedger(selection, synthesizer) ? reserved : 0),
-        weeklyRemaining: remainingAfter(selection.observation.weeklyRemaining ?? null, samePolicyLedger(selection, synthesizer) ? reserved : 0),
-        policyRemaining: remainingAfter(selection.observation.policyRemaining, samePolicyLedger(selection, synthesizer) ? reserved : 0),
-        providerRemaining: remainingAfter(selection.observation.providerRemaining, selection.providerId === synthesizer.providerId ? reserved : 0),
-      };
+      const observation = afterSynthesisReservation(selection, synthesizer, selection.observation);
       selection.availability = operationAffordability(selection.auth, selection.connection, selection.model, "llm.chat", selection.endpoint, observation);
     }
     return { selection, availability: synthesis.status === "exact-blocked" ? synthesis : assess(selection) };
@@ -54,14 +46,7 @@ export function fusionCatalogReadiness(config: FusionConfig, resolve: (body: Rec
   const eligible = advisers.filter(({ availability }) => availability.status !== "exact-blocked");
   if (synthesizer && synthesis.status === "exact-covered") {
     const calls = [synthesizer, ...eligible.flatMap(({ selection }) => selection ? [selection] : [])];
-    const compoundCovered = eligible.every(({ availability }) => availability.status === "exact-covered") && calls.every((call) => {
-      const policyCost = calls.filter((other) => samePolicyLedger(call, other)).reduce((total, other) => total + (policyRequestCost(other.auth.policy, "llm.chat") ?? 0), 0);
-      const providerCost = calls.filter((other) => call.providerId === other.providerId).reduce((total, other) => total + (policyRequestCost(other.auth.policy, "llm.chat") ?? 0), 0);
-      return (policyCost === 0 || call.auth.policy.monthlyBudgetMicros == null || (call.observation?.policyRemaining ?? -1) >= policyCost)
-        && (policyCost === 0 || call.auth.policy.dailyBudgetMicros == null || (call.observation?.dailyRemaining ?? -1) >= policyCost)
-        && (policyCost === 0 || call.auth.policy.weeklyBudgetMicros == null || (call.observation?.weeklyRemaining ?? -1) >= policyCost)
-        && (providerCost === 0 || call.connection.monthlyBudgetMicros == null || (call.observation?.providerRemaining ?? -1) >= providerCost);
-    });
+    const compoundCovered = eligible.every(({ availability }) => availability.status === "exact-covered") && reservationsCovered(calls);
     if (!compoundCovered) availability = { status: "request-dependent" };
   }
   const offers: CatalogOffer[] = synthesizer ? [{
@@ -72,6 +57,29 @@ export function fusionCatalogReadiness(config: FusionConfig, resolve: (body: Rec
     ...(availability.reasonCode ? { reasonCode: availability.reasonCode } : {}),
   }] : [];
   return { synthesizer, offers, readyAdviserCount: eligible.length };
+}
+
+function afterSynthesisReservation(selection: FusionCatalogSelection, synthesizer: FusionCatalogSelection, observation: BudgetObservation): BudgetObservation {
+  const reserved = policyRequestCost(synthesizer.auth.policy, "llm.chat") ?? 0;
+  const policyReserved = samePolicyLedger(selection, synthesizer) ? reserved : 0;
+  const providerReserved = selection.providerId === synthesizer.providerId ? reserved : 0;
+  return {
+    dailyRemaining: remainingAfter(observation.dailyRemaining ?? null, policyReserved),
+    weeklyRemaining: remainingAfter(observation.weeklyRemaining ?? null, policyReserved),
+    policyRemaining: remainingAfter(observation.policyRemaining, policyReserved),
+    providerRemaining: remainingAfter(observation.providerRemaining, providerReserved),
+  };
+}
+
+function reservationsCovered(calls: FusionCatalogSelection[]): boolean {
+  return calls.every((call) => {
+    const policyCost = calls.filter((other) => samePolicyLedger(call, other)).reduce((total, other) => total + (policyRequestCost(other.auth.policy, "llm.chat") ?? 0), 0);
+    const providerCost = calls.filter((other) => call.providerId === other.providerId).reduce((total, other) => total + (policyRequestCost(other.auth.policy, "llm.chat") ?? 0), 0);
+    return (policyCost === 0 || call.auth.policy.monthlyBudgetMicros == null || (call.observation?.policyRemaining ?? -1) >= policyCost)
+      && (policyCost === 0 || call.auth.policy.dailyBudgetMicros == null || (call.observation?.dailyRemaining ?? -1) >= policyCost)
+      && (policyCost === 0 || call.auth.policy.weeklyBudgetMicros == null || (call.observation?.weeklyRemaining ?? -1) >= policyCost)
+      && (providerCost === 0 || call.connection.monthlyBudgetMicros == null || (call.observation?.providerRemaining ?? -1) >= providerCost);
+  });
 }
 
 function remainingAfter(remaining: number | null, reserved: number): number | null { return remaining === null ? null : remaining - reserved; }
