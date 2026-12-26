@@ -10,7 +10,7 @@ from compiler_draws import BRIEF, transfer
 from corpus import manifest
 from draws import capture, messages, program, request, stamp, wire
 from format_sensitivity import span
-from grade import HERE, execute, passes
+from grade import HERE, grade_filters
 
 INSTRUCTIONS = """Translate one JMESPath expression to a complete jq 1.8 filter for a JSON pipeline. Return exactly one equivalent JSON value per input. Reply with only the jq filter. You may define jq helpers. The AST vocabulary and language semantics follow."""
 
@@ -54,18 +54,13 @@ def grade(cache, mode):
             for name, code in [("raw", raw), ("span", span(raw))]:
                 if name == "span" and code is None:
                     continue
-                batch.append((code, t["public"] + t["held"]))
-                targets.append((row, name, code is not None, len(t["public"])))
+                batch.append((code, t))
+                targets.append((row, name))
             rows.append(row)
-        for (row, name, available, cut), (_, cases), out in zip(
-            targets, batch, execute(cache, batch), strict=True
+        for (row, name), score in zip(
+            targets, grade_filters(cache, batch), strict=True
         ):
-            check = [passes(o, c) for o, c in zip(out, cases, strict=True)]
-            row["scores"][name] = {
-                "available": available,
-                "public": check[:cut],
-                "held": check[cut:],
-            }
+            row["scores"][name] = score
     return {"seal": seal, "rows": rows}
 
 
