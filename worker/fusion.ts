@@ -6,7 +6,7 @@ import type { CompiledEndpoint, CompiledModel } from "./types.ts";
 import { DEFAULT_SINGLE_SYSTEM_PROVIDERS, buildAggregatorBody, evidenceLayout, fusionInstruction, fusionMessagesValid, singleSystemProvider, type ChatMessage, type FusionProposal } from "./fusion-writer.ts";
 import { HttpError } from "./http-error.ts";
 import { InternalHttpAbort } from "./http-operation.ts";
-import { inputRetirement } from "./input-retirement.ts";
+import { beforeDeadline, readJsonBeforeDeadline } from "./fusion-response.ts";
 import { accountingAdmissionFailure, accountingIdentity, admitAccountingJson, copyAccountingJson,
   accountingArrayProjection, accountingObjectProjection, accountingSequenceProjection, accountingJoinedText,
   accountingTextCapacity, isAccountingAdmissionFailure } from "./json-body.ts";
@@ -233,51 +233,6 @@ export async function collectFusionProposals(config: FusionConfig, original: Rec
     failedModels: settled.filter((item) => "failed" in item).map((item) => item.model),
     durationMs: Date.now() - startedAt,
   };
-}
-
-async function readJsonBeforeDeadline(response: Response, maxBytes: number, deadline: number, retain?: (work: Promise<unknown>) => void): Promise<unknown> {
-  if (!response.body) throw new Error("fusion adviser response has no body");
-  const reader = response.body.getReader();
-  const input = inputRetirement(reader);
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let bytes = 0;
-  let text = "";
-  try {
-    retain?.(input.retired);
-    while (true) {
-      const { done, value } = await beforeDeadline(input.read(() => reader.read()), deadline);
-      if (done) {
-        break;
-      }
-      bytes += value.byteLength;
-      if (bytes > maxBytes) throw new Error("fusion adviser response exceeds byte limit");
-      text += decoder.decode(value, { stream: true });
-    }
-    const result = JSON.parse(text + decoder.decode());
-    void input.retire("eof");
-    return result;
-  } catch (error) {
-    void input.retire("cancel", error instanceof InternalHttpAbort ? error : new InternalHttpAbort("upstream", "fusion adviser response could not be consumed"));
-    throw error;
-  }
-}
-
-async function beforeDeadline<T>(operation: Promise<T>, deadline: number): Promise<T> {
-  const remaining = deadline - Date.now();
-  if (remaining <= 0) {
-    // The caller already started this operation; observe its rejection even when discarding it.
-    void operation.catch(() => undefined);
-    throw new InternalHttpAbort("deadline", "fusion adviser deadline exceeded");
-  }
-  let timeout: ReturnType<typeof setTimeout> | undefined;
-  const expired = new Promise<never>((_resolve, reject) => {
-    timeout = setTimeout(() => reject(new InternalHttpAbort("deadline", "fusion adviser deadline exceeded")), remaining);
-  });
-  try {
-    return await Promise.race([operation, expired]);
-  } finally {
-    if (timeout) clearTimeout(timeout);
-  }
 }
 
 export function buildFusionReservationProposals(config: FusionConfig): FusionProposal[] {
