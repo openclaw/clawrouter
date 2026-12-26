@@ -44,26 +44,25 @@ export function useFusionAdmin({ request, allowDemo, gatewayOrigin, demoMode, po
     setPolicyId(next);
   }
 
-  async function runCommand(status: string, command: (generation: number) => Promise<void>) {
-    if (dirty.current === null || pending.current) return;
+  function beginCommand(): number | null {
+    if (dirty.current === null || pending.current) return null;
     pending.current = true;
-    const generation = ++draftGeneration.current;
-    try {
-      setError("");
-      setStatus(status);
-      await command(generation);
-    } catch (caught) {
-      const message = errorMessage(caught);
-      if (generation === draftGeneration.current) setError(message);
-      setStatus(message);
-    } finally {
-      pending.current = false;
-    }
+    return ++draftGeneration.current;
+  }
+
+  function reportCommandError(caught: unknown, generation: number) {
+    const message = errorMessage(caught);
+    if (generation === draftGeneration.current) setError(message);
+    setStatus(message);
   }
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    return runCommand("saving fusion model", async generation => {
+    const generation = beginCommand();
+    if (generation === null) return;
+    try {
+      setError("");
+      setStatus("saving fusion model");
       const next = configForRequest(config);
       const preview = await checkConfig(next, policyId, generation);
       if (next.enabled && !preview.executable) throw new Error("selected policy cannot execute the Fusion synthesizer");
@@ -79,14 +78,26 @@ export function useFusionAdmin({ request, allowDemo, gatewayOrigin, demoMode, po
       }
       if (!demoMode) await refresh();
       setStatus(generation === draftGeneration.current ? "saved fusion model" : "saved fusion model; newer draft is not saved");
-    });
+    } catch (caught) {
+      reportCommandError(caught, generation);
+    } finally {
+      pending.current = false;
+    }
   }
 
   async function check() {
-    return runCommand("checking fusion readiness", async generation => {
+    const generation = beginCommand();
+    if (generation === null) return;
+    try {
+      setError("");
+      setStatus("checking fusion readiness");
       await checkConfig(configForRequest(config), policyId, generation);
       setStatus("checked fusion readiness");
-    });
+    } catch (caught) {
+      reportCommandError(caught, generation);
+    } finally {
+      pending.current = false;
+    }
   }
 
   async function checkConfig(next: FusionConfig, policyId: string, generation: number) {
