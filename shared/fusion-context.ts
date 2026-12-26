@@ -22,10 +22,19 @@ export function hasFusionText(messages: ReadonlyArray<{ role?: unknown; content?
   return instructionsOnly && instructionsHaveText;
 }
 
+export function* fusionTextParts(value: unknown): Generator<string> {
+  if (typeof value === "string") {
+    yield value;
+  } else if (Array.isArray(value)) {
+    for (const part of value) {
+      if (part && typeof part === "object" && typeof part.text === "string") yield part.text;
+    }
+  }
+}
+
 export function fusionContentText(value: unknown): string {
   if (typeof value === "string") return value;
-  if (!Array.isArray(value)) return "";
-  return value.flatMap((part) => part && typeof part === "object" && typeof part.text === "string" ? [part.text as string] : []).join("\n");
+  return Array.from(fusionTextParts(value)).join("\n");
 }
 
 function isToolResult(role: string | undefined): boolean {

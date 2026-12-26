@@ -1,3 +1,4 @@
+import {partnerDraws} from './ordered-draws.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -29,8 +30,7 @@ async function decisions() {
 function scorePolicy(models, anchor, second, table) {
   let pairs = 0, solved = 0, calls = 0, switched = 0, ceiling = 0;
   for (const [i, a] of models[anchor].entries()) {
-    for (const [j, b] of models[second].entries()) {
-      if (anchor === second && i === j) continue;
+    for (const b of partnerDraws(models, anchor, second, i)) {
       pairs++;
       const decision = table.get([a.example === 'pass', b.example === 'pass'].join());
       solved += Number((decision.accepted ? b : a).full);

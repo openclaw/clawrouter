@@ -1,3 +1,4 @@
+import {partnerDraws} from './ordered-draws.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -28,8 +29,7 @@ export async function choosePair(anchorChecks, retryChecks, cache) {
 export async function evaluatePairs(models, anchor, second, cache) {
   let accepted = 0, solved = 0, ceiling = 0, calls = 0, pairs = 0;
   for (const [i, a] of models[anchor].entries()) {
-    for (const [j, b] of models[second].entries()) {
-      if (anchor === second && i === j) continue;
+    for (const b of partnerDraws(models, anchor, second, i)) {
       const decision = await choosePair(a.checks, b.checks, cache);
       pairs++;
       solved += Number((decision.replace ? b : a).full);

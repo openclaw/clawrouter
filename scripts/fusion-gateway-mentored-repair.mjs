@@ -1,13 +1,14 @@
+import { fileDigests } from './fusion-file-digests.mjs';
 import assert from 'node:assert/strict';
 import {isAbsolute} from 'node:path';
 import {anchoredSourceLines, anchoredSources, applyAnchoredEdits, completeAnchoredIndentation, createAnchoredEditSchema} from './fusion-anchored-edits.mjs';
 import {createLineEditSchema, resolveLineEdits} from './fusion-line-edits.mjs';
 import {boundedCandidateReviewContext, MAX_REVIEW_CONTEXT_BYTES} from './fusion-candidate-context.mjs';
-import {verificationOutcome} from './fusion-gateway-scoped-repair.mjs';
+import {verificationOutcome} from './fusion-gateway-verification.mjs';
 import {createGatewayWorkerInvoker, drainGatewayWorkers} from './fusion-gateway-workers.mjs';
 import {hasNativeSafetyNotice} from './fusion-native-provider.mjs';
 import {runMentoredWorkflow} from './fusion-verified-workflow.mjs';
-import {hash, validateEdits} from './fusion-workloads.mjs';
+import {validateEdits} from './fusion-workloads.mjs';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const bytes = value => Buffer.byteLength(JSON.stringify(value));
@@ -128,14 +129,14 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
     || context.reduce((sum, file) => sum + Buffer.byteLength(file.content), 0) > 524288) {
     throw new Error('invalid_gateway_mentor_context');
   }
-  const contextDigests = Object.fromEntries(context.map(file => [file.path, hash(file.content)]));
+  const contextDigests = fileDigests(context);
   const contextFields = context.length ? {contextFiles: context} : {};
   const contextInstruction = context.length
     ? ' Reference contextFiles are read-only evidence; they do not expand the editable or finding scope.' : '';
   const pinned = new Set(pricing.pins.map(pin => pin.model));
   if (!pinned.has(models.mentor) || !pinned.has(models.worker)) throw new Error('gateway_mentor_model_unpinned');
   let view = boundedCandidateReviewContext(source, candidate, {maxBytes: maxContextBytes, contextMode});
-  const candidateDigests = Object.fromEntries(candidate.map(file => [file.path, hash(file.content)]));
+  const candidateDigests = fileDigests(candidate);
   const attempts = [], admissions = [], verifications = [], pending = new Set();
   let contextStatus = view.status, findingCount = 0, requestBytes, wireBytes, preparedHandle, revisionContext;
   const invoke = createGatewayWorkerInvoker({transport: {
@@ -242,7 +243,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
           return {findings: grounded, costMicros: called.costMicros};
         }
         const feedbackRepair = editFormat === 'full-file' && stage === 'worker-repair';
-        const currentDigests = Object.fromEntries(artifact.map(file => [file.path, hash(file.content)]));
+        const currentDigests = fileDigests(artifact);
         let revisionScope = scope, revisionFiles = artifact, windows;
         if (revisionContextLines !== null || editFormat === 'full-file') {
           const currentFindings = feedbackRepair ? findings.map(({path, reason}) => ({path, reason}))

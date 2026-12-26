@@ -18,6 +18,10 @@ ORDERS = {
     "editFirst": ["edit", "parent", "recovered"],
 }
 DIRECT = ["raw", "span"]
+FALLBACK_ORDERS = {
+    "direct": [],
+    **{name + "ThenDirect": order for name, order in ORDERS.items()},
+}
 
 
 def load(name):
@@ -182,10 +186,7 @@ def summarize(rows, matched):
         for name, order in ORDERS.items():
             summary[name], seen[name] = observe(rows, strict, order, False)
         if matched:
-            for name, order in {
-                "direct": [],
-                **{n + "ThenDirect": v for n, v in ORDERS.items()},
-            }.items():
+            for name, order in FALLBACK_ORDERS.items():
                 summary[name], seen[name] = observe(rows, strict, order, True)
             summary["pairedCorrect"] = {
                 f"{left}-vs-{right}": paired(rows, seen[left], seen[right])
@@ -244,6 +245,68 @@ def filtered_cases(rows, audit):
     return filtered, summary
 
 
+def strict_by_structure(controls, audit):
+    patterns = {r["id"]: r["structure"] for r in audit["rows"]}
+    groups = defaultdict(list)
+    for row in controls:
+        groups[patterns[row[0]["id"]]].append(row)
+    structural = {}
+    for pattern, group in sorted(groups.items()):
+        entry = {"queries": len(group)}
+        for name in (
+            "direct",
+            "lookupThenDirect",
+            "shippedThenDirect",
+            "lookupFirstThenDirect",
+        ):
+            c, _ = observe(group, True, FALLBACK_ORDERS[name], True)
+            entry[name] = c["correct"]
+        structural[pattern] = entry
+    return structural
+
+
+def candidate_ceilings(controls):
+    ceilings = {}
+    for gate, strict in (("examples", False), ("stress", True)):
+        ceiling = {}
+        for pool, options in (
+            ("modelOnly", [*ORDERS["shipped"], *DIRECT]),
+            ("withLookup", [*ORDERS["lookupFirst"], *DIRECT]),
+        ):
+            ceiling[pool] = sum(
+                any(
+                    decisions(scores, [label], strict) is not None
+                    and all("0" not in bits for bits in scores[label][2:])
+                    for label in options
+                )
+                for _, scores, _ in controls
+            )
+        ceilings[gate] = ceiling
+    return ceilings
+
+
+def strict_matched_groups(controls):
+    matched_groups = {}
+    for field in ("split", "stratum"):
+        for k in sorted({r[0][field] for r in controls}):
+            subset = [r for r in controls if r[0][field] == k]
+            stats = {}
+            for name in (
+                "direct",
+                "lookupThenDirect",
+                "lookupFirstThenDirect",
+                "parentThenDirect",
+                "shippedThenDirect",
+                "editFirstThenDirect",
+            ):
+                counts, _ = observe(subset, True, FALLBACK_ORDERS[name], True)
+                stats[name] = {
+                    k: counts[k] for k in ("correct", "wrong", "abstained", "calls")
+                }
+            matched_groups[k] = {"queries": len(subset), **stats}
+    return matched_groups
+
+
 def compare(panel, library, direct, audit):
     rows = align(panel, library, direct)
     controls = [r for r in rows if r[0]["control"]]
@@ -261,58 +324,9 @@ def compare(panel, library, direct, audit):
     novel, details = filtered_cases(rows, audit)
     result["independenceAudit"] = details
     result["matchedNovelHeld"] = summarize([r for r in novel if r[0]["control"]], True)
-    # Equal weight per normalized syntax pattern exposes repeated field names in the aggregate.
-    patterns = {r["id"]: r["structure"] for r in audit["rows"]}
-    groups = defaultdict(list)
-    for row in controls:
-        groups[patterns[row[0]["id"]]].append(row)
-    structural = {}
-    for pattern, group in sorted(groups.items()):
-        entry = {"queries": len(group)}
-        for name, order in {
-            "direct": [],
-            "lookupThenDirect": ORDERS["lookup"],
-            "shippedThenDirect": ORDERS["shipped"],
-            "lookupFirstThenDirect": ORDERS["lookupFirst"],
-        }.items():
-            c, _ = observe(group, True, order, True)
-            entry[name] = c["correct"]
-        structural[pattern] = entry
-    result["strictByStructure"] = structural
-    # Held labels give a diagnostic ceiling for the recorded candidates only.
-    result["matchedCandidateCeilings"] = {}
-    for gate, strict in (("examples", False), ("stress", True)):
-        ceiling = {}
-        for pool, options in (
-            ("modelOnly", [*ORDERS["shipped"], *DIRECT]),
-            ("withLookup", [*ORDERS["lookupFirst"], *DIRECT]),
-        ):
-            ceiling[pool] = sum(
-                any(
-                    decisions(scores, [label], strict) is not None
-                    and all("0" not in bits for bits in scores[label][2:])
-                    for label in options
-                )
-                for _, scores, _ in controls
-            )
-        result["matchedCandidateCeilings"][gate] = ceiling
-    for field in ("split", "stratum"):
-        for k in sorted({r[0][field] for r in controls}):
-            subset = [r for r in controls if r[0][field] == k]
-            stats = {}
-            for name, order in {
-                "direct": [],
-                "lookupThenDirect": ORDERS["lookup"],
-                "lookupFirstThenDirect": ORDERS["lookupFirst"],
-                "parentThenDirect": ORDERS["parent"],
-                "shippedThenDirect": ORDERS["shipped"],
-                "editFirstThenDirect": ORDERS["editFirst"],
-            }.items():
-                counts, _ = observe(subset, True, order, True)
-                stats[name] = {
-                    k: counts[k] for k in ("correct", "wrong", "abstained", "calls")
-                }
-            result["strictMatchedGroups"][k] = {"queries": len(subset), **stats}
+    result["strictByStructure"] = strict_by_structure(controls, audit)
+    result["matchedCandidateCeilings"] = candidate_ceilings(controls)
+    result["strictMatchedGroups"] = strict_matched_groups(controls)
     return result
 
 

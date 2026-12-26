@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24.22.1-slim AS build
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@11.28.4 --activate
+RUN npm install --global --ignore-scripts pnpm@11.28.4
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY admin/package.json admin/package.json
@@ -15,7 +15,7 @@ COPY . .
 RUN pnpm provider:compile -- --output worker/generated/provider-snapshot.json \
   && pnpm --dir admin build
 
-FROM node:24.22.1-slim AS runtime
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime
 
 # workerd's platform verifier needs the system root store in the slim image.
 RUN apt-get update \
