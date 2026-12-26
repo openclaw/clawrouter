@@ -4,9 +4,25 @@ import { mkdir, readFile, writeFile, realpath, readdir } from "node:fs/promises"
 import { readFileSync, realpathSync, lstatSync } from "node:fs";
 import { dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { createRequire } from "node:module";
-import { API } from "typescript/unstable/sync";
-import { isCallExpression, isPropertyAccessExpression, isNewExpression, isFunctionDeclaration } from "typescript/unstable/ast/is";
 import { edgeProof } from "./edge-proof-profile.mjs";
+
+const typescript = createRequire(import.meta.url)("typescript/package.json");
+const publicCompilerApi = Object.hasOwn(typescript.exports, "./sync");
+export const { API } = await import(publicCompilerApi ? "typescript/sync" : "typescript/unstable/sync");
+const { isCallExpression, isPropertyAccessExpression, isNewExpression, isFunctionDeclaration } =
+  await import(publicCompilerApi ? "typescript/ast/is" : "typescript/unstable/ast/is");
+
+export const parserCompilerOptions = Object.freeze({ noResolve: true, noLib: true });
+
+export function createParserSnapshot(api, config, rootFiles) {
+  return publicCompilerApi
+    ? api.createSnapshot({ createPrograms: [{ rootFiles, compilerOptions: parserCompilerOptions }] })
+    : api.updateSnapshot({ openProjects: [config] });
+}
+
+export function parserProgram(snapshot, config) {
+  return publicCompilerApi ? snapshot.operation.createdPrograms[0] : snapshot.getProject(config)?.program;
+}
 
 const require = createRequire(import.meta.resolve("wrangler/package.json"));
 const { build } = require("esbuild");
@@ -160,17 +176,17 @@ export async function buildCapsule(cwd, output, gitOptions) {
   await writeFile(join(root, "worker/fixtures/edge-native-cancellation.ts"), entry, { flag: "wx", mode: 0o600 });
   await writeFile(join(root, "worker/fixtures/edge-native-upstream.ts"), await readFile(join(cwd, "worker/fixtures/edge-native-upstream.ts")), { flag: "wx", mode: 0o600 });
   const config = join(root, "edge-parse.json");
-  await writeFile(config, JSON.stringify({ compilerOptions: { noResolve: true, noLib: true }, files: Object.keys(anchors) }), { flag: "wx", mode: 0o600 });
+  await writeFile(config, JSON.stringify({ compilerOptions: parserCompilerOptions, files: Object.keys(anchors) }), { flag: "wx", mode: 0o600 });
   const api = new API({ cwd: root });
   const receipt = [];
   try {
-    using snapshot = api.updateSnapshot({ openProjects: [config] });
-    const project = snapshot.getProject(config);
-    if (!project) throw new Error("edge-proof: source parser unavailable");
+    using snapshot = createParserSnapshot(api, config, Object.keys(anchors).map(path => join(root, path)));
+    const program = parserProgram(snapshot, config);
+    if (!program) throw new Error("edge-proof: source parser unavailable");
     for (const [path, anchor] of Object.entries(anchors)) {
       const frozen = files.find(entry => entry.path === path);
       if (!anchor || frozen?.oid !== anchor) throw new Error("edge-proof: missing frozen AST anchor");
-      const tree = project.program.getSourceFile(join(root, path));
+      const tree = program.getSourceFile(join(root, path));
       if (!tree) throw new Error("edge-proof: source AST missing");
       const transformed = instrumentAst(tree, frozen.bytes.toString(), anchor);
       if (JSON.stringify(Object.entries(transformed.counts).sort()) !== JSON.stringify(Object.entries(occurrenceCounts[path]).sort())) throw new Error("edge-proof: AST occurrence census changed");

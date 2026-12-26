@@ -194,6 +194,8 @@
 
 ## Unreleased
 
+- Upgrade TypeScript to 7.1.2 and keep Edge proof builds compatible with the frozen 7.0.2 compiler.
+
 - Check an existing text answer against a local verifier and spend up to a configured amount on one gateway fallback when a check fails.
 
 - Compare ranked evidence, full history and glossary extraction on the same 53 finance translations.
