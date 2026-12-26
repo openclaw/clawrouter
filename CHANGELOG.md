@@ -1,5 +1,7 @@
 # Changelog
 
+- Update workspace TypeScript to 7.1 and keep the edge proof compatible with the compiler pinned in the frozen Worker image.
+
 - Use markdown-it 15.2.1 for Fusion’s local changelog briefs, including upstream parsing fixes.
 
 - Run the self-hosted Docker image on Node.js 26 and install the pinned pnpm version during the image build.

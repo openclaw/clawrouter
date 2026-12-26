@@ -5,8 +5,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import { API } from "typescript/unstable/sync";
-import { instrumentAst, eraseInstrumentation, frozenSource, materializeRuntimeDependencies, bundleCapsule } from "../scripts/edge-proof-build.mjs";
+import { withEdgeAst, instrumentAst, eraseInstrumentation, frozenSource, materializeRuntimeDependencies, bundleCapsule } from "../scripts/edge-proof-build.mjs";
 const require = createRequire(import.meta.resolve("wrangler/package.json"));
 const { transform } = require("esbuild");
 const blob = text => createHash("sha1").update(`blob ${Buffer.byteLength(text)}\0`).update(text).digest("hex");
@@ -37,19 +36,20 @@ test("actual capsule dependency copies and native resolver produce stable path-c
   } finally { await rm(task, { recursive: true, force: true }); }
 });
 test("AST instrumentation distinguishes calls from text and erases byte exactly", async () => {
-  const root = await mkdtemp(join(tmpdir(), "edge-proof-ast-")); let api;
+  const root = await mkdtemp(join(tmpdir(), "edge-proof-ast-"));
   const source = 'function transfer(response: Response) { const note = "reader.read()"; const reader=response.body!.getReader(); return new Response(new ReadableStream({async pull(c){ c.enqueue(await reader.read()); },cancel(reason){return reader.cancel(reason)}})); }\n';
   try {
-    await writeFile(join(root, "input.ts"), source); await writeFile(join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { noResolve: true, noLib: true }, files: ["input.ts"] }));
-    api = new API({ cwd: root }); using snapshot = api.updateSnapshot({ openProjects: [join(root, "tsconfig.json")] });
-    const ast = snapshot.getProject(join(root, "tsconfig.json")).program.getSourceFile(join(root, "input.ts"));
-    const result = instrumentAst(ast, source, blob(source));
-    assert.deepEqual(result.counts, { reader: 1, response: 1, read: 1, cancel: 1 });
-    assert.equal(eraseInstrumentation(result.text, result.patches), source);
-    assert.throws(() => instrumentAst(ast, source + " ", blob(source)));
-    assert.throws(() => eraseInstrumentation(result.text.replace("/*edge:0:start*/", ""), result.patches));
-    await transform(result.text, { loader: "ts", target: "es2022" });
-  } finally { api?.close(); await rm(root, { recursive: true, force: true }); }
+    await writeFile(join(root, "input.ts"), source);
+    await withEdgeAst(root, ["input.ts"], async program => {
+      const ast = program.getSourceFile(join(root, "input.ts"));
+      const result = instrumentAst(ast, source, blob(source));
+      assert.deepEqual(result.counts, { reader: 1, response: 1, read: 1, cancel: 1 });
+      assert.equal(eraseInstrumentation(result.text, result.patches), source);
+      assert.throws(() => instrumentAst(ast, source + " ", blob(source)));
+      assert.throws(() => eraseInstrumentation(result.text.replace("/*edge:0:start*/", ""), result.patches));
+      await transform(result.text, { loader: "ts", target: "es2022" });
+    });
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
 test("frozen capsule refuses an alternative source before materialization", () => {
   assert.throws(() => frozenSource(process.cwd(), "0".repeat(40)), /identity mismatch/);
