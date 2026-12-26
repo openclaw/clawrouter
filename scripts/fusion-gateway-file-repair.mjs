@@ -1,3 +1,4 @@
+import { fileDigests, hash } from './fusion-file-digests.mjs';
 import assert from 'node:assert/strict';
 import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema, completeAnchoredIndentation } from './fusion-anchored-edits.mjs';
 import { admitFileCreations } from './fusion-file-creations.mjs';
@@ -6,7 +7,6 @@ import { verificationOutcome } from './fusion-gateway-scoped-repair.mjs';
 import { createGatewayWorkerInvoker, drainGatewayWorkers } from './fusion-gateway-workers.mjs';
 import { runNativeCascade } from './fusion-native-cascade.mjs';
 import { hasNativeSafetyNotice } from './fusion-native-provider.mjs';
-import { hash } from './fusion-workloads.mjs';
 import { createLineEditSchema, resolveLineEdits } from './fusion-line-edits.mjs';
 import { rebaseRepairedSource } from './fusion-repair-rebase.mjs';
 
@@ -301,7 +301,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
         let candidate = candidateFor(operations), tests = await check(candidate, phase, callSignal);
         if (!tests.passed && repairFallbackOnFailure && fallbackHint !== undefined) {
           const current = fallbackRepairSource === 'candidate' ? candidate.files.filter(file => scope.editPaths.includes(file.path)) : null;
-          const correctionSource = current ? { originals: current, expectedDigests: Object.fromEntries(current.map(file => [file.path, hash(file.content)])) } : undefined;
+          const correctionSource = current ? { originals: current, expectedDigests: fileDigests(current) } : undefined;
           const repair = current ? request('fusion-fallback-repair', fallbackModel, null, 8, current) : structuredClone(fallback);
           repair.id = 'fusion-fallback-repair';
           if (current) {
