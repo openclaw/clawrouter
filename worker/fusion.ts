@@ -1,6 +1,6 @@
 import type { FusionConfig } from "../shared/contracts.ts";
 import { fusionAdviserModels } from "../shared/fusion-strategy.ts";
-import { type DraftReviewMode, boundedAdviserHistory, boundedFusionText, fusionContentText } from "../shared/fusion-context.ts";
+import { type DraftReviewMode, boundedAdviserHistory, boundedFusionText, fusionContentText, fusionTextParts } from "../shared/fusion-context.ts";
 import { assessModelRequest } from "../shared/model-request-parameters.ts";
 import type { CompiledEndpoint, CompiledModel } from "./types.ts";
 import { DEFAULT_SINGLE_SYSTEM_PROVIDERS, buildAggregatorBody, evidenceLayout, fusionInstruction, fusionMessagesValid, singleSystemProvider, type ChatMessage, type FusionProposal } from "./fusion-writer.ts";
@@ -249,17 +249,13 @@ export function buildLocalMessages(messages: ChatMessage[], maxInputChars: numbe
 
 function admitLocalMessages(messages: ChatMessage[]): void {
   admitAccountingJson(messages, "archive");
-  const parts = function* (content: unknown): Generator<string> {
-    if (typeof content === "string") { yield content; return; }
-    if (Array.isArray(content)) for (const part of content) if (part && typeof part === "object" && typeof part.text === "string") yield part.text;
-  };
   admitAccountingJson(accountingSequenceProjection(function* () {
     for (const message of messages) {
-      const text = accountingJoinedText(parts(message.content), "\n");
+      const text = accountingJoinedText(fusionTextParts(message.content), "\n");
       if (!text.units) continue;
       const tool = message.role === "tool" || message.role === "function";
       yield { role: message.role === "developer" ? "system" : ["system", "user", "assistant"].includes(message.role) ? message.role : "user",
-        content: tool ? accountingJoinedText(parts(message.content), "\n", "[Tool result]\n").value : text.value };
+        content: tool ? accountingJoinedText(fusionTextParts(message.content), "\n", "[Tool result]\n").value : text.value };
     }
   }), "archive");
 }
