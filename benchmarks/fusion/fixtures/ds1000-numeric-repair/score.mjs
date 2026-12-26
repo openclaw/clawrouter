@@ -14,7 +14,6 @@ export const routes = {
   repairThenLlamaRepair: ['qwenRepair', 'llamaRepair'],
 };
 
-// Retrospective upper bounds. These labels are never supplied to decide().
 function coverage(rows) {
   const report = {
     anchorFull: [],
