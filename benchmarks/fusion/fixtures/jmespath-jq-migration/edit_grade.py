@@ -11,7 +11,7 @@ from compiler_draws import transfer
 from compiler_edit import proposals
 from compiler_library import emit_filters
 from corpus import frozen, manifest
-from grade import HERE, execute, passes
+from grade import HERE, grade_filters
 from resolve_edits import resolve
 
 
@@ -44,18 +44,13 @@ def grades(cache, resolved=False):
                 row = {"panel": label, "id": t["id"], "scores": {}}
                 for name, programs in zip(edits, compiled, strict=True):
                     code = programs[i]
-                    batch.append((code, t["public"] + t["held"]))
-                    targets.append((row, name, code is not None, len(t["public"])))
+                    batch.append((code, t))
+                    targets.append((row, name))
                 rows.append(row)
-            for (row, name, available, cut), (_, cases), out in zip(
-                targets, batch, execute(cache, batch), strict=True
+            for (row, name), score in zip(
+                targets, grade_filters(cache, batch), strict=True
             ):
-                bit = [passes(o, c) for o, c in zip(out, cases, strict=True)]
-                row["scores"][name] = {
-                    "available": available,
-                    "public": bit[:cut],
-                    "held": bit[cut:],
-                }
+                row["scores"][name] = score
     return {
         "parent": parent,
         "editSeal": seal,

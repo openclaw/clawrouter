@@ -13,7 +13,7 @@ from compiler_library import emit_filters, source_code
 from corpus import frozen, manifest
 from draws import capture, program, stamp
 from format_sensitivity import span
-from grade import HERE, execute, passes
+from grade import HERE, grade_filters
 
 
 def evaluate(cache, sources, controls):
@@ -47,20 +47,11 @@ def evaluate(cache, sources, controls):
                 "scores": {},
             }
             for name, code in outputs.items():
-                refs.append((row, name, code is not None, len(t["public"])))
-                batch.append((code, t["public"] + t["held"]))
+                refs.append((row, name))
+                batch.append((code, t))
             rows.append(row)
-        for (row, name, available, cut), (_, checks), answers in zip(
-            refs, batch, execute(cache, batch), strict=True
-        ):
-            status = [
-                passes(out, case) for out, case in zip(answers, checks, strict=True)
-            ]
-            row["scores"][name] = {
-                "available": available,
-                "public": status[:cut],
-                "held": status[cut:],
-            }
+        for (row, name), score in zip(refs, grade_filters(cache, batch), strict=True):
+            row["scores"][name] = score
     return rows
 
 
