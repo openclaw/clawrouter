@@ -1,6 +1,6 @@
-import { fileDigests, hash } from './fusion-file-digests.mjs';
+import { fileDigests } from './fusion-file-digests.mjs';
 import assert from 'node:assert/strict';
-import {validateEdits} from './fusion-workloads.mjs';
+import {hash, validateEdits} from './fusion-workloads.mjs';
 import {runGatewaySourceDiscovery} from './fusion-gateway-discovery.mjs';
 import {createDiscoveryRepairPlan} from './fusion-discovery-handoff.mjs';
 

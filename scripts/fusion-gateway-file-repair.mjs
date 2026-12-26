@@ -1,4 +1,5 @@
-import { fileDigests, hash } from './fusion-file-digests.mjs';
+import { hash } from './fusion-workloads.mjs';
+import { fileDigests } from './fusion-file-digests.mjs';
 import assert from 'node:assert/strict';
 import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema, completeAnchoredIndentation } from './fusion-anchored-edits.mjs';
 import { admitFileCreations } from './fusion-file-creations.mjs';

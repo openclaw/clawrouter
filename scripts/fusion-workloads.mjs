@@ -1,13 +1,12 @@
-import { hash } from './fusion-file-digests.mjs';
 import { failureStopCommand } from './fusion-failure-stop.mjs';
 import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 
-export { hash } from './fusion-file-digests.mjs';
+export const hash = value => createHash('sha256').update(value).digest('hex');
 const safePath = value => typeof value === 'string' && /^(worker|shared|scripts|test)\/[A-Za-z0-9_./-]+$/.test(value)
   && !value.split('/').some(part => !part || part === '.' || part === '..');
 const sha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);

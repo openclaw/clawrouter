@@ -1,9 +1,9 @@
-import { fileDigests, hash } from './fusion-file-digests.mjs';
 import assert from 'node:assert/strict';
 import { preflightGatewayScopedRepair, runGatewayScopedRepair, verificationOutcome } from './fusion-gateway-scoped-repair.mjs';
 import { drainGatewayWorkers } from './fusion-gateway-workers.mjs';
 import { runSequentialWorkflow } from './fusion-verified-workflow.mjs';
 import { composeScopedEdits } from './fusion-verified-edit-union.mjs';
+import { hash } from './fusion-workloads.mjs';
 
 const optionKeys = new Set(['transport', 'pricing', 'ledger', 'trialId', 'task', 'originals', 'expectedDigests',
   'contextFiles', 'stages', 'verify', 'onStep', 'deadlineMs', 'signal', 'maxCompletionTokens', 'reasoningEffort',
@@ -50,7 +50,7 @@ export async function runGatewaySequentialRepair(options) {
     const source = artifact.filter(file => file.path === stage.path);
     return { transport, pricing, ledger, trialId: `${trialId}-${stage.id}`,
       task: { ...task, editPaths: [stage.path] }, originals: source,
-      expectedDigests: fileDigests(source),
+      expectedDigests: Object.fromEntries(source.map(file => [file.path, hash(file.content)])),
       contextFiles: [...artifact.filter(file => file.path !== stage.path), ...contextFiles],
       workers: [{ id: stage.id, path: stage.path, model: stage.model,
         ...(stage.reasoningEffort === undefined ? {} : {reasoningEffort: stage.reasoningEffort}),

@@ -1,4 +1,5 @@
-import { fileDigests, hash } from './fusion-file-digests.mjs';
+import { hash } from './fusion-workloads.mjs';
+import { fileDigests } from './fusion-file-digests.mjs';
 import {mkdir, readFile, realpath, rename, stat, writeFile} from 'node:fs/promises';
 import {dirname, isAbsolute, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
