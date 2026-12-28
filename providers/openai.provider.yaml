@@ -471,6 +471,7 @@ models:
               cacheWriteInputMicrosPerMillion: 12500000
               outputMicrosPerMillion: 37500000
           - id: ultrafast
+            explicitOnly: true
             inputMicrosPerMillion: 60000000
             cachedInputMicrosPerMillion: 6000000
             cacheWriteInputMicrosPerMillion: 75000000

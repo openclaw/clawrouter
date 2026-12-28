@@ -18,7 +18,7 @@ export function normalizePricing(pricing) {
     ...(pricing.autoServiceTier ? { autoServiceTier: pricing.autoServiceTier } : {}),
     ...(pricing.anthropicModifiers ? { anthropicModifiers: structuredClone(pricing.anthropicModifiers) } : {}),
     longContext: normalizeLongContext(pricing.longContext),
-    ...(pricing.serviceTiers ? { serviceTiers: pricing.serviceTiers.map((tier) => ({ id: tier.id, aliases: tier.aliases ?? [], ...normalizeRates(tier), maxInputTokens: tier.maxInputTokens ?? null, longContext: normalizeLongContext(tier.longContext) })) } : {}),
+    ...(pricing.serviceTiers ? { serviceTiers: pricing.serviceTiers.map((tier) => ({ id: tier.id, aliases: tier.aliases ?? [], ...(tier.explicitOnly ? { explicitOnly: true } : {}), ...normalizeRates(tier), maxInputTokens: tier.maxInputTokens ?? null, longContext: normalizeLongContext(tier.longContext) })) } : {}),
   };
 }
 
@@ -51,6 +51,7 @@ export function validatePricing(pricing, modelId) {
       if (id === "auto" || ids.has(id)) fail("ids and aliases must be unique bounded wire values other than auto");
       ids.add(id);
     }
+    if (tier.explicitOnly && tier.id !== "ultrafast") fail("only ultrafast can require explicit selection");
     if (tier.maxInputTokens != null && tier.maxInputTokens > pricing.maxInputTokens) fail("has an invalid input limit");
     if (tier.longContext && tier.longContext.thresholdInputTokens >= (tier.maxInputTokens ?? pricing.maxInputTokens)) fail("has an invalid long-context threshold");
   }

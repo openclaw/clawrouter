@@ -49,9 +49,12 @@ test("personal mutations, Team and narrowed keys cannot acquire the grant", () =
 });
 
 test("Astra 6 Ultrafast charges cached input, writes and output on both sides of 272K", async () => {
-  const { actualModelCost } = await import("../pricing.ts");
+  const { actualModelCost, estimateModelCost } = await import("../pricing.ts");
   const { providerById } = await import("../provider-catalog.ts");
   const pricing = providerById("openai").models.find(m => m.id === model).pricing;
+  const continuation = { previous_response_id: "opaque" };
+  assert.equal(estimateModelCost(pricing, { ...continuation, service_tier: "ultrafast" }).reserveMicros, 195_900_000);
+  assert.equal(estimateModelCost(pricing, continuation).reserveMicros, 65_300_000);
   const usage = { serviceTier: "ultrafast", input: 272000, output: 1000, cached: 100000, cacheWrite: 100000, cacheWrite5m: null, cacheWrite1h: null };
   assert.equal(actualModelCost(pricing, usage), 12720000);
   assert.equal(actualModelCost(pricing, { ...usage, input: 272001 }), 25290120);

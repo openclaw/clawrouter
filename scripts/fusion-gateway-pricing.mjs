@@ -45,7 +45,8 @@ function validatePricing(price) {
   if (!Array.isArray(price.serviceTiers)) fail('gateway_pricing_invalid');
   const labels = new Set();
   for (const card of price.serviceTiers) {
-    if (!knownKeys(card, [...rateKeys, 'id', 'aliases', 'maxInputTokens', 'longContext']) || !token(card.id)
+    if (!knownKeys(card, [...rateKeys, 'id', 'aliases', 'explicitOnly', 'maxInputTokens', 'longContext']) || !token(card.id)
+      || card.explicitOnly !== undefined && (card.explicitOnly !== true || card.id !== 'ultrafast')
       || !Array.isArray(card.aliases) || card.aliases.some(alias => !token(alias))
       || card.maxInputTokens !== null && (!count(card.maxInputTokens) || !card.maxInputTokens)) fail('gateway_pricing_invalid');
     for (const label of [card.id, ...card.aliases]) {

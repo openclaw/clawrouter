@@ -415,7 +415,8 @@ function resolveRates(pricing: TokenPricing & { autoServiceTier?: "unpriced" }, 
   if (!reserve) return selected && (selected.maxInputTokens == null || inputTokens <= selected.maxInputTokens)
     ? contextRates(selected, inputTokens, false) : null;
   if (tier != null && tier !== "auto" && !selected) return null;
-  const candidates = selected ? tiers.filter((card) => card === selected || ((!google || tier === "priority") && card.id === "default")) : tiers;
+  const candidates = selected ? tiers.filter((card) => card === selected || ((!google || tier === "priority") && card.id === "default")) : tiers.filter(card => !card.explicitOnly);
+  if (!candidates.length) return null;
   // A byte upper bound may cross a tier's published context limit while actual
   // tokens do not. Its short rates must remain in the admission envelope.
   return candidates.map((card) => contextRates(card, Math.min(inputTokens, card.maxInputTokens ?? inputTokens), true)).reduce(maxRates);

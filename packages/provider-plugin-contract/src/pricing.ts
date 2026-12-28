@@ -1,7 +1,7 @@
 // Published provider tariffs. No policy overrides, settlement logic, or runtime state.
 export interface TokenRates { inputMicrosPerMillion: number; outputMicrosPerMillion: number; cachedInputMicrosPerMillion: number | null; cacheWriteInputMicrosPerMillion: number | null; cacheWrite5mInputMicrosPerMillion: number | null; cacheWrite1hInputMicrosPerMillion: number | null }
 export interface LongContextPricing extends TokenRates { thresholdInputTokens: number }
-export interface ServiceTierPricing extends TokenRates { id: string; aliases: string[]; maxInputTokens: number | null; longContext: LongContextPricing | null }
+export interface ServiceTierPricing extends TokenRates { id: string; aliases: string[]; explicitOnly?: boolean; maxInputTokens: number | null; longContext: LongContextPricing | null }
 // Native Messages modifiers are independent of OpenAI service-tier tariffs.
 // Null means no qualified premium; it never prevents standard/default admission.
 export interface AnthropicPriceModifiers { sources: string[]; checkedAt: string; fastMultiplier: 2 | null; usMultiplier: 1.1 | null; serviceTiers: ["standard"] }

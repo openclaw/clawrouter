@@ -273,7 +273,7 @@ function receiptPricing(pricing: ModelPricing | null | undefined): AccountingPri
   const long = (value: typeof pricing.longContext) => value ? { ...rates(value), thresholdInputTokens: value.thresholdInputTokens } : null;
   return { effectiveAt, source, ...rates(pricing), maxInputTokens: pricing.maxInputTokens, maxRequestInputTokens: pricing.maxRequestInputTokens,
     defaultMaxOutputTokens: pricing.defaultMaxOutputTokens, inputTokenOverhead: pricing.inputTokenOverhead, longContext: long(pricing.longContext),
-    ...(pricing.serviceTiers ? { serviceTiers: pricing.serviceTiers.map(tier => ({ ...rates(tier), id: tier.id, aliases: tier.aliases,
+    ...(pricing.serviceTiers ? { serviceTiers: pricing.serviceTiers.map(tier => ({ ...rates(tier), id: tier.id, aliases: tier.aliases, ...(tier.explicitOnly ? { explicitOnly: true } : {}),
       maxInputTokens: tier.maxInputTokens, longContext: long(tier.longContext) })) } : {}),
     ...(pricing.anthropicModifiers ? { anthropicModifiers: pricing.anthropicModifiers } : {}),
     ...(pricing.settlementBasis ? { settlementBasis: pricing.settlementBasis } : {}),
