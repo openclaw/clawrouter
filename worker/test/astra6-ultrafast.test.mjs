@@ -98,3 +98,16 @@ test("the v1 catalog keeps internal tier flags private and automatic quotes stab
   }
   assert.equal(quotes[0], quotes[1]);
 });
+
+test("explicit-only cards cannot enter v1 through endpoint pricing", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { parse } = await import("yaml");
+  const { compileProviderSnapshot } = await import("../../scripts/provider-compiler.mjs");
+  const manifest = parse(readFileSync("providers/openai.provider.yaml", "utf8"));
+  const astra = manifest.models.entries.find(m => m.id === model);
+  const pricing = structuredClone(astra.pricing);
+  astra.endpointPricing = { chat_completions: { pricingRef: "fixture-astra-chat", pricing } };
+  assert.throws(() => compileProviderSnapshot([manifest]), /explicitOnly requires model-level pricing/);
+  pricing.serviceTiers = pricing.serviceTiers.filter(card => !card.explicitOnly);
+  assert.doesNotThrow(() => compileProviderSnapshot([manifest]));
+});

@@ -54,6 +54,7 @@ export function validateProviderModels(manifest) {
     for (const [id, card] of Object.entries(model.endpointPricing ?? {})) {
       if (!Object.hasOwn(manifest.endpoints, id) || !manifest.capabilities.some(capability => capability.endpoint === id && model.capabilities?.includes(capability.id))) throw new Error(`model ${model.id} endpointPricing must reference a supported endpoint`);
       validatePricing(card.pricing, `${model.id}/${id}`);
+      if (card.pricing?.serviceTiers?.some(tier => tier.explicitOnly)) throw new Error(`model ${model.id} explicitOnly requires model-level pricing`);
     }
     if (model.pricing?.unit === "character" && (!model.capabilities?.length || model.capabilities.some((id) => {
       const endpoint = manifest.endpoints[manifest.capabilities.find((capability) => capability.id === id)?.endpoint];
