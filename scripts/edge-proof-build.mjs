@@ -4,9 +4,12 @@ import { mkdir, readFile, writeFile, realpath, readdir } from "node:fs/promises"
 import { readFileSync, realpathSync, lstatSync } from "node:fs";
 import { dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { createRequire } from "node:module";
-import { API } from "typescript/unstable/sync";
-import { isCallExpression, isPropertyAccessExpression, isNewExpression, isFunctionDeclaration } from "typescript/unstable/ast/is";
 import { edgeProof } from "./edge-proof-profile.mjs";
+
+const useStableParser = Object.hasOwn(createRequire(import.meta.url)("typescript/package.json").exports, "./sync");
+const { API } = await import(useStableParser ? "typescript/sync" : "typescript/unstable/sync");
+const { isCallExpression, isPropertyAccessExpression, isNewExpression, isFunctionDeclaration } =
+  await import(useStableParser ? "typescript/ast/is" : "typescript/unstable/ast/is");
 
 const require = createRequire(import.meta.resolve("wrangler/package.json"));
 const { build } = require("esbuild");
@@ -46,6 +49,22 @@ export function frozenSource(cwd, sha = edgeProof.sourceSha, gitOptions) {
   }).filter(entry => !entry.path.startsWith("worker/test/") && !entry.path.startsWith("worker/fixtures/"));
   let size = 0;
   return entries.map(entry => { const bytes = git(cwd, gitOptions, "cat-file", "blob", entry.oid); size += bytes.length; if (size > 32 * 1024 * 1024) throw new Error("edge-proof: capsule capacity exceeded"); return { ...entry, bytes, sha256: sha256(bytes) }; });
+}
+export async function withEdgeAst(root, files, action) {
+  const compilerOptions = { noResolve: true, noLib: true };
+  const config = join(root, "edge-parse.json");
+  if (!useStableParser) {
+    await writeFile(config, JSON.stringify({ compilerOptions, files }), { flag: "wx", mode: 0o600 });
+  }
+  const api = new API({ cwd: root });
+  try {
+    using snapshot = useStableParser
+      ? api.createSnapshot({ createPrograms: [{ rootFiles: files.map(file => join(root, file)), compilerOptions }] })
+      : api.updateSnapshot({ openProjects: [config] });
+    const program = useStableParser ? snapshot.operation.createdPrograms[0] : snapshot.getProject(config)?.program;
+    if (!program) throw new Error("edge-proof: source parser unavailable");
+    return await action(program);
+  } finally { api.close(); }
 }
 export function instrumentAst(file, source, expectedBlob) {
   const actual = createHash("sha1").update(`blob ${Buffer.byteLength(source)}\0`).update(source).digest("hex");
@@ -159,25 +178,20 @@ export async function buildCapsule(cwd, output, gitOptions) {
   await mkdir(join(root, "worker/fixtures"));
   await writeFile(join(root, "worker/fixtures/edge-native-cancellation.ts"), entry, { flag: "wx", mode: 0o600 });
   await writeFile(join(root, "worker/fixtures/edge-native-upstream.ts"), await readFile(join(cwd, "worker/fixtures/edge-native-upstream.ts")), { flag: "wx", mode: 0o600 });
-  const config = join(root, "edge-parse.json");
-  await writeFile(config, JSON.stringify({ compilerOptions: { noResolve: true, noLib: true }, files: Object.keys(anchors) }), { flag: "wx", mode: 0o600 });
-  const api = new API({ cwd: root });
-  const receipt = [];
-  try {
-    using snapshot = api.updateSnapshot({ openProjects: [config] });
-    const project = snapshot.getProject(config);
-    if (!project) throw new Error("edge-proof: source parser unavailable");
+  const receipt = await withEdgeAst(root, Object.keys(anchors), async program => {
+    const receipt = [];
     for (const [path, anchor] of Object.entries(anchors)) {
       const frozen = files.find(entry => entry.path === path);
       if (!anchor || frozen?.oid !== anchor) throw new Error("edge-proof: missing frozen AST anchor");
-      const tree = project.program.getSourceFile(join(root, path));
+      const tree = program.getSourceFile(join(root, path));
       if (!tree) throw new Error("edge-proof: source AST missing");
       const transformed = instrumentAst(tree, frozen.bytes.toString(), anchor);
       if (JSON.stringify(Object.entries(transformed.counts).sort()) !== JSON.stringify(Object.entries(occurrenceCounts[path]).sort())) throw new Error("edge-proof: AST occurrence census changed");
       await writeFile(join(root, path), transformed.text, { mode: 0o600 });
       receipt.push({ path, blob: anchor, originalSha256: frozen.sha256, instrumentedSha256: transformed.sha256, counts: transformed.counts, erasureExact: true });
     }
-  } finally { api.close(); }
+    return receipt;
+  });
   const dependencyInputs = await materializeRuntimeDependencies(cwd, root);
   const bundles = await bundleCapsule(root);
   const harnessInputs = {};
