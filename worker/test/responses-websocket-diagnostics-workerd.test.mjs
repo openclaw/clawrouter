@@ -31,6 +31,7 @@ export default {fetch(request) {
     const send = value => pair[1].send(JSON.stringify(value));
     const error = {code:'server_error',message:'${privateText}'};
     if (scenario === 'error_before_start') { send({type:'error',status:500,error}); return; }
+    if (scenario === 'error_rate_limit') { send({type:'error',status_code:429,error:{code:'rate_limit_exceeded',message:'${privateText}'},headers:{'retry-after':'12'}}); return; }
     if (scenario === 'invalid_json') { pair[1].send('{' + '${privateText}'); return; }
     const response = {id:'response_' + attempts.length,status:'in_progress'};
     send({type:'response.created',response});
@@ -68,7 +69,7 @@ test("real Worker WebSockets diagnose failures once while preserving dispatch, s
   for (const native of [false, true]) {
     const opened = await dispatch(native ? "/v1/native/openai/v1/responses" : "/v1/responses", { upgrade: "websocket" });
     assert.equal(opened.status, 101); const reusable = opened.webSocket; reusable.accept(); sockets.push(reusable);
-    for (const scenario of ["completed", "incomplete", "failed", "error_before_start", "error_after_start", "disconnect", "invalid_json", "changed_identity"]) {
+    for (const scenario of ["completed", "incomplete", "failed", "error_before_start", "error_rate_limit", "error_after_start", "disconnect", "invalid_json", "changed_identity"]) {
       // Reuse one ordinary connection through terminals, then reconnect naturally
       // for cases whose existing protocol behavior closes the connection.
       let socket = reusable;
@@ -81,22 +82,28 @@ test("real Worker WebSockets diagnose failures once while preserving dispatch, s
       calls++; const success = ["completed", "incomplete"].includes(scenario);
       if (!success) failures++;
       const usage = await until(async () => (await dispatch("/v1/usage")).json(), x => x.usage?.summary?.requestCount === calls);
-      const receipt = usage.usage.events[0]; spent += scenario === "error_before_start" ? 0 : 7;
-      assert.equal(usage.budget.spentMicros, spent); assert.equal(receipt.actual_cost_micros, scenario === "error_before_start" ? 0 : 7);
+      const receipt = usage.usage.events[0], rateLimited = scenario === "error_rate_limit";
+      const rejected = scenario === "error_before_start" || rateLimited;
+      spent += rejected ? 0 : 7;
+      assert.equal(usage.budget.spentMicros, spent); assert.equal(receipt.actual_cost_micros, rejected ? 0 : 7);
       assert.equal(receipt.status, success ? "success" : "provider_error");
-      assert.equal(receipt.status_code, success ? 200 : scenario.startsWith("error_") ? 500 : 502);
+      assert.equal(receipt.status_code, success ? 200 : rateLimited ? 429 : scenario.startsWith("error_") ? 500 : 502);
       const logs = await diagnostics(); assert.equal(logs.length, failures);
       const current = logs.filter(e => e.request_id === receipt.request_id);
       assert.equal(current.length, success ? 0 : 1);
       if (!success) {
         const e = current[0]; assert.equal(e.event, "responses_websocket_failure");
         assert.match(e.connection_id, /^[a-f0-9-]{36}$/); assert.equal(e.sent, true);
-        assert.equal(e.execution_started, !["error_before_start", "invalid_json"].includes(scenario));
-        const expected = { failed: "failed", error_before_start: "error", error_after_start: "error", disconnect: "upstream_disconnect", invalid_json: "upstream_protocol_error", changed_identity: "upstream_protocol_error" }[scenario];
+        assert.equal(e.execution_started, !rejected && scenario !== "invalid_json");
+        const expected = { failed: "failed", error_before_start: "error", error_rate_limit: "error", error_after_start: "error", disconnect: "upstream_disconnect", invalid_json: "upstream_protocol_error", changed_identity: "upstream_protocol_error" }[scenario];
         assert.equal(e.outcome, expected);
         assert.equal(e.protocol_reason, scenario === "invalid_json" ? "invalid_json" : scenario === "changed_identity" ? "response_id_changed" : null);
         assert.equal(e.upstream_close_code, scenario === "disconnect" ? 1013 : null);
-        assert.equal(e.error_code, ["failed", "error_before_start", "error_after_start"].includes(scenario) ? "server_error" : null);
+        assert.equal(e.error_code, rateLimited ? "rate_limit_exceeded" : ["failed", "error_before_start", "error_after_start"].includes(scenario) ? "server_error" : null);
+        if (rateLimited) {
+          assert.equal(e.error_status, 429);
+          assert.deepEqual(messages.at(-1), { type: "error", status_code: 429, error: { code: "rate_limit_exceeded", message: privateText }, headers: { "retry-after": "12" } });
+        }
         assert.ok(JSON.stringify(e).length < 512);
       }
       assert.equal((await attempts()).length, calls, "one upstream dispatch per intended create; no replay/probe");
@@ -108,5 +115,5 @@ test("real Worker WebSockets diagnose failures once while preserving dispatch, s
       socket.removeEventListener("message", onMessage);
     }
   }
-  assert.equal(calls, 16); assert.equal(failures, 12);
+  assert.equal(calls, 18); assert.equal(failures, 14);
 });

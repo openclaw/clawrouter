@@ -599,6 +599,21 @@ test("metadata and created forward while bindings hold the terminal and next sam
   assert.equal(f.settled[0].executionStarted, true); assert.equal(f.admitted.length, 2);
 });
 
+test("WebSocket error aliases preserve explicit status and reject malformed or non-error codes", async t => {
+  const f = fixture(t);
+  for (const [fields, expected] of [
+    [{ status_code: 403 }, 403], [{ status: 500, status_code: 429 }, 500],
+    [{ status_code: "429" }, undefined], [{ status_code: 429.5 }, undefined],
+    [{ status_code: 200 }, undefined], [{ status_code: 600 }, undefined],
+  ]) {
+    f.client.receive(create()); await tick();
+    const frame = { type: "error", ...fields, error: { code: "busy" } };
+    f.upstream.receive(frame); await tick();
+    assert.equal(f.settled.at(-1).terminal.status, expected);
+    assert.equal(f.client.sent.at(-1), JSON.stringify(frame));
+  }
+});
+
 test("a claimed rejection freezes metadata identity without inventing execution during blocked publication", async t => {
   const gate = Promise.withResolvers();
   const f = fixture(t, { publish: () => gate.promise });

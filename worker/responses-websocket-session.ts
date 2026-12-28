@@ -309,6 +309,10 @@ export class ResponsesWebSocketSession {
     let event: Frame;
     try { event = JSON.parse(data); } catch { this.protocolFailure("invalid_json"); return; }
     if (!event || typeof event !== "object" || Array.isArray(event)) { this.protocolFailure("invalid_frame"); return; }
+    if (event.type === "error" && event.status === undefined) {
+      const status = event.status_code;
+      if (typeof status === "number" && Number.isInteger(status) && status >= 400 && status <= 599) event.status = status;
+    }
     const lane = typeof event.stream_id === "string" ? event.stream_id : "";
     if (event.type === "response.interrupt.accepted" || event.type === "response.interrupt.failed") {
       if ((event.stream_id !== undefined && (typeof event.stream_id !== "string" || !/^[A-Za-z0-9_.-]{1,256}$/.test(lane))) || typeof event.response_id !== "string" || !this.interrupts.get(lane)?.has(event.response_id)) {
