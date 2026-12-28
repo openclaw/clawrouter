@@ -59,3 +59,21 @@ test("Astra 6 Ultrafast charges cached input, writes and output on both sides of
   assert.equal(actualModelCost(pricing, usage), 12720000);
   assert.equal(actualModelCost(pricing, { ...usage, input: 272001 }), 25290120);
 });
+
+test("legacy policy tiers cannot activate Astra without Fast and an explicit grant", () => {
+  for (const [allowed, flag] of [[["default", "priority", "ultrafast"], false], [["default", "ultrafast"], true]]) {
+    assert.ok(!allowedServiceTiers("fixture", { serviceTiers: { allowed } }, model, null, flag).includes("ultrafast"));
+  }
+});
+
+test("an OpenRouter passthrough name cannot consume an OpenAI grant", async () => {
+  const { assertServiceTier } = await import("../service-tiers.ts");
+  const selection = { provider: { id: "openrouter" }, model: { id: model }, endpoint: { request_format: "openai.chat_completions" }, body };
+  assert.throws(() => assertServiceTier({ policyId: "fixture", policy: {}, astra6Ultrafast: true }, selection), { code: "service_tier_not_allowed" });
+});
+
+test("an opt-in cannot reactivate a revoked key", () => {
+  const existing = { enabled: false, secretSha256: "a".repeat(64), policyId: "fixture", policyGeneration: "g1" };
+  const credential = normalizeCredential({ policyId: "fixture", astra6Ultrafast: true }, true);
+  assert.throws(() => nextCredential({ operation: "put", scope: "admin", credential }, existing, { generation: "g1" }, null, {}), { code: "invalid_credential" });
+});

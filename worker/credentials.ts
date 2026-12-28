@@ -1,3 +1,4 @@
+import { hasAstra6Ultrafast } from "./credential-mutation.ts";
 import { normalizeTierList } from "./service-tiers.ts";
 import { credentialExpired } from "./credential-lifecycle.ts";
 import { normalizeCredentialName } from "./credential-name.ts";
@@ -72,7 +73,7 @@ export function credentialResponsesFrom(policyEntries: AccessPolicyEntry[], cred
   return credentialEntries.map((entry) => {
     const policy = policies.get(entry.credential.policyId), generationMatches = !!policy && entry.credential.policyGeneration === policy.generation;
     const principalEnabled = !entry.credential.principalId || !disabled.has(normalizeEmail(entry.credential.principalId) ?? "");
-    return { credentialId: entry.credentialId, name: entry.credential.name ?? null, policyId: entry.credential.policyId, enabled: entry.credential.enabled, policyEnabled: policy?.enabled ?? false, generationMatches, principalEnabled, ...(entry.credential.astra6Ultrafast ? { astra6Ultrafast: true } : {}), serviceTiers: entry.credential.serviceTiers ?? null, expiresAt: entry.credential.expiresAt ?? null, expired: credentialExpired(entry.credential), active: !credentialExpired(entry.credential) && entry.credential.enabled && !!policy?.enabled && generationMatches && principalEnabled, principalId: entry.credential.principalId ?? null };
+    return { credentialId: entry.credentialId, name: entry.credential.name ?? null, policyId: entry.credential.policyId, enabled: entry.credential.enabled, policyEnabled: policy?.enabled ?? false, generationMatches, principalEnabled, ...(hasAstra6Ultrafast(entry.credential) ? { astra6Ultrafast: true } : {}), serviceTiers: entry.credential.serviceTiers ?? null, expiresAt: entry.credential.expiresAt ?? null, expired: credentialExpired(entry.credential), active: !credentialExpired(entry.credential) && entry.credential.enabled && !!policy?.enabled && generationMatches && principalEnabled, principalId: entry.credential.principalId ?? null };
   });
 }
 

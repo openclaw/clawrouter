@@ -97,6 +97,7 @@ export interface ProxyCredential {
   principalId?: string | null;
   expiresAt?: string | null;
   astra6Ultrafast?: boolean;
+  astra6UltrafastDigest?: string;
   serviceTiers?: string[] | null;
 }
 

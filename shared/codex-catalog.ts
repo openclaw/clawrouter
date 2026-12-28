@@ -63,7 +63,7 @@ export function buildCodexCatalog(catalog: ClientCatalog, bundled: CodexModelsRe
     copy.service_tiers = (copy.service_tiers ?? []).filter((tier) => tiers.has(tier.id) && http.every(offer => (offer.policyId !== teamServerPolicyId || !premiumServiceTier(tier.id)) && (!offer.permittedServiceTiers || offer.permittedServiceTiers.includes(tier.id))));
     const advertised = new Set(copy.service_tiers.map((tier) => tier.id));
     copy.additional_speed_tiers = (copy.additional_speed_tiers ?? []).filter((tier) => advertised.has(tier === "fast" ? "priority" : tier));
-    if (copy.default_service_tier != null && !advertised.has(copy.default_service_tier)) copy.default_service_tier = null;
+    if (copy.default_service_tier != null && (!advertised.has(copy.default_service_tier) || cards.some(card => card.explicitOnly && (card.id === copy.default_service_tier || card.aliases?.includes(copy.default_service_tier!))))) copy.default_service_tier = null;
     const searchRoutes = (provider.routes ?? []).filter(route => route.path === "/v1/alpha/search" && route.methods?.includes("POST") && route.requestFormat === "openai.standalone_search" && route.responseFormat === "openai.standalone_search" && !route.streaming);
     if (descriptor.use_responses_lite === true && model.capabilities?.includes("search.web") && searchRoutes.length === 1
       && matching(model, searchRoutes[0], "http").some(offer => offer.policyGeneration === generation)) standaloneSearchModels.push(upstream);

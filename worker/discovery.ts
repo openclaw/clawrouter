@@ -671,7 +671,7 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env, polic
         // request priced. Selected models still use their own admission facts.
         const availability: OperationAffordability = !model && resolved.reasonCode === "pricing_required" && selectableModel ? { status: "request-dependent" } : resolved;
         const supportedTiers = model?.nativeCapabilities?.endpoints[endpoint.id]?.supportedServiceTiers;
-        const permittedServiceTiers = supportedTiers?.filter(tier => availability.status !== "exact-blocked" && allowedServiceTiers(auth.policyId, auth.policy, model!.id, auth.serviceTiers, auth.astra6Ultrafast).includes(tier));
+        const permittedServiceTiers = supportedTiers?.filter(tier => availability.status !== "exact-blocked" && allowedServiceTiers(auth.policyId, auth.policy, model!.id, auth.serviceTiers, provider.id === "openai" && auth.astra6Ultrafast).includes(tier));
         const productOffers = availability.status !== "exact-blocked" && provider.offer_definitions?.length
           ? catalogProviderOfferReferences({ provider, endpoint, mode, model, capability }, context.productGrants) : [];
         const common = { ...(productOffers.length ? { productOffers } : {}), ...(endpoint.inputProfile ? { inputProfile: endpoint.inputProfile } : {}), ...(endpoint.requestPricing ? { requestPricing: structuredClone(endpoint.requestPricing) } : {}), endpoint: endpoint.id, modelId: model?.id ?? null, transport: mode, policyId: auth.policyId, policyGeneration: auth.policy.generation, eligible: availability.status !== "exact-blocked", affordability: availability.status, ...(availability.reasonCode ? { reasonCode: availability.reasonCode } : {}), ...(permittedServiceTiers ? { permittedServiceTiers } : {}) };

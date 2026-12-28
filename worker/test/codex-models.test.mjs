@@ -300,3 +300,20 @@ test("one configured public API grant supplies metadata auth instead of the envi
   assert.equal(ambiguous.status, 409);
   assert.equal((await ambiguous.json()).error.code, "catalog_account_unqualified");
 });
+
+test("Astra Ultrafast stays selectable, never the Codex default, and expires on old-worker rotation", async t => {
+  const f = await fixture(t);
+  const { nextCredential } = await import("../credential-mutation.ts");
+  f.policy.models = ["openai/gpt-6-astra"];
+  const grant = nextCredential({ operation: "put", scope: "admin", credential: { ...f.credential, astra6Ultrafast: true } }, f.credential, f.policy, null, f.env);
+  Object.assign(f.credential, grant);
+  f.state.body = { models: [{ ...descriptor, slug: "gpt-6-astra", service_tiers: [{ id: "ultrafast" }], default_service_tier: "ultrafast" }] };
+  const [model] = (await (await f.get()).json()).models;
+  assert.deepEqual(model.service_tiers, [{ id: "ultrafast" }]);
+  assert.equal(model.default_service_tier, null);
+  clearHotCaches();
+  f.credential.secretSha256 = await sha256Hex("rotated-fixture");
+  const rotated = await f.get(undefined, { authorization: `Bearer clawrouter-live-${f.state.kid}-rotated-fixture` });
+  assert.equal(rotated.status, 200);
+  assert.deepEqual((await rotated.json()).models[0].service_tiers, []);
+});

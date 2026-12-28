@@ -19,8 +19,9 @@ export function effectiveTierConfig(policyId: string, config?: PolicyServiceTier
 export function standardOnlyModel(model: string | null): boolean { return model === "openai/gpt-6.3-astra"; }
 export function allowedServiceTiers(policyId: string, policy: { serviceTiers?: PolicyServiceTiers | null }, model: string | null, credential?: string[] | null, astra6Ultrafast = false): string[] {
   const policyTiers = (model ? policy.serviceTiers?.models?.[model] : undefined) ?? policy.serviceTiers?.allowed ?? defaultServiceTiers;
-  const tiers = policyTiers.filter(tier => (policyId !== teamServerPolicyId || !premiumServiceTier(tier)) && (!standardOnlyModel(model) || tier === "default") && (credential == null || credential.includes(tier)));
-  if (model === "openai/gpt-6-astra" && astra6Ultrafast === true && tiers.includes("priority") && !tiers.includes("ultrafast") && (credential == null || credential.includes("ultrafast"))) return [...tiers, "ultrafast"];
+  const astra = model === "openai/gpt-6-astra";
+  const tiers = policyTiers.filter(tier => (!astra || tier !== "ultrafast") && (policyId !== teamServerPolicyId || !premiumServiceTier(tier)) && (!standardOnlyModel(model) || tier === "default") && (credential == null || credential.includes(tier)));
+  if (astra && astra6Ultrafast === true && tiers.includes("priority") && (credential == null || credential.includes("ultrafast"))) return [...tiers, "ultrafast"];
   return tiers;
 }
 export function grantedServiceTiers(policy: { policyId?: string; serviceTiers?: PolicyServiceTiers | null; models?: string[] | null; providers?: string[] }): string[] {

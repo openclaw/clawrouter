@@ -442,3 +442,11 @@ test('checks the prepared reasoning effort against its selected model before res
   assert.equal(ledger.blocked, false);
   assert.equal(calls, 0);
 });
+
+test('automatic Fusion quotes exclude explicit-only cards but settle the served tier', () => {
+  const source = catalog();
+  source.providers[0].models[0].pricing.serviceTiers.push({ ...base(6), id: 'ultrafast', aliases: [], explicitOnly: true, maxInputTokens: null, longContext: long(6) });
+  const estimator = pin(source);
+  assert.equal(estimator.quote({ model: 'example/model', requestBytes: 200, maxCompletionTokens: 30 }), 1815);
+  assert.equal(estimator.estimate({ ...receipt(), serviceTier: 'ultrafast' }), 672);
+});

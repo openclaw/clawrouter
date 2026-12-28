@@ -183,7 +183,8 @@ export function createGatewayCatalogPricing({ catalog, models }) {
       || handle.maxCompletionTokens > price.defaultMaxOutputTokens) fail('gateway_pricing_request_unqualified');
     const input = Math.min(price.maxRequestInputTokens ?? price.maxInputTokens,
       price.maxInputTokens, Math.min(Number.MAX_SAFE_INTEGER, handle.requestBytes + price.inputTokenOverhead));
-    const cards = (price.serviceTiers?.length ? price.serviceTiers : [price]).flatMap(card => [card, ...(card.longContext ? [card.longContext] : [])]);
+    const cards = (price.serviceTiers?.length ? price.serviceTiers.filter(card => !card.explicitOnly) : [price]).flatMap(card => [card, ...(card.longContext ? [card.longContext] : [])]);
+    if (!cards.length) fail('gateway_pricing_invalid');
     const maxInput = Math.max(...cards.flatMap(card => rateKeys.filter(key => key !== 'outputMicrosPerMillion')
       .map(key => card[key] ?? card.inputMicrosPerMillion)));
     const maxOutput = Math.max(...cards.map(card => card.outputMicrosPerMillion));

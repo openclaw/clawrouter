@@ -60,7 +60,7 @@ export function assertServiceTier(auth: Pick<AuthorizedIdentity, "policyId" | "p
   const pricing = selection.model?.pricing;
   const tier = !google && pricing && pricing.unit == null ? pricing.serviceTiers?.find(card => card.aliases.includes(normalized ?? ""))?.id ?? normalized : normalized;
   const model = selection.model?.id ?? (typeof body.model === "string" ? body.model : "unknown");
-  const allowed = allowedServiceTiers(auth.policyId, auth.policy, model, auth.serviceTiers, auth.astra6Ultrafast);
+  const allowed = allowedServiceTiers(auth.policyId, auth.policy, model, auth.serviceTiers, selection.provider.id === "openai" && auth.astra6Ultrafast);
   if (tier === null || !allowed.includes(tier)) throw new HttpError(400, "service_tier_not_allowed", withLimitHint(`Service tier ${tier ?? "invalid"} is not allowed for ${model} on this key; allowed tiers: ${allowed.join(", ") || "none"}.`, auth.policy));
   // Pin only on inference formats with a known wire selector. Do not send an
   // OpenAI literal to providers with a different Standard contract.

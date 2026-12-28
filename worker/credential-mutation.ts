@@ -6,6 +6,10 @@ import type { ProxyCredential, AccessPolicy, Env } from "./types";
 import { HttpError } from "./http-error.ts";
 import { normalizeCopilotPublicIdentity, readCopilotPublicIdentity } from "./copilot-public-identity.ts";
 
+export function hasAstra6Ultrafast(credential: ProxyCredential): boolean {
+  return credential.enabled && credential.astra6Ultrafast === true && !!credential.secretSha256 && credential.astra6UltrafastDigest === credential.secretSha256;
+}
+
 // Called after authority checks ownership, actor state and required policy holdings.
 export function nextCredential(request: CredentialMutation, existing: ProxyCredential | undefined, policy: AccessPolicy | undefined, principalId: string | null, env: Env): ProxyCredential {
   const { operation, scope } = request;
@@ -24,13 +28,15 @@ export function nextCredential(request: CredentialMutation, existing: ProxyCrede
     if (scope !== "admin" || !existing) throw new HttpError(400, "invalid_credential", "secretSha256 is required for a new credential");
     credential.secretSha256 = existing.secretSha256;
   }
+  delete credential.astra6UltrafastDigest;
   if (operation === "rotate" || operation === "revoke") delete credential.astra6Ultrafast;
   if (operation === "put" || operation === "create") {
-    const sameKey = operation === "put" && scope === "admin" && existing && existing.secretSha256 === credential.secretSha256
+    const sameKey = operation === "put" && scope === "admin" && existing?.enabled && existing.secretSha256 === credential.secretSha256
       && existing.policyId === credential.policyId && existing.policyGeneration === credential.policyGeneration
       && (existing.principalId ?? null) === (credential.principalId ?? null) && credential.enabled && credential.policyId !== teamServerPolicyId;
     if (credential.astra6Ultrafast !== undefined && !sameKey) throw new HttpError(400, "invalid_credential", "astra6Ultrafast requires admin PUT on the same enabled non-Team credential");
-    if (sameKey && credential.astra6Ultrafast === undefined && existing.astra6Ultrafast) credential.astra6Ultrafast = true;
+    if (sameKey && credential.astra6Ultrafast === undefined && hasAstra6Ultrafast(existing)) credential.astra6Ultrafast = true;
+    if (sameKey && credential.astra6Ultrafast === true) credential.astra6UltrafastDigest = credential.secretSha256;
   }
   if (operation === "rotate") credential.expiresAt = credentialExpiry(undefined, env, scope);
   else if (operation === "create" || operation === "put") {

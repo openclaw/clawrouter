@@ -1,3 +1,4 @@
+import { hasAstra6Ultrafast } from "./credential-mutation.ts";
 import { identityJsonProfiles } from "./access-json.ts";
 import type { Env } from "./types";
 import { admitAdmission, admitIdentity, copyIdentity, admittedEffectivePolicy, advanceIdentitySource, identityFailure, identityPlan, identitySourceBudget,
@@ -681,7 +682,7 @@ function createGenerationAuthentication(borrow: IdentityGenerationBorrow, env: P
     let identity: import("./types").AuthorizedIdentity | undefined;
     if (!failure) {
       const credential = admission.credential!.credential, policy = admission.policy!, principal = admission.owner;
-      identity = { astra6Ultrafast: credential.astra6Ultrafast, serviceTiers: credential.serviceTiers, credentialId: slot.owner.kid, principalId: credential.principalId ?? null,
+      identity = { astra6Ultrafast: hasAstra6Ultrafast(credential), serviceTiers: credential.serviceTiers, credentialId: slot.owner.kid, principalId: credential.principalId ?? null,
         authType: "proxy_key", policyId: credential.policyId,
         policy: admittedEffectivePolicy(credential.policyId, policy.policy, principal?.record.budgetOverrides),
         contentRetentionDisabled: refreshFrom ? refreshFrom.identity!.contentRetentionDisabled : principal?.record.contentRetentionDisabled ?? false };
