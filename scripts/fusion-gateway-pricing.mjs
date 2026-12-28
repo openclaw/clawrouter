@@ -161,7 +161,13 @@ export function createGatewayCatalogPricing({ catalog, models }) {
     const card = Object.hasOwn(model.endpointPricing ?? {}, endpoints[0]) ? model.endpointPricing[endpoints[0]] : model;
     if (!token(card?.pricing_ref)) fail('gateway_pricing_missing');
     validatePricing(card.pricing);
-    const price = card.pricing;
+    let price = card.pricing;
+    if (card === model && model.explicitServiceTierPricing !== undefined) {
+      const extra = model.explicitServiceTierPricing;
+      if (!Array.isArray(extra) || !extra.length || !price.serviceTiers?.length || extra.some(tier => tier?.explicitOnly !== true)) fail('gateway_pricing_invalid');
+      price = { ...price, serviceTiers: [...price.serviceTiers, ...extra] };
+      validatePricing(price);
+    }
     const pin = Object.freeze({ model: id, provider: provider.id, upstream: model.upstream, endpoint: endpoints[0],
       ...(limit ? { outputTokenLimit: Object.freeze({ field: limit.field, minimum: limit.minimum, maximum: limit.maximum }),
         outputTokenLimitSource: declaredLimit === undefined ? 'bundled' : 'catalog' } : {}),

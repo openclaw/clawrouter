@@ -293,6 +293,15 @@ function projectCatalogModel(provider: CompiledProvider, model: CompiledModel, c
   };
 }
 
+function v1CatalogModel(model: ClientCatalogModel, offers: CatalogOffer[]): ClientCatalogModel {
+  const pricing = model.pricing;
+  if (!pricing || pricing.unit != null || !pricing.serviceTiers?.some(card => card.explicitOnly)) return model;
+  const serviceTiers = pricing.serviceTiers.filter(card => !card.explicitOnly);
+  const explicitServiceTierPricing = pricing.serviceTiers.filter(card => card.explicitOnly && offers.some(offer =>
+    offer.modelId === model.id && offer.eligible && offer.permittedServiceTiers?.includes(card.id)));
+  return { ...model, pricing: { ...pricing, serviceTiers }, ...(explicitServiceTierPricing.length ? { explicitServiceTierPricing } : {}) };
+}
+
 function catalogProjection(entitlements: ClientEntitlements, publicOrigin: string | null = null): ClientCatalog {
   const rows = entitlements.rows;
   const inventory = entitlements.inventory;
@@ -314,7 +323,7 @@ function catalogProjection(entitlements: ClientEntitlements, publicOrigin: strin
       policies: row.policies, readiness: row.readiness, connectionTypes: compiledProjection(provider).connectionTypes,
       ...(products?.length ? { products } : {}),
       routes: provider.endpoints.filter((endpoint) => endpoints.includes(endpoint.id) || view.websockets.includes(endpoint.id)).map((endpoint) => ({ ...compiledProjection(provider).routes.get(endpoint.id)!, ...(view.websockets.includes(endpoint.id) ? { websocket: endpoint.websocket } : {}) })),
-      models: view.models, offers: view.offers.map(offer => {
+      models: view.models.map(model => v1CatalogModel(model, view.offers)), offers: view.offers.map(offer => {
         const model = view.models.find(model => model.id === offer.modelId);
         return publicOrigin && offer.eligible && offer.transport === "http" && (offer.routeKind === "native" || offer.routeKind === "manifest")
           && model && supportsPublishedMusicInput(provider, model, offer.endpoint)

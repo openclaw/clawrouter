@@ -891,7 +891,9 @@ revocation and rebinding clear the grant. Existing records without the flag
 and older Workers do not grant this access. No shared policy needs changing.
 [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode/)
 has a separate rate limit and [costs](https://developers.openai.com/api/docs/pricing?latest-pricing=ultrafast)
-six times Standard on GPT-6 Astra.
+six times Standard on GPT-6 Astra. The v1 catalog keeps automatic pricing
+unchanged. Eligible keys see the additional card under the model’s
+`explicitServiceTierPricing`, outside `pricing.serviceTiers`.
 
 Existing monthly status fields remain unchanged. `/v1/usage`, session policy
 entitlements and admin usage rows add `budget.daily` and `budget.weekly` with `configured`,

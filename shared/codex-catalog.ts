@@ -58,7 +58,8 @@ export function buildCodexCatalog(catalog: ClientCatalog, bundled: CodexModelsRe
     const copy = structuredClone(descriptor);
     copy.slug = upstream;
     const context = descriptor.max_context_window ?? descriptor.context_window;
-    const cards = (model.pricing && "serviceTiers" in model.pricing ? model.pricing.serviceTiers ?? [] : []).filter((card) => card.maxInputTokens == null || (typeof context === "number" && card.maxInputTokens >= context));
+    const published = model.pricing && "serviceTiers" in model.pricing ? model.pricing.serviceTiers ?? [] : [];
+    const cards = [...published, ...(model.explicitServiceTierPricing ?? [])].filter((card) => card.maxInputTokens == null || (typeof context === "number" && card.maxInputTokens >= context));
     const tiers = new Set(cards.flatMap((card) => [card.id, ...(card.aliases ?? [])]));
     copy.service_tiers = (copy.service_tiers ?? []).filter((tier) => tiers.has(tier.id) && http.every(offer => (offer.policyId !== teamServerPolicyId || !premiumServiceTier(tier.id)) && (!offer.permittedServiceTiers || offer.permittedServiceTiers.includes(tier.id))));
     const advertised = new Set(copy.service_tiers.map((tier) => tier.id));

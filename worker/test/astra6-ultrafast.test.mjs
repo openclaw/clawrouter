@@ -77,3 +77,24 @@ test("an opt-in cannot reactivate a revoked key", () => {
   const credential = normalizeCredential({ policyId: "fixture", astra6Ultrafast: true }, true);
   assert.throws(() => nextCredential({ operation: "put", scope: "admin", credential }, existing, { generation: "g1" }, null, {}), { code: "invalid_credential" });
 });
+
+test("the v1 catalog keeps internal tier flags private and automatic quotes stable", async t => {
+  const { default: handler } = await import("../index.ts");
+  const { createGatewayCatalogPricing } = await import("../../scripts/fusion-gateway-pricing.mjs");
+  const f = await fixture(t, false, { limit: 500_000_000, fixedCost: null });
+  f.env.CLAWROUTER_HOT_CACHE_MAX_AGE_SECONDS = "0";
+  const quotes = [];
+  for (const granted of [false, true]) {
+    if (granted) await f.mutateCredential({ operation: "put", credentialId: "fixture", credential: { ...f.credential, astra6Ultrafast: true } });
+    const response = await handler.fetch(new Request("https://router.example/v1/catalog", { headers: { authorization: "Bearer clawrouter-live-fixture-fixture-secret" } }), f.env);
+    assert.equal(response.status, 200);
+    const catalog = await response.json();
+    const astra = catalog.providers.find(p => p.id === "openai").models.find(m => m.id === model);
+    assert.ok(!JSON.stringify(astra.pricing).includes("explicitOnly"));
+    assert.ok(!astra.pricing.serviceTiers.some(c => c.id === "ultrafast"));
+    assert.equal(astra.explicitServiceTierPricing?.some(c => c.id === "ultrafast" && c.explicitOnly) ?? false, granted);
+    const estimator = createGatewayCatalogPricing({ catalog, models: [model] });
+    quotes.push(estimator.quote({ model, requestBytes: 200, maxCompletionTokens: 30 }));
+  }
+  assert.equal(quotes[0], quotes[1]);
+});

@@ -8,7 +8,9 @@ import type { ProviderOfferReference, ProviderProductSummary } from "./provider-
 // Preserve the client import surface while model facts have their own owner.
 export type { TokenRates, LongContextPricing, ServiceTierPricing, AnthropicPriceModifiers,
   TokenPricing, CharacterPricing, ImageTokenPricing, ModelPricing } from "./provider-model.ts";
-export interface ClientCatalogModel extends ProviderModelDefinition {}
+export interface ClientCatalogModel extends ProviderModelDefinition {
+  explicitServiceTierPricing?: import("./provider-model.ts").ServiceTierPricing[];
+}
 export interface CatalogOffer {
   // Compatible declarations under this offer's policy. No selected account or entitlement promise.
   productOffers?: ProviderOfferReference[];
