@@ -880,6 +880,19 @@ Fast/priority or Ultrafast for any model. The provisioning script can patch
 policies without configuration, Default, Flex and
 Fast are allowed; Ultrafast/unknown tiers are denied, even without budgets.
 
+For an existing enabled Gateway key, an admin can PUT `astra6Ultrafast: true`
+on `/v1/admin/credentials/<credential-id>` with the unchanged policy and owner.
+Omit the digest to keep the secret. This adds only `openai/gpt-6-astra` when
+Fast is permitted and the credential tier list is inherited or includes both
+`priority` and `ultrafast`. It never overrides Team. Select `service_tier:
+"ultrafast"` explicitly; omission keeps Standard. Check `effectiveServiceTiers`
+after the hot-cache window. Set the flag to false to withdraw it. Rotation,
+revocation and rebinding clear the grant. Existing records without the flag
+and older Workers do not grant this access. No shared policy needs changing.
+[Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode/)
+has a separate rate limit and [costs](https://developers.openai.com/api/docs/pricing?latest-pricing=ultrafast)
+six times Standard on GPT-6 Astra.
+
 Existing monthly status fields remain unchanged. `/v1/usage`, session policy
 entitlements and admin usage rows add `budget.daily` and `budget.weekly` with `configured`,
 `limitMicros`, `spentMicros`, `remainingMicros`, `windowKey`, and `resetsAt`

@@ -146,7 +146,7 @@ export async function codexModelsResponse(request: Request, env: Env): Promise<R
   if (upstream.baseUrl !== "https://api.openai.com" || upstream.query.size || !/^Bearer \S+$/.test(upstream.headers.get("authorization") ?? "")) throw new HttpError(409, "catalog_account_unqualified", "Codex metadata currently requires the public OpenAI API credential lane");
   // Opaque digest only. Rotation, grant revision, caller, policy, routing,
   // pricing, connection changes and client schema cannot share a generation.
-  const key = await sha256Hex(JSON.stringify([version, auth.credentialId, auth.principalId, auth.policyId, auth.policy, auth.serviceTiers,
+  const key = await sha256Hex(JSON.stringify([version, auth.credentialId, auth.principalId, auth.policyId, auth.policy, auth.astra6Ultrafast, auth.serviceTiers,
     catalog.providers, upstream.grantKey, upstream.grantRevision, [...upstream.headers], params.get("standalone_search")]));
   const bound = hotCacheConfig(env);
   const config = { maxAgeMs: Math.min(60_000, bound.maxAgeMs), freshMs: Math.min(10_000, bound.freshMs) };

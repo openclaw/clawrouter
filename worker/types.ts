@@ -96,6 +96,7 @@ export interface ProxyCredential {
   policyGeneration: string;
   principalId?: string | null;
   expiresAt?: string | null;
+  astra6Ultrafast?: boolean;
   serviceTiers?: string[] | null;
 }
 
@@ -242,6 +243,7 @@ export interface AssignmentRule {
 }
 
 export interface AuthorizedIdentity {
+  astra6Ultrafast?: boolean;
   serviceTiers?: string[] | null;
   credentialId: string | null;
   principalId: string | null;

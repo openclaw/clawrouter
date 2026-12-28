@@ -26,7 +26,7 @@ export function normalizePolicyTiers(value: unknown, catalog: ReadonlySet<string
   }
   return { allowed, models };
 }
-export function assertServiceTier(auth: Pick<AuthorizedIdentity, "policyId" | "policy" | "serviceTiers">, selection: Pick<ProxySelection, "provider" | "endpoint" | "model" | "body">, transport?: CompiledGrantTransport | null, headers?: Headers, query?: ProxyQuery): void {
+export function assertServiceTier(auth: Pick<AuthorizedIdentity, "policyId" | "policy" | "serviceTiers" | "astra6Ultrafast">, selection: Pick<ProxySelection, "provider" | "endpoint" | "model" | "body">, transport?: CompiledGrantTransport | null, headers?: Headers, query?: ProxyQuery): void {
   const team = auth.policyId === teamServerPolicyId;
   const format = selection.endpoint.request_format, google = format === "google.generate_content";
   const standardOnly = standardOnlyModel(selection.model?.id ?? null);
@@ -60,7 +60,7 @@ export function assertServiceTier(auth: Pick<AuthorizedIdentity, "policyId" | "p
   const pricing = selection.model?.pricing;
   const tier = !google && pricing && pricing.unit == null ? pricing.serviceTiers?.find(card => card.aliases.includes(normalized ?? ""))?.id ?? normalized : normalized;
   const model = selection.model?.id ?? (typeof body.model === "string" ? body.model : "unknown");
-  const allowed = allowedServiceTiers(auth.policyId, auth.policy, model, auth.serviceTiers);
+  const allowed = allowedServiceTiers(auth.policyId, auth.policy, model, auth.serviceTiers, auth.astra6Ultrafast);
   if (tier === null || !allowed.includes(tier)) throw new HttpError(400, "service_tier_not_allowed", withLimitHint(`Service tier ${tier ?? "invalid"} is not allowed for ${model} on this key; allowed tiers: ${allowed.join(", ") || "none"}.`, auth.policy));
   // Pin only on inference formats with a known wire selector. Do not send an
   // OpenAI literal to providers with a different Standard contract.

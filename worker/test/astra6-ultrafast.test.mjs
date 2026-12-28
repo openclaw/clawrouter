@@ -1,0 +1,58 @@
+import "./typescript-setup.mjs";
+import assert from "node:assert/strict";
+import test from "node:test";
+const { fixture } = await import("./http-continuation-fixture.mjs");
+const { normalizeCredential } = await import("../credentials.ts");
+const { nextCredential } = await import("../credential-mutation.ts");
+const { allowedServiceTiers } = await import("../../shared/service-tiers.ts");
+const model = "openai/gpt-6-astra";
+const body = { model, service_tier: "ultrafast", max_output_tokens: 16 };
+
+const { setHotCacheClock } = await import("../hot-cache.ts");
+for (const seconds of [0, 60]) test(`admin PUT grants Astra 6 Ultrafast only to the selected existing key (cache ${seconds}s)`, async t => {
+  const f = await fixture(t, false, { limit: 5_000_000, fixedCost: null });
+  let clock = Date.now();
+  setHotCacheClock(() => clock);
+  f.env.CLAWROUTER_HOT_CACHE_MAX_AGE_SECONDS = String(seconds);
+  await f.mutateCredential({ operation: "create", credentialId: "peer", credential: f.credential });
+  const set = astra6Ultrafast => f.mutateCredential({ operation: "put", credentialId: "fixture", credential: normalizeCredential({ policyId: "fixture", enabled: true, astra6Ultrafast }, true) });
+  assert.equal((await f.request(body)).status, 400);
+  await set(true);
+  clock += seconds * 1000 + 1;
+  assert.equal((await f.request(body, { authorization: "Bearer clawrouter-live-peer-fixture-secret" })).status, 400);
+  assert.equal((await f.request({ ...body, model: "openai/gpt-6.3-astra" })).status, 400);
+  assert.equal(f.sent.length, 0);
+  for (const tier of ["ultrafast", "default"]) {
+    f.response = () => Response.json({ id: `resp_${tier}`, object: "response", status: "completed", output: [], service_tier: tier, usage: { input_tokens: 10, output_tokens: 2, input_tokens_details: { cached_tokens: 0, cache_write_tokens: 0 } } });
+    const response = await f.request(tier === "default" ? { model, max_output_tokens: 16 } : body);
+    assert.equal(response.status, 200, await response.clone().text());
+    await f.consume(response);
+    assert.equal(f.sent.at(-1).body.service_tier, tier);
+    assert.equal(f.events.at(-1).actual_cost_micros, tier === "default" ? 200 : 1200);
+  }
+  await set(false);
+  clock += seconds * 1000 + 1;
+  assert.equal((await f.request(body)).status, 400);
+  assert.equal(f.sent.length, 2);
+});
+
+test("personal mutations, Team and narrowed keys cannot acquire the grant", () => {
+  const policy = { generation: "g1" };
+  const existing = { enabled: true, secretSha256: "a".repeat(64), policyId: "fixture", policyGeneration: "g1" };
+  const update = (credential, scope = "admin") => nextCredential({ operation: "put", scope, credential }, existing, policy, null, {});
+  const grant = { ...existing, astra6Ultrafast: true };
+  assert.throws(() => update(grant, "personal"));
+  assert.throws(() => update({ ...grant, secretSha256: "b".repeat(64) }));
+  assert.throws(() => normalizeCredential({ ...grant, astra6Ultrafast: "true" }));
+  assert.equal(nextCredential({ operation: "rotate", scope: "admin", secretSha256: "b".repeat(64) }, grant, policy, null, {}).astra6Ultrafast, undefined);
+  for (const [id, tiers] of [["team_server", null], ["fixture", ["default"]], ["fixture", ["priority"]]]) assert.ok(!allowedServiceTiers(id, {}, model, tiers, true).includes("ultrafast"));
+});
+
+test("Astra 6 Ultrafast charges cached input, writes and output on both sides of 272K", async () => {
+  const { actualModelCost } = await import("../pricing.ts");
+  const { providerById } = await import("../provider-catalog.ts");
+  const pricing = providerById("openai").models.find(m => m.id === model).pricing;
+  const usage = { serviceTier: "ultrafast", input: 272000, output: 1000, cached: 100000, cacheWrite: 100000, cacheWrite5m: null, cacheWrite1h: null };
+  assert.equal(actualModelCost(pricing, usage), 12720000);
+  assert.equal(actualModelCost(pricing, { ...usage, input: 272001 }), 25290120);
+});

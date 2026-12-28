@@ -24,6 +24,14 @@ export function nextCredential(request: CredentialMutation, existing: ProxyCrede
     if (scope !== "admin" || !existing) throw new HttpError(400, "invalid_credential", "secretSha256 is required for a new credential");
     credential.secretSha256 = existing.secretSha256;
   }
+  if (operation === "rotate" || operation === "revoke") delete credential.astra6Ultrafast;
+  if (operation === "put" || operation === "create") {
+    const sameKey = operation === "put" && scope === "admin" && existing && existing.secretSha256 === credential.secretSha256
+      && existing.policyId === credential.policyId && existing.policyGeneration === credential.policyGeneration
+      && (existing.principalId ?? null) === (credential.principalId ?? null) && credential.enabled && credential.policyId !== teamServerPolicyId;
+    if (credential.astra6Ultrafast !== undefined && !sameKey) throw new HttpError(400, "invalid_credential", "astra6Ultrafast requires admin PUT on the same enabled non-Team credential");
+    if (sameKey && credential.astra6Ultrafast === undefined && existing.astra6Ultrafast) credential.astra6Ultrafast = true;
+  }
   if (operation === "rotate") credential.expiresAt = credentialExpiry(undefined, env, scope);
   else if (operation === "create" || operation === "put") {
     credential.expiresAt = scope === "admin" && existing && request.credential.expiresAt === undefined

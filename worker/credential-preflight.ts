@@ -681,7 +681,7 @@ function createGenerationAuthentication(borrow: IdentityGenerationBorrow, env: P
     let identity: import("./types").AuthorizedIdentity | undefined;
     if (!failure) {
       const credential = admission.credential!.credential, policy = admission.policy!, principal = admission.owner;
-      identity = { serviceTiers: credential.serviceTiers, credentialId: slot.owner.kid, principalId: credential.principalId ?? null,
+      identity = { astra6Ultrafast: credential.astra6Ultrafast, serviceTiers: credential.serviceTiers, credentialId: slot.owner.kid, principalId: credential.principalId ?? null,
         authType: "proxy_key", policyId: credential.policyId,
         policy: admittedEffectivePolicy(credential.policyId, policy.policy, principal?.record.budgetOverrides),
         contentRetentionDisabled: refreshFrom ? refreshFrom.identity!.contentRetentionDisabled : principal?.record.contentRetentionDisabled ?? false };

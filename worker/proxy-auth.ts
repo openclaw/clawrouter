@@ -81,6 +81,7 @@ async function authenticateParsedProxyKey(parsed: NonNullable<ReturnType<typeof 
   const ownerFailure = proxyCredentialFailure(credentialEntry.credential, policyEntry, owner?.record.enabled);
   if (ownerFailure) return errorResponse(ownerFailure.code, ownerFailure.message, ownerFailure.status);
   const identity: AuthorizedIdentity = {
+    astra6Ultrafast: credentialEntry.credential.astra6Ultrafast,
     serviceTiers: credentialEntry.credential.serviceTiers,
     credentialId: parsed.kid,
     principalId: credentialEntry.credential.principalId ?? null,
@@ -121,6 +122,7 @@ export async function admittedGrantSelection(auth: AuthorizedIdentity, env: Env,
   assertPolicyModel(admission.policy!.policy, { model: request.catalogModelId ? { id: request.catalogModelId } : null, endpoint: requirement.endpoint, capability: request.capability });
   admitAdmission(admission);
   const next = {
+    astra6Ultrafast: admission.credential.credential.astra6Ultrafast,
     serviceTiers: admission.credential.credential.serviceTiers,
     principalId: admission.credential.credential.principalId ?? null,
     policyId: admission.policy!.policyId,
@@ -183,7 +185,7 @@ export async function inspectKey(headers: Headers, env: Env): Promise<Response> 
     enabled: result.policy.enabled, active: true, expiresAt: proxyKeyVerification(result)?.expiresAt ?? null, expired: false, providers: result.policy.providers, tenantId: result.policy.tenantId ?? null,
     tokenRole: result.policy.tokenRole ?? null, monthlyBudgetMicros: result.policy.monthlyBudgetMicros ?? null,
     serviceTiers: result.serviceTiers ?? null,
-    effectiveServiceTiers: Object.fromEntries(snapshot.providers.filter(p => !result.policy.providers.length || result.policy.providers.includes(p.id)).flatMap(p => p.models.filter(m => result.policy.models == null || result.policy.models.includes(m.id)).map(m => [m.id, allowedServiceTiers(result.policyId, result.policy, m.id, result.serviceTiers)]))),
+    effectiveServiceTiers: Object.fromEntries(snapshot.providers.filter(p => !result.policy.providers.length || result.policy.providers.includes(p.id)).flatMap(p => p.models.filter(m => result.policy.models == null || result.policy.models.includes(m.id)).map(m => [m.id, allowedServiceTiers(result.policyId, result.policy, m.id, result.serviceTiers, result.astra6Ultrafast)]))),
     dailyBudgetMicros: result.policy.dailyBudgetMicros ?? null, weeklyBudgetMicros: result.policy.weeklyBudgetMicros ?? null, limitHint: result.policy.limitHint ?? null,
     budget: await budgetStatus(env, result.policyId, result.policy, budgetPrincipal(result)),
     requestCostMicros: result.policy.requestCostMicros ?? null, requestCostsMicros: result.policy.requestCostsMicros ?? null, budgetScope: result.policy.budgetScope ?? "policy",

@@ -487,7 +487,7 @@ async function discoveryResponse(request: Request, env: Env, variant: string, re
   const musicEnvironment = mediaProvider ? await qualifyMiniMaxEnvironmentBinding(mediaProvider, env, "minimax.music") : null;
   const mediaRevision = mediaProvider ? [mediaEnvironment ? await sha256Hex(mediaEnvironment.binding) : null,
     musicEnvironment ? await sha256Hex(musicEnvironment.binding) : null] : [];
-  const key = JSON.stringify([auth.credentialId, auth.principalId, auth.policyId, auth.serviceTiers ?? null, auth.contentRetentionDisabled, auth.policy, nativeModelEligibilityRevision(), ["clawrouter.published-input.v1", publicOrigin], ...mediaRevision]);
+  const key = JSON.stringify([auth.credentialId, auth.principalId, auth.policyId, auth.astra6Ultrafast, auth.serviceTiers ?? null, auth.contentRetentionDisabled, auth.policy, nativeModelEligibilityRevision(), ["clawrouter.published-input.v1", publicOrigin], ...mediaRevision]);
   const config = hotCacheConfig(env), shared = `${variant}\n${key}`;
   if (!entitlementCache.peek(key, config)) {
     const adopted = await coloGet<unknown>("discovery", shared, config);
@@ -671,7 +671,7 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env, polic
         // request priced. Selected models still use their own admission facts.
         const availability: OperationAffordability = !model && resolved.reasonCode === "pricing_required" && selectableModel ? { status: "request-dependent" } : resolved;
         const supportedTiers = model?.nativeCapabilities?.endpoints[endpoint.id]?.supportedServiceTiers;
-        const permittedServiceTiers = supportedTiers?.filter(tier => availability.status !== "exact-blocked" && allowedServiceTiers(auth.policyId, auth.policy, model!.id, auth.serviceTiers).includes(tier));
+        const permittedServiceTiers = supportedTiers?.filter(tier => availability.status !== "exact-blocked" && allowedServiceTiers(auth.policyId, auth.policy, model!.id, auth.serviceTiers, auth.astra6Ultrafast).includes(tier));
         const productOffers = availability.status !== "exact-blocked" && provider.offer_definitions?.length
           ? catalogProviderOfferReferences({ provider, endpoint, mode, model, capability }, context.productGrants) : [];
         const common = { ...(productOffers.length ? { productOffers } : {}), ...(endpoint.inputProfile ? { inputProfile: endpoint.inputProfile } : {}), ...(endpoint.requestPricing ? { requestPricing: structuredClone(endpoint.requestPricing) } : {}), endpoint: endpoint.id, modelId: model?.id ?? null, transport: mode, policyId: auth.policyId, policyGeneration: auth.policy.generation, eligible: availability.status !== "exact-blocked", affordability: availability.status, ...(availability.reasonCode ? { reasonCode: availability.reasonCode } : {}), ...(permittedServiceTiers ? { permittedServiceTiers } : {}) };

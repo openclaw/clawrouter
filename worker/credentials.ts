@@ -72,7 +72,7 @@ export function credentialResponsesFrom(policyEntries: AccessPolicyEntry[], cred
   return credentialEntries.map((entry) => {
     const policy = policies.get(entry.credential.policyId), generationMatches = !!policy && entry.credential.policyGeneration === policy.generation;
     const principalEnabled = !entry.credential.principalId || !disabled.has(normalizeEmail(entry.credential.principalId) ?? "");
-    return { credentialId: entry.credentialId, name: entry.credential.name ?? null, policyId: entry.credential.policyId, enabled: entry.credential.enabled, policyEnabled: policy?.enabled ?? false, generationMatches, principalEnabled, serviceTiers: entry.credential.serviceTiers ?? null, expiresAt: entry.credential.expiresAt ?? null, expired: credentialExpired(entry.credential), active: !credentialExpired(entry.credential) && entry.credential.enabled && !!policy?.enabled && generationMatches && principalEnabled, principalId: entry.credential.principalId ?? null };
+    return { credentialId: entry.credentialId, name: entry.credential.name ?? null, policyId: entry.credential.policyId, enabled: entry.credential.enabled, policyEnabled: policy?.enabled ?? false, generationMatches, principalEnabled, ...(entry.credential.astra6Ultrafast ? { astra6Ultrafast: true } : {}), serviceTiers: entry.credential.serviceTiers ?? null, expiresAt: entry.credential.expiresAt ?? null, expired: credentialExpired(entry.credential), active: !credentialExpired(entry.credential) && entry.credential.enabled && !!policy?.enabled && generationMatches && principalEnabled, principalId: entry.credential.principalId ?? null };
   });
 }
 
@@ -93,7 +93,8 @@ export function normalizeCredential(value: unknown, allowMissingDigest = false):
       if (!principalId) throw new HttpError(400, "invalid_credential", "principalId must be a valid email");
     }
   }
-  return { enabled, secretSha256, policyId, principalId, ...(Object.hasOwn(body, "name") ? { name: normalizeCredentialName(body.name) } : {}), ...(Object.hasOwn(body, "serviceTiers") ? { serviceTiers: body.serviceTiers == null ? null : normalizeTierList(body.serviceTiers, "invalid_credential") } : {}), ...(Object.hasOwn(body, "expiresAt") ? { expiresAt: body.expiresAt as string } : {}) };
+  if (Object.hasOwn(body, "astra6Ultrafast") && typeof body.astra6Ultrafast !== "boolean") throw new HttpError(400, "invalid_credential", "astra6Ultrafast must be boolean");
+  return { enabled, secretSha256, policyId, principalId, ...(typeof body.astra6Ultrafast === "boolean" ? { astra6Ultrafast: body.astra6Ultrafast } : {}), ...(Object.hasOwn(body, "name") ? { name: normalizeCredentialName(body.name) } : {}), ...(Object.hasOwn(body, "serviceTiers") ? { serviceTiers: body.serviceTiers == null ? null : normalizeTierList(body.serviceTiers, "invalid_credential") } : {}), ...(Object.hasOwn(body, "expiresAt") ? { expiresAt: body.expiresAt as string } : {}) };
 }
 
 function credentialDigest(value: unknown): string {
