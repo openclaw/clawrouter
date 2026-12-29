@@ -1,6 +1,6 @@
 # Changelog
 
-- Skip the OpenClaw consumer test matrix when the only changed file is the shared auto-review forwarding guide.
+- Skip the OpenClaw consumer test matrix for content-only edits to the shared Auto Review forwarding guide when it is the sole changed file.
 
 - Use markdown-it 15.2.1 for Fusion’s local changelog briefs, including upstream parsing fixes.
 

@@ -57,16 +57,22 @@ function mergeChanges(cwd) {
     if (parents.length !== 3) return { reason: "merge parents unavailable" };
     // Disable rename detection so both sides remain visible when a runtime file
     // moves into an excluded test path. NUL separates even newline-bearing names.
-    const diff = git(["diff", "--name-status", "--no-renames", "--no-ext-diff", "--no-textconv", "-z", "HEAD^1", "HEAD", "--"]);
+    const diff = git(["diff", "--raw", "--no-abbrev", "--no-renames", "--no-ext-diff", "--no-textconv", "-z", "HEAD^1", "HEAD", "--"]);
     if (!diff || !diff.endsWith("\0")) return { reason: "changed paths unavailable" };
     const fields = diff.slice(0, -1).split("\0");
     const paths = [];
+    let guideContentOnly = false;
     for (let i = 0; i < fields.length; i += 2) {
       // --no-renames exposes any move as a deletion plus an addition.
-      if (!["A", "M"].includes(fields[i]) || !fields[i + 1]) return { reason: "deletion or ambiguous change" };
-      paths.push(fields[i + 1]);
+      const change = /^:([0-7]{6}) ([0-7]{6}) ([a-f0-9]+) ([a-f0-9]+) ([AM])$/.exec(fields[i]);
+      const path = fields[i + 1];
+      if (!change || !path) return { reason: "deletion or ambiguous change" };
+      const [, oldMode, newMode, oldBlob, newBlob, status] = change;
+      guideContentOnly ||= fields.length === 2 && path === ".agents/skills/autoreview/SKILL.md" &&
+        oldMode === "100644" && newMode === "100644" && oldBlob !== newBlob && status === "M";
+      paths.push(path);
     }
-    return { paths };
+    return { paths, guideContentOnly };
   } catch {
     return { reason: "change detection unavailable" };
   }
@@ -76,9 +82,6 @@ function mergeChanges(cwd) {
 // multiple consumers (e.g. Qianfan), and even harnesses can be read as text.
 const leaves = ["radius", "deepseek-vision", "mythos5"];
 export function selectPaths(paths) {
-  if (paths.length === 1 && paths[0] === ".agents/skills/autoreview/SKILL.md") {
-    return { required: false, reason: "only autoreview forwarding documentation changed" };
-  }
   const leaf = leaves.find(name => paths.length && paths.every(path =>
     path === `test/openclaw-${name}.test.mjs` || path === `test/fixtures/openclaw-${name}-contract.test.ts`));
   if (leaf) return { required: true, reason: `isolated ${leaf} contract`, leaf };
@@ -88,7 +91,8 @@ export function selectPaths(paths) {
 }
 
 export function selectOpenClawContract(cwd = process.cwd()) {
-  const { paths, reason } = mergeChanges(cwd);
+  const { paths, guideContentOnly, reason } = mergeChanges(cwd);
+  if (guideContentOnly) return { required: false, reason: "only autoreview forwarding documentation changed" };
   return paths ? selectPaths(paths) : { required: true, reason };
 }
 
