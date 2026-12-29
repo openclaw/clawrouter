@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -70,7 +70,9 @@ test("consumer selection retains runtime, fixture and install inputs, excluding 
   for (const path of unrelated) assert.equal(affectsOpenClawContract(path), false, path);
 });
 
-function fixture(t) {
+const autoreviewForwarder = ".agents/skills/autoreview/SKILL.md";
+
+function fixture(t, { includeForwarder = true } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), "clawrouter-consumer-selection-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
@@ -83,9 +85,11 @@ function fixture(t) {
   git("config", "user.name", "Fixture");
   git("config", "commit.gpgsign", "false");
   git("config", "core.hooksPath", "/dev/null");
+  git("config", "core.filemode", "true");
   write("worker/original.ts", "original\n");
   write("packages/provider-plugin-contract/src/snapshot.ts", "original contract\n");
   write("README.md", "base\n");
+  if (includeForwarder) write(autoreviewForwarder, "shared autoreview instructions\n");
   git("add", ".");
   git("commit", "-m", "Base");
   git("checkout", "-b", "topic");
@@ -104,6 +108,15 @@ function fixture(t) {
 
 for (const [name, changes, expected] of [
   ["standalone tests", [["worker/test/pricing.test.mjs", "test\n"]], false],
+  ["autoreview forwarder only", [[autoreviewForwarder, "updated instructions\n"]], false],
+  ["autoreview forwarder mixed with docs", [[autoreviewForwarder, "updated instructions\n"], ["README.md", "docs\n"]], true],
+  ["autoreview forwarder mixed with runtime", [[autoreviewForwarder, "updated instructions\n"], ["worker/original.ts", "runtime\n"]], true],
+  ["autoreview forwarder mixed with install inputs", [[autoreviewForwarder, "updated instructions\n"], ["pnpm-lock.yaml", "lockfile\n"]], true],
+  ["autoreview forwarder mixed with an unknown file", [[autoreviewForwarder, "updated instructions\n"], ["future/unknown", "unknown\n"]], true],
+  ["another agent skill", [[".agents/skills/other/SKILL.md", "policy\n"]], true],
+  ["autoreview forwarder lookalike", [[`${autoreviewForwarder}.bak`, "instructions\n"]], true],
+  ["autoreview forwarder deletion", [[autoreviewForwarder, null]], true],
+  ["autoreview forwarder renamed into docs", [[autoreviewForwarder, null], ["docs/autoreview.md", "shared autoreview instructions\n"]], true],
   ["unrelated docs with Unicode and newline names", [["docs/文档\nnotes.md", "docs\n"]], false],
   ["runtime mixed with docs", [["README.md", "docs\n"], ["worker/lib/route.ts", "runtime\n"]], true],
   ["binary runtime", [["worker/fixture.bin", Buffer.from([0, 255, 0, 128])]], true],
@@ -160,6 +173,33 @@ for (const [name, changes, expected] of [
   });
 }
 
+test("adding the autoreview guide runs the full suite", (t) => {
+  const { cwd, write, merge } = fixture(t, { includeForwarder: false });
+  write(autoreviewForwarder, "shared autoreview instructions\n");
+  merge();
+  assert.deepEqual(selectOpenClawContract(cwd), { required: true, reason: "consumer inputs changed or unknown" });
+});
+
+for (const changeContent of [false, true]) {
+  test(`autoreview guide mode change${changeContent ? " with a content edit" : ""} runs the full suite`, (t) => {
+    const { cwd, git, write, merge } = fixture(t);
+    if (changeContent) write(autoreviewForwarder, "updated instructions\n");
+    chmodSync(join(cwd, autoreviewForwarder), 0o755);
+    merge();
+    assert.match(git("diff", "--summary", "HEAD^1", "HEAD", "--", autoreviewForwarder), /100644 => 100755/);
+    assert.deepEqual(selectOpenClawContract(cwd), { required: true, reason: "consumer inputs changed or unknown" });
+  });
+}
+
+test("autoreview forwarder type changes run the full suite", (t) => {
+  const { cwd, merge } = fixture(t);
+  const forwarder = join(cwd, autoreviewForwarder);
+  rmSync(forwarder);
+  symlinkSync("../../../README.md", forwarder);
+  merge();
+  assert.deepEqual(selectOpenClawContract(cwd), { required: true, reason: "deletion or ambiguous change" });
+});
+
 test("depth-two parent trees suffice; missing merge history runs the full suite", (t) => {
   const { cwd, git, write, merge } = fixture(t);
   write("worker/test/pricing.test.mjs");
@@ -189,18 +229,18 @@ test("non-merge, empty merge diff and unavailable Git data run the full suite", 
 
 test("CLI publishes an explicit skip and falls back to run for missing merge metadata", (t) => {
   const { cwd, git, write, merge } = fixture(t);
-  write("worker/test/pricing.test.mjs");
+  write(autoreviewForwarder, "updated instructions\n");
   merge();
   const script = fileURLToPath(new URL("../scripts/openclaw-contract-changes.mjs", import.meta.url));
   const output = join(cwd, "output");
-  const run = () => execFileSync(process.execPath, [script], {
+  const run = () => execFileSync(process.execPath, [script, "--matrix"], {
     cwd, encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: output },
   });
-  assert.match(run(), /contract: skip \(consumer inputs unchanged\)/);
+  assert.match(run(), /contract: skip \(only autoreview forwarding documentation changed\)/);
   assert.equal(readFileSync(output, "utf8"), "required=false\n");
   git("checkout", "--detach", "HEAD^2");
   assert.match(run(), /contract: run \(merge parents unavailable\)/);
-  assert.equal(readFileSync(output, "utf8"), "required=false\nrequired=true\n");
+  assert.equal(readFileSync(output, "utf8"), `required=false\nrequired=true\nmatrix=${JSON.stringify(consumerMatrix())}\n`);
 });
 
 const workflow = name => parse(readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), "utf8"));
@@ -255,7 +295,7 @@ test("only audited leaf fixtures and harnesses narrow a required run; shared don
       for (const file of [fixture, harness]) assert.ok(!source.includes(file.split("/").at(-1)), row.test);
     }
   }
-  for (const paths of [[], ["future/unknown"], ["scripts/openclaw-consumers.json"],
+  for (const paths of [[], [autoreviewForwarder], ["future/unknown"], ["scripts/openclaw-consumers.json"],
     ["test/fixtures/openclaw-qianfan-contract.test.ts"], ["test/openclaw-provider-responses.test.mjs"],
     ["test/openclaw-radius.test.mjs", "admin/src/app.tsx"], ["test/openclaw-radius.test.mjs", "worker/index.ts"],
     ["admin/src/screens/my-usage.tsx", "worker/ledgers.ts", "worker/usage-rollups.ts"],
