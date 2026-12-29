@@ -10,6 +10,8 @@ Read the complete installed `~/.agents/skills/autoreview/SKILL.md` and the refer
 it requires before reviewing. If installed at another operator-selected location,
 use that installation. This repository entrypoint contains no review implementation.
 
+Install the skill only when it is missing.
+
 The current installer requires Node.js. Run `node scripts/install-skills.cjs autoreview`
 from an up-to-date [agent-skills checkout](https://github.com/openclaw/agent-skills).
 Update an unpinned checkout or clone a fresh copy if `scripts/install-skills.cjs`
