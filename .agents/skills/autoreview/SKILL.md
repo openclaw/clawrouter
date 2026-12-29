@@ -20,8 +20,8 @@ is missing. On Windows, add `--mode copy` if directory symlinks are unavailable.
 For a checkout pinned to a release, follow the
 [pinned source instructions](https://github.com/openclaw/agent-skills/blob/main/docs/RELEASING.md#installing-a-pinned-source).
 
-The shared `scripts/autoreview` helper requires Python 3.11 or later. Run the
-helper from the repository you are reviewing. Follow this repository's review
+Run the shared `scripts/autoreview` helper with Python from the repository being
+reviewed, preserving its working directory. Follow this repository's review
 requirements in addition to the canonical skill.
 
 Keep shared fixes and instructions upstream in `openclaw/agent-skills`. Update
