@@ -76,6 +76,9 @@ function mergeChanges(cwd) {
 // multiple consumers (e.g. Qianfan), and even harnesses can be read as text.
 const leaves = ["radius", "deepseek-vision", "mythos5"];
 export function selectPaths(paths) {
+  if (paths.length === 1 && paths[0] === ".agents/skills/autoreview/SKILL.md") {
+    return { required: false, reason: "only autoreview forwarding documentation changed" };
+  }
   const leaf = leaves.find(name => paths.length && paths.every(path =>
     path === `test/openclaw-${name}.test.mjs` || path === `test/fixtures/openclaw-${name}-contract.test.ts`));
   if (leaf) return { required: true, reason: `isolated ${leaf} contract`, leaf };
