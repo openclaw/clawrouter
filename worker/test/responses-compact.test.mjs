@@ -369,15 +369,15 @@ for (const route of routes) test("compact query options cannot bypass JSON admis
   assert.equal(upstream.mock.callCount(), 0); assert.equal(f.operations.filter(op => op.path === "/reserve").length, 0);
 });
 
-for (const route of routes.slice(0, 2)) test("compact Sol uses registered canonical model through " + route, async t => {
+for (const route of routes.slice(0, 2)) for (const slug of ["gpt-6.1-sol", "gpt-6-luna"]) test(`compact ${slug} uses registered canonical model through ${route}`, async t => {
   const f = fixture(t);
   t.mock.method(globalThis, "fetch", async (_url, init) => {
-    assert.equal(JSON.parse(init.body).model, "gpt-6.1-sol");
+    assert.equal(JSON.parse(init.body).model, slug);
     return new Response(wire, { headers: { "content-type": "application/json" } });
   });
-  const response = await handler.fetch(request(route, { model: route.includes("native") ? "gpt-6.1-sol" : "openai/gpt-6.1-sol" }), f.env, f.context);
+  const response = await handler.fetch(request(route, { model: route.includes("native") ? slug : `openai/${slug}` }), f.env, f.context);
   assert.equal(response.status, 200); assert.equal(await consume(f, response), wire);
-  assert.equal(f.events[0].model, "openai/gpt-6.1-sol"); assert.equal(f.events[0].reserved_output_tokens, 128_000);
+  assert.equal(f.events[0].model, `openai/${slug}`); assert.equal(f.events[0].reserved_output_tokens, 128_000);
   assert.equal(f.events[0].cost_basis, "manifest_pricing"); settledOnce(f, f.events[0].actual_cost_micros);
 });
 
