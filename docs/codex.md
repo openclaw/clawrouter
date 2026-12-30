@@ -491,6 +491,25 @@ and cancellation receipt. Codex 0.153 also waits for the next recognized SSE
 event to notice a dropped consumer. Stalled-stream shutdown and deployed protocol
 behavior, including HTTP/2, still require qualification.
 
+## Controlled task outcomes
+
+**Codex task outcomes** runs on pull requests, main pushes, and manual dispatch.
+For each pinned Linux x64 client (0.169.0 and 0.180.0), compare the direct HTTP
+baseline with the single-account and round-robin pool steps. All use the same
+scripted loopback upstream. A routed-only failure points to catalog projection
+or routing; if direct also fails, check the client and fixture first.
+
+A pass requires the developer marker, the actual random file marker returned by
+`exec_command`, the `apply_patch` result and exact file contents, the expected
+account sequence, and a completed turn. The direct control requests an invented
+tool instead of `exec_command`: a completed turn and correct file must not hide
+a missing read. This tests client execution, not live model choices or quality.
+
+To reproduce on Linux x64, use the workflow's SHA-512-verified npm archive,
+keep `codex-code-mode-host` beside `codex`, and set `CLAWROUTER_CODEX_BINARY`
+to the absolute path of `codex`. Run `node --test test/codex-task-outcomes.mjs`
+with Node 24 after `pnpm install --frozen-lockfile`. No account or paid requests.
+
 ## WebSocket contract
 
 See the [Responses WebSocket contract](api-reference.md#websocket-contract) for
