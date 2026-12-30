@@ -58,6 +58,16 @@ test("partial response headers and facts-only probes do not clear existing windo
   }
 });
 
+test("partial rate limit feedback keeps the latest count and reset in either arrival order", () => {
+  const rpm = (remaining, reset, offset) => state([{ ...window("rpm", remaining, offset), kind: "requests", resetAt: reset && iso(reset) }], offset);
+  const empty = rpm(0, 30000, 0), moved = rpm(null, 45000, 1000), available = rpm(12, null, 500);
+  for (const order of [[empty, moved, available], [available, moved, empty], [moved, available, empty]]) {
+    const merged = order.reduce((a, b) => normalizeGrantRuntimeState(mergeGrantRuntimeState(a, b, now + 1000)));
+    assert.equal(merged.windows[0].remaining, 12);
+    assert.equal(merged.windows[0].resetAt, iso(45000));
+  }
+});
+
 test("a snapshot still enforces its reported five-hour and model-specific weekly windows", () => {
   const snapshot = state([window("five-hour", 0, 1000), { ...window("weekly-fable", 0, 1000), models: ["fable"] }], 1000, {
     source: "provider_probe", windowSnapshots: { "five-hour": { observedAt: iso(1000), ids: ["five-hour"] }, "weekly-*": { observedAt: iso(1000), ids: ["weekly-fable"] } },

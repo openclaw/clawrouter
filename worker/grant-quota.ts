@@ -230,8 +230,7 @@ export function grantCooldownDeadline(state: GrantRuntimeState | null, subscript
   if (subscription || state?.lastSignal !== "rate_limited") return deadline;
   for (const window of state.windows) {
     if (window.models?.length || window.remaining !== 0 || !window.resetAt) continue;
-    const cap = Date.parse(window.observedAt ?? state.observedAt) + MAX_COOLDOWN_MS;
-    deadline = Math.max(deadline, Math.min(Date.parse(window.resetAt), cap));
+    deadline = Math.max(deadline, boundedWindowReset(window, Date.parse(state.observedAt)));
   }
   return deadline;
 }
@@ -239,8 +238,8 @@ export function grantCooldownDeadline(state: GrantRuntimeState | null, subscript
 export function grantRetryAt(headers: Headers, nowMs: number): number | null {
   const milliseconds = headers.get("retry-after-ms")?.trim();
   if (milliseconds && /^\d+(?:\.\d+)?$/.test(milliseconds)) {
-    const delay = Math.ceil(Number(milliseconds));
-    if (Number.isFinite(delay)) return nowMs + delay;
+    const deadline = nowMs + Math.ceil(Number(milliseconds));
+    if (Number.isFinite(new Date(deadline).getTime())) return deadline;
   }
   const value = headers.get("retry-after");
   if (!value) return null;
@@ -250,9 +249,17 @@ export function grantRetryAt(headers: Headers, nowMs: number): number | null {
   return Number.isFinite(date) ? date : null;
 }
 
+function boundedWindowReset(window: GrantQuotaWindow, nowMs: number): number {
+  const observed = window.observedAt ? Date.parse(window.observedAt) : nowMs;
+  return Math.min(Date.parse(window.resetAt!), observed + MAX_COOLDOWN_MS);
+}
+
 function latestFutureReset(windows: GrantQuotaWindow[], nowMs: number): number | null {
-  const resets = windows.map((window) => window.resetAt ? Date.parse(window.resetAt) : NaN).filter((value) => Number.isFinite(value) && value > nowMs);
-  return resets.length ? Math.max(...resets) : null;
+  let latest: number | null = null;
+  for (const window of windows) {
+    if (window.resetAt && Date.parse(window.resetAt) > nowMs) latest = Math.max(latest ?? 0, boundedWindowReset(window, nowMs));
+  }
+  return latest;
 }
 
 function boundedCooldown(value: number, nowMs: number): string {

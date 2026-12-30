@@ -203,6 +203,7 @@ export interface UpstreamGrant {
 
 export interface GrantQuotaWindow {
   observedAt?: string;
+  resetObservedAtMs?: number;
   models?: string[] | null;
   id: string;
   kind: GrantQuotaKind;

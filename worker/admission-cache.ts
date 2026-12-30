@@ -453,6 +453,7 @@ export function generationRuntimeWorkingBytes(previous: GrantRuntimeState | unde
     const windows = (state: GrantRuntimeState): void => {
       for (const window of state.windows) {
         const observed = window.observedAt ?? state.observedAt;
+        if (window.resetAt) generated += 8 + 16 + 2 * "resetObservedAtMs".length;
         generated += 8 + 16 + 2 * "observedAt".length
           + (typeof observed === "string" ? 2 * observed.length : observed === null || typeof observed !== "object" ? 8 : 0);
         if (!Number.isSafeInteger(generated) || generated > 33554432) throw identityFailure("limit");
