@@ -16,7 +16,7 @@ concurrency:
 jobs:
   task:
     name: Codex ${{ matrix.version }} HTTP
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false

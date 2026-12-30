@@ -20,13 +20,16 @@ export default {
     }
     const { input, model } = await request.json();
     const read = input.find(item => item.type === "function_call_output" && item.call_id === "call_read");
+    const patch = input.find(item => item.type === "custom_tool_call_output" && item.call_id === "call_patch");
     const output = JSON.stringify(read?.output ?? "");
     observations.push({
       account: accounts.get(request.headers.get("authorization")) ?? "unknown",
       developer: input.some(item => item.role === "developer" && JSON.stringify(item).includes(plan.developer)),
       read: output.includes(plan.marker),
       unsupported: /unsupported|not supported/i.test(output),
-      patch: input.some(item => item.type === "custom_tool_call_output" && item.call_id === "call_patch"),
+      patch: Boolean(patch),
+      patchStatus: JSON.stringify(patch?.output ?? "").match(/success|not supported|unsupported|denied|not allowed|rejected|sandbox|not found|invalid|permission|failed|outside|error|timed out|disabled|mismatch|missing/i)?.[0] ?? "unknown",
+      sandboxError: /bwrap:|sandbox.*failed|operation not permitted/i.test(JSON.stringify([read?.output, patch?.output])),
     });
     const item = plan.items[index];
     const response = {

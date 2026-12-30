@@ -91,8 +91,9 @@ function checkTask({ status, requests, patched }, route) {
   assert.equal(status, "completed");
   assert.deepEqual(requests.map(r => r.account), route === "pool" ? ["a", "b", "a"] : ["single", "single", "single"]);
   assert.ok(requests.every(r => r.developer), "missing developer instructions");
+  assert.ok(!requests.some(r => r.sandboxError), "Codex reported a tool sandbox error");
   assert.ok(requests[2].patch, "missing patch result");
-  assert.ok(patched, "wrong result.txt contents");
+  assert.ok(patched, `wrong result.txt contents (patch: ${requests[2].patchStatus}, read: ${requests[1].read})`);
   assert.ok(requests[1].read, "missing marker in read result");
 }
 
@@ -106,9 +107,11 @@ async function runTask(t, route, negative) {
   ]));
   await mkdir(home);
   await mkdir(cwd);
+  const scratch = join(root, "scratch");
+  await mkdir(scratch);
   await writeFile(join(cwd, "marker.txt"), marker);
   const env = {
-    HOME: home, CODEX_HOME: home, PATH: "/usr/bin:/bin", TMPDIR: root,
+    HOME: home, CODEX_HOME: home, PATH: "/usr/bin:/bin", TMPDIR: scratch,
     FIXTURE_KEY: route === "direct" ? "fixture-upstream-key" : key,
   };
   const modelsResult = spawnSync(binary, ["-c", "features.plugins=false", "debug", "models", "--bundled"], {
