@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 
 import jmespath
 
-from field_lookup import field_filter, field_path
+from field_lookup import field_filter, field_path, projection_filter
 from migrate import migrate
 
 
@@ -38,6 +38,22 @@ class FieldLookupTests(unittest.TestCase):
             self.assertEqual(result, field_filter(jmespath.compile("a.b").parsed))
             emit.assert_not_called()
             fallback.assert_not_called()
+
+    def test_projection_dispatches_only_supported_paths(self):
+        for expr in ("a[].b", "a.b[].c.d", "a[].a"):
+            code = projection_filter(jmespath.compile(expr).parsed)
+            self.assertIsNotNone(code)
+            with (
+                patch("migrate.emit_filters") as emit,
+                patch("migrate.verified_filter", return_value=code) as verify,
+            ):
+                self.assertEqual(migrate(None, expr, [{}], [], lookup_first=True), code)
+                verify.assert_called_once_with(
+                    None, [code], [{"input": {}, "expected": None}]
+                )
+                emit.assert_not_called()
+        for expr in ("a[].b[].c", "a[].b[0]", "a[*].b", "a.*.b", "a[?c].b", "a[]"):
+            self.assertIsNone(projection_filter(jmespath.compile(expr).parsed), expr)
 
     def test_failed_check_and_unsupported_syntax_reach_normal_pool(self):
         for exp, count in (("a", 2), ("a[0]", 1)):

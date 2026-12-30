@@ -13,7 +13,7 @@ from compiler_edit import apply_edits
 from compiler_library import emit_filters
 from delivery_probes import probes
 from draws import program
-from field_lookup import field_filter
+from field_lookup import field_filter, projection_filter
 from format_sensitivity import span
 from grade import HERE, execute, passes
 from resolve_edits import apply_resolved
@@ -112,7 +112,7 @@ def migrate(
     if stress:
         cases.extend(probes(tree, documents[0]))
     if lookup_first:
-        candidate = field_filter(tree.parsed)
+        candidate = field_filter(tree.parsed) or projection_filter(tree.parsed)
         if (
             candidate is not None
             and verified_filter(cache, [candidate], cases) is not None
@@ -149,7 +149,7 @@ if __name__ == "__main__":
     p.add_argument(
         "--lookup-first",
         action="store_true",
-        help="try a deterministic, checked jq lookup first for field names and dotted field chains",
+        help="try a checked jq lookup first for field paths and one-level array projections of field paths",
     )
     a = p.parse_args()
     pool = build_pool(
