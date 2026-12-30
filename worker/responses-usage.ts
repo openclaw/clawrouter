@@ -16,7 +16,8 @@ const empty = (): UsageInspection => ({ tokens: null, outcome: null });
 // publication and complete output/tool-history evidence have different owners.
 export function createResponsesUsageInspector(sse: boolean, tools?: ResponsesInspectionTools, observe?: (fact: ResponsesObservation) => Promise<void>, usageExtractor = extractUsageTokens, revokeRejection?: () => void, receipt?: ResponseReceiptInspection) {
   const decoder = new TextDecoder("utf-8", { fatal: true });
-  const accumulator = createSseUsageAccumulator(revokeRejection);
+  let accumulator = createSseUsageAccumulator(revokeRejection);
+  let firstEvent = true, typedRejection: boolean | undefined;
   const hosted = createHostedSearchUsage();
   let document = metadataParser(!!observe || !!receipt, !!tools?.witness, !!receipt), json = empty(), stopped = false;
   let prefix = "", mode: "prefix" | "data" | "event" | "ignored" = "prefix";
@@ -67,6 +68,14 @@ export function createResponsesUsageInspector(sse: boolean, tools?: ResponsesIns
       else if (hasData && hasContent) {
         const evidence = done.matches() ? { kind: "done" } as const : document.end();
         if (stopped) return null;
+        if (firstEvent && !revokeRejection && evidence.kind === "data") {
+          const event = evidence.value as Record<string, unknown> | null;
+          if (event?.type === "error" && event.message === "present" && !("error" in event)) {
+            typedRejection = true;
+            revokeRejection = () => { typedRejection = false; };
+            accumulator = createSseUsageAccumulator(revokeRejection);
+          }
+        }
         accumulator.accept(evidence);
         if (evidence.kind === "done") receipt?.done();
         if (evidence.kind === "data") {
@@ -78,6 +87,7 @@ export function createResponsesUsageInspector(sse: boolean, tools?: ResponsesIns
         }
         else if (evidence.kind !== "done") { receipt?.invalid(); tools?.invalid(); tools?.witness?.invalid(); hosted.invalid(); }
       }
+      if (eventError || hasData) firstEvent = false;
       document.stop();
       document = metadataParser(!!observe || !!receipt, !!tools?.witness, !!receipt); hasData = false; hasContent = false; eventError = false; done = literal("[DONE]", true);
     } else if (mode === "prefix" && prefix === "data") beginData();
@@ -151,7 +161,7 @@ export function createResponsesUsageInspector(sse: boolean, tools?: ResponsesIns
       json = evidence.kind === "data" ? { tokens: usageExtractor(evidence.value), outcome: responseOutcome(evidence.value) }
         : { tokens: null, outcome: evidence.kind === "invalid" ? "provider_error" : null };
     },
-    result(ended: boolean): UsageInspection {
+    result(ended: boolean): UsageInspection & { nonbillable?: true } {
       if (sse && revokeRejection) {
         if (!ended && !stopped) finishDecoder();
         if (undecodedData) accumulator.unfinished({ kind: "invalid" });
@@ -159,6 +169,10 @@ export function createResponsesUsageInspector(sse: boolean, tools?: ResponsesIns
           const pending = document.pending();
           accumulator.unfinished(eventError ? { kind: "error", ...(pending.kind === "data" ? { value: pending.value } : {}) }
             : done.matches() ? { kind: "done" } : pending);
+        }
+        if (typedRejection !== undefined) {
+          const result = accumulator.result(ended, document.unavailable());
+          return { ...result, outcome: "provider_error", ...(typedRejection ? { nonbillable: true as const } : {}) };
         }
       }
       return sse ? accumulator.result(ended, document.unavailable()) : ended ? json : empty();
@@ -240,7 +254,7 @@ function metadataProjection(inspectIdentity: boolean, receipt: boolean) {
       if (textKeys.has(key)) return "text";
       if (inspectIdentity && (key === "id" || receipt && key === "model")) return "identity";
       if (key === "output") return "output";
-      if (frame.context === "root" && key === "error") return "error";
+      if (frame.context === "root" && (key === "error" || key === "message")) return "error";
       if (frame.context === "root" && key === "response") return "response";
       return key === "usage" ? "usage" : null;
     }
@@ -289,7 +303,7 @@ function metadataProjection(inspectIdentity: boolean, receipt: boolean) {
           capture = selected === "text" || selected === "identity" ? selected : selected === "error" ? "error" : null;
           break;
         case "stringChunk":
-          if (capture === "error") { if (token.value.length) assign(true); }
+          if (capture === "error") { if (token.value.length) assign(current()?.key === "message" ? "present" : true); }
           else if (capture === "key" || capture === "text" || capture === "identity") {
             if (scalar.length + token.value.length > (capture === "identity" ? 256 : scalarLimit)) {
               if (capture !== "key") throw new InspectionLimit();

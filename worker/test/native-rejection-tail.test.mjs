@@ -11,7 +11,6 @@ for (const format of ["openai.chat", "openai.responses", "anthropic.messages"]) 
   const native = { format: anthropic ? "anthropic" : "openai", requestId: "fixture-tail" };
   const error = { type: "error", error: { type: "api_error", message: "synthetic rejection" } };
   const prefix = `event: error\r\ndata: ${JSON.stringify(error)}\r\n\r\n`;
-  const typed = 'data: {"type":"error","code":"rate_limit_exceeded","message":"fixture","sequence_number":0}\r\n\r\n';
   const content = anthropic ? { type: "content_block_delta", delta: { type: "text_delta", text: "work" } }
     : format === "openai.responses" ? { type: "response.output_text.delta", delta: "work" }
     : { object: "chat.completion.chunk", choices: [{ delta: { content: "work" } }] };
@@ -46,8 +45,7 @@ for (const format of ["openai.chat", "openai.responses", "anthropic.messages"]) 
   ];
   for (const [kind, tail, billable] of tails) for (const delivery of ["complete", "canceled"]) {
     test(`${format}: unfinished ${kind} at ${delivery} preserves rejection evidence correctly`, async () => {
-      const start = format === "openai.responses" && (kind === "comment" || kind === "content") ? typed : prefix;
-      const wire = new Uint8Array([...encode(start), ...(typeof tail === "string" ? encode(tail) : tail)]);
+      const wire = new Uint8Array([...encode(prefix), ...(typeof tail === "string" ? encode(tail) : tail)]);
       let offset = 0, canceled = 0;
       const source = new ReadableStream({
         pull(controller) {

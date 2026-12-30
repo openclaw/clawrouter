@@ -274,8 +274,7 @@ async function normalizeFirstSseEvent(response: Response, errorStatus: number | 
         if (event.kind === "empty") continue;
         // A native HTTP-200 error event is still SSE, even when it is the
         // first event. Retain the sniff/deadline but never invent an HTTP 502.
-        const typedError = native?.format === "openai" && event.upstream.type === "error" && event.upstream.message;
-        if (errorStatus !== null || event.kind === "error" || typedError) {
+        if (errorStatus !== null || event.kind === "error") {
           const upstream = event.upstream;
           const status = errorStatus ?? (typeof upstream.code === "number" && Number.isInteger(upstream.code) && upstream.code >= 400 && upstream.code <= 599 ? upstream.code : 502);
           // Preserve the pre-output rejection's zero charge independently of
