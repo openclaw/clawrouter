@@ -763,19 +763,22 @@ for (const type of ["response.completed", "response.incomplete", "response.faile
 
 for (const cause of ["client", "upstream", "timeout", "normal upstream close"]) test(`${cause} with a held terminal waits for publication and settles once`, async t => {
   const gate = Promise.withResolvers(); t.after(() => gate.resolve());
-  const f = fixture(t, { publish: () => gate.promise });
+  const f = fixture(t, { publish: () => gate.promise, admit: (index, _body, signal) => index === 1
+    ? new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true })) : undefined });
   f.client.receive(create()); await tick();
   respond(f, undefined, "held"); await tick();
   if (cause === "normal upstream close") {
+    f.client.receive(create("admitting")); await tick();
     f.upstream.dispatchEvent(Object.assign(new Event("close"), { code: 1000 }));
     f.upstream.dispatchEvent(new Event("error"));
-    f.client.receive(create("other"));
+    f.client.receive(create("other")); await tick();
+    assert.equal(f.client.closed, false);
   } else if (cause === "timeout") f.session.timeout(f.session.active.get("")); else f[cause].close();
   await tick(); assert.equal(f.settled.length, 0);
   gate.resolve(); await tick();
   assert.equal(f.settled.length, 1); assert.equal(f.settled[0].outcome, "completed");
   assert.equal(f.client.sent.some(frame => JSON.parse(frame).type === "response.completed"), cause === "timeout" || cause === "normal upstream close");
-  if (cause === "normal upstream close") { assert.equal(f.client.closed, true); assert.equal(f.admitted.length, 1); }
+  if (cause === "normal upstream close") { assert.equal(f.client.closed, true); assert.equal(f.admitted.length, 2); assert.equal(f.upstream.sent.length, 1); }
 });
 
 test("timeout before a held terminal claims the close and ignores late completion", async t => {

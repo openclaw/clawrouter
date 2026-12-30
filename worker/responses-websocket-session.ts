@@ -292,6 +292,7 @@ export class ResponsesWebSocketSession {
   }
 
   private async dispatchFailure(op: Operation, error: unknown, establishing = false): Promise<void> {
+    if (this.draining && op.ending && error instanceof ResponsesOperationAborted && error === op.controller.signal.reason) return;
     const failure = error as { status?: number; code?: string; message?: string };
     const notice = { code: failure.code ?? "provider_unavailable", message: failure.code ? failure.message ?? "Request could not be dispatched." : "Responses upstream could not accept this request; open a new connection.", status: failure.status ?? 502, lane: op.lane };
     // Claim the operation before error delivery can synchronously close the
