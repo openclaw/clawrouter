@@ -45,7 +45,10 @@ async function entrypoint(t,mode,{setup=true}={}){
    }
    if(control)s.setHeader('x-clawrouter-version-id',greenVersion);
   }
-  if(r.url==='/__native_rehearsal/snapshot')return s.end(JSON.stringify(state));
+  if(r.url==='/__native_rehearsal/snapshot'){
+   if(mode==='followup-fixture-http'&&!closed){s.removeHeader('x-clawrouter-version-id');s.statusCode=500;return s.end('{}');}
+   return s.end(JSON.stringify(state));
+  }
   if(r.url==='/__native_rehearsal/release'){const c=state.cases.find(c=>c.id===JSON.parse(body).id);c.outcome='completed';c.releasedAt=Date.now();state.accounting.events.push({});state.callbacks.push({op:'finish',runtimeSha:runtime,at:Date.now(),status:200,clean:true});await publishFixtureState(stateFile,state);return s.end('{}');}
   if(r.url==='/__native_rehearsal/setup'){
    s.setHeader('x-private-fixture',unsafe);
@@ -59,7 +62,9 @@ async function entrypoint(t,mode,{setup=true}={}){
   if(r.url==='/__native_rehearsal/close'){closed=true;return s.end('{}');}
   if(r.url==='/v1/admin/large-http'){
    if(mode==='followup-foreign'&&!closed)s.setHeader('x-clawrouter-version-id',foreignVersion);
+   if(mode==='followup-control-http'&&!closed){s.removeHeader('x-clawrouter-version-id');s.statusCode=500;return s.end('{}');}
    if(mode==='followup-blocked'&&!closed){const value=snapshot();value.state.slots[3].phase='blocked';value.slots[3].qualified=false;return s.end(JSON.stringify(value));}
+   if(mode==='readiness-http-then-unready'&&!closed){if(readinessReads++===0){s.statusCode=500;return s.end('{}');}const value=snapshot();value.state.slots[3].phase='starting';value.slots[3].qualified=false;return s.end(JSON.stringify(value));}
    if(mode==='followup-transient-readiness'&&!closed&&readinessReads++<2){const value=snapshot();value.state.slots[3].phase='starting';value.slots[3].qualified=false;return s.end(JSON.stringify(value));}
    if(['repair-transition','foreign-transition'].includes(mode)&&state.cases.some(c=>c.mode==='hold'&&c.outcome==='completed')&&!closed){
     const selected=transitionReads++===0?(mode==='repair-transition'?recoveryVersion:foreignVersion):greenVersion;
@@ -109,7 +114,7 @@ if(v.method==='turn/start'){
 `,{mode:0o700});
  const preparation=join(directory,'preparation.json'),client=join(directory,'client');
  await writeFile(preparation,JSON.stringify({schema:1,qualified:false,source:'a'.repeat(40),controlSha256:nativeControlDigest(),worker,origin,blueRuntimeSha:runtime,greenRuntimeSha:runtime}));
- const clock=join(directory,'clock.mjs');await writeFile(clock,`import{readFileSync}from'node:fs';const mode=JSON.parse(readFileSync(${JSON.stringify(modeFile)},'utf8'));if(process.argv[2]==='followup'&&['readiness-http','readiness-not-warm'].includes(mode)){let now=Date.now();Date.now=()=>now+=30000;}\n`);
+ const clock=join(directory,'clock.mjs');await writeFile(clock,`import{readFileSync}from'node:fs';const mode=JSON.parse(readFileSync(${JSON.stringify(modeFile)},'utf8'));if(process.argv[2]==='followup'&&['readiness-http','readiness-not-warm','readiness-http-then-unready'].includes(mode)){let now=Date.now();Date.now=()=>now+=30000;}\n`);
  const env={PATH:process.env.PATH,HOME:directory,NODE_OPTIONS:'--import='+preload+' --import='+clock,NATIVE_REHEARSAL_ACCOUNT_ID:'a'.repeat(32),NATIVE_REHEARSAL_ADMIN_TOKEN:'synthetic-admin',CLAWROUTER_CODEX_BINARY:binary};
  const run=async(command,...args)=>{try{return {code:0,...await exec(process.execPath,[resolve('scripts/native-rehearsal-client.mjs'),command,preparation,client,...(args.length?args:command==='seed'?[version]:[])],{cwd:process.cwd(),env,timeout:20000})};}catch(e){return {code:e.code,stdout:e.stdout??'',stderr:e.stderr??''};}};
  if(setup){const result=await run('setup');assert.equal(result.code,0,result.stderr);}
@@ -174,7 +179,7 @@ test('public setup projection drops private fields and refuses arbitrary enum/st
  for(const patch of [{stage:unsafe},{outcome:unsafe},{command:unsafe},{schema:2},{startedAt:unsafe},{updatedAt:unsafe}])assert.equal(publicSetupDiagnostic({...base,...patch}),null);
 });
 for(const [mode,stage,failure] of [
- ['readiness-http','native_readiness',{kind:'http',status:500}],
+ ['readiness-http','native_readiness',{kind:'http',status:500,read:'native_control',versionHeader:'present'}],
  ['catalog-http','catalog_request',{kind:'http',status:403}],
  ['native-export','catalog_native_export',{kind:'unexpected'}],
  ['catalog-decode','catalog_decode',{kind:'unexpected'}],
@@ -205,8 +210,9 @@ test('actual CLI completes the seed and preserves normal cleanup with diagnostic
 });
 
 for(const command of ['overlap','followup'])for(const direction of ['forward','recovery'])for(const [mode,stage,failure] of [
- ['readiness-http','native_readiness',{kind:'http',status:500}],
+ ['readiness-http','native_readiness',{kind:'http',status:500,read:'native_control',versionHeader:'present'}],
  ['readiness-not-warm','native_readiness',{kind:'assertion'}],
+ ['readiness-http-then-unready','native_readiness',{kind:'http',status:500,read:'native_control',versionHeader:'present'}],
  ['initialize-error','codex_initialize',{kind:'unexpected'}],
  ['thread-error','codex_thread',{kind:'unexpected'}],
  ['session-save-error','session_save',{kind:'filesystem',code:'EEXIST'}],
@@ -216,7 +222,7 @@ for(const command of ['overlap','followup'])for(const direction of ['forward','r
  const args=command==='overlap'?[direction,version,version]:[direction,version];
  const result=await f.run(command,...args);assert.equal(result.code,1);
  const path=join(f.client,command+'-'+direction+'-diagnostic.json'),text=await readFile(path,'utf8'),receipt=JSON.parse(text);
- const expectedFailure=command==='followup'&&mode.startsWith('readiness')?{kind:'unexpected'}:failure;
+ const expectedFailure=command==='followup'&&['readiness-not-warm','readiness-http-then-unready'].includes(mode)?{kind:'timeout'}:failure;
  assert.equal(receipt.command,command);assert.equal(receipt.direction,direction);assert.equal(receipt.stage,stage);assert.equal(receipt.outcome,'failed');assert.deepEqual(receipt.failure,expectedFailure);
  assert.deepEqual(Object.keys(receipt).sort(),['command','direction','failure','outcome','schema','stage','startedAt','updatedAt']);
  assert.equal((await stat(path)).mode&0o777,0o600);
@@ -230,7 +236,7 @@ for(const command of ['overlap','followup'])for(const direction of ['forward','r
  if(!mode.startsWith('readiness'))assert.equal(await readFile(join(f.directory,'native-closed'),'utf8'),'closed');
  const count=f.requests.length;assert.equal((await f.run(command,...args)).code,1);assert.equal(f.requests.length,count);assert.equal(await readFile(path,'utf8'),text);assert.equal(await readFile(join(f.directory,'rpc.log'),'utf8'),rpc);
  assert.equal((await f.run('cleanup')).code,0);assert.equal(await readFile(path,'utf8'),text);await assert.rejects(access(join(f.client,'session.json')));
- t.diagnostic(JSON.stringify({command,direction,mode,stage,failure,clientExit:result.code,pending:local.pending!==null,turnStarts:rpc.split('turn/start').length-1,replayed:false,cleanup:true,limits:'Controlled local boundary; historical cause unknown'}));
+ t.diagnostic(JSON.stringify({command,direction,mode,stage,failure:receipt.failure,clientExit:result.code,pending:local.pending!==null,turnStarts:rpc.split('turn/start').length-1,replayed:false,cleanup:true,limits:'Controlled local boundary; historical cause unknown'}));
 });
 for(const direction of ['forward','recovery'])test('followup CLI waits for transient native readiness before resuming '+direction,{timeout:30000},async t=>{
  const f=await entrypoint(t,'success');assert.equal((await f.run('seed')).code,0);await f.setMode('followup-transient-readiness');
@@ -241,6 +247,16 @@ for(const direction of ['forward','recovery'])test('followup CLI waits for trans
  assert.deepEqual(evidence.steps.map(x=>x.kind),['seed','followup']);assert.equal(evidence.steps[1].threadId,evidence.steps[0].threadId);assert.ok(evidence.steps[1].answerSha256);
  const rpc=await readFile(join(f.directory,'rpc.log'),'utf8');assert.equal(rpc.split('turn/start').length-1,2);assert.equal(rpc.split('thread/resume').length-1,1);
  assert.equal(JSON.parse(await readFile(join(f.client,'session.json'),'utf8')).pending,null);
+ assert.equal((await f.run('cleanup')).code,0);
+});
+for(const direction of ['forward','recovery'])for(const read of ['fixture','control'])test('followup CLI preserves terminal unversioned HTTP details: '+direction+' '+read,{timeout:30000},async t=>{
+ const f=await entrypoint(t,'success');assert.equal((await f.run('seed')).code,0);await f.setMode('followup-'+read+'-http');
+ const result=await f.run('followup',direction,version);assert.equal(result.code,1);
+ const text=await readFile(join(f.client,'followup-'+direction+'-diagnostic.json'),'utf8'),receipt=JSON.parse(text);
+ assert.equal(receipt.stage,'native_readiness');assert.deepEqual(receipt.failure,{kind:'http',status:500,read:read==='fixture'?'fixture_snapshot':'native_control',versionHeader:'missing'});
+ const rpc=await readFile(join(f.directory,'rpc.log'),'utf8');assert.equal(rpc.split('turn/start').length-1,1);assert.equal(rpc.split('thread/resume').length-1,0);
+ for(const value of [unsafe,version,origin,'synthetic-admin'])assert(!text.includes(value));
+ const count=f.requests.length;assert.equal((await f.run('followup',direction,version)).code,1);assert.equal(f.requests.length,count);
  assert.equal((await f.run('cleanup')).code,0);
 });
 for(const direction of ['forward','recovery'])for(const mode of ['followup-foreign','followup-blocked'])test('followup CLI refuses unsafe readiness without starting a turn: '+direction+' '+mode,{timeout:30000},async t=>{
