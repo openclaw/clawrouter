@@ -35,7 +35,10 @@ test("rate limits and authentication failures produce bounded cooldowns", () => 
 
   const long = observeGrantQuota(response(429, { "retry-after-ms": "1300", "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "48h" }), NOW);
   const tokens = observeGrantQuota(response(200, { "x-ratelimit-remaining-tokens": "56" }), NOW + 120000);
-  assert.equal(grantCooldownDeadline(mergeGrantRuntimeState(long, tokens, NOW + 120000), false), NOW + 86400000);
+  const repeated = observeGrantQuota(response(429, { "retry-after-ms": "1300", "x-ratelimit-remaining-requests": "0" }), NOW + 43200000);
+  for (const next of [tokens, repeated]) {
+    assert.equal(grantCooldownDeadline(mergeGrantRuntimeState(long, next, Date.parse(next.observedAt)), false), NOW + 86400000);
+  }
 
   const authentication = observeGrantQuota(response(401), NOW);
   assert.equal(authentication?.cooldownUntil, "2026-07-06T12:05:00.000Z");

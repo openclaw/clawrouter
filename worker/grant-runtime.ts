@@ -48,11 +48,15 @@ function resetClock(window: GrantQuotaWindow) {
 function mergeQuotaWindow(a: GrantQuotaWindow, b: GrantQuotaWindow): GrantQuotaWindow {
   const [older, newer] = Date.parse(a.observedAt!) <= Date.parse(b.observedAt!) ? [a, b] : [b, a];
   if (newer.models?.length || newer.kind === "subscription") return newer;
-  const count = newer.remaining === null && older.remaining !== null &&
-    (!older.resetAt || Date.parse(older.resetAt) > Date.parse(newer.observedAt!)) ? older : newer;
+  const hasCountObservation = (w: GrantQuotaWindow) => w.remaining !== null || w.resetObservedAtMs !== undefined;
+  const count = !hasCountObservation(newer) && hasCountObservation(older) ? older : newer;
   const resetTime = (w: GrantQuotaWindow) => w.resetAt ? w.resetObservedAtMs ?? Date.parse(w.observedAt!) : -Infinity;
   const reset = resetTime(newer) >= resetTime(older) ? newer : older;
   if (reset !== count && reset.resetAt && Date.parse(reset.resetAt) > Date.parse(count.observedAt!)) {
+    if (count.resetAt && Date.parse(count.resetAt) <= resetTime(reset)) {
+      count.observedAt = count.resetAt;
+      count.remaining = null;
+    }
     count.resetAt = reset.resetAt;
     count.resetObservedAtMs = resetTime(reset);
   }

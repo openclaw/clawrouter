@@ -250,7 +250,7 @@ export function grantRetryAt(headers: Headers, nowMs: number): number | null {
 }
 
 function boundedWindowReset(window: GrantQuotaWindow, nowMs: number): number {
-  const observed = window.observedAt ? Date.parse(window.observedAt) : nowMs;
+  const observed = window.resetObservedAtMs ?? (window.observedAt ? Date.parse(window.observedAt) : nowMs);
   return Math.min(Date.parse(window.resetAt!), observed + MAX_COOLDOWN_MS);
 }
 

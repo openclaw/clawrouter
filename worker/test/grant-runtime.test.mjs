@@ -60,11 +60,15 @@ test("partial response headers and facts-only probes do not clear existing windo
 
 test("partial rate limit feedback keeps the latest count and reset in either arrival order", () => {
   const rpm = (remaining, reset, offset) => state([{ ...window("rpm", remaining, offset), kind: "requests", resetAt: reset && iso(reset) }], offset);
-  const empty = rpm(0, 30000, 0), moved = rpm(null, 45000, 1000), available = rpm(12, null, 500);
-  for (const order of [[empty, moved, available], [available, moved, empty], [moved, available, empty]]) {
-    const merged = order.reduce((a, b) => normalizeGrantRuntimeState(mergeGrantRuntimeState(a, b, now + 1000)));
-    assert.equal(merged.windows[0].remaining, 12);
-    assert.equal(merged.windows[0].resetAt, iso(45000));
+  for (const [a, b, c, remaining] of [
+    [rpm(0, 30000, 0), rpm(12, null, 500), rpm(null, 45000, 1000), 12],
+    [rpm(0, null, 0), rpm(0, 900, 500), rpm(null, 45000, 1000), null],
+  ]) {
+    for (const order of [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]) {
+      const merged = order.reduce((x, y) => normalizeGrantRuntimeState(mergeGrantRuntimeState(x, y, now + 1000)));
+      assert.equal(merged.windows[0].remaining, remaining);
+      assert.equal(merged.windows[0].resetAt, iso(45000));
+    }
   }
 });
 
