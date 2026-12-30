@@ -29,6 +29,7 @@ async function observeResumedControl(options){
    if(error.message===deadlineMessage)throw expired();
    const unstamped=error instanceof NativeControlHttpError&&error.method==='GET'&&error.status===500&&error.expected===options.version&&error.versionHeader==='missing';
    if(!(unstamped||error instanceof UnstampedSnapshotFailure)||retry>=3||Date.now()+500>=deadline)throw error;
+   pendingHttp=error;
    await sleep(500);
   }
  }

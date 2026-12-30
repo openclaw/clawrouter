@@ -13,11 +13,11 @@ const exec=promisify(execFile),version='11111111-1111-4111-8111-111111111111',ru
 const greenVersion='22222222-2222-4222-8222-222222222222',recoveryVersion='33333333-3333-4333-8333-333333333333',foreignVersion='44444444-4444-4444-8444-444444444444';
 const worker='clawrouter-native-qualification-abcdef012345',origin='https://'+worker+'.fixture.workers.dev';
 const unsafe='fixture-private-text-never-in-diagnostics';
-function snapshot(closed=false){
+function snapshot(closed=false,runtimeSha=runtime){
  const slots=Array.from({length:8},(_,slot)=>({slot,generation:1,phase:closed?'idle':'ready',fingerprint,ids:[]}));
  const members=slots.map(()=>closed?null:{boot:version,quarantined:false});
  return {status:200,state:{schema:2,accepting:!closed,phase:closed?'closed':'serving',slots,pool:{members,grants:[],issued:0,seen:{}}},
-  control:{schema:1,revision:0,runtimeSha:runtime,fingerprint},slots:slots.map(s=>({...s,qualified:!closed,protocol:1,boot:version,runtimeSha:runtime,config:{runtimeSha:runtime,fingerprint}}))};
+  control:{schema:1,revision:0,runtimeSha,fingerprint},slots:slots.map(s=>({...s,qualified:!closed,protocol:1,boot:version,runtimeSha,config:{runtimeSha,fingerprint}}))};
 }
 const catalog={version:'clawrouter.client-catalog.v1',scope:{authType:'proxy_key',credentialId:'fixture'},providers:[{id:'openai',allowed:true,nativeBaseUrl:'/v1/native/openai',policies:['fixture'],routes:[{endpoint:'responses',path:'/v1/responses',methods:['POST'],requestFormat:'openai.responses',responseFormat:'openai.responses',streaming:'sse'}],models:[{id:'openai/gpt-6-astra',upstream:'gpt-6-astra',capabilities:['llm.responses']}],offers:[{eligible:true,routeKind:'native',policyId:'fixture',policyGeneration:'1',affordability:'request-dependent',modelId:'openai/gpt-6-astra',endpoint:'responses',route:'/v1/native/openai/v1/responses',transport:'http'}]}]};
 // The server and app-server child read the same state concurrently. Publish
@@ -25,8 +25,8 @@ const catalog={version:'clawrouter.client-catalog.v1',scope:{authType:'proxy_key
 async function publishFixtureState(path,state){
  const next=path+'.server-'+randomUUID();await writeFile(next,JSON.stringify(state),{flag:'wx',mode:0o600});await rename(next,path);
 }
-async function entrypoint(t,mode,{setup=true}={}){
- const directory=await mkdtemp(join(tmpdir(),'native-client-cli-'));let server;const requests=[],observedVersions=[];let closed=false,transitionReads=0,afterRelease=0,readinessReads=0;
+async function entrypoint(t,mode,{setup=true,candidateRuntime=runtime,followupVersion=version,followupRuntime=runtime}={}){
+ const directory=await mkdtemp(join(tmpdir(),'native-client-cli-'));let server;const requests=[],observedVersions=[];let closed=false,transitionReads=0,afterRelease=0,readinessReads=0,ownershipReads=0;
  const modeFile=join(directory,'mode.json'),stateFile=join(directory,'fixture-state.json');await writeFile(modeFile,JSON.stringify(mode));await publishFixtureState(stateFile,{phase:'ready',cases:[],callbacks:[],replays:0,accounting:{events:[]}});
  t.after(async()=>{await new Promise(resolve=>server?.close(resolve)??resolve());await rm(directory,{recursive:true,force:true});});
  server=createServer(async(r,s)=>{
@@ -46,6 +46,11 @@ async function entrypoint(t,mode,{setup=true}={}){
    if(control)s.setHeader('x-clawrouter-version-id',greenVersion);
   }
   if(r.url==='/__native_rehearsal/snapshot'){
+   if(mode.startsWith('latest-http-')&&!closed){
+    ownershipReads++;
+    if(mode==='latest-http-fixture'&&ownershipReads===2){s.removeHeader('x-clawrouter-version-id');s.statusCode=500;return s.end('{}');}
+    if(ownershipReads===3)s.setHeader('x-test-elapsed-ms','600001');
+   }
    if(mode==='followup-fixture-http'&&!closed){s.removeHeader('x-clawrouter-version-id');s.statusCode=500;return s.end('{}');}
    return s.end(JSON.stringify(state));
   }
@@ -61,11 +66,16 @@ async function entrypoint(t,mode,{setup=true}={}){
   }
   if(r.url==='/__native_rehearsal/close'){closed=true;return s.end('{}');}
   if(r.url==='/v1/admin/large-http'){
+   if(mode.startsWith('latest-http-')&&!closed){if(readinessReads++>0)s.removeHeader('x-clawrouter-version-id');s.statusCode=500;return s.end('{}');}
    if(mode==='followup-foreign'&&!closed)s.setHeader('x-clawrouter-version-id',foreignVersion);
    if(mode==='followup-control-http'&&!closed){s.removeHeader('x-clawrouter-version-id');s.statusCode=500;return s.end('{}');}
    if(mode==='followup-blocked'&&!closed){const value=snapshot();value.state.slots[3].phase='blocked';value.slots[3].qualified=false;return s.end(JSON.stringify(value));}
    if(mode==='readiness-http-then-unready'&&!closed){if(readinessReads++===0){s.statusCode=500;return s.end('{}');}const value=snapshot();value.state.slots[3].phase='starting';value.slots[3].qualified=false;return s.end(JSON.stringify(value));}
-   if(mode==='followup-transient-readiness'&&!closed&&readinessReads++<2){const value=snapshot();value.state.slots[3].phase='starting';value.slots[3].qualified=false;return s.end(JSON.stringify(value));}
+   if(mode==='followup-transient-readiness'&&!closed){
+    s.setHeader('x-clawrouter-version-id',followupVersion);const value=snapshot(false,followupRuntime);
+    if(readinessReads++<2){value.state.slots[3].phase='starting';value.slots[3].qualified=false;}
+    return s.end(JSON.stringify(value));
+   }
    if(['repair-transition','foreign-transition'].includes(mode)&&state.cases.some(c=>c.mode==='hold'&&c.outcome==='completed')&&!closed){
     const selected=transitionReads++===0?(mode==='repair-transition'?recoveryVersion:foreignVersion):greenVersion;
     s.setHeader('x-clawrouter-version-id',selected);observedVersions.push(selected);
@@ -106,15 +116,15 @@ if(v.method==='turn/start'){
  send({id:v.id,result:{turn:{id}}});
  const seedFile=${JSON.stringify(join(directory,'fixture-seed'))};if(match)writeFileSync(seedFile,match[1]);const seed=readFileSync(seedFile,'utf8');
  const stateFile=${JSON.stringify(stateFile)},state=JSON.parse(readFileSync(stateFile,'utf8'));
- state.cases.push({id,mode:kind,direction,slot:0,generation:1,runtimeSha:${JSON.stringify(runtime)},outcome:kind==='hold'?'active':'completed'});if(kind!=='hold')state.accounting.events.push({});const nextState=stateFile+'.child-'+randomUUID();writeFileSync(nextState,JSON.stringify(state),{flag:'wx',mode:0o600});renameSync(nextState,stateFile);
+ state.cases.push({id,mode:kind,direction,slot:0,generation:1,runtimeSha:kind==='recall'&&direction==='forward'?${JSON.stringify(candidateRuntime)}:${JSON.stringify(runtime)},outcome:kind==='hold'?'active':'completed'});if(kind!=='hold')state.accounting.events.push({});const nextState=stateFile+'.child-'+randomUUID();writeFileSync(nextState,JSON.stringify(state),{flag:'wx',mode:0o600});renameSync(nextState,stateFile);
  const answer=createHash('sha256').update(seed+':'+direction+':'+id).digest('hex');
  const finish=()=>{send({method:'item/completed',params:{turnId:id,item:{type:'agentMessage',text:answer}}});send({method:'turn/completed',params:{turn:{id,status:mode==='failed-turn'?'failed':'completed'}}});};
  if(kind==='hold'){const timer=setInterval(()=>{if(JSON.parse(readFileSync(stateFile,'utf8')).cases.find(c=>c.id===id).outcome==='completed'){clearInterval(timer);finish();}},10);}else finish();return;
 }throw Error('unexpected fixture method');});
 `,{mode:0o700});
  const preparation=join(directory,'preparation.json'),client=join(directory,'client');
- await writeFile(preparation,JSON.stringify({schema:1,qualified:false,source:'a'.repeat(40),controlSha256:nativeControlDigest(),worker,origin,blueRuntimeSha:runtime,greenRuntimeSha:runtime}));
- const clock=join(directory,'clock.mjs');await writeFile(clock,`import{readFileSync}from'node:fs';const mode=JSON.parse(readFileSync(${JSON.stringify(modeFile)},'utf8'));if(process.argv[2]==='followup'&&['readiness-http','readiness-not-warm','readiness-http-then-unready'].includes(mode)){let now=Date.now();Date.now=()=>now+=30000;}\n`);
+ await writeFile(preparation,JSON.stringify({schema:1,qualified:false,source:'a'.repeat(40),controlSha256:nativeControlDigest(),worker,origin,blueRuntimeSha:runtime,greenRuntimeSha:candidateRuntime}));
+ const clock=join(directory,'clock.mjs');await writeFile(clock,`import{readFileSync}from'node:fs';const mode=JSON.parse(readFileSync(${JSON.stringify(modeFile)},'utf8'));if(process.argv[2]==='followup'&&['readiness-http','readiness-not-warm','readiness-http-then-unready'].includes(mode)){let now=Date.now();Date.now=()=>now+=30000;}if(mode.startsWith('latest-http-')){let now=Date.now();Date.now=()=>now;const fetch=globalThis.fetch;globalThis.fetch=async(...args)=>{const response=await fetch(...args);now+=Number(response.headers.get('x-test-elapsed-ms')??0);return response;};}\n`);
  const env={PATH:process.env.PATH,HOME:directory,NODE_OPTIONS:'--import='+preload+' --import='+clock,NATIVE_REHEARSAL_ACCOUNT_ID:'a'.repeat(32),NATIVE_REHEARSAL_ADMIN_TOKEN:'synthetic-admin',CLAWROUTER_CODEX_BINARY:binary};
  const run=async(command,...args)=>{try{return {code:0,...await exec(process.execPath,[resolve('scripts/native-rehearsal-client.mjs'),command,preparation,client,...(args.length?args:command==='seed'?[version]:[])],{cwd:process.cwd(),env,timeout:20000})};}catch(e){return {code:e.code,stdout:e.stdout??'',stderr:e.stderr??''};}};
  if(setup){const result=await run('setup');assert.equal(result.code,0,result.stderr);}
@@ -239,14 +249,28 @@ for(const command of ['overlap','followup'])for(const direction of ['forward','r
  t.diagnostic(JSON.stringify({command,direction,mode,stage,failure:receipt.failure,clientExit:result.code,pending:local.pending!==null,turnStarts:rpc.split('turn/start').length-1,replayed:false,cleanup:true,limits:'Controlled local boundary; historical cause unknown'}));
 });
 for(const direction of ['forward','recovery'])test('followup CLI waits for transient native readiness before resuming '+direction,{timeout:30000},async t=>{
- const f=await entrypoint(t,'success');assert.equal((await f.run('seed')).code,0);await f.setMode('followup-transient-readiness');
+ const candidateRuntime='e'.repeat(64),selectedVersion=direction==='forward'?greenVersion:recoveryVersion,selectedRuntime=direction==='forward'?candidateRuntime:runtime;
+ const f=await entrypoint(t,'success',{candidateRuntime,followupVersion:selectedVersion,followupRuntime:selectedRuntime});assert.equal((await f.run('seed')).code,0);await f.setMode('followup-transient-readiness');
  const before=f.requests.filter(x=>x==='GET /v1/admin/large-http').length;
- const result=await f.run('followup',direction,version);assert.equal(result.code,0,result.stderr);
+ const result=await f.run('followup',direction,selectedVersion);assert.equal(result.code,0,result.stderr);
  assert.equal(f.requests.filter(x=>x==='GET /v1/admin/large-http').length-before,3);
  const evidence=JSON.parse(await readFile(join(f.client,'evidence.json'),'utf8'));
  assert.deepEqual(evidence.steps.map(x=>x.kind),['seed','followup']);assert.equal(evidence.steps[1].threadId,evidence.steps[0].threadId);assert.ok(evidence.steps[1].answerSha256);
+ assert.equal(evidence.steps[1].version,selectedVersion);assert.equal(evidence.steps[1].pool.control.runtimeSha,selectedRuntime);
  const rpc=await readFile(join(f.directory,'rpc.log'),'utf8');assert.equal(rpc.split('turn/start').length-1,2);assert.equal(rpc.split('thread/resume').length-1,1);
  assert.equal(JSON.parse(await readFile(join(f.client,'session.json'),'utf8')).pending,null);
+ assert.equal((await f.run('cleanup')).code,0);
+});
+for(const direction of ['forward','recovery'])for(const read of ['fixture','control'])test('followup CLI reports the latest retry failure at deadline: '+direction+' '+read,{timeout:30000},async t=>{
+ const f=await entrypoint(t,'success');assert.equal((await f.run('seed')).code,0);await f.setMode('latest-http-'+read);
+ const before=f.requests.length,result=await f.run('followup',direction,version);assert.equal(result.code,1);
+ const text=await readFile(join(f.client,'followup-'+direction+'-diagnostic.json'),'utf8'),receipt=JSON.parse(text);
+ assert.deepEqual(receipt.failure,{kind:'http',status:500,read:read==='fixture'?'fixture_snapshot':'native_control',versionHeader:'missing'});
+ assert.equal(f.requests.slice(before).filter(x=>x==='POST /__native_rehearsal/snapshot').length,3);
+ assert.equal(f.requests.slice(before).filter(x=>x==='GET /v1/admin/large-http').length,read==='fixture'?1:2);
+ const rpc=await readFile(join(f.directory,'rpc.log'),'utf8');assert.equal(rpc.split('turn/start').length-1,1);assert.equal(rpc.split('thread/resume').length-1,0);
+ for(const value of [unsafe,version,origin,'synthetic-admin'])assert(!text.includes(value));
+ const count=f.requests.length;assert.equal((await f.run('followup',direction,version)).code,1);assert.equal(f.requests.length,count);
  assert.equal((await f.run('cleanup')).code,0);
 });
 for(const direction of ['forward','recovery'])for(const read of ['fixture','control'])test('followup CLI preserves terminal unversioned HTTP details: '+direction+' '+read,{timeout:30000},async t=>{
