@@ -286,6 +286,14 @@ for (const status of [401, 403, 429]) test(`real post-dispatch ${status} retries
   await selected(await f.proxy(), "c"); assert.deepEqual(await f.stats(), [key("b"), key("c"), key("c")]);
 });
 
+test("an explicit upstream retry veto leaves the next grant available for a new request", async t => {
+  const f = await fixture(t, { ...routing, strategy: "priority", eligibleGrants: { anthropic: ["b", "c"] } });
+  await f.configure({ b: { status: 429, headers: { "x-should-retry": "false", "retry-after": "60" } } });
+  assert.equal((await f.proxy()).status, 429);
+  await selected(await f.proxy(), "c");
+  assert.deepEqual(await f.stats(), [key("b"), key("c")]);
+});
+
 test("subscription reserve stops before extra usage even if paid overage is enabled", { timeout: 60000 }, async t => {
   const policy = { ...routing, strategy: "priority", includedQuotaReservePercent: 15 };
   const f = await fixture(t, policy);
