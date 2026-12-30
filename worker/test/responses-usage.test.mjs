@@ -204,6 +204,9 @@ test("SSE framing keeps BOM, colonless data, last event field, multiline data an
 
 test("SSE accepts facts only at a completed event and preserves terminal/error precedence", async () => {
   const first = frame({ type: "response.created" });
+  for (const wire of ["", ": keepalive\n\n", first.trimEnd()]) {
+    assert.deepEqual(await inspect(wire, true), { tokens: null, outcome: "provider_error" });
+  }
   for (const ending of [frame(terminal).trimEnd(), 'data: {"type":"response.completed"', "data: [DONE]\n\n", "data: {broken}\n\n"]) {
     assert.deepEqual(await inspect(first + ending, true), { tokens: null, outcome: "provider_error" });
   }
