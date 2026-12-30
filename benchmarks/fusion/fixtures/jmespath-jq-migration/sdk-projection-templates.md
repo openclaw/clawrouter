@@ -10,7 +10,7 @@ Before transfer, admit only complete filters passing every public check on the r
 
 ## Results
 
-The checked field-projection filter delivered 40 of 51 queries across the split B panel, with zero wrong deliveries and 11 abstentions. It passed all 1,060 admission checks and all 500 held responses attached to those 40 queries, including 24 official SDK examples. Removing probe-equivalent held responses preserved every query verdict. The previously shipped strict lookup and compiler pool abstained on all 51.
+The migration CLI exposes the checked filter through `--projection-first`. The checked field-projection filter delivered 40 of 51 queries across the split B panel, with zero wrong deliveries and 11 abstentions. It passed all 1,060 admission checks and all 500 held responses attached to those 40 queries, including 24 official SDK examples. Removing probe-equivalent held responses preserved every query verdict. The previously shipped strict lookup and compiler pool abstained on all 51.
 
 | Route | Correct | Wrong | Abstained | Construction calls | Serving calls |
 | --- | ---: | ---: | ---: | ---: | ---: |

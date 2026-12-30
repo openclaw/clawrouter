@@ -46,13 +46,28 @@ class FieldLookupTests(unittest.TestCase):
                 patch("migrate.emit_filters") as emit,
                 patch("migrate.verified_filter", return_value=code) as verify,
             ):
-                self.assertEqual(migrate(None, expr, [{}], [], lookup_first=True), code)
+                self.assertEqual(
+                    migrate(None, expr, [{}], [], projection_first=True), code
+                )
                 verify.assert_called_once_with(
                     None, [code], [{"input": {}, "expected": None}]
                 )
                 emit.assert_not_called()
         for expr in ("a[].b[].c", "a[].b[0]", "a[*].b", "a.*.b", "a[?c].b", "a[]"):
             self.assertIsNone(projection_filter(jmespath.compile(expr).parsed), expr)
+
+    def test_existing_lookup_routes_still_defer_projections_to_the_pool(self):
+        for expression in (
+            "CacheClusters[].CacheClusterStatus",
+            "KinesisDataStreamDestinations[].DestinationStatus",
+        ):
+            for flags in ({}, {"lookup_first": True}):
+                with (
+                    self.subTest(expression=expression, flags=flags),
+                    patch("migrate.emit_filters", return_value=[]) as emit,
+                ):
+                    self.assertIsNone(migrate(None, expression, [{}], [], **flags))
+                    emit.assert_called_once()
 
     def test_failed_check_and_unsupported_syntax_reach_normal_pool(self):
         for exp, count in (("a", 2), ("a[0]", 1)):

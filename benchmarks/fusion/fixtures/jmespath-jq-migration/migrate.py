@@ -100,6 +100,7 @@ def migrate(
     fallback=None,
     stress=False,
     lookup_first=False,
+    projection_first=False,
 ):
     if jmespath.__version__ != "1.1.0":
         raise ValueError("expected jmespath.py 1.1.0")
@@ -109,13 +110,11 @@ def migrate(
     cases = [{"input": doc, "expected": tree.search(doc)} for doc in documents]
     if stress:
         cases.extend(probes(tree, documents[0]))
-    if lookup_first:
-        candidate = field_filter(tree.parsed) or projection_filter(tree.parsed)
-        if (
-            candidate is not None
-            and verified_filter(cache, [candidate], cases) is not None
-        ):
-            return candidate
+    candidate = field_filter(tree.parsed) if lookup_first else None
+    if candidate is None and projection_first:
+        candidate = projection_filter(tree.parsed)
+    if candidate is not None and verified_filter(cache, [candidate], cases) is not None:
+        return candidate
     compiled = emit_filters(sources, [tree.parsed])
     result = verified_filter(cache, (row[0] for row in compiled), cases)
     if result is not None or fallback is None:
@@ -147,7 +146,12 @@ if __name__ == "__main__":
     p.add_argument(
         "--lookup-first",
         action="store_true",
-        help="try a checked jq lookup first for field paths and one-level array projections of field paths",
+        help="try a deterministic, checked jq lookup first for field names and dotted field chains",
+    )
+    p.add_argument(
+        "--projection-first",
+        action="store_true",
+        help="try a checked jq filter for one-level array projections of field paths before the compiler pool",
     )
     a = p.parse_args()
     pool = build_pool(
@@ -163,6 +167,7 @@ if __name__ == "__main__":
         fallback=local_qwen if a.local_fallback else None,
         stress=a.stress,
         lookup_first=a.lookup_first,
+        projection_first=a.projection_first,
     )
     if result is None:
         p.exit(1, "No candidate matched the source query on every supplied example.\n")
