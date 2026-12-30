@@ -45,7 +45,13 @@ export function prepareUpstreamRequest(
   }
   const raw = prepareNativeRawDispatch(selection, url, headers, transport === "http" && upstream.transport === null);
   if (raw !== undefined) return { headers, url, configuredOwnerUrl, requestBody: raw, streamBody: false };
-  const body = transformTransportBody(upstream.transport, selection.body);
+  let body = transformTransportBody(upstream.transport, selection.body);
+  if (upstream.grant?.kind === "subscription" && selection.provider.id === "openai" && selection.endpoint.id === "responses"
+    && !Array.isArray(body) && (Object.hasOwn(body, "prompt_cache_options") || Object.hasOwn(body, "prompt_cache_retention"))) {
+    body = { ...body };
+    delete body.prompt_cache_options;
+    delete body.prompt_cache_retention;
+  }
   // The 32 MB media envelope must not coexist with whole-document transport
   // copies in the Worker's 128 MB isolate. Unsigned bodies carrying media
   // splice it in as raw chunks; other Claude bodies above 8 MiB use the

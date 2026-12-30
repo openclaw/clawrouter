@@ -6,6 +6,12 @@ deployment, including custom-domain Cloudflare Workers, the hosted service, and
 Docker self-hosting. A ChatGPT/Codex subscription is not an OpenAI Platform API
 key or a promise of general-purpose gateway access.
 
+For Responses, ClawRouter keeps `prompt_cache_key` on both transports. When
+it selects a ChatGPT subscription, it omits `prompt_cache_options` and the
+legacy `prompt_cache_retention` field from that request. Platform API calls
+keep both fields as supplied. The selected account can change after catalog
+discovery, so the router applies this rule at dispatch.
+
 ## GPT-6.3 Astra
 
 Use `openai/gpt-6.3-astra` for API-key Chat Completions or Responses, or for
