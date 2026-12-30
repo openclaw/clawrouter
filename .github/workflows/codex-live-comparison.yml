@@ -1,0 +1,39 @@
+name: Codex transport comparison (opt-in)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 7 * * 2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codex-live-comparison
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: >-
+      github.repository == 'openclaw/clawrouter' && github.ref == 'refs/heads/main' && github.ref_protected &&
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') &&
+      github.run_attempt == '1' && vars.CODEX_LIVE_ENABLED == '1'
+    environment: codex-live-comparison
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.1
+          package-manager-cache: false
+      - name: Check direct and single-project native Responses
+        env:
+          CODEX_LIVE_ENABLED: ${{ vars.CODEX_LIVE_ENABLED }}
+          CODEX_LIVE_BUDGET_MICROS: ${{ vars.CODEX_LIVE_BUDGET_MICROS }}
+          CODEX_LIVE_DIRECT_KEY: ${{ secrets.CODEX_LIVE_DIRECT_KEY }}
+          CODEX_LIVE_ROUTER_KEY: ${{ secrets.CODEX_LIVE_ROUTER_KEY }}
+        run: node scripts/codex-live-comparison.mjs
