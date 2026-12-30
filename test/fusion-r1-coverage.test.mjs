@@ -40,6 +40,24 @@ test('frozen branch measurements reproduce both frontier panels and equal-call c
   assert.deepEqual(report(), result);
 });
 
+test('complementary anchor gates partition review outcomes and call costs', () => {
+  const signatures = ['a', 'b', null];
+  const lead = Array.from({ length: 10 }, (_, i) => ({ sig: signatures[i % signatures.length], full: i % 2 === 0 }));
+  const other = lead.slice().reverse();
+  for (const peer of [lead, other]) {
+    for (let count = 0; count <= lead.length; count++) {
+      const gate = lead.map((_, i) => i < count);
+      const { coverage, random, direct, always } = evaluateTask(lead, peer, gate, peer === lead);
+      const complement = evaluateTask(lead, peer, gate.map((v) => !v), peer === lead).coverage;
+      const rate = count / lead.length;
+      for (const field of Object.keys(direct)) {
+        assert.ok(Math.abs(coverage[field] + complement[field] - direct[field] - always[field]) < 1e-9, field);
+        assert.ok(Math.abs(random[field] - ((1 - rate) * direct[field] + rate * always[field])) < 1e-9, field);
+      }
+    }
+  }
+});
+
 test('absent traces retain the anchor for review and available traces must match the public checks', () => {
   const noTrace = { codeSha256: '0'.repeat(64), decisions: null, covered: null, checks: null };
   const draws = Array(10).fill(noTrace);
