@@ -519,8 +519,10 @@ settlement finishes; dispatch and the final soft-budget preflight wait for
 successful settlement on that lane, without blocking other lanes' admission or
 dispatch. An accounting
 failure still closes the connection with `accounting_unavailable` before new
-work is sent. Closing the connection suppresses late publication acknowledgments
-and queued output.
+work is sent. A normal upstream close after a terminal stops new work and waits up to
+five seconds for ordered delivery, including continuation registration. A client
+disconnect still suppresses queued output. A provider close with unfinished sent
+work reports `upstream_disconnect`; check prior effects before retrying.
 
 `response.interrupt` with `response_id` and `mode: "discard_partial_items"`
 bypasses the create queue on the same upstream socket. Its optional `stream_id`
