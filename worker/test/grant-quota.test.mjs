@@ -57,10 +57,14 @@ test("cooldown waits for the last exhausted quota window", () => {
   assert.equal(state?.cooldownUntil, "2026-07-06T12:02:00.000Z");
   const limited = response(429, { "retry-after-ms": "1300", "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "30s" });
   const rejection = observeGrantQuota(limited, NOW);
-  const partial = observeGrantQuota(response(429, { "retry-after-ms": "1300" }), NOW + 500);
-  const merged = mergeGrantRuntimeState(rejection, partial, NOW + 500);
-  assert.equal(grantCooldownDeadline(merged, false), NOW + 30000);
-  assert.equal(merged.cooldownUntil, new Date(NOW + 1800).toISOString());
+  for (const headers of [{}, { "x-ratelimit-limit-requests": "100" }, { "x-ratelimit-remaining-requests": "0" }]) {
+    const partial = observeGrantQuota(response(429, { "retry-after-ms": "1300", ...headers }), NOW + 500);
+    for (const pair of [[rejection, partial], [partial, rejection]]) {
+      const merged = mergeGrantRuntimeState(...pair, NOW + 500);
+      assert.equal(grantCooldownDeadline(merged, false), NOW + 30000);
+      assert.equal(merged.cooldownUntil, new Date(NOW + 1800).toISOString());
+    }
+  }
 });
 
 test("malformed or oversized quota values are ignored", () => {

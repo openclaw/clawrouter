@@ -53,7 +53,13 @@ export function mergeGrantRuntimeState(previous: GrantRuntimeState | null, incom
   for (const state of [previous, incoming]) for (const window of state.windows) {
     const observedAt = window.observedAt ?? state.observedAt;
     const retained = windows.get(window.id);
-    if (!retained || Date.parse(observedAt) >= Date.parse(retained.observedAt!)) windows.set(window.id, { ...window, observedAt });
+    const reading = { ...window, observedAt };
+    if (!retained) { windows.set(window.id, reading); continue; }
+    const [older, newer] = Date.parse(observedAt) >= Date.parse(retained.observedAt!) ? [retained, reading] : [reading, retained];
+    const incomplete = !newer.resetAt && (newer.remaining === null || newer.remaining === 0);
+    const activeReset = older.remaining === 0 && older.resetAt && Date.parse(older.resetAt) > nowMs;
+    const keepReset = incomplete && activeReset && !older.models?.length && older.kind !== "subscription";
+    windows.set(window.id, keepReset ? older : newer);
   }
   if (windows.size > 128) invalidRuntime("too many merged quota windows");
   const windowSnapshots: NonNullable<GrantRuntimeState["windowSnapshots"]> = Object.create(null);

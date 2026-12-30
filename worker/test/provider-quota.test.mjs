@@ -65,7 +65,7 @@ test("model-only rejection uses its own deadline, not a healthy six-day shared r
   assert.deepEqual(scoped.models, ["claude-fable-5-1"]);
   assert.equal(scoped.resetAt, iso(3600000));
   const extended = observe({ ...scopedHeaders(), "retry-after-ms": "3700000", "retry-after": "90" });
-  assert.equal(extended.windows.find(w => w.models).resetAt, iso(3700000));
+  assert.equal(extended.windows.find(w => w.id === "rate-limit-claude-fable-5-1").resetAt, iso(3700000));
   assert.equal(grantQuotaExhausted(result, "claude-fable-5-1", 0, true, now + 3600000), false);
 });
 

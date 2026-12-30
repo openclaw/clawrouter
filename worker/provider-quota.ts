@@ -36,7 +36,12 @@ export function observeProviderGrantQuota(providerId: string | undefined, respon
   const retryMs = grantRetryAt(headers, nowMs) ?? NaN;
   const resets = [parsed.resetAt ? Date.parse(parsed.resetAt) : NaN, retryMs].filter(time => Number.isFinite(time) && time > nowMs && Number.isFinite(new Date(time).getTime()));
   if (!resets.length) return generic; // Unknown recovery: retain the bounded conservative cooldown.
-  const windows = [...(generic?.windows ?? []), { ...parsed, models: [scope], resetAt: new Date(Math.max(...resets)).toISOString() }];
+  const windows = [...(generic?.windows ?? [])];
+  if (!fableLimit && parsed.resetAt && Date.parse(parsed.resetAt) > nowMs) windows.push({ ...parsed, models: [scope] });
+  if (fableLimit || resets.includes(retryMs)) {
+    const deadline = fableLimit ? Math.max(...resets) : retryMs;
+    windows.push({ ...parsed, id: "rate-limit-" + scope, window: "retry_after", models: [scope], resetAt: new Date(deadline).toISOString() });
+  }
   return quotaRuntime(windows, "provider_response", nowMs);
 }
 
