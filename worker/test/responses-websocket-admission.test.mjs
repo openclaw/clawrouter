@@ -4,7 +4,8 @@ import test from "node:test";
 import { fixture, grantKeys } from "./http-continuation-fixture.mjs";
 import { accessBytesResponse } from "./access-byte-fixture.mjs";
 import { putGrantCredentials, revokeGrantCredentials } from "../grant-credentials.ts";
-import { overrideHotCacheConfig, pendingBackgroundWork, setHotCacheClock } from "../hot-cache.ts";
+import { hotCacheNow, overrideHotCacheConfig, pendingBackgroundWork, setHotCacheClock } from "../hot-cache.ts";
+import { admissionCacheState } from "../admission-timing.ts";
 import { invalidateAdmissions } from "../admission-cache.ts";
 import { sha256Hex } from "../utils.ts";
 import { authenticateProxyKey, proxyAdmission, proxySessionHash } from "../proxy-auth.ts";
@@ -232,9 +233,19 @@ for (const cache of ["warm", "off"]) test(`pinned preparation reuses the admitte
   assert.equal(connection, admitted);
   assert.equal(prepared.connection, connection);
   if (cache === "warm") {
-    const upgrade = await proxyResponsesWebSocket(request, f.env, { waitUntil: promise => t.after(() => promise) }, "/v1/native/openai/v1/responses");
-    assert.equal(upgrade.status, 101);
-    upgrade.webSocket.close();
+    const open = async id => {
+      const upgrade = await proxyResponsesWebSocket(request, f.env, { waitUntil: promise => t.after(() => promise) }, `/v1/native/${id}/v1/responses`);
+      assert.equal(upgrade.status, 101);
+      upgrade.webSocket.close();
+    };
+    await open("%6Fpenai");
+    f.env.ACCESS_CONTROL.beforeFetch = null;
+    const now = hotCacheNow();
+    setHotCacheClock(() => now + 10_001);
+    await open("openai");
+    await pendingBackgroundWork();
+    assert.equal(admissionCacheState(await primeAdmission(f)), "stale");
+    await pendingBackgroundWork();
   }
 });
 

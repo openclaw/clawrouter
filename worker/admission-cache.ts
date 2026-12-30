@@ -40,7 +40,7 @@ export async function resolveAdmission(env: Env, request: CachedAdmissionRequest
     const selection = request.selection ? localSelection(env, cached.value, request.selection) : undefined;
     if (!request.selection || selection) {
       rememberSelection(key, request, selection);
-      if (!cached.fresh) admissions.revalidate(key, config, publication => load(env, config, { ...request, selection: request.selection && { ...request.selection, excludedKeys: undefined }, snapshot: request.selection ? "only" : undefined }, publication));
+      if (!cached.fresh) revalidateAdmission(env, key, config, request, cached.value);
       return { admission: { ...cached.value, ...(selection ? { selection } : {}) }, cache: cached.fresh ? "hit" : "stale" };
     }
   }
@@ -73,7 +73,7 @@ export async function resolveAdmission(env: Env, request: CachedAdmissionRequest
       if (!request.selection || selection) {
         rememberSelection(key, request, selection);
         admissions.endPublication(key, publication);
-        if (hotCacheNow() - shared.fetchedAt >= config.freshMs) admissions.revalidate(key, config, next => load(env, config, { ...request, selection: request.selection && { ...request.selection, excludedKeys: undefined }, snapshot: request.selection ? "only" : undefined }, next));
+        if (hotCacheNow() - shared.fetchedAt >= config.freshMs) revalidateAdmission(env, key, config, request, shared.value);
         return { admission: { ...shared.value, ...(selection ? { selection } : {}) }, cache: "colo" };
       }
     }
@@ -86,6 +86,12 @@ export async function resolveAdmission(env: Env, request: CachedAdmissionRequest
     return { admission: loaded.value, cache: "miss" };
   }
   finally { admissions.endPublication(key, publication); }
+}
+
+function revalidateAdmission(env: Env, key: string, config: HotCacheConfig, request: CachedAdmissionRequest, current: AdmissionResult): void {
+  if (!request.selection && current.snapshots) return;
+  const selection = request.selection && { ...request.selection, excludedKeys: undefined };
+  admissions.revalidate(key, config, next => load(env, config, { ...request, selection, snapshot: selection ? "only" : undefined }, next));
 }
 
 async function load(env: Env, config: HotCacheConfig, request: CachedAdmissionRequest, publication: CachePublication | undefined, source: IdentitySourceBudget = identitySourceBudget()) {
