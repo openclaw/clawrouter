@@ -8,14 +8,15 @@ routes. This setup keeps normal Codex tools, approval settings, and model prompt
 
 The [Codex Responses contract](../.github/workflows/codex-contract.yml) check runs
 `node --test test/codex-router.test.mjs` with the official Linux 0.177.4 and
-0.180.0 clients. It exercises HTTP/SSE and WebSockets through the Worker with a
+0.180.0 clients in independent jobs. It exercises HTTP/SSE and WebSockets through the Worker with a
 synthetic upstream, including a tool result, a second turn, retry, reconnect,
 active cancellation and accounting. No provider key is needed. This is separate
 from the older Desktop, remote-catalog upgrade and release fixtures below.
 
 On main pushes and manual runs, the check also compares the latest stable Codex
-release with the current pin. A new release gets a warning. Changes to the Rust
-request, item or tool declarations fail the comparison for review. The check
+release with the current pin in a separate job. A new release gets a warning.
+Changes to the Rust request, item or tool declarations, including their Serde
+attributes, fail the comparison for review. The check
 never executes an unpinned release. Declaration changes can be source-only;
 unchanged declarations do not rule out changes to headers or runtime defaults.
 
