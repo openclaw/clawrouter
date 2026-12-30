@@ -28,9 +28,9 @@ export function observeGrantQuota(
   if (response.status === 401 || response.status === 403) {
     return { status: "cooldown", observedAt, source: "provider_response", cooldownUntil: isoAfter(nowMs, AUTH_COOLDOWN_MS), lastSignal: "authentication", grantRevision: null, windows };
   }
-  const retryAt = retryAfter(response.headers.get("retry-after"), nowMs);
   const exhaustedResetAt = latestFutureReset(windows.filter((window) => window.remaining === 0), nowMs);
   if (response.status === 429) {
+    const retryAt = grantRetryAt(response.headers, nowMs);
     return { status: "cooldown", observedAt, source: "provider_response", cooldownUntil: boundedCooldown(retryAt ?? exhaustedResetAt ?? nowMs + DEFAULT_RATE_LIMIT_COOLDOWN_MS, nowMs), lastSignal: "rate_limited", grantRevision: null, windows };
   }
   return windows.length ? quotaRuntime(windows, "provider_response", nowMs) : null;
@@ -225,7 +225,13 @@ function finiteReset(number: number, nowMs: number): number | null {
   return number >= 1_000_000_000_000 ? number : number >= 1_000_000_000 ? number * 1_000 : nowMs + number * 1_000;
 }
 
-function retryAfter(value: string | null, nowMs: number): number | null {
+export function grantRetryAt(headers: Headers, nowMs: number): number | null {
+  const milliseconds = headers.get("retry-after-ms")?.trim();
+  if (milliseconds && /^\d+(?:\.\d+)?$/.test(milliseconds)) {
+    const delay = Math.ceil(Number(milliseconds));
+    if (Number.isFinite(delay)) return nowMs + delay;
+  }
+  const value = headers.get("retry-after");
   if (!value) return null;
   const trimmed = value.trim();
   if (/^\d+(?:\.\d+)?$/.test(trimmed)) return nowMs + Number(trimmed) * 1_000;

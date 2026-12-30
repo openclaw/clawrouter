@@ -1,4 +1,4 @@
-import { observeGrantQuota, quotaRuntime } from "./grant-quota.ts";
+import { grantRetryAt, observeGrantQuota, quotaRuntime } from "./grant-quota.ts";
 import type { CompiledQuotaConfig, CompiledQuotaWindow, GrantRuntimeState } from "./types";
 
 // Anthropic's unified rejection can describe a model/overage claim while the
@@ -33,8 +33,7 @@ export function observeProviderGrantQuota(providerId: string | undefined, respon
   // The explicitly rejected model window, not an overage billing boundary, owns this reset.
   headers.set(prefix + "7d_oi-utilization", "1");
   const parsed = observeGrantQuota({ status: 200, headers }, { responseHeaders: [scoped], probes: [] }, nowMs)!.windows[0];
-  const retry = headers.get("retry-after");
-  const retryMs = retry && /^\d+(?:\.\d+)?$/.test(retry.trim()) ? nowMs + Number(retry) * 1000 : Date.parse(retry ?? "");
+  const retryMs = grantRetryAt(headers, nowMs) ?? NaN;
   const resets = [parsed.resetAt ? Date.parse(parsed.resetAt) : NaN, retryMs].filter(time => Number.isFinite(time) && time > nowMs && Number.isFinite(new Date(time).getTime()));
   if (!resets.length) return generic; // Unknown recovery: retain the bounded conservative cooldown.
   const windows = [...(generic?.windows ?? []), { ...parsed, models: [scope], resetAt: new Date(Math.max(...resets)).toISOString() }];

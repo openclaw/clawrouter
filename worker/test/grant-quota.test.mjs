@@ -27,6 +27,10 @@ test("rate limits and authentication failures produce bounded cooldowns", () => 
   assert.equal(rateLimited?.cooldownUntil, "2026-07-06T12:01:30.000Z");
   assert.equal(rateLimited?.lastSignal, "rate_limited");
   assert.equal(grantCoolingDown(rateLimited, NOW), true);
+  for (const [ms, delay] of [["1300.5", 1301], ["2700", 2700], ["invalid", 1000]]) {
+    const state = observeGrantQuota(response(429, { "retry-after-ms": ms, "retry-after": "1" }), NOW);
+    assert.equal(state?.cooldownUntil, new Date(NOW + delay).toISOString());
+  }
 
   const authentication = observeGrantQuota(response(401), NOW);
   assert.equal(authentication?.cooldownUntil, "2026-07-06T12:05:00.000Z");
