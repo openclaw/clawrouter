@@ -4,6 +4,26 @@ Use a policy-scoped ClawRouter key and an OpenAI Platform API grant. The shared
 router supports native Responses HTTP, SSE, and explicitly qualified WebSocket
 routes. This setup keeps normal Codex tools, approval settings, and model prompts.
 
+## Current CLI qualification
+
+The [Codex Responses contract](../.github/workflows/codex-contract.yml) check runs
+`node --test test/codex-router.test.mjs` with the official Linux 0.177.4 and
+0.180.0 clients. It exercises HTTP/SSE and WebSockets through the Worker with a
+synthetic upstream, including a tool result, a second turn, retry, reconnect,
+active cancellation and accounting. No provider key is needed. This is separate
+from the older Desktop, remote-catalog upgrade and release fixtures below.
+
+On main pushes and manual runs, the check also compares the latest stable Codex
+release with the current pin. A new release gets a warning. Changes to the Rust
+request, item or tool declarations fail the comparison for review. The check
+never executes an unpinned release. Declaration changes can be source-only;
+unchanged declarations do not rule out changes to headers or runtime defaults.
+
+Use a full Codex installation for real tool sessions. The standalone CLI binary
+alone can start inference yet fail to run `exec` when `codex-code-mode-host`
+is missing. Check that the matching helper is installed next to the executable.
+The synthetic tool test does not run this host.
+
 ## Connect the CLI
 
 From a ClawRouter checkout with its dependencies installed, create a separate
@@ -145,8 +165,8 @@ or `--web-search disabled` to turn search off. The integration remains experimen
 Fresh-page retrieval, strict cache-only behavior and upstream billing remain
 unqualified. The [October 2026 assessment](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/codex-search-qualification.md)
 records the investigation and its limits.
-The minimum supported version is enforced by setup; empirical CLI qualification
-is pinned to 0.163.0, not every later release. Tests cover the models below,
+Setup enforces the minimum version. The full search and navigation matrix
+below covers 0.163.0, not every later release. Tests cover the models below,
 HTTP and WebSocket inference, and text search/navigation (`search_query`, `open`,
 `click`, `find`), without qualifying every combination. The helper
 enables `supports_standalone_web_search` and narrows the
@@ -480,8 +500,9 @@ upstream. It covers credential-scoped metadata discovery, HTTP and WebSocket
 priority requests, a tool continuation, two turns, cancellation during active response
 delivery, upstream shutdown, and settlement in both ledgers. It also verifies a
 fresh turn after interruption, same-ID proxy-key rotation across native processes,
-and revocation before the next turn. CI downloads checksum-pinned official Linux
-engines for 0.153.0 and 0.155.0; neither case needs an account or paid upstream call. This qualifies
+and revocation before the next turn. The main CI matrix pins official Linux
+engines for 0.153.0, 0.155.0, 0.156.1, 0.164.0 and 0.169.0. The current CLI
+check above adds router coverage without changing release qualification. This qualifies
 native engine routing, not macOS Desktop UI behavior or live model quality.
 The cancellation case requires upstream shutdown before the native idle timeout.
 It does not qualify stalled HTTP/1 streams: ordinary socket closure and native
