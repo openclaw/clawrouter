@@ -345,9 +345,9 @@ function messageCounters(usage: Record<string, unknown> | null): Record<string, 
   const counters = Object.fromEntries(["input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "cache_creation_ephemeral_5m_input_tokens", "cache_creation_ephemeral_1h_input_tokens"].filter(key => numeric(usage[key]) != null).map(key => [key, usage[key]]));
   // Explicit malformed snapshots invalidate an older valid count; omitted
   // unchanged counters retain it. Never retain tool inputs or result content.
-  const details = record(usage.output_tokens_details);
-  if (details && Object.hasOwn(details, "thinking_tokens")) {
-    counters.output_tokens_details = { thinking_tokens: typeof details.thinking_tokens === "number" ? details.thinking_tokens : null };
+  if (usage.output_tokens_details != null) {
+    const thinking = record(usage.output_tokens_details)?.thinking_tokens;
+    counters.output_tokens_details = { thinking_tokens: typeof thinking === "number" ? thinking : null };
   }
   const serverTools = record(usage.server_tool_use);
   if (Object.hasOwn(usage, "server_tool_use") && (!serverTools || Object.hasOwn(serverTools, "web_search_requests"))) {

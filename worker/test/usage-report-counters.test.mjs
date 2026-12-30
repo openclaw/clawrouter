@@ -29,6 +29,12 @@ test("Gemini thoughts remain included once; Anthropic unreported reasoning stays
   assert.equal(g.reasoning, 10); assert.equal(g.output, 30); assert.equal(g.total, 130);
   const a = extractUsageTokens({ type: "message", usage: { input_tokens: 100, cache_read_input_tokens: 40, cache_creation_input_tokens: 10, output_tokens: 30 } });
   assert.equal(a.input, 150); assert.equal(a.total, 180); assert.equal(a.reasoning, undefined);
+  const delta = (output_tokens, output_tokens_details) => ({ type: "message_delta", usage: { output_tokens, output_tokens_details } });
+  const stream = details => [{ type: "message_start", message: { usage: { input_tokens: 1 } } }, delta(89, { thinking_tokens: 84 }), delta(100, details), { type: "message_stop" }]
+    .map(event => `data: ${JSON.stringify(event)}\n\n`).join("");
+  for (const [details, expected] of [[undefined, 84], [null, 84], [{}, null], [{ thinking_tokens: 0 }, 0]]) {
+    assert.equal(extractSseUsageTokens(stream(details)).reasoning, expected);
+  }
 });
 test("recording reasoning does not change any settlement amount or basis", () => {
   const cost = estimateCost(model, { input: "x", max_output_tokens: 256, service_tier: "default" }, null, "llm.responses", { request_format: "openai.responses" });
