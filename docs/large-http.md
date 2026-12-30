@@ -9,7 +9,7 @@ Other protocols keep their existing limits.
 Existing accounting and retention admission limits still apply. In particular,
 a retained archive admits at most 8,388,608 aggregate UTF-16 string units and
 8 MiB + 64 KiB of JSON wire/text accounting, including its metadata. An
-archive that exceeds either size limit receives `400 retained_request_too_large`
+archive that exceeds either size limit receives `400 retention_limit_exceeded`
 with `x-should-retry: false` before provider dispatch. This is a request validation
 error, not an HTTP upload limit: Codex may reconnect on 413 and send the same
 input again, but treats 400 as final. Reduce the number or size

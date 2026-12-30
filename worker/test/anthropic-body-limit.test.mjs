@@ -291,7 +291,7 @@ test("real workerd denies oversized retained Claude input and joins a complete a
   const oversized=JSON.stringify(vision);assert.equal(Buffer.byteLength(oversized),27963145);assert.ok(Buffer.byteLength(oversized)<limit);
   const send=(text,id)=>call("https://router.example/fixture/retention",{method:"POST",headers:{authorization:key,"content-type":"application/json","x-request-id":id},body:fragmented(text),duplex:"half"});
   const denied=await send(oversized,"fixture-retention-denied");
-  assert.equal(denied.status,400);assert.equal(denied.errorCode,"retained_request_too_large");
+  assert.equal(denied.status,400);assert.equal(denied.errorCode,"retention_limit_exceeded");
   assert.deepEqual(denied.effects,{reserve:0,provider:0,r2:0,usage:0});assert.equal(denied.events,0);assert.equal(denied.archives,0);assert.equal(denied.closed,true);
   vision.messages[0].content=vision.messages[0].content.slice(0,1);
   const admitted=JSON.stringify(vision),result=await send(admitted,"fixture-retention-admitted");

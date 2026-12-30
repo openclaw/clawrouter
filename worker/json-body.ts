@@ -11,7 +11,7 @@ export function accountingAdmissionFailure(): never {
   rejectAccounting(new HttpError(503, "accounting_preflight_unavailable", "accounting preflight is unavailable"));
 }
 function retainedRequestTooLarge(): never {
-  rejectAccounting(new HttpError(400, "retained_request_too_large",
+  rejectAccounting(new HttpError(400, "retention_limit_exceeded",
     "Request exceeds the retention limit (8,388,608 UTF-16 string units and 8 MiB + 64 KiB of JSON, including metadata). Use fewer or smaller images or shorten the input.",
     { "x-should-retry": "false" }));
 }
