@@ -65,29 +65,29 @@ export function evaluateTask(lead, peer, gated, sameFamily) {
   const policies = Object.fromEntries(['direct', 'coverage', 'random', 'always'].map((k) => [k, empty()]));
   let triples = 0;
   for (const [i, first] of lead.entries()) {
+    let outcomes = 0, rescued = 0, regressed = 0, extraCalls = 0;
     for (const [j, second] of peer.entries()) {
       if (sameFamily && i === j) continue;
       for (const [k, third] of lead.entries()) {
         if (k === i || (sameFamily && j === k)) continue;
-        triples++;
         const decision = vote(first.sig, second.sig, third.sig);
         const solved = (decision.index === 0 ? first : third).full;
-        for (
-          const [name, p] of Object.entries({
-            direct: 0,
-            coverage: Number(gated[i]),
-            random: rate,
-            always: 1,
-          })
-        ) {
-          const acc = policies[name];
-          acc.full += Number(first.full) + p * (Number(solved) - Number(first.full));
-          acc.rescued += p * Number(!first.full && solved);
-          acc.regressed += p * Number(first.full && !solved);
-          acc.scheduledCalls += 1 + 2 * p;
-          acc.earlyCalls += 1 + (decision.calls - 1) * p;
-        }
+        outcomes++;
+        rescued += Number(!first.full && solved);
+        regressed += Number(first.full && !solved);
+        extraCalls += decision.calls - 1;
       }
+    }
+    triples += outcomes;
+    const directSolves = first.full ? outcomes : 0;
+    const reviewRates = { direct: 0, coverage: Number(gated[i]), random: rate, always: 1 };
+    for (const [name, probability] of Object.entries(reviewRates)) {
+      const acc = policies[name];
+      acc.full += directSolves + probability * (rescued - regressed);
+      acc.rescued += probability * rescued;
+      acc.regressed += probability * regressed;
+      acc.scheduledCalls += outcomes * (1 + 2 * probability);
+      acc.earlyCalls += outcomes + probability * extraCalls;
     }
   }
   assert.equal(triples, sameFamily ? 720 : 900);
