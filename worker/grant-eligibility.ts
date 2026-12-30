@@ -1,4 +1,5 @@
-import { grantQuotaExclusionReason, grantCoolingDown, grantQuotaExhausted, grantQuotaRatio, grantQuotaResetAt, grantRuntimeFresh } from "../shared/grant-quota.ts";
+import { grantQuotaExclusionReason, grantQuotaExhausted, grantQuotaRatio, grantQuotaResetAt, grantRuntimeFresh } from "../shared/grant-quota.ts";
+import { grantCooldownDeadline } from "./grant-quota.ts";
 import { vertexSigningCredentialPresent } from "./vertex-anthropic-binding.ts";
 import { rankingStaleAfterMs, validGrantSegment } from "./grant-routing.ts";
 import { HttpError } from "./http-error.ts";
@@ -108,7 +109,8 @@ export function filterGrantCandidates(providerId: string, candidates: Array<{ ke
     // Stale-deny needs a fresh observation, not elapsed time, to readmit a grant.
     if (routing.staleState === "deny" && !grantRuntimeFresh(entry.runtimeState, routing.staleAfterSeconds * 1_000, nowMs, requirement?.model)) { onExcluded?.("quota_not_fresh"); return false; }
     const subscription = entry.grant.kind === "subscription", reserve = subscription ? routing.includedQuotaReservePercent : 0;
-    const cooling = grantCoolingDown(entry.runtimeState, nowMs);
+    const cooldownAt = grantCooldownDeadline(entry.runtimeState, subscription);
+    const cooling = cooldownAt > nowMs;
     const exhausted = grantQuotaExhausted(entry.runtimeState, requirement?.model, reserve, subscription, nowMs);
     if (!cooling && !exhausted) return true;
     // The reserve is a soft floor: a grant it alone excludes still has capacity.
@@ -123,7 +125,7 @@ export function filterGrantCandidates(providerId: string, candidates: Array<{ ke
     // grant the floor can drain recovers when its cooldown ends.
     const floor = softFloor && (cooling || !drainable) ? 0 : reserve;
     const resetAt = exhausted && !(cooling && drainable && softFloor) ? grantQuotaResetAt(entry.runtimeState, requirement?.model, floor, subscription, nowMs) : 0;
-    const atMs = resetAt == null ? null : Math.max(resetAt, cooling ? Date.parse(entry.runtimeState!.cooldownUntil!) : 0);
+    const atMs = resetAt == null ? null : Math.max(resetAt, cooling ? cooldownAt : 0);
     if (atMs != null && (routing.staleState !== "deny" || grantRuntimeFresh(entry.runtimeState, routing.staleAfterSeconds * 1_000, atMs, requirement?.model))) recovering.push({ entry, atMs });
     return false;
   });

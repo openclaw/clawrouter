@@ -31,10 +31,7 @@ export function observeGrantQuota(
   const exhaustedResetAt = latestFutureReset(windows.filter((window) => window.remaining === 0), nowMs);
   if (response.status === 429) {
     const retryAt = grantRetryAt(response.headers, nowMs);
-    const deadline = exhaustedResetAt === null
-      ? retryAt ?? nowMs + DEFAULT_RATE_LIMIT_COOLDOWN_MS
-      : Math.max(exhaustedResetAt, retryAt ?? nowMs);
-    return { status: "cooldown", observedAt, source: "provider_response", cooldownUntil: boundedCooldown(deadline, nowMs), lastSignal: "rate_limited", grantRevision: null, windows };
+    return { status: "cooldown", observedAt, source: "provider_response", cooldownUntil: boundedCooldown(retryAt ?? exhaustedResetAt ?? nowMs + DEFAULT_RATE_LIMIT_COOLDOWN_MS, nowMs), lastSignal: "rate_limited", grantRevision: null, windows };
   }
   return windows.length ? quotaRuntime(windows, "provider_response", nowMs) : null;
 }
@@ -226,6 +223,17 @@ function parseReset(value: unknown, nowMs: number): number | null {
 function finiteReset(number: number, nowMs: number): number | null {
   if (!Number.isFinite(number) || number < 0 || number > Number.MAX_SAFE_INTEGER) return null;
   return number >= 1_000_000_000_000 ? number : number >= 1_000_000_000 ? number * 1_000 : nowMs + number * 1_000;
+}
+
+export function grantCooldownDeadline(state: GrantRuntimeState | null, subscription: boolean): number {
+  let deadline = state?.cooldownUntil ? Date.parse(state.cooldownUntil) : 0;
+  if (subscription || state?.lastSignal !== "rate_limited") return deadline;
+  for (const window of state.windows) {
+    if (window.models?.length || window.remaining !== 0 || !window.resetAt) continue;
+    const cap = Date.parse(window.observedAt ?? state.observedAt) + MAX_COOLDOWN_MS;
+    deadline = Math.max(deadline, Math.min(Date.parse(window.resetAt), cap));
+  }
+  return deadline;
 }
 
 export function grantRetryAt(headers: Headers, nowMs: number): number | null {

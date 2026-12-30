@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { observeGrantQuota, observeGrantQuotaProbe, shouldFailoverGrant } from "../grant-quota.ts";
+import { mergeGrantRuntimeState } from "../grant-runtime.ts";
+import { grantCooldownDeadline, observeGrantQuota, observeGrantQuotaProbe, shouldFailoverGrant } from "../grant-quota.ts";
 import { grantCoolingDown, grantQuotaRatio } from "../../shared/grant-quota.ts";
 
 const NOW = Date.parse("2026-07-06T12:00:00.000Z");
@@ -55,7 +56,11 @@ test("cooldown waits for the last exhausted quota window", () => {
   }), NOW);
   assert.equal(state?.cooldownUntil, "2026-07-06T12:02:00.000Z");
   const limited = response(429, { "retry-after-ms": "1300", "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "30s" });
-  assert.equal(observeGrantQuota(limited, NOW)?.cooldownUntil, new Date(NOW + 30000).toISOString());
+  const rejection = observeGrantQuota(limited, NOW);
+  const partial = observeGrantQuota(response(429, { "retry-after-ms": "1300" }), NOW + 500);
+  const merged = mergeGrantRuntimeState(rejection, partial, NOW + 500);
+  assert.equal(grantCooldownDeadline(merged, false), NOW + 30000);
+  assert.equal(merged.cooldownUntil, new Date(NOW + 1800).toISOString());
 });
 
 test("malformed or oversized quota values are ignored", () => {
