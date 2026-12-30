@@ -8,12 +8,11 @@ import urllib.request
 from pathlib import Path
 
 import jmespath
-
 from compiler_edit import apply_edits
 from compiler_library import emit_filters
 from delivery_probes import probes
 from draws import program
-from field_lookup import field_filter
+from field_lookup import field_filter, projection_filter
 from format_sensitivity import span
 from grade import HERE, execute, passes
 from resolve_edits import apply_resolved
@@ -55,9 +54,8 @@ def build_pool(library, edits, resolved=None):
 
 
 def local_qwen(task):
-    from local_receipts import ENDPOINT, JUDGE, check_installed
-
     from informed_direct import informed_request
+    from local_receipts import ENDPOINT, JUDGE, check_installed
 
     req = informed_request(task)
     check_installed([JUDGE])
@@ -102,6 +100,7 @@ def migrate(
     fallback=None,
     stress=False,
     lookup_first=False,
+    projection_first=False,
 ):
     if jmespath.__version__ != "1.1.0":
         raise ValueError("expected jmespath.py 1.1.0")
@@ -111,13 +110,11 @@ def migrate(
     cases = [{"input": doc, "expected": tree.search(doc)} for doc in documents]
     if stress:
         cases.extend(probes(tree, documents[0]))
-    if lookup_first:
-        candidate = field_filter(tree.parsed)
-        if (
-            candidate is not None
-            and verified_filter(cache, [candidate], cases) is not None
-        ):
-            return candidate
+    candidate = field_filter(tree.parsed) if lookup_first else None
+    if candidate is None and projection_first:
+        candidate = projection_filter(tree.parsed)
+    if candidate is not None and verified_filter(cache, [candidate], cases) is not None:
+        return candidate
     compiled = emit_filters(sources, [tree.parsed])
     result = verified_filter(cache, (row[0] for row in compiled), cases)
     if result is not None or fallback is None:
@@ -151,6 +148,11 @@ if __name__ == "__main__":
         action="store_true",
         help="try a deterministic, checked jq lookup first for field names and dotted field chains",
     )
+    p.add_argument(
+        "--projection-first",
+        action="store_true",
+        help="try a checked jq filter for one-level array projections of field paths before the compiler pool",
+    )
     a = p.parse_args()
     pool = build_pool(
         json.loads((HERE / "compiler-library.json").read_bytes()),
@@ -165,6 +167,7 @@ if __name__ == "__main__":
         fallback=local_qwen if a.local_fallback else None,
         stress=a.stress,
         lookup_first=a.lookup_first,
+        projection_first=a.projection_first,
     )
     if result is None:
         p.exit(1, "No candidate matched the source query on every supplied example.\n")

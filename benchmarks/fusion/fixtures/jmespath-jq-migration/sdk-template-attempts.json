@@ -1,0 +1,96 @@
+{
+  "293e5d7013ff568305c31f0aee8fc92bbd65ac9dced6a7bd071cf83252372c9c": {
+    "arms": {
+      "llama": {
+        "answerSha256": "d340805a716192a764ac04d4c874127e02b2c24562b90c683a4d95983542fdc5",
+        "elapsedNs": 23963452958,
+        "filter": "`.[$f0][] | .[$f1]`",
+        "outputTokens": 13,
+        "passes": false,
+        "promptTokens": 213,
+        "request": "6e084a91bcc2ac3b30f62efa2a7a3bcd2ece9d1df07ed28184981cd0c57ea083",
+        "stop": "stop"
+      },
+      "llamaRepair": {
+        "answerSha256": "b6702522da4e7f84456552138a2c6feaa86d6e6187b725661337feb90910a756",
+        "elapsedNs": 7215583375,
+        "filter": ".[[$f0]] | .[] | .[$f1]",
+        "outputTokens": 15,
+        "passes": false,
+        "promptTokens": 371,
+        "request": "d86bda5c82280af6b7e22b292fbe2d382ad17d48101a020b047b3eb97eed4f9f",
+        "stop": "stop"
+      },
+      "qwen": {
+        "answerSha256": "921dd6f62d8d653a42d04b397f0928f23cefd7e69c9f3ceca3f78e8e07acdc06",
+        "elapsedNs": 1959179791,
+        "filter": "[$f0] as [$f0] | [$f1] as [$f1] | if .[$f0] == null then null elif .[$f0] | type != \"array\" then null else .[$f0][] | .[$f1] | select(. != null) end",
+        "outputTokens": 64,
+        "passes": false,
+        "promptTokens": 225,
+        "request": "44933142ba662833e397d0b150b01806430f21528152461dc125ac4fcdbe42de",
+        "stop": "stop"
+      },
+      "qwenRepair": {
+        "answerSha256": "c1e45126b4c9e9d03ef6435e27752f6e9387a13621a783dcc849bd82423105e1",
+        "elapsedNs": 2039138125,
+        "filter": "[$f0] as [$f0] | [$f1] as [$f1] | if .[$f0] == null then null elif .[$f0] | type != \"array\" then null else [.[$f0][] | .[$f1] | select(. != null)] end",
+        "outputTokens": 64,
+        "passes": false,
+        "promptTokens": 397,
+        "request": "fab0a13ee89cce04f734bb30f57d5cedbb4c5be972de4ab4e5c40108f552da73",
+        "stop": "stop"
+      }
+    },
+    "feedback": "Correct the filter. Its first failed public check was {\"input\":{\"DBClusterSnapshots\":[{\"Status\":\"value-4177\",\"MasterUsername\":\"value-5778\"},{\"Status\":\"value-8745\",\"EngineVersion\":\"value-8067\"}],\"Marker\":\"value-5126\"},\"expected\":[\"value-4177\",\"value-8745\"],\"actual\":{\"status\":\"multiple-outputs\"}}. Return only the complete reusable jq filter.",
+    "prompt": "Write a reusable jq 1.8 filter for this JMESPath pattern: DBClusterSnapshots[].Status. The caller supplies jq variables $f0 = \"DBClusterSnapshots\", $f1 = \"Status\". Use these variables for every field name so the filter works on a differently named query of the same shape. One JSON input must yield exactly one JSON output. JMESPath field access on a non-object gives null. Flatten one array level only; flatten on a non-array yields null. A list projection maps the RHS over its array, omits null results only, and returns null on a non-array. Keep order and false values. Output only the jq filter without explanation. Public example: {\"input\":{\"DBClusterSnapshots\":[{\"Status\":\"value-4177\",\"MasterUsername\":\"value-5778\"},{\"Status\":\"value-8745\",\"EngineVersion\":\"value-8067\"}],\"Marker\":\"value-5126\"},\"expected\":[\"value-4177\",\"value-8745\"]}",
+    "representative": "1d7573d73148fc30"
+  },
+  "d3cd383cb496ef7b585fe683ef4b3157358ae9455dc42068ead65f7de5158779": {
+    "arms": {
+      "llama": {
+        "answerSha256": "a8a3ba6ec5a0cdf12f3f613043bad2592d69083a83dac3d3f356525b67062d4f",
+        "elapsedNs": 6743792666,
+        "filter": "`.[$f0][] | .[$f1] | .[$f2]`",
+        "outputTokens": 19,
+        "passes": false,
+        "promptTokens": 210,
+        "request": "7cc301931ad7000dd10790ea8e3ba8194baf5053222944ca7f73fbedcc3ef8d1",
+        "stop": "stop"
+      },
+      "llamaRepair": {
+        "answerSha256": "12890854db053613f9bf6ef061af32a15a81523a470be95a9424d09d47aeeb0e",
+        "elapsedNs": 32318027625,
+        "filter": ".[[$f0]][] | .[$f1] | .[$f2]",
+        "outputTokens": 19,
+        "passes": false,
+        "promptTokens": 389,
+        "request": "2bca6167ade603e0c5406601d8e734b956bbe6d470dfd5c554d043c6060bda06",
+        "stop": "stop"
+      },
+      "qwen": {
+        "answerSha256": "248dcb37d5d8fe1ed157879b50cfc54f0db7325e48bc5e1b64af18d2d969431e",
+        "elapsedNs": 34826058791,
+        "filter": "[$f0] as $f0_arr | [$f1] as $f1_arr | [$f2] as $f2_arr | .[$f0_arr[0]] | if type == \"array\" then .[] | .[$f1_arr[0]] | if type == \"object\" then .[$f2_arr[0]] else null end | select(. != null) else null end",
+        "outputTokens": 86,
+        "passes": false,
+        "promptTokens": 212,
+        "request": "024b31c4bac7f99e71544c8b70cb0b7713e96e18304df1bf7e8f59bad5615df4",
+        "stop": "stop"
+      },
+      "qwenRepair": {
+        "answerSha256": "7183dce2930426d73b54ddf20779e32d604ed712024cd3d2d815bae550dfeb29",
+        "elapsedNs": 29440444333,
+        "filter": "[$f0] as $f0_arr | [$f1] as $f1_arr | [$f2] as $f2_arr | .[$f0_arr[0]] | if type == \"array\" then [.[] | .[$f1_arr[0]] | if type == \"object\" then .[$f2_arr[0]] else null end | select(. != null)] else null end",
+        "outputTokens": 86,
+        "passes": false,
+        "promptTokens": 395,
+        "request": "e678f516704b0d8c068196ed0877418a5035c9624ec8a5249b69fb31a8c4fa9f",
+        "stop": "stop"
+      }
+    },
+    "feedback": "Correct the filter. Its first failed public check was {\"input\":{\"items\":[{\"health\":{\"connectorStatus\":\"DEGRADED\",\"message\":\"value-6164\"},\"gcpScopeConfiguration\":{\"serverlessScanning\":{\"scopeType\":\"SUBSCRIPTION\"}}}],\"nextToken\":\"value-1454\"},\"expected\":[\"DEGRADED\"],\"actual\":{\"status\":\"ok\",\"value\":\"DEGRADED\"}}. Return only the complete reusable jq filter.",
+    "prompt": "Write a reusable jq 1.8 filter for this JMESPath pattern: items[].health.connectorStatus. The caller supplies jq variables $f0 = \"items\", $f1 = \"health\", $f2 = \"connectorStatus\". Use these variables for every field name so the filter works on a differently named query of the same shape. One JSON input must yield exactly one JSON output. JMESPath field access on a non-object gives null. Flatten one array level only; flatten on a non-array yields null. A list projection maps the RHS over its array, omits null results only, and returns null on a non-array. Keep order and false values. Output only the jq filter without explanation. Public example: {\"input\":{\"items\":[{\"health\":{\"connectorStatus\":\"DEGRADED\",\"message\":\"value-6164\"},\"gcpScopeConfiguration\":{\"serverlessScanning\":{\"scopeType\":\"SUBSCRIPTION\"}}}],\"nextToken\":\"value-1454\"},\"expected\":[\"DEGRADED\"]}",
+    "representative": "100a2ed841dfaa98"
+  }
+}

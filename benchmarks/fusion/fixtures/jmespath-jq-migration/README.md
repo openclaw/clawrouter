@@ -42,7 +42,9 @@ jq -f images.jq other-input.json
 
 Use `--lookup-first` to try a deterministic jq filter for a field or a dotted field chain before invoking the bundled compilers. It checks every supplied document, preserves false values, and returns null when an intermediate value is missing or has the wrong type. Combine it with `--stress` to check generated variations and `--local-fallback` to call the local writer if all candidates fail.
 
-The [larger SDK migration experiment](sdk-transfer.md) compares the checked caller, field lookup and a matched direct writer across service-disjoint cohorts.
+Use `--projection-first` for one-level array projections between field paths, such as `items[].health.status`. Both lookup flags can be used together.
+
+The [larger SDK migration experiment](sdk-transfer.md) compares the checked caller, field lookup and a matched direct writer across service-disjoint cohorts. The [projection experiment](sdk-projection-templates.md) compares direct and repaired large-model templates with the checked lookup.
 
 ## Reproduce
 

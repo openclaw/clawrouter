@@ -22,3 +22,20 @@ def field_filter(tree):
     return " | ".join(
         f'if type == "object" then .[{json.dumps(key)}] else null end' for key in path
     )
+
+
+def projection_filter(tree):
+    if tree["type"] != "projection":
+        return None
+    sequence, element = tree["children"]
+    if sequence["type"] != "flatten":
+        return None
+    source = field_filter(sequence["children"][0])
+    target = field_filter(element)
+    if source is None or target is None:
+        return None
+    return (
+        f'{source} | if type == "array" then '
+        f'[.[] | (if type == "array" then .[] else . end) | {target} | select(. != null)] '
+        "else null end"
+    )
