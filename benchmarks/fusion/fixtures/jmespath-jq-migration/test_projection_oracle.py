@@ -6,7 +6,6 @@ import subprocess
 import unittest
 
 import jmespath
-
 from corpus import encode
 from field_lookup import projection_filter
 

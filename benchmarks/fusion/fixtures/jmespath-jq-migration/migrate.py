@@ -8,7 +8,6 @@ import urllib.request
 from pathlib import Path
 
 import jmespath
-
 from compiler_edit import apply_edits
 from compiler_library import emit_filters
 from delivery_probes import probes
@@ -55,9 +54,8 @@ def build_pool(library, edits, resolved=None):
 
 
 def local_qwen(task):
-    from local_receipts import ENDPOINT, JUDGE, check_installed
-
     from informed_direct import informed_request
+    from local_receipts import ENDPOINT, JUDGE, check_installed
 
     req = informed_request(task)
     check_installed([JUDGE])

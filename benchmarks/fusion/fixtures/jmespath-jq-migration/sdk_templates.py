@@ -6,7 +6,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import jmespath
-
 from corpus import encode
 from draws import wire
 from field_lookup import projection_filter

@@ -5,7 +5,6 @@ import unittest
 from unittest.mock import Mock, patch
 
 import jmespath
-
 from field_lookup import field_filter, field_path, projection_filter
 from migrate import migrate
 
