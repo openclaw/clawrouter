@@ -188,7 +188,9 @@ curl "$CLAWROUTER_BASE_URL/v1/proxy/tavily/search" \
 
 ## Media request sizes
 
-Claude Messages and token counting, OpenAI-format Responses (create, compact, input tokens) and Chat Completions accept up to **32 MB (32,000,000 bytes)** through unified, native, and manifest routes (including the manifest envelope). Other JSON routes keep **8 MiB**. Bodies within 8 MiB keep the existing JSON parser; above it the Worker authenticates before expanded parsing and applies structural limits. Bodies of 1 MiB or more lease twice their bytes from a 96 MiB per-isolate body budget through response completion or observed cancellation. Requests past the budget receive a nonbillable HTTP **503** with `Retry-After: 1` before budget reservation or provider dispatch: Claude routes return `{"type":"error","error":{"type":"overloaded_error","message":"…"}}`, other routes `error.code: server_overloaded`. A conversation that resends its screenshots every turn fits roughly 60 text-heavy or 12 photo-heavy 2048 px screenshots; see [what fits, and what does not](media-request-limits.md#what-fits-and-what-does-not) for measured capacity and limitations, and [Media JSON request limits](media-request-limits.md) for byte counting, transport copies, structural safeguards and platform caveats.
+On the ordinary Worker path, Claude Messages and token counting, OpenAI-format Responses (create, compact, input tokens) and Chat Completions accept up to **32 MB (32,000,000 bytes)** through unified, native, and manifest routes (including the manifest envelope). Other JSON routes keep **8 MiB**. Bodies within 8 MiB keep the existing JSON parser; above it the Worker authenticates before expanded parsing and applies structural limits. Bodies of 1 MiB or more lease twice their bytes from a 96 MiB per-isolate body budget through response completion or observed cancellation. Requests past the budget receive a nonbillable HTTP **503** with `Retry-After: 1` before budget reservation or provider dispatch: Claude routes return `{"type":"error","error":{"type":"overloaded_error","message":"…"}}`, other routes `error.code: server_overloaded`. A conversation that resends its screenshots every turn fits roughly 60 text-heavy or 12 photo-heavy 2048 px screenshots; see [what fits, and what does not](media-request-limits.md#what-fits-and-what-does-not) for measured capacity and limitations, and [Media JSON request limits](media-request-limits.md) for byte counting, transport copies, structural safeguards and platform caveats.
+
+In the default deployment, supported **Responses HTTP create and compact** requests above 32 MB use [native capacity through 64 MiB](large-http.md). [Retention limits](media-request-limits.md#budget-and-retention-behavior) still apply. This extension does not cover WebSocket messages or input-token counting.
 
 ## OpenAI Decisions
 
@@ -563,8 +565,8 @@ socket reports `accounting_unavailable` and closes before sending more work.
 
 Limits per connection are 16 active responses (including those still settling),
 32 named lanes plus the default lane, 48 buffered creates, 32 MB per incoming
-frame (the HTTP media envelope; Cloudflare delivers at most 32 MiB), 32 MB total
-buffered create bytes, 8 MiB per upstream frame, at most 48 output frames/8 MiB awaiting
+frame (the ordinary Worker envelope; Cloudflare delivers at most 32 MiB), 32 MB total
+buffered create bytes, 8 MiB per upstream frame, at most 48 output frames awaiting
 publication, 16 MiB cumulative downstream output, and 128 forwarded interrupts
 (including repeats). Interrupt identities remain bounded by this lifetime cap
 to correlate late acknowledgements. The output limit bounds a slow

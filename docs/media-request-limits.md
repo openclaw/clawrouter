@@ -1,10 +1,14 @@
 # Media JSON request limits
 
-ClawRouter accepts up to **32 MB (32,000,000 bytes)** on media-bearing generation routes: Claude Messages and token counting, OpenAI-format Responses (create, compact and input-token counting), and Chat Completions. This covers their unified, native, and manifest-envelope forms, and every provider using those request formats. Other JSON routes retain the 8 MiB limit. For the manifest route, the envelope counts toward the ingress limit too. Unified `/v1/responses` and `/v1/chat/completions` admit the larger envelope before the model is resolved; a body above 8 MiB that resolves to another format, or to `clawrouter/fusion`, receives 413.
+The ordinary Worker accepts up to **32 MB (32,000,000 bytes)** on media-bearing generation routes: Claude Messages and token counting, OpenAI-format Responses (create, compact and input-token counting), and Chat Completions. This covers their unified, native, and manifest-envelope forms, and every provider using those request formats. Other JSON routes retain the 8 MiB limit. For the manifest route, the envelope counts toward the ingress limit too. Unified `/v1/responses` and `/v1/chat/completions` admit the larger envelope before the model is resolved; a body above 8 MiB that resolves to another format, or to `clawrouter/fusion`, receives 413.
+
+**Responses HTTP create and compact can go above 32 MB.** The default deployment sends larger bodies up to **64 MiB (67,108,864 bytes)** to [dedicated native runtimes](large-http.md). This applies to `/v1/responses` and `/v1/responses/compact`, their `/v1/native/openai/v1/` equivalents, and `/v1/proxy/openai/responses` and `/v1/proxy/openai/responses_compact`. Send uncompressed JSON. Input-token counting, Chat Completions and WebSocket messages do not get this extension.
+
+This is a transport limit, not a guarantee of admission. [Retention](#budget-and-retention-behavior) can reject a smaller request. Above 32 MB, unavailable native capacity can return `429` (tenant) or `503` (pool). A `424` means delivery or admission is uncertain; do not replay the request automatically.
 
 ## What fits, and what does not
 
-The limit applies to the **whole request**, and over HTTP that means the whole conversation: Codex and other agents resend every earlier screenshot on every turn, so images accumulate until the history crosses 32 MB. Codex prepares high-detail images at up to 2048 px and 2,500 patches (about 2048×1248), so a screenshot costs roughly:
+The limit applies to the **whole request**. When a client resends the conversation, every earlier screenshot in that request counts again. Codex prepares high-detail images at up to 2048 px and 2,500 patches (about 2048×1248), so a screenshot costs roughly:
 
 | Screenshot content | Base64 per image | Images per 32 MB request |
 | --- | --- | --- |
@@ -12,7 +16,7 @@ The limit applies to the **whole request**, and over HTTP that means the whole c
 | UI with photos or gradients (about a quarter of the area) | ~2.5 MiB | ~12 |
 | Incompressible worst case (noise, dense photos) | ~9.8 MiB | 3 |
 
-Production probe, 2026-10-27, synthetic screenshots of those three kinds at 2048×1248, `openai/gpt-6.1-sol`:
+Historical production probe before the native extension, 2026-10-27, synthetic screenshots of those three kinds at 2048×1248, `openai/gpt-6.1-sol`:
 
 | Request | Size | Result |
 | --- | --- | --- |
@@ -28,8 +32,8 @@ The probe key could not reach Claude models, so Claude routes are covered by the
 
 ### Limitations
 
-- **Over 32 MB is a hard 413.** Nothing is buffered or spilled elsewhere. Codex retries a 413 and then fails the turn; because the next turn resends the same history, the thread stays over the limit. Remote compaction sends that history too, so it can hit the same 413. Start a new thread, or drop or downscale images before the history crosses the limit.
-- **WebSocket sends only new input per turn.** Over a Responses WebSocket, a continuation carries just the new items plus `previous_response_id`, so the 32 MB applies to one turn's additions rather than the whole history. Prefer it for long, screenshot-heavy sessions.
+- **A 413 calls for a smaller request.** Retrying the same history does not shrink it. Remote compaction can hit the same limit if it sends that history. Drop or downscale images before retrying.
+- **WebSocket limits apply per message.** A continuation with `previous_response_id` can send just new items. If the client sends full history instead, that history must fit in 32,000,000 bytes.
 - **Concurrent large requests may get 503.** Requests in one isolate share the 96 MiB body budget below, so a burst of near-limit bodies can receive a nonbillable `503` with `Retry-After: 1`. Codex retries it. Bursts are often spread across isolates; the probe above saw none.
 - **Upload time scales with size.** A 25–30 MB body took 14–16 s end to end on the probe's connection, nearly all of it upload.
 - **Claude has separate image limits.** The [first-party Claude API](https://platform.claude.com/docs/en/build-with-claude/vision#request-limits) allows up to 10 MB per base64-encoded image and up to 100 or 600 images per request, depending on the model. With **more than 20 images**, including earlier turns and tool results, Anthropic recommends keeping both dimensions of every image at or below 3,000 px. ClawRouter does not resize images.
@@ -56,7 +60,7 @@ The [first-party Claude API](https://platform.claude.com/docs/en/api/errors#requ
 
 Other platform limits checked 2026-10-26:
 
-- [OpenAI image inputs](https://developers.openai.com/docs/guides/images-vision) allow far larger requests (512 MB payload, 1,500 images). ClawRouter's 32 MB is a Worker-memory constraint, not provider parity; it also matches Cloudflare's 32 MiB WebSocket message ceiling.
+- [OpenAI image inputs](https://developers.openai.com/api/docs/guides/images-vision/#image-input-requirements) allow up to 512 MB and 1,500 images per request. Neither ClawRouter HTTP path reaches that size. The router’s 32,000,000-byte WebSocket limit is below [Cloudflare’s 32 MiB message ceiling](https://developers.cloudflare.com/workers/runtime-apis/websockets/#limits).
 - [Cloudflare Workers platform limits](https://developers.cloudflare.com/workers/platform/limits/#request-and-response-limits) allow request bodies of **100 MB** on Free/Pro account plans, **200 MB** on Business, and up to **5 GB** on Enterprise.
 - [Worker memory](https://developers.cloudflare.com/workers/platform/limits/#memory) is **128 MB per isolate**, not per request. A byte cap alone cannot bound JSON object expansion, so bodies **above 8 MiB** also cap **65,536 values, 128 container nesting levels, and 4,096 characters per object key or numeric lexeme**, returning 413 when exceeded. Large string/media values remain permitted up to the byte envelope. Workerd regressions cover routing, real Durable Object accounting, R2, budget admission and cancellation; they are not production heap-capacity certification.
 
@@ -64,6 +68,6 @@ Other platform limits checked 2026-10-26:
 
 The larger transport envelope does not waive monetary admission. The #292 image-header bound still substitutes visual-token ceilings for recognized Claude inline image data in qualifying content positions. Large base64 PDFs, unknown image encodings, OpenAI image inputs and nonqualifying media keep the existing full-model input-window reservation. Token counting remains free.
 
-When R2 retention is enabled, the **complete request, including whole documents/PDFs and inline media**, is retained—not just extracted text. Records above 8 MiB finish the upload before provider dispatch. See [Request content retention](content-retention.md).
+When R2 retention is enabled, the archive includes the **complete request**, including inline media and documents. The archive must fit **8,388,608 aggregate UTF-16 string units and 8 MiB + 64 KiB of JSON wire/text**, including metadata. Exceeding either bound returns `503 accounting_preflight_unavailable` before provider dispatch, even on the larger HTTP path. Admitted records above 8 MiB finish uploading before dispatch. See [Request content retention](content-retention.md).
 
 Measure isolate memory for image-heavy turns with `node --expose-gc test/diagnostics/http-image-memory.test.mjs` (`IMAGE_PROVIDERS`, `IMAGE_COUNT`, `IMAGE_KIB`, `IMAGE_CONCURRENCY`, `IMAGE_RETENTION`).
