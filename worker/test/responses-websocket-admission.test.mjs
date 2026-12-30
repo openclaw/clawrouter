@@ -231,6 +231,11 @@ for (const cache of ["warm", "off"]) test(`pinned preparation reuses the admitte
   const prepared = await prepareSelected(request, f.env, selection, {}, auth, new Set(), true, undefined, { key, revision: grantRevision(f.values.get(key)) }, "websocket");
   assert.equal(connection, admitted);
   assert.equal(prepared.connection, connection);
+  if (cache === "warm") {
+    const upgrade = await proxyResponsesWebSocket(request, f.env, { waitUntil: promise => t.after(() => promise) }, "/v1/native/openai/v1/responses");
+    assert.equal(upgrade.status, 101);
+    upgrade.webSocket.close();
+  }
 });
 
 async function primeAdmission(f, pinnedKey) {
