@@ -57,7 +57,9 @@ test("cooldown waits for the last exhausted quota window", () => {
   assert.equal(state?.cooldownUntil, "2026-07-06T12:02:00.000Z");
   const limited = response(429, { "retry-after-ms": "1300", "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "30s" });
   const rejection = observeGrantQuota(limited, NOW);
-  for (const headers of [{}, { "x-ratelimit-limit-requests": "100" }, { "x-ratelimit-remaining-requests": "0" }]) {
+  for (const headers of [
+    {}, { "x-ratelimit-limit-requests": "100" }, { "x-ratelimit-remaining-requests": "0" }, { "x-ratelimit-reset-requests": "29.5s" },
+  ]) {
     const partial = observeGrantQuota(response(429, { "retry-after-ms": "1300", ...headers }), NOW + 500);
     for (const pair of [[rejection, partial], [partial, rejection]]) {
       const merged = mergeGrantRuntimeState(...pair, NOW + 500);

@@ -56,7 +56,7 @@ export function mergeGrantRuntimeState(previous: GrantRuntimeState | null, incom
     const reading = { ...window, observedAt };
     if (!retained) { windows.set(window.id, reading); continue; }
     const [older, newer] = Date.parse(observedAt) >= Date.parse(retained.observedAt!) ? [retained, reading] : [reading, retained];
-    const incomplete = !newer.resetAt && (newer.remaining === null || newer.remaining === 0);
+    const incomplete = newer.remaining === null || (newer.remaining === 0 && !newer.resetAt);
     const activeReset = older.remaining === 0 && older.resetAt && Date.parse(older.resetAt) > nowMs;
     const keepReset = incomplete && activeReset && !older.models?.length && older.kind !== "subscription";
     windows.set(window.id, keepReset ? older : newer);
