@@ -30,7 +30,7 @@ The test panel contained 13 services and 635 held responses, of which 27 were of
 
 Use the pinned SDK, jq cache and reference interpreter described in [the SDK fixture](sdk-transfer.md). The bundled attempts include the prompt, first public failure supplied for repair, checked filter, request and response digests, usage and duration. To reconstruct each request, use `draws.request` with seed 37 for a direct answer and 113 for a repair, setting `num_ctx=8192` and `num_predict=768`. The direct message is the user prompt. The repair appends the Qwen draft as an assistant message followed by the feedback as a user message. The archived direct and repair journals respectively seal to `c1250a3abfa1382669eb91497a752eba665dbb220f4cc2fb71c96f8188611d89` and `a20bc51dcf4d6c3d15a9602d1c02c7a3a5de0d241f89532e9acf43c9fbe8c1aa`.
 
-From this fixture directory, regrade the model outputs and deterministic comparator with the existing offline Linux container. The oracle test uses a local jq executable.
+From this fixture directory, regrade the model outputs and deterministic comparator with the existing offline Linux container. Add `--verdicts` to print the per-query checks and `--verify-controls` to re-execute all 29 matched Qwen answers when the sealed journal is available. The oracle test uses a local jq executable.
 
 ```sh
 python3 -B sdk_templates.py "$cache" "$sdk"

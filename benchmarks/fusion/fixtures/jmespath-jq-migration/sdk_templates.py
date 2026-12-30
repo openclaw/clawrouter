@@ -1,16 +1,16 @@
 """Grade frozen, reusable jq templates on service-disjoint SDK queries without inference."""
 
 import argparse
-import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import jmespath
 from corpus import encode
-from draws import wire
+from draws import program, stamp, wire
 from field_lookup import projection_filter
-from grade import HERE
-from sdk_grade import evaluate
+from format_sensitivity import span
+from sdk_direct import controls
+from sdk_grade import GROUPS, evaluate, read
 from sdk_overlap import structure
 from sdk_panel import frozen, walk
 
@@ -57,8 +57,7 @@ def proposals(row, arms):
     return {label: bind(arm["filter"], keys) for label, arm in arms.items()}
 
 
-def grade(cache, sdk, attempts):
-    rows = [r for r in frozen(sdk) if r["stratum"] == "projection"]
+def grade(cache, rows, attempts):
     representatives = representative_rows(rows)
     if set(representatives) != set(attempts):
         raise ValueError("template inventory differs from training patterns")
@@ -97,11 +96,19 @@ def grade(cache, sdk, attempts):
     }
 
 
-def counts(grades, masks):
+def counts(rows, masks=None, routes=ROUTES):
     result = {}
-    for route, order in ROUTES.items():
-        outcomes = Counter(correct=0, wrong=0, abstain=0)
-        for row in grades["transfer"]:
+    for route, order in routes.items():
+        outcomes = Counter(
+            correct=0,
+            wrong=0,
+            abstain=0,
+            admittedChecks=0,
+            heldChecks=0,
+            heldPassed=0,
+            officialChecks=0,
+        )
+        for row in rows:
             bits = next(
                 (row["grades"][k] for k in order if admitted(row["grades"].get(k))),
                 None,
@@ -109,6 +116,7 @@ def counts(grades, masks):
             if bits is None:
                 outcomes["abstain"] += 1
                 continue
+            outcomes["admittedChecks"] += sum(map(len, bits[:2]))
             held = bits[2:]
             if masks is not None:
                 keep = masks[row["id"]]
@@ -124,24 +132,77 @@ def counts(grades, masks):
                 ]
                 if not any(held):
                     raise ValueError("overlap mask removed every held case")
+            outcomes["heldChecks"] += sum(map(len, held))
+            outcomes["heldPassed"] += sum(g.count("1") for g in held)
+            outcomes["officialChecks"] += len(held[-1])
             outcomes["wrong" if any("0" in group for group in held) else "correct"] += 1
         result[route] = dict(outcomes)
     return result
+
+
+def matched_controls(cache, panel, matched, verify):
+    archive = read("sdk-direct-grades.json")
+    inventory = {r["id"]: r for r in archive["rows"]}
+    expected = [inventory[r["id"]] for r in matched]
+    if verify:
+        seal, records = controls(cache, panel, "replay")
+        if seal != archive["seal"]:
+            raise ValueError("unexpected control journal")
+        programs = []
+        for row in matched:
+            ident = row["id"]
+            if stamp(*records[ident]) != archive["receipts"][ident]:
+                raise ValueError("control receipt differs from the frozen query")
+            raw = program(records[ident][1])
+            programs.append({"raw": raw, "span": span(raw)})
+        if evaluate(cache, matched, programs) != expected:
+            raise ValueError("native per-case verdict differs from archived control")
+    return expected
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("cache", type=Path)
     p.add_argument("sdk", type=Path)
-    args = p.parse_args()
-    attempts = json.loads((HERE / "sdk-template-attempts.json").read_bytes())
-    masks = {
-        r["id"]: r["keep"]
-        for r in json.loads((HERE / "sdk-overlap.json").read_bytes())["rows"]
-    }
-    grades = grade(args.cache, args.sdk, attempts)
-    print(
-        encode(
-            {"all": counts(grades, None), "withoutProbeOverlap": counts(grades, masks)}
-        )
+    p.add_argument(
+        "--verdicts",
+        action="store_true",
+        help="include every transfer and matched control verdict vector",
     )
+    p.add_argument(
+        "--verify-controls",
+        action="store_true",
+        help="re-execute the sealed per-query Qwen controls and require exact archived verdicts",
+    )
+    args = p.parse_args()
+    panel = frozen(args.sdk)
+    rows = [r for r in panel if r["stratum"] == "projection"]
+    grades = grade(args.cache, rows, read("sdk-template-attempts.json"))
+    transfer = grades["transfer"]
+    matched = [r for r in rows if r["split"] == "B" and r["control"]]
+    baseline = matched_controls(args.cache, panel, matched, args.verify_controls)
+    matched_ids = {r["id"] for r in matched}
+    masks = {r["id"]: r["keep"] for r in read("sdk-overlap.json")["rows"]}
+    report = {
+        "all": counts(transfer),
+        "withoutProbeOverlap": counts(transfer, masks),
+        "caseCounts": dict(
+            zip(
+                GROUPS,
+                map(sum, zip(*(r["sizes"] for r in transfer), strict=True)),
+                strict=True,
+            )
+        ),
+        "matched": counts([r for r in transfer if r["id"] in matched_ids]),
+        "matchedControl": counts(baseline, routes={"directQwen": ("raw", "span")})[
+            "directQwen"
+        ],
+        "matchedCases": sum(sum(r["sizes"]) for r in baseline),
+        "matchedIds": [r["id"] for r in matched],
+        "matchedControlSource": "native-verified"
+        if args.verify_controls
+        else "archived",
+    }
+    if args.verdicts:
+        report.update(transferVerdicts=transfer, matchedControlVerdicts=baseline)
+    print(encode(report))
