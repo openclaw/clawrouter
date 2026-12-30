@@ -190,7 +190,10 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
  if(command==='followup'){
   const [direction,version]=args;if(!['forward','recovery'].includes(direction)||!local.threadId)throw Error('Expected saved thread and direction');versionId(version);
   await onStage('native_readiness');
-  const runtime=direction==='forward'?p.greenRuntimeSha:p.blueRuntimeSha,snapshot=await control.snapshot(version);assert.ok(nativeWarm(snapshot,runtime));
+  const runtime=direction==='forward'?p.greenRuntimeSha:p.blueRuntimeSha;
+  const snapshot=await observeResumedControl({control,version,
+   assertOwnership:async()=>{const s=await api('snapshot');assert.equal(s.phase,'ready');assert.equal(s.replays,0);},
+   validate:s=>assert(!s.slots.some(x=>x.phase==='blocked'),'blocked native slot'),isReady:s=>nativeWarm(s,runtime)});
   await onStage('codex_start');
   const {client}=await openSavedCodex({binary,home,key,threadId:local.threadId,env:clientEnv,onStage});
   try{
