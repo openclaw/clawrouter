@@ -54,6 +54,8 @@ test("cooldown waits for the last exhausted quota window", () => {
     "x-ratelimit-reset-tokens": "120",
   }), NOW);
   assert.equal(state?.cooldownUntil, "2026-07-06T12:02:00.000Z");
+  const limited = response(429, { "retry-after-ms": "1300", "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "30s" });
+  assert.equal(observeGrantQuota(limited, NOW)?.cooldownUntil, new Date(NOW + 30000).toISOString());
 });
 
 test("malformed or oversized quota values are ignored", () => {

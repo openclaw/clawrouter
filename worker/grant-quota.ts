@@ -31,7 +31,10 @@ export function observeGrantQuota(
   const exhaustedResetAt = latestFutureReset(windows.filter((window) => window.remaining === 0), nowMs);
   if (response.status === 429) {
     const retryAt = grantRetryAt(response.headers, nowMs);
-    return { status: "cooldown", observedAt, source: "provider_response", cooldownUntil: boundedCooldown(retryAt ?? exhaustedResetAt ?? nowMs + DEFAULT_RATE_LIMIT_COOLDOWN_MS, nowMs), lastSignal: "rate_limited", grantRevision: null, windows };
+    const deadline = exhaustedResetAt === null
+      ? retryAt ?? nowMs + DEFAULT_RATE_LIMIT_COOLDOWN_MS
+      : Math.max(exhaustedResetAt, retryAt ?? nowMs);
+    return { status: "cooldown", observedAt, source: "provider_response", cooldownUntil: boundedCooldown(deadline, nowMs), lastSignal: "rate_limited", grantRevision: null, windows };
   }
   return windows.length ? quotaRuntime(windows, "provider_response", nowMs) : null;
 }
