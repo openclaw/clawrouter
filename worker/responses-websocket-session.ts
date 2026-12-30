@@ -358,9 +358,8 @@ export class ResponsesWebSocketSession {
       return;
     }
     const op = this.dispatched.get(lane);
-    if (event.type === "error" && this.interruptCount) {
-      // Errors have no control request correlation. Even a late interrupt can
-      // fail while a successor runs; close and retain sent-work estimates.
+    if (event.type === "error" && this.interruptCount &&
+      (!lane || !op?.sent || op.ending || this.interrupts.has(lane))) {
       this.close("upstream_disconnect", 1000, data, this.upstreamError(event));
       return;
     }

@@ -91,6 +91,10 @@ test("named-lane ACKs preserve their stream without affecting parallel work", as
   assert.equal(f.client.sent.at(-1), JSON.stringify(ack)); assert.equal(f.settled.length, 0);
   f.upstream.receive(complete("b", "parallel")); f.upstream.receive(complete("a", "first")); await tick();
   assert.deepEqual(f.settled.map(item => item.terminal.response.id), ["parallel", "first"]);
+  f.client.receive(create("b")); await tick();
+  const rejection = { type: "error", stream_id: "b", status: 400, error: { code: "previous_response_not_found" } };
+  f.upstream.receive(rejection); await tick();
+  assert.deepEqual(f.settled.at(-1).terminal, rejection);
   assert.equal(f.client.closed, false);
 });
 
