@@ -30,8 +30,10 @@ export function extractUsageTokens(value: unknown, context?: Readonly<UsageToken
   const output = pickNumber(usage, "output_tokens", "completion_tokens", "outputTokens");
   const details = record(usage.prompt_tokens_details ?? usage.input_tokens_details);
   const outputDetails = record(usage.output_tokens_details ?? usage.completion_tokens_details);
-  const reportedReasoning = outputDetails && Object.hasOwn(outputDetails, "reasoning_tokens")
-    ? subsetCounter(outputDetails.reasoning_tokens, output) : undefined;
+  const reasoningKey = root?.type === "message" && outputDetails && Object.hasOwn(outputDetails, "thinking_tokens")
+    ? "thinking_tokens" : "reasoning_tokens";
+  const reportedReasoning = outputDetails && Object.hasOwn(outputDetails, reasoningKey)
+    ? subsetCounter(outputDetails[reasoningKey], output) : undefined;
   const inclusivePrompt = "prompt_tokens" in usage;
   const cached = inclusivePrompt ? promptCachedTokens(usage, details, reportedInput, context)
     : details ? pickNumber(details, "cached_tokens", "cache_read_input_tokens") : pickNumber(usage, "cache_read_input_tokens");
@@ -343,6 +345,10 @@ function messageCounters(usage: Record<string, unknown> | null): Record<string, 
   const counters = Object.fromEntries(["input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "cache_creation_ephemeral_5m_input_tokens", "cache_creation_ephemeral_1h_input_tokens"].filter(key => numeric(usage[key]) != null).map(key => [key, usage[key]]));
   // Explicit malformed snapshots invalidate an older valid count; omitted
   // unchanged counters retain it. Never retain tool inputs or result content.
+  const details = record(usage.output_tokens_details);
+  if (details && Object.hasOwn(details, "thinking_tokens")) {
+    counters.output_tokens_details = { thinking_tokens: typeof details.thinking_tokens === "number" ? details.thinking_tokens : null };
+  }
   const serverTools = record(usage.server_tool_use);
   if (Object.hasOwn(usage, "server_tool_use") && (!serverTools || Object.hasOwn(serverTools, "web_search_requests"))) {
     counters.server_tool_use = { web_search_requests: searchRequests(serverTools?.web_search_requests) };
