@@ -25,7 +25,7 @@ or array) or an owned `previous_response_id`. `instructions`, cache options,
 `service_tier`, and provider extras are forwarded unchanged except for the existing
 model namespace transformation and public API default-tier pin: omitted or auto
 tiers become default after authorization, never the project's possibly paid tier.
-The default deployment accepts up to 32,000,000 bytes on the Worker and routes
+The default Cloudflare deployment accepts up to 32,000,000 bytes on the Worker and routes
 larger requests through 64 MiB to [native capacity](large-http.md). The
 [archive limits](media-request-limits.md#budget-and-retention-behavior) still apply.
 Query options are not supported. A streaming request receives
