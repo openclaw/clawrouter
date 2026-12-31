@@ -14,8 +14,8 @@ const usage = (input = 70_000) => ({ speed: "standard", inference_geo: "global",
 const message = counts => ({ id: "msg_fixture", type: "message", role: "assistant", content: [{ type: "text", text: "synthetic reply" }], stop_reason: "end_turn", usage: counts });
 const sse = (...events) => events.map(event => "data: " + JSON.stringify(event) + "\n\n").join("");
 const stream = (counts, complete = true) => sse(
-  { type: "message_start", message: { ...message(counts), stop_reason: null, usage: { ...counts, output_tokens: 1 } } },
-  { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: counts.output_tokens } },
+  { type: "message_start", message: { ...message(counts), stop_reason: null, usage: { ...counts, output_tokens: 1, output_tokens_details: undefined } } },
+  { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: counts.output_tokens, output_tokens_details: counts.output_tokens_details } },
   ...(complete ? [{ type: "message_stop" }] : []));
 const card = id => snapshot.model_index[id];
 
@@ -98,7 +98,8 @@ test("new Claude cards project and settle through actual workerd without changin
       [sonnet, 70_001, false, "/v1/messages", 216_002],
       [sonnet, 70_001, true, "/v1/native/anthropic/v1/messages", 216_002],
     ]) await t.test(id + " " + (isStream ? "SSE" : "JSON") + " at " + (input + 30_000) + " input tokens delivers upstream bytes and settles both real budgets", async () => {
-      const counts = usage(input), wire = isStream ? stream(counts) : JSON.stringify(message(counts));
+      const counts = { ...usage(input), output_tokens_details: { thinking_tokens: 84 } };
+      const wire = isStream ? stream(counts) : JSON.stringify(message(counts));
       await setReply({ body: wire, contentType: isStream ? "text/event-stream" : "application/json" });
       const before = (await calls()).length, response = await post(id, isStream, path);
       assert.equal(response.status, 200, await response.clone().text()); assert.equal(await response.text(), wire);
@@ -111,6 +112,7 @@ test("new Claude cards project and settle through actual workerd without changin
       assert.equal(sent.body.stream, isStream); assert.equal(sent.body.messages[0].content[0].cache_control.ttl, "1h");
       assert.equal(event.model, id); assert.equal(event.actual_cost_micros, cost); assert.equal(event.cost_basis, "manifest_pricing");
       assert.equal(event.pricing_ref, card(id).pricing_ref); assert.ok(event.reserved_cost_micros >= cost);
+      assert.equal(event.reasoning_output_tokens, 84);
       assert.deepEqual([event.input_tokens, event.output_tokens, event.cached_input_tokens, event.cache_write_input_tokens], [input + 30_000, 1_000, 10_000, 20_000]);
       spent += cost; assert.equal(body.budget.spentMicros, spent); assert.equal((await get("/fixture/provider-budget")).spentMicros, spent);
     });
