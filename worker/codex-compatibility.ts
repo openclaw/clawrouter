@@ -15,13 +15,16 @@ function positive(value: number) {
   return Number.isSafeInteger(value) && value > 0;
 }
 
-function outcome(job: Job, name: string, confirmed: boolean): CheckResult {
+function outcome(job: Job, name: string, kind: "routing" | "steering" | "files"): CheckResult {
   const rows = job.steps?.filter(step => step.name === name);
   if (rows?.length !== 1) return "unverified";
   const step = rows[0];
   if (["pending", "queued", "waiting", "in_progress"].includes(step.status)) return "pending";
   if (step.status !== "completed") return "unverified";
-  if (step.conclusion === "success" && confirmed) return "passed";
+  if (step.conclusion === "success") {
+    const receipts = job.steps?.filter(row => row.name === "Confirm Codex " + kind + " outcome");
+    if (receipts?.length === 1 && receipts[0].status === "completed" && receipts[0].conclusion === "success") return "passed";
+  }
   if (step.conclusion === "failure" || step.conclusion === "timed_out") return "failed";
   return "unverified";
 }
@@ -74,7 +77,7 @@ export async function loadCompatibility(sourceRepository: string, signal: AbortS
   }
   let jobs = await readJobs(run.run_attempt === 1 ? 1 : undefined);
   if (jobs.some(job => job.run_attempt === undefined)) {
-    if (run.run_attempt > 5) throw Error("Incomplete job list");
+    if (run.run_attempt > remainingPages) throw Error("Incomplete job list");
     const attempts = Array.from({ length: run.run_attempt }, (_, i) => readJobs(i + 1));
     jobs = (await Promise.all(attempts)).flat();
   }
@@ -91,13 +94,11 @@ export async function loadCompatibility(sourceRepository: string, signal: AbortS
   }
   const checks: CodexCheck[] = [];
   for (const [version, job] of selected) {
-    const receipts = job.steps?.filter(step => step.name === "Confirm native Codex step outcomes");
-    const confirmed = receipts?.length === 1 && receipts[0].status === "completed" && receipts[0].conclusion === "success";
     checks.push({
       version, job: job.id, attempt: job.run_attempt,
-      routing: outcome(job, "Native client through real router and ledgers", confirmed),
-      steering: outcome(job, "Native steering and completion-race regression", confirmed),
-      files: outcome(job, "Codex file tasks over direct, single-account and pooled HTTP", confirmed),
+      routing: outcome(job, "Native client through real router and ledgers", "routing"),
+      steering: outcome(job, "Native steering and completion-race regression", "steering"),
+      files: outcome(job, "Codex file tasks over direct, single-account and pooled HTTP", "files"),
     });
   }
   checks.sort((a, b) => b.version.localeCompare(a.version, "en", { numeric: true }));

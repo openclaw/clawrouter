@@ -116,12 +116,15 @@ jobs:
         id: codex_steering
         if: matrix.version == '0.164.0'
         run: node --test test/codex-interrupt.test.mjs
-      - name: Confirm native Codex step outcomes
-        if: >-
-          always() && steps.codex_routing.outcome == 'success' &&
-          (steps.codex_files.outcome == 'success' || steps.codex_files.outcome == 'skipped') &&
-          (steps.codex_steering.outcome == 'success' || steps.codex_steering.outcome == 'skipped')
-        run: echo 'Native Codex checks completed without a masked failure.'
+      - name: Confirm Codex routing outcome
+        if: always() && steps.codex_routing.outcome == 'success'
+        run: echo 'Codex routing passed.'
+      - name: Confirm Codex steering outcome
+        if: always() && steps.codex_steering.outcome == 'success'
+        run: echo 'Codex steering passed.'
+      - name: Confirm Codex files outcome
+        if: always() && steps.codex_files.outcome == 'success'
+        run: echo 'Codex files passed.'
       - name: Upload synthetic Desktop configuration
         if: matrix.version == '0.155.0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

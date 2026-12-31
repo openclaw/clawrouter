@@ -20,12 +20,13 @@ const workflowUrl = "https://api.github.com/repos/example-org/router-fork/action
 const releaseUrl = "https://api.github.com/repos/openai/codex/releases/latest";
 const runSha = "a".repeat(40);
 const names = ["Native client through real router and ledgers", "Native steering and completion-race regression", "Codex file tasks over direct, single-account and pooled HTTP"];
-const confirmation = "Confirm native Codex step outcomes";
+const confirmations = ["Confirm Codex routing outcome", "Confirm Codex steering outcome", "Confirm Codex files outcome"];
+const [confirmation] = confirmations;
 const context = { waitUntil() {} };
 const request = (suffix = "", headers = {}) => new Request(origin + endpoint + suffix, { headers });
 const run = (changes = {}) => ({ head_branch: "main", event: "push", path: ".github/workflows/ci.yml", id: 123, run_attempt: 1, status: "completed", head_sha: runSha, run_started_at: "2026-12-31T00:00:00Z", ...changes });
 const step = (name, status = "completed", conclusion = "success") => ({ name, status, conclusion });
-const job = (version = "0.164.0", changes = {}) => ({ name: `native-codex (${version}, ${"b".repeat(64)})`, id: 456, run_id: 123, run_attempt: 1, head_sha: runSha, steps: [...names, confirmation].map(name => step(name)), ...changes });
+const job = (version = "0.164.0", changes = {}) => ({ name: `native-codex (${version}, ${"b".repeat(64)})`, id: 456, run_id: 123, run_attempt: 1, head_sha: runSha, steps: [...names, ...confirmations].map(name => step(name)), ...changes });
 
 function github({ selectedRun = run(), jobs = [job()], total = jobs.length, release = { tag_name: "rust-v0.169.0" }, fail = null } = {}) {
   const calls = [];
@@ -103,18 +104,16 @@ test("maps passed, failed, timed out, pending, skipped, missing and ambiguous st
 test("the native workflow confirms original outcomes, never post-policy conclusions", async () => {
   const ci = parse(await readFile(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8"));
   const steps = ci.jobs["native-codex"].steps;
-  const receipts = steps.filter(row => row.name === confirmation);
-  assert.equal(receipts.length, 1);
-  const [receipt] = receipts;
   const ids = ["codex_routing", "codex_steering", "codex_files"];
   for (const [index, name] of names.entries()) {
+    const receipts = steps.filter(row => row.name === confirmations[index]);
+    assert.equal(receipts.length, 1);
+    const [receipt] = receipts;
     const check = steps.find(row => row.name === name);
     assert.equal(check.id, ids[index]);
     assert.ok(steps.indexOf(check) < steps.indexOf(receipt));
+    assert.equal(receipt.if.trim(), "always() && steps." + check.id + ".outcome == 'success'");
   }
-  assert.equal(receipt.if.trim(), "always() && steps.codex_routing.outcome == 'success' && " +
-    "(steps.codex_files.outcome == 'success' || steps.codex_files.outcome == 'skipped') && " +
-    "(steps.codex_steering.outcome == 'success' || steps.codex_steering.outcome == 'skipped')");
 });
 
 test("file tasks run after routing and need only a successful engine setup", async () => {
@@ -133,6 +132,18 @@ test("a successful conclusion without confirmed raw outcomes never produces a pa
     const fixture = github({ jobs: [job("0.169.0", { steps })] });
     const [check] = (await loadCompatibility(new AbortController().signal, fixture.fetcher)).checks;
     assert.deepEqual([check.routing, check.steering, check.files], ["unverified", "unverified", "unverified"]);
+  }
+});
+
+test("a sibling failure neither hides a confirmed pass nor verifies a masked failure", async () => {
+  for (const [index, kind] of ["routing", "steering", "files"].entries()) {
+    const failed = (index + 1) % names.length;
+    const steps = names.map((name, i) => step(name, "completed", i === failed ? "failure" : "success"));
+    steps.push(step("Confirm Codex " + kind + " outcome"));
+    const fixture = github({ jobs: [job("0.169.0", { steps })] });
+    const [row] = (await loadCompatibility(new AbortController().signal, fixture.fetcher)).checks;
+    assert.deepEqual([row.routing, row.steering, row.files], names.map((_, i) =>
+      i === index ? "passed" : i === failed ? "failed" : "unverified"));
   }
 });
 
@@ -388,6 +399,25 @@ test("attempt-specific jobs may omit the attempt, but cannot contradict it", asy
   assert.deepEqual(result.checks.map(row => [row.attempt, row.job, row.routing]), [[2, 500, "failed"]]);
   retry.run_attempt = 1;
   await assert.rejects(load(), /Ambiguous CI evidence/);
+});
+
+test("attempt recovery uses the shared job page budget instead of a separate attempt cap", async () => {
+  for (const count of [6, 9, 10]) {
+    const base = github({ selectedRun: run({ run_attempt: count }) });
+    const jobs = Array.from({ length: count }, (_, i) => job("0.169.0", { id: 501 + i, run_attempt: undefined }));
+    let pages = 0;
+    const fetcher = (url, init) => {
+      if (!url.includes("/jobs?")) return base.fetcher(url, init);
+      pages++;
+      const attempt = url.match(/attempts\/(\d+)\//)?.[1];
+      const rows = attempt ? [jobs[Number(attempt) - 1]] : jobs;
+      return Response.json({ jobs: rows, total_count: rows.length });
+    };
+    const result = loadCompatibility(new AbortController().signal, fetcher);
+    if (count === 10) await assert.rejects(result, /Incomplete job list/);
+    else assert.equal((await result).checks[0].attempt, count);
+    assert.equal(pages, count === 10 ? 1 : count + 1);
+  }
 });
 
 test("an absent or invalid source cannot select a repository through the request", async t => {
