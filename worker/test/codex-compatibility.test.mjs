@@ -117,6 +117,15 @@ test("the native workflow confirms original outcomes, never post-policy conclusi
     "(steps.codex_steering.outcome == 'success' || steps.codex_steering.outcome == 'skipped')");
 });
 
+test("file tasks run after routing and need only a successful engine setup", async () => {
+  const ci = parse(await readFile(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8"));
+  const steps = ci.jobs["native-codex"].steps;
+  const files = steps.find(row => row.id === "codex_files");
+  assert.ok(steps.indexOf(files) > steps.findIndex(row => row.id === "codex_routing"));
+  assert.equal(steps.find(row => row.name === "Fetch pinned official native engines").id, "codex_engines");
+  assert.equal(files.if, "!cancelled() && steps.codex_engines.outcome == 'success' && matrix.version == '0.169.0'");
+});
+
 test("a successful conclusion without confirmed raw outcomes never produces a pass", async () => {
   for (const receipts of [[], [step(confirmation, "completed", "skipped")], [step(confirmation, "completed", "failure")],
     [step(confirmation, "in_progress", null)], [step(confirmation), step(confirmation)]]) {
@@ -297,6 +306,35 @@ test("the Worker route requires a verified session, including when public result
   assert.equal(cache.opens, 1);
 });
 
+
+test("reads later job pages before selecting native results, including partial reruns", async () => {
+  for (const attempt of [1, 2]) {
+    const fixture = github({ selectedRun: run({ run_attempt: attempt }) });
+    const url = "https://api.github.com/repos/example-org/router-fork/actions/runs/123/" +
+      (attempt === 1 ? "attempts/1/jobs?" : "jobs?filter=all&") + "per_page=100";
+    const jobs = Array.from({ length: 100 }, (_, id) => ({ name: "other", id: id + 1 }));
+    if (attempt === 2) jobs[0] = job();
+    const latest = job("0.164.0", { id: 501, run_attempt: attempt, steps: [step(names[0], "completed", "failure")] });
+    const load = page => loadCompatibility(new AbortController().signal, (input, init) => {
+      if (input === url) return Response.json({ jobs, total_count: 101 });
+      if (input === url + "&page=2") return Response.json(page);
+      return fixture.fetcher(input, init);
+    });
+    const report = await load({ jobs: [latest], total_count: 101 });
+    assert.deepEqual(report.checks.map(row => [row.job, row.attempt, row.routing]), [[501, attempt, "failed"]]);
+    for (const page of [{ jobs: [], total_count: 101 }, { jobs: [jobs[1]], total_count: 101 }, { jobs: [latest], total_count: 102 }]) {
+      await assert.rejects(load(page), /Incomplete job list/);
+    }
+    await assert.rejects(load({ jobs: [{ ...latest, run_id: 124 }], total_count: 101 }), /Ambiguous CI evidence/);
+  }
+});
+
+test("oversized job lists fail without spending the remaining request budget", async () => {
+  const jobs = Array.from({ length: 100 }, (_, i) => ({ name: "other", id: i + 1 }));
+  const fixture = github({ jobs, total: 1001 });
+  await assert.rejects(loadCompatibility(new AbortController().signal, fixture.fetcher), /Incomplete job list/);
+  assert.equal(fixture.calls.length, 3);
+});
 
 test("partial reruns keep only the newest job for each version at the selected SHA", async () => {
   const selectedRun = run({ run_attempt: 3 });

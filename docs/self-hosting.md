@@ -54,6 +54,8 @@ Set `CLAWROUTER_GITHUB_REPO=example-org/router-fork` in `deploy/self-host/.env` 
 
 The edge build uses the Actions `GITHUB_REPOSITORY` value unless a Worker binding for `CLAWROUTER_GITHUB_REPO` overrides it. The reader expects the repository’s `ci.yml` push runs on `main` and the native Codex job and step names. A pass also requires the same job’s “Confirm native Codex step outcomes” step. Keep its condition on the original step outcomes: a fork using `continue-on-error` can otherwise report success after a failure. Older runs without confirmation show “Not verified”. Release information comes separately from the official Codex project. Private CI is not supported.
 
+Each refresh reads up to ten pages of 100 jobs across the run and any attempt lookups, within eight seconds. If the list exceeds that budget, the job count changes, or pages overlap, the page reports that results are unavailable rather than showing a partial list.
+
 ## Console sign-in
 
 Local console sign-in is opt-in. Add `CLAWROUTER_LOCAL_AUTH=enabled` to

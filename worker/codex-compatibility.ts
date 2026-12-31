@@ -44,11 +44,28 @@ export async function loadCompatibility(sourceRepository: string, signal: AbortS
       !positive(run.id) || !positive(run.run_attempt) || !/^[a-f0-9]{40}$/.test(run.head_sha) || !Number.isFinite(Date.parse(run.run_started_at))) {
     throw Error("Missing main run");
   }
+  let remainingPages = 10;
   async function readJobs(attempt?: number) {
     const path = attempt ? "/attempts/" + attempt + "/jobs?per_page=100" : "/jobs?filter=all&per_page=100";
-    const { jobs, total_count } = await get<{ jobs: Job[]; total_count: number }>(repository + "/actions/runs/" + run.id + path);
-    if (!Array.isArray(jobs) || jobs.length !== total_count) throw Error("Incomplete job list");
-    const native = jobs.filter(job => versionPattern.test(job.name));
+    const url = repository + "/actions/runs/" + run.id + path;
+    const native: Job[] = [];
+    const ids = new Set<number>();
+    let total: number | undefined;
+    for (let page = 1; ; page++) {
+      if (remainingPages === 0) throw Error("Incomplete job list");
+      remainingPages--;
+      const { jobs, total_count } = await get<{ jobs: Job[]; total_count: number }>(page === 1 ? url : url + "&page=" + page);
+      total ??= total_count;
+      if (!Number.isSafeInteger(total) || total < 0 || total > (page + remainingPages) * 100 ||
+          total !== total_count || !Array.isArray(jobs) ||
+          jobs.length !== Math.min(100, total - ids.size)) throw Error("Incomplete job list");
+      for (const job of jobs) {
+        if (ids.has(job.id)) throw Error("Incomplete job list");
+        ids.add(job.id);
+        if (versionPattern.test(job.name)) native.push(job);
+      }
+      if (ids.size === total) break;
+    }
     if (!attempt) return native;
     return native.map(job => {
       if (job.run_attempt !== undefined && job.run_attempt !== attempt) throw Error("Ambiguous CI evidence");
