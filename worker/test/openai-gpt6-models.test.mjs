@@ -12,7 +12,7 @@ const responses = provider.endpoints.find(({ id }) => id === "responses");
 const counts = { input: 272_000, output: 1_000, cached: 100_000, cacheWrite: 100_000, cacheWrite5m: null, cacheWrite1h: null };
 const contracts = [
   { name: "gpt-6-sol", supportsNone: true, extraCapabilities: [], invalidEfforts: ["ultra"], costs: [["default", 424_000, 843_004], ["priority", 848_000, 1_686_008], ["fast", 848_000, 1_686_008], ["flex", 212_000, 421_502]], reservation: 6_530_000 },
-  { name: "gpt-6-luna", supportsNone: true, extraCapabilities: ["llm.decisions"], invalidEfforts: ["ultra"], costs: [["default", 21_200, 42_151], ["priority", 42_400, 84_301], ["fast", 42_400, 84_301], ["flex", 10_600, 21_076]], reservation: 326_500 },
+  { name: "gpt-6-luna", supportsNone: true, extraCapabilities: ["llm.responses.compact", "llm.decisions"], invalidEfforts: ["ultra"], costs: [["default", 21_200, 42_151], ["priority", 42_400, 84_301], ["fast", 42_400, 84_301], ["flex", 10_600, 21_076]], reservation: 326_500 },
   { name: "gpt-6.1-sol", supportsNone: false, extraCapabilities: ["llm.responses.compact"], invalidEfforts: ["none", "minimal"], costs: [["default", 414_000, 823_004], ["priority", 828_000, 1_646_008], ["fast", 828_000, 1_646_008], ["flex", 207_000, 411_502], ["ultrafast", 2_484_000, 4_938_024]], reservation: 6_530_000, pricingRef: "openai-gpt-6-1-sol-tiers-2026-10-18", ultrafast: true },
 ];
 

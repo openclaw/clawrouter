@@ -49,7 +49,7 @@ products:
         models: null
       - endpoint: responses_compact
         capability: llm.responses.compact
-        models: [openai/gpt-6-astra, openai/gpt-6.1-sol, openai/gpt-6.1-terra, openai/gpt-6.2-astra, openai/gpt-6.2-sol, openai/gpt-6.3-astra]
+        models: [openai/gpt-6-astra, openai/gpt-6-luna, openai/gpt-6.1-sol, openai/gpt-6.1-terra, openai/gpt-6.2-astra, openai/gpt-6.2-sol, openai/gpt-6.3-astra]
       - endpoint: decisions
         capability: llm.decisions
         models: [openai/gpt-6-luna]
@@ -615,7 +615,7 @@ models:
     - id: openai/gpt-6-luna
       displayName: "GPT-6 Luna"
       upstream: gpt-6-luna
-      capabilities: [llm.responses, llm.chat, llm.decisions, llm.count_tokens, search.web]
+      capabilities: [llm.responses, llm.chat, llm.responses.compact, llm.decisions, llm.count_tokens, search.web]
       nativeCapabilities:
         version: clawrouter.native-capabilities.v1
         endpoints:

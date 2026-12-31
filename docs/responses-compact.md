@@ -8,15 +8,15 @@ extra fields, and canonical output ordering. Consumers must retain the entire
 
 ## Routes and request
 
-- Unified: `POST /v1/responses/compact`, model `openai/gpt-6-astra` or
-  `openai/gpt-6.1-sol`.
-- Native: `POST /v1/native/openai/v1/responses/compact`, the corresponding native
-  model slug (`gpt-6-astra` or `gpt-6.1-sol`).
+- Unified: `POST /v1/responses/compact`, with a namespaced model such as
+  `openai/gpt-6-luna`.
+- Native: `POST /v1/native/openai/v1/responses/compact`, with the matching
+  native slug such as `gpt-6-luna`.
 - Manifest: `POST /v1/proxy/openai/responses_compact`, with the existing
   `{ "body": { ... } }` envelope and registered, namespaced model.
 
-These models are an intentionally narrow initial slice, not a claim that every
-model accepted by the upstream reference is qualified here. The dedicated wire
+Check `/v1/catalog` for an eligible `responses_compact` offer for the model.
+Ordinary Responses access alone does not enable compaction. The dedicated wire
 format and capability are `openai.responses_compact` and `llm.responses.compact`.
 An unregistered model cannot use ordinary Responses model passthrough for compact.
 
