@@ -9,7 +9,7 @@ const upstreamIds = { "request-id": "anthropic-upstream", "x-request-id": "opena
 const rateHeaders = {
   "x-ratelimit-limit-requests": "100", "x-ratelimit-remaining-tokens": "19", "x-ratelimit-reset-requests": "1s",
   "anthropic-ratelimit-requests-limit": "50", "anthropic-ratelimit-input-tokens-remaining": "23",
-  "anthropic-ratelimit-unified-status": "allowed", "retry-after": "7",
+  "anthropic-ratelimit-unified-status": "allowed", "retry-after": "7", "retry-after-ms": "7000", "x-should-retry": "false",
 };
 const errors = {
   openai: { error: { message: "bad input 🦞", type: "invalid_request_error", param: "messages[0].content", code: "invalid_value" } },
