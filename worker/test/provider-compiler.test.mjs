@@ -92,31 +92,32 @@ test("TypeScript provider compiler is deterministic and preserves the catalog co
   }
   const { serviceTiers, ...standard } = gpt56.pricing;
   assert.deepEqual(standard, {
-    effectiveAt: "2026-09-22",
+    effectiveAt: "2026-12-30",
+    settlementBasis: "published_upper_bound",
     source: "https://developers.openai.com/api/docs/pricing",
-    inputMicrosPerMillion: 4000000,
-    cachedInputMicrosPerMillion: 400000,
-    cacheWriteInputMicrosPerMillion: 5000000,
+    inputMicrosPerMillion: 5000000,
+    cachedInputMicrosPerMillion: 500000,
+    cacheWriteInputMicrosPerMillion: 12500000,
     cacheWrite5mInputMicrosPerMillion: null,
     cacheWrite1hInputMicrosPerMillion: null,
-    outputMicrosPerMillion: 20000000,
+    outputMicrosPerMillion: 30000000,
     maxInputTokens: 922000,
     maxRequestInputTokens: null,
     defaultMaxOutputTokens: 128000,
     inputTokenOverhead: 1024,
     longContext: {
       thresholdInputTokens: 272000,
-      inputMicrosPerMillion: 8000000,
-      cachedInputMicrosPerMillion: 800000,
-      cacheWriteInputMicrosPerMillion: 10000000,
+      inputMicrosPerMillion: 10000000,
+      cachedInputMicrosPerMillion: 1000000,
+      cacheWriteInputMicrosPerMillion: 25000000,
       cacheWrite5mInputMicrosPerMillion: null,
       cacheWrite1hInputMicrosPerMillion: null,
-      outputMicrosPerMillion: 30000000,
+      outputMicrosPerMillion: 45000000,
     },
   });
   assert.deepEqual(serviceTiers.map(({ id, aliases }) => [id, aliases]), [["default", []], ["priority", ["fast"]], ["flex", []]]);
-  assert.equal(serviceTiers[1].inputMicrosPerMillion, 8_000_000);
-  assert.equal(serviceTiers[1].longContext.outputMicrosPerMillion, 60_000_000);
+  assert.equal(serviceTiers[1].inputMicrosPerMillion, 10_000_000);
+  assert.equal(serviceTiers[1].longContext.outputMicrosPerMillion, 90_000_000);
   assert.ok(openai.adapter.requestTransforms.renameFields[0].upstreams.includes("gpt-5.6"));
   assert.deepEqual(openai.quota.responseHeaders.map((window) => window.id), ["rpm", "tpm", "subscription-primary", "subscription-secondary", "credits"]);
   assert.deepEqual(openai.quota.probes[0].grantKinds, ["subscription"]);
@@ -273,9 +274,9 @@ test("service tier compilation rejects ambiguous, incomplete, and drifting rate 
   const cases = [
     ["aliases: [fast]", "aliases: [default]", /ids and aliases must be unique/],
     ["aliases: [fast]", "aliases: [auto]", /ids and aliases must be unique/],
-    ["- id: default\n            inputMicrosPerMillion: 4000000", "- id: default\n            inputMicrosPerMillion: 5000000", /default card must match/],
+    ["- id: default\n            inputMicrosPerMillion: 5000000", "- id: default\n            inputMicrosPerMillion: 4000001", /default card must match/],
     ["- id: default", "- id: missing", /default card must match/],
-    ["inputMicrosPerMillion: 8000000\n            cachedInputMicrosPerMillion", "inputMicrosPerMillion: -1\n            cachedInputMicrosPerMillion", /invalid manifest:.*\/inputMicrosPerMillion:/],
+    ["inputMicrosPerMillion: 10000000\n            cachedInputMicrosPerMillion", "inputMicrosPerMillion: -1\n            cachedInputMicrosPerMillion", /invalid manifest:.*\/inputMicrosPerMillion:/],
     ["maxInputTokens: 272000", "maxInputTokens: 0", /invalid manifest:.*\/maxInputTokens:/],
   ];
   try {
