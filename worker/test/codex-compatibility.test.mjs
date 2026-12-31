@@ -292,3 +292,22 @@ test("pending jobs and unfinished runs use a short cache lifetime", async t => {
   assert.equal((await result.json()).checks[0].routing, "pending");
   assert.equal(cache.puts[1].response.headers.get("cache-control"), "public, max-age=60");
 });
+
+test("attempt-specific jobs may omit the attempt, but cannot contradict it", async () => {
+  const first = github({ jobs: [job("0.164.0", { run_attempt: undefined })] });
+  assert.equal((await loadCompatibility(new AbortController().signal, first.fetcher)).checks[0].attempt, 1);
+  const base = github({ selectedRun: run({ run_attempt: 2 }) });
+  const original = job("0.164.0", { run_attempt: undefined });
+  const retry = job("0.164.0", { id: 500, run_attempt: undefined, steps: [step(names[0], "completed", "failure")] });
+  const fetcher = async (url, init) => {
+    const jobs = url.endsWith("/jobs?filter=all&per_page=100") ? [retry, original]
+      : url.endsWith("/attempts/2/jobs?per_page=100") ? [retry]
+      : url.endsWith("/attempts/1/jobs?per_page=100") ? [original] : null;
+    return jobs ? Response.json({ jobs, total_count: jobs.length }) : base.fetcher(url, init);
+  };
+  const load = () => loadCompatibility(new AbortController().signal, fetcher);
+  const result = await load();
+  assert.deepEqual(result.checks.map(row => [row.attempt, row.job, row.routing]), [[2, 500, "failed"]]);
+  retry.run_attempt = 1;
+  await assert.rejects(load(), /Ambiguous CI evidence/);
+});

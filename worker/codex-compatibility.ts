@@ -41,9 +41,23 @@ export async function loadCompatibility(signal: AbortSignal, fetcher: typeof fet
       !positive(run.id) || !positive(run.run_attempt) || !/^[a-f0-9]{40}$/.test(run.head_sha) || !Number.isFinite(Date.parse(run.run_started_at))) {
     throw Error("Missing main run");
   }
-  const jobsPath = run.run_attempt === 1 ? "/attempts/1/jobs?per_page=100" : "/jobs?filter=all&per_page=100";
-  const { jobs, total_count } = await get<{ jobs: Job[]; total_count: number }>(repository + "/actions/runs/" + run.id + jobsPath);
-  if (!Array.isArray(jobs) || jobs.length !== total_count) throw Error("Incomplete job list");
+  async function readJobs(attempt?: number) {
+    const path = attempt ? "/attempts/" + attempt + "/jobs?per_page=100" : "/jobs?filter=all&per_page=100";
+    const { jobs, total_count } = await get<{ jobs: Job[]; total_count: number }>(repository + "/actions/runs/" + run.id + path);
+    if (!Array.isArray(jobs) || jobs.length !== total_count) throw Error("Incomplete job list");
+    const native = jobs.filter(job => versionPattern.test(job.name));
+    if (!attempt) return native;
+    return native.map(job => {
+      if (job.run_attempt !== undefined && job.run_attempt !== attempt) throw Error("Ambiguous CI evidence");
+      return { ...job, run_attempt: attempt };
+    });
+  }
+  let jobs = await readJobs(run.run_attempt === 1 ? 1 : undefined);
+  if (jobs.some(job => job.run_attempt === undefined)) {
+    if (run.run_attempt > 5) throw Error("Incomplete job list");
+    const attempts = Array.from({ length: run.run_attempt }, (_, i) => readJobs(i + 1));
+    jobs = (await Promise.all(attempts)).flat();
+  }
   const selected = new Map<string, Job>();
   const seen = new Set<string>();
   for (const job of jobs) {
