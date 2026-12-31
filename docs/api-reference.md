@@ -538,7 +538,8 @@ Early cancellation and acknowledgements depend on the upstream. The router
 forwards the control without promising that it stops generation. Uncorrelated
 upstream `error` events after an interrupt close the connection conservatively,
 retaining estimates for running work rather than treating a control rejection as
-a generation terminal.
+a generation terminal. An error naming an active stream that has never sent an
+interrupt still ends only that stream, even after an interrupt on another stream.
 
 Worker deployments retain structured `responses_websocket_control` diagnostics
 for forwarded interrupts and unsupported events (at most 16 per connection).
