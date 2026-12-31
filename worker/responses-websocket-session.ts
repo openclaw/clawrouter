@@ -87,6 +87,7 @@ export class ResponsesWebSocketSession {
   // Retain only control identities, never operations or request bodies. ACKs can
   // arrive after settlement and after a successor starts on the same lane.
   private interrupts = new Map<string, Set<string>>();
+  private rejectedInterrupts = new Map<string, Set<string>>();
   private interruptCount = 0;
   private controlObservations = 0;
   private bufferedBytes = 0;
@@ -192,7 +193,8 @@ export class ResponsesWebSocketSession {
     const op = this.dispatched.get(lane);
     const terminal = this.terminals.get(lane);
     const current = op?.sent && op.responseId === id;
-    if (!current && terminal?.id !== id && !this.interrupts.get(lane)?.has(id)) {
+    const rejected = this.rejectedInterrupts.get(lane);
+    if (!current && terminal?.id !== id && !rejected?.has(id) && !this.interrupts.get(lane)?.has(id)) {
       this.error("response_not_found", "response_id does not belong to this connection and stream.", 400, lane);
       return;
     }
@@ -203,9 +205,18 @@ export class ResponsesWebSocketSession {
       return;
     }
     this.interruptCount++;
-    if (current ? op.admitted?.rejectInterrupt : terminal?.id === id && terminal.rejectInterrupt) {
+    const unsupported = current ? op.admitted?.rejectInterrupt : terminal?.id === id && terminal.rejectInterrupt;
+    if (unsupported || rejected?.has(id)) {
+      const local = rejected ?? new Set<string>();
+      local.add(id);
+      this.rejectedInterrupts.set(lane, local);
       this.observeControl(frame, "unsupported_event");
-      this.forward(JSON.stringify({ type: "response.interrupt.failed", response_id: id, ...(lane ? { stream_id: lane } : {}) }));
+      const ack = {
+        type: "response.interrupt.failed",
+        response_id: id,
+        ...(lane ? { stream_id: lane } : {}),
+      };
+      this.publish(JSON.stringify(ack), undefined, [], ack);
       return;
     }
     const ids = this.interrupts.get(lane) ?? new Set<string>();
@@ -368,6 +379,10 @@ export class ResponsesWebSocketSession {
     const op = this.dispatched.get(lane);
     const response = event.response && typeof event.response === "object" ? event.response as Frame : null;
     const responseId = typeof response?.id === "string" ? response.id : typeof event.response_id === "string" ? event.response_id : undefined;
+    const outcome = terminalTypes.get(String(event.type));
+    const duplicate = responseId && outcome && this.terminals.get(lane)?.id === responseId;
+    if (duplicate && (event.response_id === undefined || event.response_id === responseId)
+      && (event.stream_id === undefined || lane)) return;
     if (event.type === "error") {
       const closeCheck = this.errorCloseCheck(event, lane, op, responseId);
       if (closeCheck) {
@@ -375,8 +390,6 @@ export class ResponsesWebSocketSession {
         return;
       }
     }
-    const outcome = terminalTypes.get(String(event.type));
-    if (responseId && outcome && this.terminals.get(lane)?.id === responseId) return;
     // Terminal ownership is synchronous even while publication is pending.
     // Later frames cannot rewrite identity or turn rejected work into execution.
     if (op?.ending) return;
@@ -475,7 +488,12 @@ export class ResponsesWebSocketSession {
     this.close("upstream_protocol_error", code, undefined, { protocolReason: reason });
   }
 
-  private errorCloseCheck(event: Frame, lane: string, op: Operation | undefined, responseId: string | undefined): ResponsesFailureDetails["closeCheck"] {
+  private errorCloseCheck(
+    event: Frame,
+    lane: string,
+    op: Operation | undefined,
+    responseId: string | undefined,
+  ): ResponsesFailureDetails["closeCheck"] {
     if (!this.interrupts.size) return !lane && !op?.sent ? "missing_owner" : undefined;
     if (event.response_id !== undefined && event.response_id !== responseId) return "conflicting_identity";
     if (event.stream_id !== undefined && !lane) return "conflicting_identity";

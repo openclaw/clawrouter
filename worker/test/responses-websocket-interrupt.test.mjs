@@ -175,6 +175,14 @@ test("control diagnostics use bounded fixed categories and cannot break delivery
   assert.ok(!JSON.stringify(observations).includes("private-"));
 });
 
+test("a duplicate terminal error cannot close another active stream", async t => {
+  const f = fixture(t), error = { type: "error", response_id: "first", status: 400 };
+  f.client.receive(create()); f.client.receive(create("b")); await tick();
+  f.upstream.receive({ type: "response.created", response: { id: "first" } });
+  f.upstream.receive(error); await tick(); f.upstream.receive(error); respond(f, "b", "parallel"); await tick();
+  assert.deepEqual(f.settled.map(x => x.outcome), ["error", "completed"]);
+});
+
 test("an explicit successor error stays on its stream after an earlier interrupt", async t => {
   const f = fixture(t);
   f.client.receive(create("a")); f.client.receive(create("b")); await tick();
