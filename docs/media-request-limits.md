@@ -32,7 +32,7 @@ The probe key could not reach Claude models, so Claude routes are covered by the
 - **WebSocket sends only new input per turn.** Over a Responses WebSocket, a continuation carries just the new items plus `previous_response_id`, so the 32 MB applies to one turn's additions rather than the whole history. Prefer it for long, screenshot-heavy sessions.
 - **Concurrent large requests may get 503.** Requests in one isolate share the 96 MiB body budget below, so a burst of near-limit bodies can receive a nonbillable `503` with `Retry-After: 1`. Codex retries it. Bursts are often spread across isolates; the probe above saw none.
 - **Upload time scales with size.** A 25–30 MB body took 14–16 s end to end on the probe's connection, nearly all of it upload.
-- **Providers have their own rules.** Claude rejects any image over 10 MB of base64, accepts at most 100 or 600 images per request depending on the model, and when a request has **more than 20 images** rejects any image over 2000 px on either side ([Claude vision limits](https://platform.claude.com/docs/en/build-with-claude/vision#request-limits)). Screenshots wider than 2000 px, such as Codex's 2048 px ones, therefore fail on Claude once a request holds 21 of them. ClawRouter does not resize images, so these surface as provider errors.
+- **Claude has separate image limits.** The [first-party Claude API](https://platform.claude.com/docs/en/build-with-claude/vision#request-limits) allows up to 10 MB per base64-encoded image and up to 100 or 600 images per request, depending on the model. With **more than 20 images**, including earlier turns and tool results, Anthropic recommends keeping both dimensions of every image at or below 3,000 px. ClawRouter does not resize images.
 
 ## Ingress parsing
 
@@ -52,9 +52,10 @@ Unsigned bodies carrying at least 1 MiB in strings of 64 Ki characters or more �
 
 ## Platform constraints
 
-Checked 2026-10-26:
+The [first-party Claude API](https://platform.claude.com/docs/en/api/errors#request-size-limits) allows **128 MB** for both Messages and Token Counting (checked 2026-12-30). ClawRouter still limits these requests to **32,000,000 bytes**. If a request fits the direct API but returns HTTP 413 through ClawRouter, reduce the full request body, including earlier messages and base64 data.
 
-- [Claude API request-size documentation](https://platform.claude.com/docs/en/api/errors#request-size-limits) lists **32 MB** for Messages and Token Counting. ClawRouter interprets the published unit as decimal and enforces **32,000,000 bytes**.
+Other platform limits checked 2026-10-26:
+
 - [OpenAI image inputs](https://developers.openai.com/docs/guides/images-vision) allow far larger requests (512 MB payload, 1,500 images). ClawRouter's 32 MB is a Worker-memory constraint, not provider parity; it also matches Cloudflare's 32 MiB WebSocket message ceiling.
 - [Cloudflare Workers platform limits](https://developers.cloudflare.com/workers/platform/limits/#request-and-response-limits) allow request bodies of **100 MB** on Free/Pro account plans, **200 MB** on Business, and up to **5 GB** on Enterprise.
 - [Worker memory](https://developers.cloudflare.com/workers/platform/limits/#memory) is **128 MB per isolate**, not per request. A byte cap alone cannot bound JSON object expansion, so bodies **above 8 MiB** also cap **65,536 values, 128 container nesting levels, and 4,096 characters per object key or numeric lexeme**, returning 413 when exceeded. Large string/media values remain permitted up to the byte envelope. Workerd regressions cover routing, real Durable Object accounting, R2, budget admission and cancellation; they are not production heap-capacity certification.
