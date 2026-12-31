@@ -38,6 +38,7 @@ test("upstream close records only its numeric code and retains sent-work ownersh
   assert.equal(observations.length, 1); assert.equal(observations[0].upstream_close_code, 1013);
   assert.equal(observations[0].error_code, null);
   assert.equal(f.client.closeCode, 1000, "observed upstream close code does not alter existing client close behavior");
+  assert.equal(JSON.parse(f.client.sent.at(-1)).error.code, "upstream_disconnect");
   assert.ok(!JSON.stringify(observations).includes(privateText));
 });
 

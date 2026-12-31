@@ -100,6 +100,8 @@ export class ResponsesWebSocketSession {
   private publishingBytes = 0;
   private publishingCount = 0;
   private ending: ResponsesCloseCause | null = null;
+  private draining = false;
+  private drainFailure?: ErrorNotice;
   private connectionTimer: ReturnType<typeof setTimeout>;
 
   constructor(client: ResponsesSocket, options: SessionOptions) {
@@ -115,7 +117,7 @@ export class ResponsesWebSocketSession {
   }
 
   private receive(data: unknown): void {
-    if (this.ending) return;
+    if (this.ending || this.draining) return;
     if (typeof data !== "string") {
       this.close("client_protocol_error", 1003, { code: "unsupported_event", message: "Responses WebSockets accept JSON text events only.", status: 400 });
       return;
@@ -213,7 +215,7 @@ export class ResponsesWebSocketSession {
   }
 
   private schedule(): void {
-    if (this.ending) return;
+    if (this.ending || this.draining) return;
     for (const [lane, queue] of this.lanes) {
       if (this.active.size + this.settling.size >= this.limits.active) break;
       if (this.active.has(lane) || !queue.length) continue;
@@ -257,8 +259,8 @@ export class ResponsesWebSocketSession {
         this.upstream = socket;
         if (this.ending) { socket.close(1000, "session closed"); return socket; }
         socket.addEventListener("message", (event) => this.upstreamMessage(event.data));
-        socket.addEventListener("close", (event) => this.close("upstream_disconnect", 1000, undefined, { upstreamSignal: "close", upstreamCloseCode: event.code }));
-        socket.addEventListener("error", () => this.close("upstream_disconnect", 1000, undefined, { upstreamSignal: "error" }));
+        socket.addEventListener("close", (event) => this.upstreamClosed(event.code));
+        socket.addEventListener("error", () => this.upstreamClosed());
         return socket;
       });
       const socket = await this.connecting;
@@ -291,19 +293,50 @@ export class ResponsesWebSocketSession {
   }
 
   private async dispatchFailure(op: Operation, error: unknown, establishing = false): Promise<void> {
+    if (this.draining && op.ending && error instanceof ResponsesOperationAborted && error === op.controller.signal.reason) return;
     const failure = error as { status?: number; code?: string; message?: string };
     const notice = { code: failure.code ?? "provider_unavailable", message: failure.code ? failure.message ?? "Request could not be dispatched." : "Responses upstream could not accept this request; open a new connection.", status: failure.status ?? 502, lane: op.lane };
     // Claim the operation before error delivery can synchronously close the
     // client. A cancellation already owned by the session wins this race.
     const finished = this.finish(op, failure.code ? "error" : "upstream_disconnect", failure.code ? this.errorFrame(notice) : null);
-    if (failure.code === "accounting_unavailable") this.close("router_error", 1000, notice);
+    if (failure.code === "accounting_unavailable") {
+      if (this.draining) this.drainFailure ??= notice;
+      else this.close("router_error", 1000, notice);
+    }
     else if (establishing || !failure.code) this.close("upstream_disconnect", 1000, notice);
     else this.error(notice.code, notice.message, notice.status, notice.lane);
     await finished;
   }
 
+  private upstreamClosed(code?: number): void {
+    if (this.ending || this.draining) return;
+    const details: ResponsesFailureDetails = code === undefined ? { upstreamSignal: "error" } : { upstreamSignal: "close", upstreamCloseCode: code };
+    const unfinished = [...this.active.values()].filter(op => !op.ending);
+    const notice = unfinished.some(op => op.sent) ? JSON.stringify({
+      type: "error", status: 502, error: { type: "server_error", code: "upstream_disconnect",
+        message: "Upstream disconnected before the response finished. Check prior work before retrying." },
+    }) : undefined;
+    const close = (closeCode = 1000) => {
+      if (this.drainFailure) {
+        if (notice) this.forward(notice);
+        this.close("router_error", closeCode, this.drainFailure);
+      } else this.close("upstream_disconnect", closeCode, notice, details);
+    };
+    const pendingTerminal = this.publishingCount > 0 && [...this.active.values()].some(op => op.ending?.terminal);
+    const pendingAdmission = unfinished.some(op => !op.admitted);
+    if (code !== 1000 || (!pendingTerminal && !pendingAdmission)) { close(); return; }
+    this.draining = true;
+    try { this.upstream?.close(1000, "session closed"); } catch {}
+    for (const op of unfinished) {
+      this.options.waitUntil(this.finish(op, "upstream_disconnect", null, details));
+      op.controller.abort(new ResponsesOperationAborted("upstream_disconnect"));
+    }
+    const deadline = setTimeout(() => close(1011), 5_000);
+    this.options.waitUntil(Promise.all([this.publication, this.admissions]).finally(() => { clearTimeout(deadline); close(); }));
+  }
+
   private upstreamMessage(data: unknown): void {
-    if (this.ending) return;
+    if (this.ending || this.draining) return;
     if (typeof data !== "string") { this.protocolFailure("frame_type", 1009); return; }
     if (utf8Length(data) > this.limits.upstreamFrameBytes) { this.protocolFailure("frame_size", 1009); return; }
     let event: Frame;

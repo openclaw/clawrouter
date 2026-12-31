@@ -162,7 +162,7 @@ export async function proxyResponsesWebSocket(request: Request, env: Env, contex
           status: failure.status === 402 || failure.status === 403 ? "denied" as const : failure.status < 500 ? "client_error" as const : "provider_error" as const,
         };
         await requireAccounting((accounting ?? failureAccounting).settle(outcome.statusCode, outcome.status, false, null, reservation, content));
-        if (aborted) throw aborted;
+        if (aborted && failure.code !== "accounting_unavailable") throw aborted;
         throw failure;
       }
     },
