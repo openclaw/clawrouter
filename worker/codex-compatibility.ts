@@ -1,8 +1,9 @@
-import type { CheckResult, CodexCheck, CompatibilityReport } from "../shared/codex-compatibility";
+import { compatibilityRepository, type CheckResult, type CodexCheck, type CompatibilityReport } from "../shared/codex-compatibility";
 import { privateJson } from "./utils";
 
-const repository = "openclaw/clawrouter";
-const workflow = repository + "/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=1";
+declare const __CLAWROUTER_BUILD_REPOSITORY__: string;
+const buildRepository = typeof __CLAWROUTER_BUILD_REPOSITORY__ === "string" ? __CLAWROUTER_BUILD_REPOSITORY__ : undefined;
+const workflow = "/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=1";
 const workflowPaths = new Set([".github/workflows/ci.yml", ".github/workflows/ci.yml@main", ".github/workflows/ci.yml@refs/heads/main"]);
 const versionPattern = /^native-codex \((\d+\.\d+\.\d+)(?:, [a-f0-9]{64})?\)$/;
 
@@ -25,7 +26,9 @@ function outcome(job: Job, name: string): CheckResult {
   return "unverified";
 }
 
-export async function loadCompatibility(signal: AbortSignal, fetcher: typeof fetch = fetch): Promise<CompatibilityReport> {
+export async function loadCompatibility(sourceRepository: string, signal: AbortSignal, fetcher: typeof fetch = fetch): Promise<CompatibilityReport> {
+  const repository = compatibilityRepository(sourceRepository);
+  if (!repository) throw Error("Invalid CI repository");
   async function get<T>(path: string): Promise<T> {
     const response = await fetcher("https://api.github.com/repos/" + path, {
       headers: { Accept: "application/vnd.github+json", "User-Agent": "ClawRouter-Compatibility" },
@@ -35,7 +38,7 @@ export async function loadCompatibility(signal: AbortSignal, fetcher: typeof fet
     return response.json<T>();
   }
   const release = get<{ tag_name: string }>("openai/codex/releases/latest").then(release => /^rust-v(\d+\.\d+\.\d+)$/.exec(release.tag_name)?.[1] ?? null).catch(() => null);
-  const source = await get<{ workflow_runs: Run[] }>(workflow);
+  const source = await get<{ workflow_runs: Run[] }>(repository + workflow);
   const run = source.workflow_runs[0];
   if (!run || run.head_branch !== "main" || run.event !== "push" || !workflowPaths.has(run.path) ||
       !positive(run.id) || !positive(run.run_attempt) || !/^[a-f0-9]{40}$/.test(run.head_sha) || !Number.isFinite(Date.parse(run.run_started_at))) {
@@ -80,19 +83,21 @@ export async function loadCompatibility(signal: AbortSignal, fetcher: typeof fet
   }
   checks.sort((a, b) => b.version.localeCompare(a.version, "en", { numeric: true }));
   const latest = await release;
-  return { checkedAt: new Date().toISOString(), latest, run: run.id, attempt: run.run_attempt,
+  return { repository, checkedAt: new Date().toISOString(), latest, run: run.id, attempt: run.run_attempt,
     sha: run.head_sha, startedAt: run.run_started_at, checks,
     inProgress: run.status !== "completed" || checks.some(row => [row.routing, row.steering, row.files].includes("pending")) };
 }
 
-export async function compatibilityResponse(request: Request): Promise<Response> {
+export async function compatibilityResponse(request: Request, configuredRepository = buildRepository): Promise<Response> {
+  const repository = compatibilityRepository(configuredRepository);
+  if (!repository) return privateJson({ error: { code: "compatibility_not_configured", message: "No public CI repository configured." } }, 503);
   const cache = await globalThis.caches?.open?.("codex-compatibility-v1").catch(() => null);
-  const key = new Request(new URL("/v1/session/compatibility?public=1", request.url));
+  const key = new Request(new URL("/v1/session/compatibility?repository=" + encodeURIComponent(repository), request.url));
   const cached = await cache?.match(key).catch(() => undefined);
-  const snapshot = await cached?.json().catch(() => null);
-  if (snapshot) return privateJson(snapshot);
+  const snapshot = await cached?.json<CompatibilityReport>().catch(() => null);
+  if (snapshot?.repository === repository) return privateJson(snapshot);
   try {
-    const data = await loadCompatibility(AbortSignal.any([request.signal, AbortSignal.timeout(8000)]));
+    const data = await loadCompatibility(repository, AbortSignal.any([request.signal, AbortSignal.timeout(8000)]));
     const lifetime = data.inProgress || !data.latest ? 60 : 600;
     await cache?.put(key, Response.json(data, { headers: { "cache-control": "public, max-age=" + lifetime } })).catch(() => undefined);
     return privateJson(data);

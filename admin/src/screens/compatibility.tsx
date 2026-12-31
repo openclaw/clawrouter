@@ -1,10 +1,10 @@
 import { flushSync } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleAlert, Clock3, Minus, RefreshCw } from "lucide-react";
-import type { CheckResult, CompatibilityReport } from "../../../shared/codex-compatibility";
+import { compatibilityRepository, type CheckResult, type CompatibilityReport } from "../../../shared/codex-compatibility";
 import { useConsole } from "../console-controller-context";
+import { DashboardRequestError } from "../dashboard-fetch";
 
-const actions = "https://github.com/openclaw/clawrouter/actions";
 const releases = "https://github.com/openai/codex/releases";
 const results = {
   passed: ["Passed", CheckCircle2], failed: ["Failed", CircleAlert],
@@ -19,6 +19,7 @@ function Result({ status }: { status: CheckResult }) {
 
 function Summary({ report }: { report: CompatibilityReport }) {
   const { checks, latest, run, sha, attempt } = report;
+  const actions = "https://github.com/" + report.repository + "/actions";
   const newest = checks.find(row => row.routing === "passed");
   const current = checks.find(row => row.version === latest);
   const failed = checks.filter(row => columns.some(([key]) => row[key] === "failed"));
@@ -37,7 +38,7 @@ function Summary({ report }: { report: CompatibilityReport }) {
       <a href={latest ? releases + "/tag/rust-v" + latest : releases} target="_blank" rel="noreferrer">{latest ? "Release notes · " + latest : "Codex releases"} <ArrowUpRight aria-hidden="true" /></a>
     </section>
     <section className="compatMatrix panel" aria-labelledby="compat-heading">
-      <header><div><h2 id="compat-heading">Checks by version</h2><p>Latest main run{report.inProgress ? " in progress" : ""} · <time dateTime={report.startedAt}>{new Date(report.startedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time></p></div>
+      <header><div><h2 id="compat-heading">Checks by version</h2><p>{report.repository} · Latest main run{report.inProgress ? " in progress" : ""} · <time dateTime={report.startedAt}>{new Date(report.startedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time></p></div>
         <a href={runUrl + "/attempts/" + attempt} target="_blank" rel="noreferrer">View run <code>{sha.slice(0, 7)}</code><ArrowUpRight aria-hidden="true" /></a>
       </header>
       {checks.length ? <table><thead><tr><th scope="col">Codex CLI</th>{columns.map(([key, label]) => <th key={key} scope="col">{label}</th>)}<th scope="col">Evidence</th></tr></thead>
@@ -63,6 +64,7 @@ function Summary({ report }: { report: CompatibilityReport }) {
 export function CompatibilityScreen() {
   const { session, request } = useConsole();
   const [report, setReport] = useState<CompatibilityReport>();
+  const [unconfigured, setUnconfigured] = useState(false);
   const [loading, setLoading] = useState(true);
   const [revision, setRevision] = useState(0);
   const back = useRef<HTMLButtonElement>(null);
@@ -72,9 +74,17 @@ export function CompatibilityScreen() {
     if (demoMode) { setLoading(false); return; }
     const abort = new AbortController();
     setLoading(true);
+    setUnconfigured(false);
     request<CompatibilityReport>(gatewayOrigin, "/v1/session/compatibility", { signal: abort.signal })
-      .then(value => { if (!abort.signal.aborted) setReport(value); })
-      .catch(() => { if (!abort.signal.aborted) setReport(undefined); })
+      .then(value => {
+        if (!compatibilityRepository(value?.repository)) throw Error("Missing CI repository");
+        if (!abort.signal.aborted) setReport(value);
+      })
+      .catch(error => {
+        if (abort.signal.aborted) return;
+        setReport(undefined);
+        setUnconfigured(error instanceof DashboardRequestError && error.code === "compatibility_not_configured");
+      })
       .finally(() => { if (!abort.signal.aborted) setLoading(false); });
     return () => abort.abort();
   }, [request, gatewayOrigin, demoMode, revision]);
@@ -86,8 +96,8 @@ export function CompatibilityScreen() {
     <div className="compatBar"><button ref={back} className="compatLink" type="button" onClick={returnToCatalog}><ArrowLeft aria-hidden="true" />Catalog</button>
       {!demoMode && <button className="buttonSecondary" type="button" disabled={loading} onClick={() => setRevision(value => value + 1)}><RefreshCw aria-hidden="true" />{loading ? "Checking…" : "Refresh"}</button>}</div>
     {report ? <Summary report={report} /> : <section className="compatEmpty panel" role="status">
-      <h2>{demoMode ? "Demo mode" : loading ? "Checking Codex compatibility…" : "Results unavailable"}</h2>
-      {!loading && <p>{demoMode ? "Demo mode does not fetch public CI results." : "GitHub results could not be loaded. Retry in a few minutes."} <a href={actions + "/workflows/ci.yml"} target="_blank" rel="noreferrer">Open CI <ArrowUpRight aria-hidden="true" /></a></p>}
+      <h2>{demoMode ? "Demo mode" : loading ? "Checking Codex compatibility…" : unconfigured ? "Compatibility not configured" : "Results unavailable"}</h2>
+      {!loading && <p>{demoMode ? "Demo mode does not fetch public CI results." : unconfigured ? "Ask your administrator to configure a public GitHub repository for CI results." : "GitHub results could not be loaded. Retry in a few minutes."}</p>}
     </section>}
   </div>;
 }

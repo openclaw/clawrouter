@@ -6,12 +6,15 @@ import { createGrantAuthority } from "./grant-authority-fixture.mjs";
 
 const { default: worker } = await import("../index.ts");
 const { authorityCall } = await import("../authority.ts");
-const { compatibilityResponse, loadCompatibility } = await import("../codex-compatibility.ts");
+const { compatibilityResponse: respond, loadCompatibility: loadReport } = await import("../codex-compatibility.ts");
 const { sha256Hex } = await import("../utils.ts");
 
+const repository = "example-org/router-fork";
+const compatibilityResponse = request => respond(request, repository);
+const loadCompatibility = (signal, fetcher) => loadReport(repository, signal, fetcher);
 const origin = "https://router.example.test";
 const endpoint = "/v1/session/compatibility";
-const workflowUrl = "https://api.github.com/repos/openclaw/clawrouter/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=1";
+const workflowUrl = "https://api.github.com/repos/example-org/router-fork/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=1";
 const releaseUrl = "https://api.github.com/repos/openai/codex/releases/latest";
 const runSha = "a".repeat(40);
 const names = ["Native client through real router and ledgers", "Native steering and completion-race regression", "Codex file tasks over direct, single-account and pooled HTTP"];
@@ -29,7 +32,7 @@ function github({ selectedRun = run(), jobs = [job()], total = jobs.length, rele
     if (fail === url) return new Response("unavailable", { status: 503 });
     if (url === workflowUrl) return Response.json({ workflow_runs: selectedRun ? [selectedRun] : [] });
     if (url === releaseUrl) return Response.json(release);
-    if (url === `https://api.github.com/repos/openclaw/clawrouter/actions/runs/${selectedRun.id}/attempts/${selectedRun.run_attempt}/jobs?per_page=100`) return Response.json({ jobs, total_count: total });
+    if (url === `https://api.github.com/repos/example-org/router-fork/actions/runs/${selectedRun.id}/attempts/${selectedRun.run_attempt}/jobs?per_page=100`) return Response.json({ jobs, total_count: total });
     throw Error(`unexpected URL ${url}`);
   };
   return { fetcher, calls };
@@ -60,7 +63,7 @@ test("binds results to the selected main push run, attempt, SHA and fixed GitHub
     { version: "0.10.0", job: 456, attempt: 1, routing: "passed", steering: "passed", files: "passed" },
     { version: "0.9.0", job: 457, attempt: 1, routing: "passed", steering: "passed", files: "passed" },
   ]);
-  assert.deepEqual(fixture.calls.map(call => call.url).sort(), [workflowUrl, releaseUrl, "https://api.github.com/repos/openclaw/clawrouter/actions/runs/123/attempts/1/jobs?per_page=100"].sort());
+  assert.deepEqual(fixture.calls.map(call => call.url).sort(), [workflowUrl, releaseUrl, "https://api.github.com/repos/example-org/router-fork/actions/runs/123/attempts/1/jobs?per_page=100"].sort());
   for (const { init } of fixture.calls) {
     assert.equal(init.redirect, "error");
     assert.ok(init.signal instanceof AbortSignal);
@@ -132,7 +135,7 @@ test("release lookup failure degrades to unknown; workflow and jobs failures rej
   assert.equal((await loadCompatibility(new AbortController().signal, release.fetcher)).latest, null);
   const workflow = github({ fail: workflowUrl });
   await assert.rejects(loadCompatibility(new AbortController().signal, workflow.fetcher), /GitHub evidence unavailable/);
-  const jobs = github({ fail: "https://api.github.com/repos/openclaw/clawrouter/actions/runs/123/attempts/1/jobs?per_page=100" });
+  const jobs = github({ fail: "https://api.github.com/repos/example-org/router-fork/actions/runs/123/attempts/1/jobs?per_page=100" });
   await assert.rejects(loadCompatibility(new AbortController().signal, jobs.fetcher), /GitHub evidence unavailable/);
 });
 
@@ -145,7 +148,7 @@ test("public CI data is cached internally but client responses are private and n
   assert.equal(first.headers.get("x-content-type-options"), "nosniff");
   const body = await first.json();
   assert.equal(cache.puts.length, 1);
-  assert.equal(cache.puts[0].key, origin + endpoint + "?public=1");
+  assert.equal(cache.puts[0].key, origin + endpoint + "?repository=example-org%2Frouter-fork");
   assert.equal(cache.puts[0].response.headers.get("cache-control"), "public, max-age=600");
   assert.deepEqual(await cache.puts[0].response.json(), body);
   const second = await compatibilityResponse(request("?ignored=two"));
@@ -225,7 +228,7 @@ test("caller cancellation aborts in-flight GitHub requests", { timeout: 2000 }, 
 
 test("a malformed cached body is discarded rather than escaping as an exception", async t => {
   const cache = installCache(t), fixture = github();
-  cache.entries.set(origin + endpoint + "?public=1", new Response("{", { headers: { "content-type": "application/json" } }));
+  cache.entries.set(origin + endpoint + "?repository=example-org%2Frouter-fork", new Response("{", { headers: { "content-type": "application/json" } }));
   t.mock.method(globalThis, "fetch", fixture.fetcher);
   const response = await compatibilityResponse(request());
   assert.equal(response.status, 200);
@@ -236,7 +239,7 @@ test("the Worker route requires a verified session, including when public result
   const cache = installCache(t), fixture = github();
   t.mock.method(globalThis, "fetch", fixture.fetcher);
   const token = "a".repeat(64), email = "user@example.test";
-  const env = { CLAWROUTER_LOCAL_AUTH: "enabled", POLICY_KV: { async get(key, type) {
+  const env = { CLAWROUTER_GITHUB_REPO: repository, CLAWROUTER_LOCAL_AUTH: "enabled", POLICY_KV: { async get(key, type) {
     assert.equal(key, "local/sessions/" + await sha256Hex(token)); assert.equal(type, "json");
     return { email, role: "user", createdAt: "2026-12-30T00:00:00Z", expiresAtMs: Date.now() + 60_000 };
   } } };
@@ -263,7 +266,7 @@ test("partial reruns keep only the newest job for each version at the selected S
   const fixture = github({ selectedRun });
   const jobs = [job("0.169.0", { id: 500, run_attempt: 2, steps: [step(names[0], "completed", "failure")] }),
     job("0.169.0", { id: 499 }), job("0.164.0"), job("0.155.0", { id: 501, run_attempt: 3, name: "unrelated" })];
-  const fetcher = (url, init) => url === "https://api.github.com/repos/openclaw/clawrouter/actions/runs/123/jobs?filter=all&per_page=100"
+  const fetcher = (url, init) => url === "https://api.github.com/repos/example-org/router-fork/actions/runs/123/jobs?filter=all&per_page=100"
     ? Response.json({ jobs, total_count: jobs.length }) : fixture.fetcher(url, init);
   const load = () => loadCompatibility(new AbortController().signal, fetcher);
   const report = await load();
@@ -310,4 +313,41 @@ test("attempt-specific jobs may omit the attempt, but cannot contradict it", asy
   assert.deepEqual(result.checks.map(row => [row.attempt, row.job, row.routing]), [[2, 500, "failed"]]);
   retry.run_attempt = 1;
   await assert.rejects(load(), /Ambiguous CI evidence/);
+});
+
+test("an absent or invalid source cannot select a repository through the request", async t => {
+  const cache = installCache(t);
+  const fetcher = t.mock.method(globalThis, "fetch", async () => { throw Error("unexpected request"); });
+  for (const source of [undefined, "", "   ", "https://example.test/a/b", "foo/..", "foo/.", "foo/a/b", "x/a?b", "owner/repo#x", "foo/%2e%2e", "foo/@bar"]) {
+    const response = await respond(request("?repository=web/other"), source);
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error.code, "compatibility_not_configured");
+  }
+  assert.equal(fetcher.mock.callCount(), 0);
+  assert.equal(cache.opens, 0);
+});
+
+test("switching repositories isolates the cache and only changes the Actions requests", async t => {
+  const cache = installCache(t), source = "another-org/different.router";
+  const first = github(), second = github({ jobs: [job("0.170.0")] });
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (input, init) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.includes("/repos/" + source + "/")) return second.fetcher(url.replace(source, repository), init);
+    return first.fetcher(input, init);
+  });
+  const get = async repo => (await respond(request("?repository=web/other"), repo)).json();
+  const one = await get(repository), two = await get(source);
+  assert.equal(one.repository, repository);
+  assert.equal(two.repository, source);
+  assert.equal(two.checks[0].version, "0.170.0");
+  assert.equal(calls.filter(url => url === releaseUrl).length, 2);
+  assert.equal(calls.filter(url => url.startsWith("https://api.github.com/repos/" + source + "/actions/")).length, 2);
+  assert.equal(cache.puts.length, 2);
+  assert.deepEqual(await get(repository), one);
+  assert.equal(calls.length, 6);
+  cache.entries.set(cache.puts[0].key, Response.json(two));
+  assert.equal((await get(repository)).repository, repository);
+  assert.equal(calls.length, 9);
 });

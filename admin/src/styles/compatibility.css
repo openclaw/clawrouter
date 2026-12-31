@@ -11,7 +11,7 @@
 .compatKicker { color: var(--accent); font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
 .compatMatrix { overflow: hidden; }
 .compatMatrix header { padding: 18px 22px; }
-.compatMatrix header p { margin-top: 4px; font-size: 13px; }
+.compatMatrix header p { overflow-wrap: anywhere; margin-top: 4px; font-size: 13px; }
 .compatMatrix table { border-collapse: collapse; width: 100%; text-align: left; }
 .compatMatrix :is(th, td) { padding: 12px 22px; border-top: 1px solid var(--line); }
 .compatMatrix thead { background: var(--surface-muted); font-size: 12px; color: var(--muted); }

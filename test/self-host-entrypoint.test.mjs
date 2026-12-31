@@ -152,3 +152,9 @@ test("public origin is canonicalized and invalid values fail closed at startup",
     assert.throws(() => publicOrigin({ CLAWROUTER_PUBLIC_ORIGIN: value }), /absolute HTTP\(S\) origin/);
   }
 });
+
+test("self-host forwards only the explicit public CI repository", () => {
+  const snapshot = { providers: [] };
+  assert.deepEqual(selfHostVariableNames(snapshot, { GITHUB_REPOSITORY: "unrelated/project" }), []);
+  assert.deepEqual(selfHostVariableNames(snapshot, { CLAWROUTER_GITHUB_REPO: "example-org/router-fork" }), ["CLAWROUTER_GITHUB_REPO"]);
+});

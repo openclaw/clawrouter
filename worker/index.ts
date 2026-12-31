@@ -130,7 +130,7 @@ async function route(request: Request, env: Env, context: ExecutionContext): Pro
   if (!(typeof __CLAWROUTER_LARGE_RUNTIME__ !== "undefined" && __CLAWROUTER_LARGE_RUNTIME__ === true)
     && request.method === "GET" && path === "/v1/session/compatibility") {
     if (!await verifiedAccessSession(request, env)) return errorResponse("access_session_required", "a verified session is required", 401);
-    return (await import("./codex-compatibility.ts")).compatibilityResponse(request);
+    return (await import("./codex-compatibility.ts")).compatibilityResponse(request, env.CLAWROUTER_GITHUB_REPO);
   }
   if (request.method === "GET" && path === "/v1/entitlements") return entitlementResponse(request, env);
   if (request.method === "GET" && path === "/v1/session/usage/daily") return sessionUsageReport(request, env, "daily");

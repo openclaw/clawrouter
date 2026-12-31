@@ -4,7 +4,7 @@ import { fixtureResponses } from "./fixtures/session";
 import type { CompatibilityReport } from "../../shared/codex-compatibility";
 
 const report: CompatibilityReport = {
-  checkedAt: "2026-12-31T00:00:00Z", latest: "0.180.0", run: 12345, attempt: 2, inProgress: false,
+  repository: "example-org/router-fork", checkedAt: "2026-12-31T00:00:00Z", latest: "0.180.0", run: 12345, attempt: 2, inProgress: false,
   sha: "0123456789abcdef0123456789abcdef01234567", startedAt: "2026-12-30T12:00:00Z",
   checks: [{ version: "0.169.0", job: 6789, attempt: 1, routing: "passed", files: "unverified", steering: "failed" }],
 };
@@ -38,8 +38,12 @@ test("member can navigate, return, and open a deep link with exact evidence", as
   await expect(page.getByRole("heading", { name: "Checks failed on 0.169.0" })).toBeVisible();
   await expect(page.getByRole("row", { name: /0.169.0/ })).toContainText("Not verified");
   await expect(page.getByText("No results for file reads or patches in this run.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "View Codex 0.169.0 job" })).toHaveAttribute("href", "https://github.com/openclaw/clawrouter/actions/runs/12345/job/6789");
+  await expect(page.getByRole("link", { name: "View Codex 0.169.0 job" })).toHaveAttribute("href", "https://github.com/example-org/router-fork/actions/runs/12345/job/6789");
   await expect(page.getByRole("row", { name: /0.169.0/ })).toContainText("Attempt 1");
+  await expect(page.getByText(/example-org.router-fork · Latest main run/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /View run/ })).toHaveAttribute("href", "https://github.com/example-org/router-fork/actions/runs/12345/attempts/2");
+  await expect(page.getByRole("link", { name: "Run history" })).toHaveAttribute("href", "https://github.com/example-org/router-fork/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush");
+  await expect(page.getByRole("link", { name: /Release notes/ })).toHaveAttribute("href", "https://github.com/openai/codex/releases/tag/rust-v0.180.0");
   await page.goBack();
   await expect(page).toHaveURL(/dashboard\/catalog$/);
   await expect(link).toBeFocused();
@@ -95,4 +99,13 @@ test("session change discards the previous report and page remains accessible", 
   const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(audit.violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("unconfigured installations show setup guidance without an unrelated CI link", async ({ page }) => {
+  await member(page);
+  await page.route("**/v1/session/compatibility", route => route.fulfill({ status: 503, json: { error: { code: "compatibility_not_configured" } } }));
+  await page.goto("/dashboard/compatibility");
+  await expect(page.getByRole("heading", { name: "Compatibility not configured" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link")).toHaveCount(0);
+  await expect(page.getByText(/Ask your administrator/)).toBeVisible();
 });
