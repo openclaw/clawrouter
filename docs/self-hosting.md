@@ -48,6 +48,14 @@ added to `CLAWROUTER_SELF_HOST_VARS`. Recreate the container after rotating the
 bundle. Additional CA trust does not override workerd's rejection of compromised
 certificate keys.
 
+## Codex compatibility
+
+Set `CLAWROUTER_GITHUB_REPO=example-org/router-fork` in `deploy/self-host/.env` and recreate the container to show that public repository’s CI evidence under **Catalog → Codex compatibility**. Use an owner and repository name, not a URL or token. Without a valid source the page shows setup guidance and makes no GitHub requests.
+
+The edge build uses the Actions `GITHUB_REPOSITORY` value unless a Worker binding for `CLAWROUTER_GITHUB_REPO` overrides it. The reader expects the repository’s `ci.yml` push runs on `main` and the native Codex job and step names. Each pass requires its own confirmation step in the same job (“Confirm Codex routing outcome”, “Confirm Codex files outcome” or “Confirm Codex steering outcome”). Keep the matching failure steps too (for example, “Confirm Codex routing failure”). Both conditions use the original step outcome, so a fork using `continue-on-error` still shows a failed check. Older runs without confirmation show “Not verified”. Release information comes separately from the official Codex project. Private CI is not supported.
+
+The report is cached for ten minutes, or five for an active run or missing release when the refresh used at most four requests. A shared IP, cache misses or large runs can still exhaust GitHub’s anonymous quota. Each refresh reads up to ten pages of 100 jobs across the run and any attempt lookups, within eight seconds. If the list exceeds that budget, the job count changes, or pages overlap, the page reports that results are unavailable rather than showing a partial list.
+
 ## Console sign-in
 
 Local console sign-in is opt-in. Add `CLAWROUTER_LOCAL_AUTH=enabled` to

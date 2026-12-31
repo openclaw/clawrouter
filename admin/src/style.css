@@ -3,6 +3,7 @@
 @import "./styles/shell.css";
 @import "./styles/tables.css";
 @import "./styles/workspace.css";
+@import "./styles/compatibility.css";
 @import "./styles/dashboard.css";
 @import "./styles/daily-usage.css";
 @import "./styles/playground.css";

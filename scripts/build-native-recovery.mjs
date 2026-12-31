@@ -35,7 +35,7 @@ export async function prepareNativeRecovery({ state, configPath = '.wrangler.gen
   } finally { await rm(source,{recursive:true,force:true}); }
   if (hash(runtime) !== state.cutover.blueRuntimeSha) throw new Error('Deployed native payload could not be reproduced; no recovery upload is safe');
   const edge = await build({entryPoints:[syntheticRehearsal?'worker/native-rehearsal-entry.ts':'worker/large-http-entry.ts'],bundle:true,write:false,metafile:true,format:'esm',platform:'browser',external:['cloudflare:workers'],
-    define:{__LARGE_HTTP_RUNTIME_SHA__:JSON.stringify(hash(runtime)),__LARGE_HTTP_RUNTIME_BYTES__:String(runtime.length)},logLevel:'silent'});
+    define:{__CLAWROUTER_BUILD_REPOSITORY__:JSON.stringify(process.env.GITHUB_REPOSITORY ?? ''),__LARGE_HTTP_RUNTIME_SHA__:JSON.stringify(hash(runtime)),__LARGE_HTTP_RUNTIME_BYTES__:String(runtime.length)},logLevel:'silent'});
   const worker = resolve(dirname(config.main),'recovery-worker.mjs');
   const assets = resolve(dirname(configPath),config.assets.directory);
   const artifact = resolve(assets,'__large_http/artifact/'+hash(runtime)+'.mjs');

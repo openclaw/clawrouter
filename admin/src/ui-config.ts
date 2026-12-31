@@ -23,6 +23,7 @@ export const pathViews: Record<string, View> = {
   "/dashboard/home": "home",
   "/dashboard/access": "policies",
   "/dashboard/catalog": "catalog",
+  "/dashboard/compatibility": "compatibility",
   "/dashboard/playground": "playground",
   "/dashboard/usage": "home",
   "/dashboard/my-usage": "home",
@@ -41,6 +42,7 @@ export const pathViews: Record<string, View> = {
 export const viewPaths: Record<View, string> = {
   home: "/dashboard/home",
   catalog: "/dashboard/catalog",
+  compatibility: "/dashboard/compatibility",
   playground: "/dashboard/playground",
   policies: "/dashboard/access",
   users: "/dashboard/users",

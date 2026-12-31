@@ -86,7 +86,7 @@ export function useSession() {
     if ((view === "home" || view === "catalog") && !replace) {
       const state = window.history.state ?? {};
       const button = document.activeElement;
-      const launch = (view === "home" && nextView === "catalog") || (view === "catalog" && nextView === "playground");
+      const launch = (view === "home" && nextView === "catalog") || (view === "catalog" && (nextView === "playground" || nextView === "compatibility"));
       const target = launch && button instanceof HTMLButtonElement && button.matches(":focus-visible")
         ? button.dataset.returnFocus : undefined;
       if (target) {

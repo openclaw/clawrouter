@@ -588,6 +588,7 @@ See the upstream [Responses WebSocket contract](https://developers.openai.com/ap
 | --- | --- | --- |
 | `GET` | `/v1/session` | Verified Access identity, entitlements, and readiness |
 | `GET` | `/v1/session?view=access` | Same verified browser identity and configured new-policy retention default, without effective retention, catalog, grant readiness or budget discovery |
+| `GET` | `/v1/session/compatibility` | Public Codex CI evidence for the [configured repository](self-hosting.md#codex-compatibility); verified session required, no request parameters |
 | `GET` | `/v1/session/avatar` | Proxied user avatar |
 | `GET` | `/v1/session/usage` | Session quota and legacy shared-policy usage summary; `?budgets_only=true` skips usage ledger reads |
 | `GET` | `/v1/session/usage/daily` | [30 UTC days of personal totals](personal-usage-reporting.md#home) on currently accessible policies; no parameters |

@@ -13,9 +13,19 @@ import { verifyLargeHttpRelease } from '../scripts/prepare-large-http-release.mj
 test('recovery reproduces pinned native source, freezes current edge, detects drift and removes source staging',async t=>{
   const directory=await mkdtemp(resolve('.native-recovery-test-'));
   t.after(()=>rm(directory,{recursive:true,force:true}));
+  const previousRepository = process.env.GITHUB_REPOSITORY;
+  t.after(() => {
+    if (previousRepository === undefined) delete process.env.GITHUB_REPOSITORY;
+    else process.env.GITHUB_REPOSITORY = previousRepository;
+  });
+  const repository = 'example-org/router-fork';
+  process.env.GITHUB_REPOSITORY = repository;
   const build=join(directory,'build');const manifest=await buildLargeHttp(build);
+  assert.ok((await readFile(join(build, 'worker.mjs'), 'utf8')).includes(repository));
   const nativeFile=join(build,'assets',manifest.runtime.assetPath);
   const expected=await readFile(nativeFile);
+  assert.ok(!expected.includes(repository));
+  assert.ok(!expected.includes('/v1/session/compatibility'));
   await rm(nativeFile); // the recovery builder must reproduce, not reuse, these bytes
   const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
   const configPath=join(directory,'source.toml');
@@ -30,6 +40,7 @@ LARGE_HTTP_ORIGIN = "https://clawrouter.openclaw.ai"
   const state={sha,cutover:{nativeSource:sha,blueRuntimeSha:manifest.runtime.sha256}};
   await prepareNativeRecovery({state,configPath,directory:join(directory,'release')});
   assert.deepEqual(await readFile(nativeFile),expected);
+  assert.ok((await readFile(join(build, 'recovery-worker.mjs'), 'utf8')).includes(repository));
   const frozen=await verifyLargeHttpRelease(state.recoveryReleaseManifest);
   const recoveryConfig=await readFile(frozen.stages.green.path,'utf8');
   assert.match(recoveryConfig,/recovery-worker[.]mjs/);

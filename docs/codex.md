@@ -513,6 +513,26 @@ and cancellation receipt. Codex 0.153 also waits for the next recognized SSE
 event to notice a dropped consumer. Stalled-stream shutdown and deployed protocol
 behavior, including HTTP/2, still require qualification.
 
+## Controlled task outcomes
+
+The existing `native-codex` CI job runs `node --test test/codex-task-outcomes.mjs`
+with its pinned 0.169.0 Linux x64 client. To reproduce, set
+`CLAWROUTER_CODEX_BINARY` to the absolute path of that executable. Use Node 24
+and the locked dependencies. No account or paid requests are needed.
+The bundled `gpt-5.5` descriptor advertises these tools directly. The fixture
+checks their names and types before issuing calls; it does not test Code Mode.
+
+The direct HTTP baseline starts only the scripted loopback server. Compare it
+with the same task through the Worker using one account and a round-robin
+pool. If direct fails, check the client and fixture first. If only routed
+cases fail, check catalog projection and routing.
+
+A pass requires the developer marker, the random marker returned by
+`exec_command`, an explicit successful `apply_patch` result for the matching
+call, exact file contents, account order and turn completion. Controls reject
+an unsupported read and a reported patch failure even when the file is correct.
+This checks client execution, not live model choices or quality.
+
 ## WebSocket contract
 
 See the [Responses WebSocket contract](api-reference.md#websocket-contract) for

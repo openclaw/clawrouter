@@ -61,7 +61,7 @@ export function ReadinessStatus({ readiness }: { readiness?: ProviderReadiness }
 }
 
 export function viewTitle(view: View) {
-  return ({ home: "Dashboard", catalog: "Catalog", playground: "Playground", policies: "Access", users: "Users", subscriptions: "Subscriptions" } as const)[view];
+  return ({ home: "Dashboard", catalog: "Catalog", compatibility: "Compatibility", playground: "Playground", policies: "Access", users: "Users", subscriptions: "Subscriptions" } as const)[view];
 }
 
 export const navItems: Array<{ id: View; label: string; icon: IconComponent; section: "workspace" | "admin" }> = [

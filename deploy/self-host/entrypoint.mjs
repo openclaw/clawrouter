@@ -44,6 +44,7 @@ export function selfHostVariableNames(providerSnapshot, env) {
     }
     names.add(trimmed);
   }
+  names.add("CLAWROUTER_GITHUB_REPO");
   names.add("CLAWROUTER_CREDENTIAL_DEFAULT_TTL_DAYS");
   names.add("CLAWROUTER_CREDENTIAL_MAX_TTL_DAYS");
   names.delete("CLAWROUTER_ADMIN_TOKEN_SHA256");
