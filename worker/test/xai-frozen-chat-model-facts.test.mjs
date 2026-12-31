@@ -14,12 +14,12 @@ const { validateBudgetReservation } = await import("../accounting.ts");
 const manifest = parse(readFileSync(new URL("../../providers/xai.provider.yaml", import.meta.url), "utf8"));
 const compiled = compileProviderSnapshot([manifest]), provider = compiled.providers[0];
 const endpoint = provider.endpoints.find(row => row.id === "chat_completions");
-const contexts = { "grok-4.6": 500000, "grok-4.5": 500000, "grok-build-0.1": 256000,
+const contexts = { "grok-4.6": 500000, "grok-4.5": 500000,
   "grok-4.20-0309-reasoning": 1000000, "grok-4.20-0309-non-reasoning": 1000000 };
 const models = Object.keys(contexts).map(id => provider.models.find(model => model.upstream === id));
 const messages = [{ role: "user", content: "Synthetic frozen identity fixture" }];
 
-test("five frozen xAI identities retain exact context and input facts without manufactured output or prices", () => {
+test("active frozen xAI identities retain exact context and input facts without manufactured output or prices", () => {
   for (const model of models) {
     assert.equal(model.id, `xai/${model.upstream}`); assert.deepEqual(model.capabilities, ["llm.chat"]);
     const facts = model.nativeCapabilities.endpoints.chat_completions;
@@ -46,7 +46,7 @@ test("only the documented configurable models advertise reasoning efforts and de
   }
 });
 
-test("native and manifest Chat selection preserve all five wire identities and the original global key", () => {
+test("native and manifest Chat selection preserve active wire identities and the original global key", () => {
   for (const model of models) for (const native of [false, true]) {
     const body = { model: model.upstream, messages, stream: true };
     const selected = prepareManifestRequest(provider, endpoint, body, {}, {}, native);
@@ -74,6 +74,9 @@ test("unit-price observations do not turn unknown xAI request charges into hard-
 });
 
 test("new xAI rows preserve the existing default, price card and unrelated passthrough", () => {
+  const retired = provider.models.find(model => model.upstream === "grok-build-0.1");
+  assert.equal(retired.availability.status, "stopped");
+  assert.throws(() => prepareManifestRequest(provider, endpoint, { model: retired.upstream, messages }, {}, {}, true), error => error.code === "model_capability_unsupported");
   assert.equal(provider.models[0].upstream, "grok-4.3");
   assert.equal(provider.models[0].pricing_ref, "xai-grok-4-3-standard-2026-06-21");
   assert.deepEqual(provider.endpoints.filter(row => row.request_format === "openai.chat_completions"), [endpoint]);

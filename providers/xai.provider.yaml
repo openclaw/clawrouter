@@ -121,22 +121,13 @@ models:
     - id: xai/grok-build-0.1
       displayName: "Grok Build 0.1"
       upstream: grok-build-0.1
-      capabilities: [llm.chat]
-      requestParameters:
-        chat_completions:
-          sources:
-            - https://docs.x.ai/developers/models/grok-build-0.1
-          checkedAt: "2026-11-04"
-          toolCalling: supported
-      nativeCapabilities:
-        version: clawrouter.native-capabilities.v1
-        endpoints:
-          chat_completions:
-            sources:
-              - https://docs.x.ai/developers/models/grok-build-0.1
-            checkedAt: "2026-11-04"
-            input: [text, image]
-            contextWindow: 256000
+      capabilities: []
+      availability:
+        version: clawrouter.model-availability.v1
+        status: stopped
+        effectiveAt: "2026-11-19"
+        checkedAt: "2026-12-30"
+        sources: [https://docs.grok.com/developers/release-notes]
     - id: xai/grok-4.20-0309-reasoning
       displayName: "Grok 4.20 (0309, Reasoning)"
       upstream: grok-4.20-0309-reasoning

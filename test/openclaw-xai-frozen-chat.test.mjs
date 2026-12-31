@@ -12,7 +12,7 @@ const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
 const sourceHead = "d8bb939408aa4d2be7df0161748edb52ebf3b1fb";
 const provider = snapshot.providers.find(provider => provider.id === "xai");
 const endpoint = provider.endpoints.find(endpoint => endpoint.id === "chat_completions");
-const models = ["grok-4.6", "grok-4.5", "grok-build-0.1", "grok-4.20-0309-reasoning", "grok-4.20-0309-non-reasoning"];
+const models = ["grok-4.6", "grok-4.5", "grok-4.20-0309-reasoning", "grok-4.20-0309-non-reasoning"];
 const modelFor = id => "xai/" + models[id.startsWith("xai_model") ? Number(id.slice("xai_model".length)) : 0];
 const modelId = modelFor("xai_model0");
 const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=";
@@ -132,7 +132,7 @@ test("frozen xAI JSON native and manifest routes keep original identity and cons
     const kv = await mf.getKVNamespace("POLICY_KV", "router");
     const jsonIds = models.map((_, index) => `xai_model${index}`);
     for (const id of [...jsonIds, "xai_unpriced", "xai_provider_budget"]) {
-      await kv.put(`policies/${id}`, JSON.stringify({ enabled: true, generation: "fixture", providers: ["xai"], models: models.map(model => "xai/" + model), tenantId: "fixture",
+      await kv.put(`policies/${id}`, JSON.stringify({ enabled: true, generation: "fixture", providers: ["xai"], models: [...models, "grok-build-0.1"].map(model => "xai/" + model), tenantId: "fixture",
         grantRouting: { eligibleGrants: { xai: ["xai"] }, environmentFallback: false },
         monthlyBudgetMicros: id === "xai_provider_budget" ? null : 100,
         requestCostMicros: ["xai_unpriced", "xai_provider_budget"].includes(id) ? null : 7, budgetMode: "reserve", retainRequestContent: false }));
@@ -167,8 +167,14 @@ test("frozen xAI JSON native and manifest routes keep original identity and cons
         assert.equal(denial.status, 400); assert.equal((await denial.json()).error.code, "pricing_required");
       }
     }
+    for (const [route, path] of paths.entries()) {
+      const body = { model: "xai/grok-build-0.1", messages: [{ role: "user", content: "synthetic" }] };
+      const denial = await fetch(origin + path, { method: "POST", headers: { authorization: "Bearer clawrouter-live-xai_model0-fixture-secret", "content-type": "application/json" }, body: JSON.stringify(route ? { body } : body) });
+      assert.equal(denial.status, 400);
+      assert.equal((await denial.json()).error.code, "model_capability_unsupported");
+    }
     const calls = await (await (await mf.getWorker("upstream")).fetch("https://fixture.example/state")).json();
-    assert.equal(calls.length, 10, "all five models deny unpriced caller/provider budgets on both routes before egress");
+    assert.equal(calls.length, paths.length * models.length, "unpriced and retired requests must not reach the provider");
     for (const [index, call] of calls.entries()) {
       assert.equal(call.body.model, models[index % models.length]);
       assert.equal(call.url, "https://api.x.ai/v1/chat/completions");
