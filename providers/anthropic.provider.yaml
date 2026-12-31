@@ -569,7 +569,7 @@ models:
         cacheWrite1hInputMicrosPerMillion: 6000000
         outputMicrosPerMillion: 15000000
         maxInputTokens: 1000000
-        defaultMaxOutputTokens: 64000
+        defaultMaxOutputTokens: 128000
     - id: anthropic/claude-haiku-4-5
       displayName: "Claude Haiku 4.5"
       upstream: claude-haiku-4-5
