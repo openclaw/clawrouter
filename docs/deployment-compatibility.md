@@ -38,7 +38,7 @@ source verification, isolated qualification, smoke, rollout and recovery checks.
 | Unsupported lifecycle/configuration/destructive transition | Fail compatibility CI; feature PR must implement an automatic compatible transition, never an operator procedure |
 
 The deployment operator can append one lowercase address to the existing
-`CLAWROUTER_ACCESS_ADMIN_EMAILS` variable, preserving the prior text and comma
+`CLAWROUTER_ACCESS_ADMIN_EMAILS` Actions secret, preserving the prior text and comma
 separator. This grants gateway-wide administrator access. The controller accepts
 no removal, reorder, domain grant, duplicate or simultaneous native limit or
 payload change. An administrator addition uses the ordered control release even

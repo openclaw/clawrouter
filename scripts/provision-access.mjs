@@ -212,11 +212,11 @@ if (!aud) {
 }
 
 if (setGitHubVars) {
-  syncGitHubVariable(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_TEAM_DOMAIN"), teamDomain);
-  syncGitHubVariable(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_AUD"), aud);
-  syncGitHubVariable(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_DEFAULT_TENANT"), defaultTenant);
-  syncGitHubVariable(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_EMAILS"), adminEmails.join(","));
-  syncGitHubVariable(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_DOMAINS"), adminDomains.join(","));
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_TEAM_DOMAIN"), teamDomain);
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_AUD"), aud);
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_DEFAULT_TENANT"), defaultTenant);
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_EMAILS"), adminEmails.join(","), deployment.environment === "production" ? "secret" : "variable");
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_DOMAINS"), adminDomains.join(","));
 }
 
 if (writeGitHubEnv) {
@@ -543,7 +543,7 @@ function printPlan({ app, policies, teamDomain, aud, created, updated }) {
   console.log(`CLAWROUTER_ACCESS_AUD=${aud || "<access app audience tag>"}`);
   console.log(`CLAWROUTER_ACCESS_DEFAULT_TENANT=${defaultTenant}`);
   if (adminEmails.length > 0) {
-    console.log(`CLAWROUTER_ACCESS_ADMIN_EMAILS=${adminEmails.join(",")}`);
+    console.log(`adminEmailCount=${adminEmails.length}`);
   }
   if (adminDomains.length > 0) {
     console.log(`CLAWROUTER_ACCESS_ADMIN_DOMAINS=${adminDomains.join(",")}`);
@@ -554,22 +554,23 @@ function printPlan({ app, policies, teamDomain, aud, created, updated }) {
   console.log("Root should 302 to /dashboard, /dashboard should 302 to /dashboard/home, and Cloudflare Access should challenge console, session usage, admin, playground, and OAuth callback paths.");
 }
 
-function syncGitHubVariable(repoName, name, value) {
+function syncGitHubSetting(repoName, name, value, kind = "variable") {
   const cli = process.env.CLAWROUTER_GITHUB_CLI || "ghx";
   const scope = githubScopeArgs(deployment);
   const command = value
-    ? ["variable", "set", name, "--repo", repoName, ...scope, "--body", value]
-    : ["variable", "delete", name, "--repo", repoName, ...scope];
+    ? [kind, "set", name, "--repo", repoName, ...scope, ...(kind === "secret" ? [] : ["--body", value])]
+    : [kind, "delete", name, "--repo", repoName, ...scope];
   const result = spawnSync(cli, command, {
     encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
+    input: kind === "secret" && value ? value : undefined,
+    stdio: ["pipe", "pipe", "pipe"],
   });
   if (result.status !== 0) {
     const output = result.stderr || result.stdout || `${cli} ${command.join(" ")} failed`;
     if (!value && /not found|not exist|could not resolve/i.test(output)) {
       return;
     }
-    throw new Error(output);
+    throw new Error(kind === "secret" ? `GitHub secret ${name} update failed` : output);
   }
 }
 

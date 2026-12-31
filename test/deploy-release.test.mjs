@@ -15,6 +15,7 @@ import { nativeControlDigest } from '../scripts/deploy-native-qualification.mjs'
 import { assertNativeOwners } from '../scripts/deploy-train-runtime.mjs';
 import { nativeVersion } from './helpers/deploy-native-fixture.mjs';
 import { observeInterruptedTurn, assertContextAnswer } from '../scripts/native-session-continuity.mjs';
+import { deploymentReadback } from '../scripts/deploy-train-readback.mjs';
 const exec=promisify(execFile),sha='a'.repeat(40),source='b'.repeat(40),old='c'.repeat(64),current='d'.repeat(64);
 const blue='11111111-1111-4111-8111-111111111111',green='22222222-2222-4222-8222-222222222222',bridge='33333333-3333-4333-8333-333333333333';
 export const actionEnv={GITHUB_REPOSITORY:'openclaw/clawrouter',GITHUB_SHA:sha,GITHUB_RUN_ID:'123',GITHUB_RUN_ATTEMPT:'1',GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_WORKFLOW_REF:'openclaw/clawrouter/.github/workflows/deploy-cloudflare.yml@refs/heads/main',CLOUDFLARE_ACCOUNT_ID:'e'.repeat(32),CLOUDFLARE_API_TOKEN:'synthetic-api-credential'};
@@ -25,6 +26,7 @@ function proof(s){return {schema:2,qualified:true,source:s.sha,controlSha256:nat
 test('one input-free canonical Action retains concurrency, recovery and independent cleanup',async()=>{
   const workflow=parse(await readFile('.github/workflows/deploy-cloudflare.yml','utf8'));
   assert.equal(workflow.name,'Deploy ClawRouter');assert.equal(workflow.on.workflow_dispatch,null);
+  assert.equal(workflow.jobs.deploy.env.CLAWROUTER_ACCESS_ADMIN_EMAILS,'${{ secrets.CLAWROUTER_ACCESS_ADMIN_EMAILS }}');
   assert.equal(workflow.concurrency.group,'clawrouter-production-deploy');
   assert.equal(workflow.concurrency['cancel-in-progress'],false);
   assert.deepEqual(workflow.on.schedule,[{cron:'7 10 * * 1-5',timezone:'America/Edmonton'}]);
@@ -41,6 +43,10 @@ test('deployment readback requires rendered configuration, including after a lat
   const steps=workflow.jobs.deploy.steps,config=steps.find(step=>step.run==='pnpm cf:config');
   const readback=steps.find(step=>step.name==='Read back deployed version distribution');
   assert.equal(config.id,'config');assert(steps.indexOf(config)<steps.indexOf(readback));
+  assert.equal(readback.run,'node scripts/deploy-train-readback.mjs');
+  const allocation={id:blue,versions:[{version_id:green,percentage:100}]};
+  assert.deepEqual(deploymentReadback({...allocation,author:'private identity marker',versions:[{...allocation.versions[0],metadata:'private binding marker'}]}),allocation);
+  assert.throws(()=>deploymentReadback({...allocation,versions:[{version_id:green,percentage:'private identity marker'}]}),/Invalid deployment percentage/);
   for(const status of ['success','failure','cancelled'])for(const outcome of [undefined,'skipped','failure','cancelled','success'])for(const noop of ['true','false']){
     const eligible=runInNewContext(readback.if,{always:()=>true,success:()=>status==='success',job:{status},steps:{select:{outputs:{noop}},config:{outcome}}});
     assert.equal(eligible,outcome==='success'&&noop==='false',JSON.stringify({status,outcome,noop}));
