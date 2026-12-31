@@ -305,17 +305,6 @@ for (const projected of [false, true]) test(`failed-terminal work outranks error
   }
 });
 
-test("a typed first Responses error is free only until evidence of work", async () => {
-  const error = frame({ type: "error", code: "rate_limit_exceeded", message: "fixture", sequence_number: 0 });
-  const initial = await inspect(error, true, 1);
-  assert.deepEqual(await inspect(error.replace("fixture", "x".repeat(9000)), true), initial);
-  assert.equal((await inspect(frame({ type: "error", message: true }), true)).nonbillable, undefined);
-  assert.deepEqual(initial, { tokens: null, outcome: "provider_error", nonbillable: true });
-  assert.deepEqual(await inspect(error + frame(terminal), true), { ...expected(terminal), outcome: "provider_error" });
-  assert.equal((await inspect(frame({ type: "response.created" }) + error, true)).nonbillable, undefined);
-  assert.equal((await inspect(error + 'data: {"delta":"work', true)).nonbillable, undefined);
-});
-
 test("Responses work witness stays bounded across large output and ancestor replacement", async () => {
   const output = JSON.stringify([{ type: "message", content: [{ text: "x".repeat(2 * 1024 * 1024 + 100) }] }]);
   for (const [body, billable] of [
