@@ -361,6 +361,39 @@ for (const rollbackFails of [false, true]) test(`failed pinned materialization $
   assert.equal(f.events.at(-1).cost_basis, "none");
 });
 
+test("a canceled admission cannot hide rollback failure behind a completed response", async t => {
+  const f = await websocketFixture(t, { cache: "warm", budgets: 2 });
+  const binding = Promise.withResolvers(), release = Promise.withResolvers();
+  f.env.ACCESS_CONTROL.beforeFetch = async (_name, request) => {
+    if (new URL(request.url).pathname === "/http-continuations" && (await request.clone().json()).action === "register") {
+      binding.resolve(); await release.promise;
+    }
+  };
+  const first = f.create(); await binding.promise;
+  const get = f.env.BUDGET_LEDGER.get.bind(f.env.BUDGET_LEDGER), send = f.env.USAGE_QUEUE.send;
+  f.env.USAGE_QUEUE.send = async event => {
+    if (event.kind === "budget_settlement") throw new Error("fixture recovery unavailable");
+    return send(event);
+  };
+  f.env.BUDGET_LEDGER.get = name => ({ fetch: async (url, init) => {
+    const path = new URL(url).pathname;
+    if (path === "/settle") throw new Error("fixture rollback unavailable");
+    if (path === "/reserve" && name === "provider:openai") {
+      f.provider.peer.dispatchEvent(Object.assign(new Event("close"), { code: 1000 }));
+      return Response.json({ allowed: false });
+    }
+    return get(name).fetch(url, init);
+  } });
+  try {
+    f.client.send(JSON.stringify({ type: "response.create", model: "openai/gpt-5.6-sol", input: "fixture", stream_id: "B" }));
+    await until(() => f.events.length === 1);
+    assert.equal(f.events[0].actual_cost_micros, 0);
+  } finally { f.env.BUDGET_LEDGER.get = get; f.env.USAGE_QUEUE.send = send; release.resolve(); }
+  await first;
+  assert.deepEqual(f.messages.map(event => event.error?.code ?? event.type), ["response.created", "response.completed", "accounting_unavailable"]);
+  assert.equal(f.frames.length, 1); assert.equal(f.client.closed, true);
+});
+
 function assertReleased(f) {
   for (const name of ["default:fixture", "provider:openai"]) {
     const rows = f.env.BUDGET_LEDGER.get(name).reservations();

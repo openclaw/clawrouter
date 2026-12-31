@@ -101,6 +101,7 @@ export class ResponsesWebSocketSession {
   private publishingCount = 0;
   private ending: ResponsesCloseCause | null = null;
   private draining = false;
+  private drainFailure?: ErrorNotice;
   private connectionTimer: ReturnType<typeof setTimeout>;
 
   constructor(client: ResponsesSocket, options: SessionOptions) {
@@ -298,7 +299,10 @@ export class ResponsesWebSocketSession {
     // Claim the operation before error delivery can synchronously close the
     // client. A cancellation already owned by the session wins this race.
     const finished = this.finish(op, failure.code ? "error" : "upstream_disconnect", failure.code ? this.errorFrame(notice) : null);
-    if (failure.code === "accounting_unavailable") this.close("router_error", 1000, notice);
+    if (failure.code === "accounting_unavailable") {
+      if (this.draining) this.drainFailure ??= notice;
+      else this.close("router_error", 1000, notice);
+    }
     else if (establishing || !failure.code) this.close("upstream_disconnect", 1000, notice);
     else this.error(notice.code, notice.message, notice.status, notice.lane);
     await finished;
@@ -312,18 +316,23 @@ export class ResponsesWebSocketSession {
       type: "error", status: 502, error: { type: "server_error", code: "upstream_disconnect",
         message: "Upstream disconnected before the response finished. Check prior work before retrying." },
     }) : undefined;
-    const close = () => this.close("upstream_disconnect", 1000, notice, details);
-    if (code !== 1000 || !this.publishingCount || ![...this.active.values()].some(op => op.ending?.terminal)) {
-      close(); return;
-    }
+    const close = (closeCode = 1000) => {
+      if (this.drainFailure) {
+        if (notice) this.forward(notice);
+        this.close("router_error", closeCode, this.drainFailure);
+      } else this.close("upstream_disconnect", closeCode, notice, details);
+    };
+    const pendingTerminal = this.publishingCount > 0 && [...this.active.values()].some(op => op.ending?.terminal);
+    const pendingAdmission = unfinished.some(op => !op.admitted);
+    if (code !== 1000 || (!pendingTerminal && !pendingAdmission)) { close(); return; }
     this.draining = true;
     try { this.upstream?.close(1000, "session closed"); } catch {}
     for (const op of unfinished) {
       this.options.waitUntil(this.finish(op, "upstream_disconnect", null, details));
       op.controller.abort(new ResponsesOperationAborted("upstream_disconnect"));
     }
-    const deadline = setTimeout(() => this.close("upstream_disconnect", 1011, notice, details), 5_000);
-    this.options.waitUntil(this.publication.finally(() => { clearTimeout(deadline); close(); }));
+    const deadline = setTimeout(() => close(1011), 5_000);
+    this.options.waitUntil(Promise.all([this.publication, this.admissions]).finally(() => { clearTimeout(deadline); close(); }));
   }
 
   private upstreamMessage(data: unknown): void {
