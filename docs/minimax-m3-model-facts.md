@@ -119,9 +119,13 @@ Flash settlement checks use its own tariff and cached-token counters, separate
 from M3's seven-micro fixed-policy cases and unpriced hard-budget denials.
 Incomplete paid errors and cancellation retain their reservation without
 inventing terminal token usage. A full-context media reservation with 16 output
-tokens costs 150,010 micro; missing output limits reserve one million output
-tokens and cost 750,000 micro. These are conservative accounting ceilings,
-not advertised output capabilities.
+tokens costs 150,010 micro. With no output limit, the same request reserves
+464,573 micro. The [model matrix](https://platform.minimax.io/docs/guides/text-models-matrix)
+(checked 2026-12-30) lists a 1M context, a 128K default and a 512K output
+maximum. Reserve against the maximum (512 × 1,024 = 524,288 tokens), not the
+context or the default. [Chat Completions](https://platform.minimax.io/docs/api-reference/text-chat-openai)
+counts thinking within that limit. This bound does not set a request parameter
+or advertise an exact output capability.
 
 Both model groups use actual original SDK acquisition/reader/release observation
 and independent Worker/source retirement. The source producer remains owned by
