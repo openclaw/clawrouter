@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync } from "node:fs";
+import { githubSecretInput, privateCliFailure } from "./private-cli.mjs";
 import {
   assertDeploymentMutation,
   deploymentTarget,
@@ -560,11 +561,13 @@ function syncGitHubSetting(repoName, name, value, kind = "variable") {
   const cli = process.env.CLAWROUTER_GITHUB_CLI || "ghx";
   const scope = githubScopeArgs(deployment);
   const command = value
-    ? [kind, "set", name, "--repo", repoName, ...scope, ...(kind === "secret" ? [] : ["--body", value])]
+    ? kind === "secret"
+      ? [kind, "set", "--env-file", "-", "--repo", repoName, ...scope]
+      : [kind, "set", name, "--repo", repoName, ...scope, "--body", value]
     : [kind, "delete", name, "--repo", repoName, ...scope];
   const result = spawnSync(cli, command, {
     encoding: "utf8",
-    input: kind === "secret" && value ? value : undefined,
+    input: kind === "secret" && value ? githubSecretInput(name, value) : undefined,
     stdio: ["pipe", "pipe", "pipe"],
   });
   if (result.status !== 0) {
@@ -572,7 +575,7 @@ function syncGitHubSetting(repoName, name, value, kind = "variable") {
     if (!value && /not found|not exist|could not resolve/i.test(output)) {
       return;
     }
-    throw new Error(kind === "secret" ? `GitHub secret ${name} update failed` : output);
+    throw kind === "secret" ? privateCliFailure(result, "GitHub secret update") : new Error(output);
   }
 }
 

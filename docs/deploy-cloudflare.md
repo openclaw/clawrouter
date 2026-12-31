@@ -215,18 +215,40 @@ CLAWROUTER_ACCESS_ADMIN_EMAILS        # exact comma-separated administrator list
 CLAWROUTER_CLOUDFLARE_AI_GATEWAY_OPENAI_API_KEY # optional legacy Universal smoke-only key
 ```
 
+### Administrator input adoption
+
 Before adopting the encrypted email input, populate the repository secret with
-the exact existing value, preserving order and separators. Do not dispatch the
-updated workflow until that copy is configured. The workflow does not fall back
-to the old variable; future email-list edits belong in the secret. A retained old
-variable is unused, and removing it is a separate administrative action.
+the exact existing value, preserving order, separators, case and line endings.
+Complete this one-time setup before merging so scheduled releases can continue.
+The read-only selector compares the input with the verified deployed binding
+before provisioning, configuration rendering or uploads. On first adoption,
+missing or different input stops the run with a value-free error; the live
+version, saved configuration and existing administrators remain unchanged.
+After adoption, the existing exact-prefix, single-address addition rule remains.
+The workflow does not fall back to the old variable; future email-list edits
+belong in the secret. The old variable is retained, not deleted or rewritten.
+
+This is an explicit exception to automatic adoption: repository configuration
+must be copied once, rather than migrated by the deployment controller. The
+workflow token has neither repository Variables read nor Secrets write authority.
+Adding a broader credential solely for this copy would expand the deployment's
+privileges. The setup exception requires approval before merge; it is not a
+runtime-state or access-policy migration. If merged before setup, the schedule
+stays enabled but attempts stop safely in selection until setup is corrected.
+
+Production provisioning uses quoted dotenv input on stdin, not the GitHub CLI's
+plain secret-body stdin path, which trims trailing CR/LF. Administrator text stays
+out of command arguments. The actual client boundary must preserve those bytes.
 
 The rendered Worker binding and authorization rules are unchanged. GitHub masks
 the job input before step output; raw upload stdout/stderr are also suppressed so
 abbreviated binding values cannot escape full-value masking. Upload version IDs,
 exit status, rollout receipts and recovery checks remain available. Deployment
 readback prints only the current deployment ID, version IDs and traffic allocation,
-not author metadata or historical bindings. No runtime
+not author metadata or historical bindings. CLI failures report fixed categories
+and remedies for startup, authentication/permissions, rate limits, connectivity,
+timeouts, cancellation and excessive output; unknown failures remain generic.
+Raw diagnostics are never included in those messages. No runtime
 credential rotation, policy mutation, schedule change or state migration is needed.
 
 Set the queue variables when overriding their defaults. Set the Access

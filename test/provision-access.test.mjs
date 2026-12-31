@@ -188,11 +188,11 @@ test("Access provisioning does not convert another application type", () => {
   assert.ok(result.calls.every((call) => call.method === "GET"));
 });
 
-for (const adminEmails of ['owner@example.invalid, CoOwner@example.invalid','']) test("Access provisioning creates an app and syncs administrative configuration: " + Boolean(adminEmails), () => {
+for (const adminEmails of ['owner@example.invalid, CoOwner@example.invalid\r\n','']) test("Access provisioning creates an app and syncs administrative configuration: " + Boolean(adminEmails), () => {
   const result = provision({ github:true, pages: [[accessApp("other-app", "other.example.com/dashboard/*", { name: "Other console" })]] }, {CLAWROUTER_ACCESS_ADMIN_EMAILS:adminEmails});
-  const setting = result.github.find(call => call.args[2] === 'CLAWROUTER_ACCESS_ADMIN_EMAILS');
-  assert.deepEqual(setting.args, ['secret',adminEmails?'set':'delete','CLAWROUTER_ACCESS_ADMIN_EMAILS','--repo','openclaw/clawrouter']);
-  assert.equal(setting.input, adminEmails || undefined);
+  const setting = result.github.find(call => call.args[0] === 'secret');
+  assert.deepEqual(setting.args, ['secret',...(adminEmails?['set','--env-file','-']:['delete','CLAWROUTER_ACCESS_ADMIN_EMAILS']),'--repo','openclaw/clawrouter']);
+  assert.equal(setting.input, adminEmails ? 'CLAWROUTER_ACCESS_ADMIN_EMAILS="owner@example.invalid, CoOwner@example.invalid\\r\\n"\n' : undefined);
   assert.equal(result.status, 0, result.error);
   const create = result.calls.find((call) => call.method !== "GET");
   assert.equal(create.method, "POST");
