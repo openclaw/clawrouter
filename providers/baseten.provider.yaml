@@ -69,21 +69,14 @@ models:
     - id: baseten/deepseek-ai/DeepSeek-V4.1-Flash
       displayName: "DeepSeek V4.1 Flash"
       upstream: deepseek-ai/DeepSeek-V4.1-Flash
-      capabilities: [llm.chat]
-      supportedReasoningEfforts: [none, low, high, max]
-      requestParameters:
-        chat_completions:
-          sources: [https://docs.baseten.co/inference/model-apis/reasoning, https://docs.baseten.co/inference/model-apis/overview]
-          checkedAt: "2026-11-03"
-          toolCalling: supported
-          defaultReasoningEffort: high
-      nativeCapabilities:
-        version: clawrouter.native-capabilities.v1
-        endpoints:
-          chat_completions:
-            sources: [https://docs.baseten.co/inference/model-apis/overview, https://docs.baseten.co/inference/model-apis/vision]
-            checkedAt: "2026-11-03"
-            input: [text, image]
+      capabilities: []
+      availability:
+        version: clawrouter.model-availability.v1
+        status: stopped
+        effectiveAt: "2026-12-23"
+        checkedAt: "2026-12-30"
+        sources:
+          - https://docs.baseten.co/inference/model-apis/deprecation
     - id: baseten/deepseek-ai/DeepSeek-V4-Pro-0813
       displayName: "DeepSeek V4 Pro (0813)"
       upstream: deepseek-ai/DeepSeek-V4-Pro-0813
@@ -122,38 +115,25 @@ models:
     - id: baseten/zai-org/GLM-5.2-Fast
       displayName: "GLM-5.2 Fast"
       upstream: zai-org/GLM-5.2-Fast
-      capabilities: [llm.chat]
-      supportedReasoningEfforts: [none, low, high, max]
-      requestParameters:
-        chat_completions:
-          sources: [https://docs.baseten.co/inference/model-apis/reasoning, https://docs.baseten.co/inference/model-apis/overview]
-          checkedAt: "2026-11-03"
-          toolCalling: supported
-      nativeCapabilities:
-        version: clawrouter.native-capabilities.v1
-        endpoints:
-          chat_completions:
-            sources: [https://docs.baseten.co/inference/model-apis/overview, https://docs.baseten.co/inference/model-apis/vision]
-            checkedAt: "2026-11-03"
-            input: [text, image]
+      capabilities: []
+      availability:
+        version: clawrouter.model-availability.v1
+        status: stopped
+        effectiveAt: "2026-12-23"
+        checkedAt: "2026-12-30"
+        sources:
+          - https://docs.baseten.co/inference/model-apis/deprecation
     - id: baseten/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B
       displayName: "NVIDIA Nemotron 3 Ultra 550B A55B"
       upstream: nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B
-      capabilities: [llm.chat]
-      supportedReasoningEfforts: [none, high]
-      requestParameters:
-        chat_completions:
-          sources: [https://docs.baseten.co/inference/model-apis/reasoning, https://docs.baseten.co/inference/model-apis/overview]
-          checkedAt: "2026-11-03"
-          toolCalling: supported
-          defaultReasoningEffort: none
-      nativeCapabilities:
-        version: clawrouter.native-capabilities.v1
-        endpoints:
-          chat_completions:
-            sources: [https://docs.baseten.co/inference/model-apis/overview, https://docs.baseten.co/inference/model-apis/vision]
-            checkedAt: "2026-11-03"
-            input: [text]
+      capabilities: []
+      availability:
+        version: clawrouter.model-availability.v1
+        status: stopped
+        effectiveAt: "2026-12-23"
+        checkedAt: "2026-12-30"
+        sources:
+          - https://docs.baseten.co/inference/model-apis/deprecation
     - id: baseten/openai/gpt-oss-120b
       displayName: "GPT-OSS 120B"
       upstream: openai/gpt-oss-120b

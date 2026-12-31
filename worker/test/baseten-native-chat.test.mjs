@@ -14,12 +14,14 @@ const { putGrantCredentials, revokeGrantCredentials } = await import("../grant-c
 const provider = JSON.parse(execFileSync(process.execPath,
   ["scripts/compile-providers.mjs", "providers/baseten.provider.yaml"], { encoding: "utf8" })).providers[0];
 const base = "https://inference.baseten.co/v1";
-const models = ["deepseek-ai/DeepSeek-V4.1-Flash", "deepseek-ai/DeepSeek-V4-Pro-0813", "zai-org/GLM-5.2",
+const roster = ["deepseek-ai/DeepSeek-V4.1-Flash", "deepseek-ai/DeepSeek-V4-Pro-0813", "zai-org/GLM-5.2",
   "zai-org/GLM-5.2-Fast", "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B", "openai/gpt-oss-120b"];
+const stopped = [roster[0], roster[3], roster[4]];
+const models = roster.filter(model => !stopped.includes(model));
 const decisions = ["decision-models/baseten-elephant-9b-latest", "decision-models/baseten-mammoth-27b-latest", "decision-models/baseten-joey-2b-latest"];
-const vision = new Set([models[0], models[2], models[3]]), seed = "zai-org/GLM-5.3";
-const thinking = model => model === models[1] ? { reasoning_effort: "high", thinking: { type: "enabled" } }
-  : model === models[2] || model === models[3] || model === models[4]
+const vision = new Set(["zai-org/GLM-5.2"]), seed = "zai-org/GLM-5.3";
+const thinking = model => model === "deepseek-ai/DeepSeek-V4-Pro-0813" ? { reasoning_effort: "high", thinking: { type: "enabled" } }
+  : model === "zai-org/GLM-5.2"
     ? { reasoning_effort: "high", chat_template_args: { enable_thinking: true } } : { reasoning_effort: "high" };
 const frame = value => `data: ${JSON.stringify(value)}\n\n`;
 const usage = { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120, prompt_tokens_details: { cached_tokens: 40 } };
@@ -37,7 +39,7 @@ async function fixture(t, { ownGrant = true } = {}) {
   }, BUDGET_LEDGER: sqlBudgetNamespace(t), USAGE_QUEUE: { async send(e) { events.push(e); } } };
   env.ACCESS_CONTROL = continuationAuthority(t, env);
   attachGrantCredentialNamespace(env, { useExistingAuthority: true, kvValues: values });
-  const policy = { enabled: true, generation: "fixture", providers: ["baseten"], models: [...models, seed, ...decisions].map(m => `baseten/${m}`), tenantId: "fixture",
+  const policy = { enabled: true, generation: "fixture", providers: ["baseten"], models: [...roster, seed, ...decisions].map(m => `baseten/${m}`), tenantId: "fixture",
     monthlyBudgetMicros: 100, requestCostMicros: 7, budgetMode: "reserve", retainRequestContent: false };
   await authorityCall(env, "/policies/initialize-all", [{ policyId: "paid", policy },
     { policyId: "unpriced", policy: { ...policy, requestCostMicros: null } }, { policyId: "foreign", policy: { ...policy, providers: ["openai"] } }]);
@@ -60,16 +62,16 @@ async function fixture(t, { ownGrant = true } = {}) {
 }
 
 test("Baseten native declaration preserves finite selected identities and qualified facts", () => {
-  assert.deepEqual(provider.models.map(m => m.upstream), [seed, ...models, ...decisions]);
+  assert.deepEqual(provider.models.map(m => m.upstream), [seed, ...roster, ...decisions]);
   for (const m of provider.models) {
     assert.equal(m.id, `baseten/${m.upstream}`); assert.equal(m.pricing, null);
+    if (stopped.includes(m.upstream)) assert.equal(m.availability?.status, "stopped");
     if (!models.includes(m.upstream)) continue;
     const facts = m.nativeCapabilities.endpoints.chat_completions;
     assert.equal(facts.contextWindow, undefined); assert.equal(facts.maxOutputTokens, undefined);
     assert.deepEqual(facts.input, vision.has(m.upstream) ? ["text", "image"] : ["text"]);
     assert.equal(m.requestParameters.chat_completions.toolCalling, "supported");
     assert.ok(m.supportedReasoningEfforts.includes("high"));
-    if (m.upstream === models[4]) assert.deepEqual(m.supportedReasoningEfforts, ["none", "high"]);
   }
   for (const model of decisions) {
     const row = provider.models.find(m => m.upstream === model);
@@ -120,20 +122,20 @@ for (const model of models) for (const manifest of [false, true]) for (const str
   });
 }
 
-for (const model of decisions) for (const manifest of [false, true]) test(`Baseten native ${model} ${manifest ? "manifest" : "native"} cannot revive through Chat passthrough`, async t => {
+for (const model of [...decisions, ...stopped]) for (const manifest of [false, true]) test(`Baseten native ${model} ${manifest ? "manifest" : "native"} cannot revive through Chat passthrough`, async t => {
   const f = await fixture(t);
   const r = await f.call({ model: manifest ? `baseten/${model}` : model, messages: [] }, { manifest });
   assert.equal(r.status, 400, await r.clone().text()); await r.text(); await f.drain(); assert.equal(f.sent.length, 0);
 });
 
-test("Baseten native preserves the existing seed and all three qualified inline image transports", async t => {
+test("Baseten native preserves the existing seed and the active inline image transport", async t => {
   const f = await fixture(t);
   for (const model of [seed, ...vision]) {
     const body = { model, messages: [{ role: "user", content: [{ type: "text", text: "synthetic-input" },
       ...(model === seed ? [] : [{ type: "image_url", image_url: { url: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aCuoAAAAASUVORK5CYII=" } }])] }] };
     const r = await f.call(body); assert.equal(r.status, 200, await r.clone().text()); await r.text(); assert.deepEqual(await f.sent.at(-1).json(), body);
   }
-  await f.drain(); assert.equal(f.sent.length, 4);
+  await f.drain(); assert.equal(f.sent.length, 1 + vision.size);
 });
 
 test("Baseten native denies foreign policy, missing/revoked credentials and unknown upstream cost", async t => {
@@ -171,8 +173,8 @@ for (const manifest of [false, true]) for (const outcome of ["usage-absent", "di
 test("Baseten native preserves explicit reasoning-off envelopes without rewriting selected slugs", async t => {
   const f = await fixture(t);
   for (const model of models) {
-    const control = model === models[1] ? { thinking: { type: "disabled" } }
-      : [models[2], models[3], models[4]].includes(model) ? { chat_template_args: { enable_thinking: false } } : {};
+    const control = model === "deepseek-ai/DeepSeek-V4-Pro-0813" ? { thinking: { type: "disabled" } }
+      : model === "zai-org/GLM-5.2" ? { chat_template_args: { enable_thinking: false } } : {};
     const body = { model, messages: [{ role: "user", content: "synthetic-input" }], reasoning_effort: "none", ...control };
     const r = await f.call(body); assert.equal(r.status, 200, await r.clone().text()); await r.text();
     assert.deepEqual(await f.sent.at(-1).json(), body);
