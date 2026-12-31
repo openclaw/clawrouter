@@ -37,6 +37,7 @@ endpoints:
     path: /v1/chat/completions
     requestFormat: openai.chat_completions
     responseFormat: openai.chat_completions
+    outputTokenLimit: { field: max_tokens, minimum: 1, maximum: 1000000, fallback: model }
     streaming: sse
     timeoutMs: 600000
   embeddings:
@@ -86,6 +87,12 @@ models:
     - id: mistral/codestral-latest
       upstream: codestral-latest
       capabilities: [llm.chat]
+      availability:
+        version: clawrouter.model-availability.v1
+        status: deprecated
+        effectiveAt: "2026-11-30"
+        checkedAt: "2026-12-30"
+        sources: [https://docs.mistral.ai/models/codestral-25-08]
       nativeCapabilities:
         version: clawrouter.native-capabilities.v1
         endpoints:
@@ -122,45 +129,64 @@ models:
     - id: mistral/devstral-medium-latest
       upstream: devstral-medium-latest
       capabilities: [llm.chat]
-      nativeCapabilities:
-        version: clawrouter.native-capabilities.v1
-        endpoints:
-          chat_completions:
-            sources:
-              - https://docs.mistral.ai/models/devstral-2-25-12
-            checkedAt: "2026-11-03"
-            input: [text]
-            contextWindow: 262144
-      # Deprecated identity retained for frozen client compatibility. No current
-      # qualified tariff: do not inherit a replacement model's prices.
+      availability:
+        version: clawrouter.model-availability.v1
+        status: upstream_alias
+        servingModel: mistral-medium-3-5
+        effectiveAt: "2026-07-31"
+        checkedAt: "2026-12-30"
+        sources:
+          - https://docs.mistral.ai/models/devstral-2-25-12
+          - https://docs.mistral.ai/inference/model-lifecycle
     - id: mistral/mistral-large-latest
+      displayName: "Mistral Large 4"
       upstream: mistral-large-latest
       capabilities: [llm.chat]
+      supportedReasoningEfforts: [low, medium, high]
       nativeCapabilities:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
             sources:
-              - https://docs.mistral.ai/models/mistral-large-3-25-12
-            checkedAt: "2026-11-03"
+              - https://docs.mistral.ai/models/mistral-large-4-0
+              - https://docs.mistral.ai/inference/conversations/reasoning
+              - https://docs.mistral.ai/api/endpoint/chat
+            checkedAt: "2026-12-30"
             input: [text, image]
-            contextWindow: 262144
-      # Deprecated identity retained for frozen client compatibility. No current
-      # qualified tariff: do not inherit a replacement model's prices.
+            contextWindow: 1000000
+      pricingRef: mistral-large-4-standard-2026-12-30
+      pricing:
+        effectiveAt: "2026-12-30"
+        checkedAt: "2026-12-30"
+        source: https://docs.mistral.ai/models/mistral-large-4-0
+        inputMicrosPerMillion: 700000
+        cachedInputMicrosPerMillion: 70000
+        outputMicrosPerMillion: 2100000
+        serviceTiers:
+          - id: default
+            aliases: [standard_only, standard]
+            inputMicrosPerMillion: 700000
+            cachedInputMicrosPerMillion: 70000
+            outputMicrosPerMillion: 2100000
+          - id: priority
+            aliases: [fast]
+            inputMicrosPerMillion: 1225000
+            cachedInputMicrosPerMillion: 122500
+            outputMicrosPerMillion: 3675000
+        maxInputTokens: 1000000
+        defaultMaxOutputTokens: 1000000
     - id: mistral/mistral-medium-2508
       upstream: mistral-medium-2508
       capabilities: [llm.chat]
-      nativeCapabilities:
-        version: clawrouter.native-capabilities.v1
-        endpoints:
-          chat_completions:
-            sources:
-              - https://docs.mistral.ai/models/mistral-medium-3-1-25-08
-            checkedAt: "2026-11-03"
-            input: [text, image]
-            contextWindow: 128000
-      # Deprecated identity retained for frozen client compatibility. No current
-      # qualified tariff: do not inherit a replacement model's prices.
+      availability:
+        version: clawrouter.model-availability.v1
+        status: upstream_alias
+        servingModel: mistral-medium-3-5
+        effectiveAt: "2026-08-31"
+        checkedAt: "2026-12-30"
+        sources:
+          - https://docs.mistral.ai/models/mistral-medium-3-1-25-08
+          - https://docs.mistral.ai/inference/model-lifecycle
     - id: mistral/mistral-small-latest
       upstream: mistral-small-latest
       capabilities: [llm.chat]

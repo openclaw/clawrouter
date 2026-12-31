@@ -17,13 +17,22 @@ export function effectiveTierConfig(policyId: string, config?: PolicyServiceTier
 }
 // A router product limit, not a key default or a claim about upstream entitlement.
 export function standardOnlyModel(model: string | null): boolean { return model === "openai/gpt-6.3-astra"; }
+function policyTierNames(policyId: string, policy: { serviceTiers?: PolicyServiceTiers | null }, model: string | null): string[] {
+  const tiers = (model ? policy.serviceTiers?.models?.[model] : undefined) ?? policy.serviceTiers?.allowed ?? defaultServiceTiers;
+  return tiers.filter(tier => (policyId !== teamServerPolicyId || !premiumServiceTier(tier)) && (!standardOnlyModel(model) || tier === "default"));
+}
 export function allowedServiceTiers(policyId: string, policy: { serviceTiers?: PolicyServiceTiers | null }, model: string | null, credential?: string[] | null): string[] {
-  const policyTiers = (model ? policy.serviceTiers?.models?.[model] : undefined) ?? policy.serviceTiers?.allowed ?? defaultServiceTiers;
-  return policyTiers.filter(tier => (policyId !== teamServerPolicyId || !premiumServiceTier(tier)) && (!standardOnlyModel(model) || tier === "default") && (credential == null || credential.includes(tier)));
+  let policyTiers = policyTierNames(policyId, policy, model);
+  if (model === "mistral/mistral-large-latest") {
+    const canonical = (tier: string) => tier === "standard_only" ? "default" : tier;
+    policyTiers = [...new Set(policyTiers.map(canonical))];
+    credential = credential?.map(canonical);
+  }
+  return policyTiers.filter(tier => credential == null || credential.includes(tier));
 }
 export function grantedServiceTiers(policy: { policyId?: string; serviceTiers?: PolicyServiceTiers | null; models?: string[] | null; providers?: string[] }): string[] {
   const policyId = policy.policyId ?? "";
-  if (policy.models != null) return [...new Set(policy.models.filter(model => !policy.providers?.length || policy.providers.includes(model.split("/")[0])).flatMap(model => allowedServiceTiers(policyId, policy, model)))];
+  if (policy.models != null) return [...new Set(policy.models.filter(model => !policy.providers?.length || policy.providers.includes(model.split("/")[0])).flatMap(model => policyTierNames(policyId, policy, model)))];
   const config = policy.serviceTiers;
-  return [...new Set([...allowedServiceTiers(policyId, policy, null), ...Object.entries(config?.models ?? {}).filter(([model]) => !policy.providers?.length || policy.providers.includes(model.split("/")[0])).flatMap(([model]) => allowedServiceTiers(policyId, policy, model))])];
+  return [...new Set([...policyTierNames(policyId, policy, null), ...Object.entries(config?.models ?? {}).filter(([model]) => !policy.providers?.length || policy.providers.includes(model.split("/")[0])).flatMap(([model]) => policyTierNames(policyId, policy, model))])];
 }

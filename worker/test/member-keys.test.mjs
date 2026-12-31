@@ -268,6 +268,17 @@ test("default tier admission, model override, per-key narrowing, non-OpenAI form
   for (const value of [-1, 1.5, "1"]) assert.throws(() => normalizePolicy({ providers: ["openai"], dailyBudgetMicros: value }, undefined, false));
 });
 
+test("Large 4 personal keys retain the stored standard_only spelling without adding Priority", async t => {
+  const env = await fixture(t), path = "/v1/session/credentials";
+  const serviceTiers = ["standard_only"], model = "mistral/mistral-large-latest";
+  await env.call("/policies/put", { policyId: "maintainer_access", policy: { ...policy, providers: ["mistral"], models: [model], serviceTiers: { allowed: serviceTiers } } });
+  const key = { policyId: "maintainer_access", secretSha256: digest, serviceTiers }, options = { auth: "session" };
+  assert.equal((await env.http(path, "POST", { ...key, credentialId: "large_key" }, options)).status, 201);
+  assert.equal((await env.http(path + "/large_key", "PUT", key, options)).status, 200);
+  assert.equal((await env.http(path + "/large_key", "PUT", { ...key, serviceTiers: ["priority"] }, options)).status, 400);
+  assert.deepEqual(env.credentials.get("large_key").serviceTiers, serviceTiers);
+});
+
 test("session key creation cannot widen and inspect returns effective per-model tiers", async t => {
   const env = await fixture(t);
   const rejected = await env.http("/v1/session/credentials", "POST", { ...body, serviceTiers: ["ultrafast"] }, { auth: "session" });

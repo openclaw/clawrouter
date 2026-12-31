@@ -18,12 +18,14 @@ import { startBundledWorkerdFixture } from "./helpers/workerd.mjs";
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
 const sourceHead = "d8bb939408aa4d2be7df0161748edb52ebf3b1fb";
 const models = ["codestral-latest", "devstral-medium-latest", "mistral-large-latest", "mistral-medium-2508", "mistral-small-latest"];
+const tierCosts = { [models[0]]: [5, 9], [models[2]]: [12, 21], [models[4]]: [3, 6] };
 const cases = [
   ...models.map((model, index) => ({ id: `card${index}`, model })),
-  ...[2, 3, 4].map(index => ({ id: `image${index}`, model: models[index], image: true })),
+  ...[2, 4].map(index => ({ id: `image${index}`, model: models[index], image: true })),
   ...["minimal", "high"].map(reasoning => ({ id: reasoning, model: models[4], reasoning })),
   ...[0, 4].flatMap(index => ["standard", "standard_only", "priority", "auto"].map(tier => ({ id: `tier${index}_${tier}`, model: models[index], tier }))),
-  ...[1, 2, 3].map(index => ({ id: `unpriced${index}`, model: models[index], denied: true })),
+  ...["standard_only", "auto", "priority", "fast", "standard"].map(tier => ({ id: `tier2_${tier}`, model: models[2], tier, denied: tier === "standard" })),
+  ...[1, 3].map(index => ({ id: `retired${index}`, model: models[index], denied: true })),
   ...["invalid", "foreign", "unknown_tier"].map(id => ({ id, model: models[0], denied: true, ...(id === "unknown_tier" ? { tier: "future" } : {}) })),
   ...["error", "cancel"].map(id => ({ id, model: models[0] })),
 ];
@@ -56,10 +58,11 @@ async function serve(request, context, owner) {
   const id = owner.id.slice("mistral_".length), call = { id, url: request.url, authorization: request.headers.get("authorization"), body, cancelled: false, expired: false };
   calls.push(call); owners.set(owner, call);
   const frame = value => "data: " + JSON.stringify(value) + "\\n\\n";
-  const chunk = delta => ({ id: "synthetic_mistral", object: "chat.completion.chunk", model: body.model, choices: [{ index: 0, delta, finish_reason: null }] });
+  const served = ["card1", "card3"].includes(id) ? "mistral-medium-3-5" : body.model;
+  const chunk = delta => ({ id: "synthetic_mistral", object: "chat.completion.chunk", model: served, choices: [{ index: 0, delta, finish_reason: null }] });
   const reasoning = ["minimal", "high"].includes(id);
   const first = frame(chunk({ role: "assistant", content: reasoning ? [{ type: "thinking", thinking: [{ type: "text", text: "synthetic-reasoning" }] }, { type: "text", text: "synthetic-answer" }] : "synthetic-answer" }));
-  const tier = ["priority", "auto"].includes(body.service_tier) ? "priority" : "standard";
+  const tier = ["priority", "fast", "auto"].includes(body.service_tier) ? "priority" : "standard";
   const wire = first + (id === "error" ? frame({ error: { message: "synthetic-upstream-error", code: "server_error" } })
     : id === "cancel" ? "" : frame({ ...chunk({}), choices: [{ index: 0, delta: {}, finish_reason: "stop" }], service_tier: tier, usage: { prompt_tokens: 11, prompt_tokens_details: { cached_tokens: 4 }, completion_tokens: 3, total_tokens: 14 } }) + "data: [DONE]\\n\\n");
 ${streamAndRetireSource("Mistral", ownerId("cancel"))}`;
@@ -69,8 +72,8 @@ async function setup(mf) {
   const kv = await mf.getKVNamespace("POLICY_KV", "router");
   for (const row of cases.filter(row => row.id !== "invalid")) {
     const id = ownerId(row.id);
-    await kv.put(`policies/${id}`, JSON.stringify({ enabled: true, generation: "fixture", providers: [row.id === "foreign" ? "openai" : "mistral"], models: models.map(id => "mistral/" + id),
-      tenantId: "fixture", monthlyBudgetMicros: 1_000_000, budgetMode: "reserve", requestCostMicros: row.tier || row.id.startsWith("unpriced") ? null : 7, retainRequestContent: false }));
+    await kv.put(`policies/${id}`, JSON.stringify({ enabled: true, generation: "fixture", providers: [row.id === "foreign" ? "openai" : "mistral"], models: ["mistral/" + row.model],
+      tenantId: "fixture", monthlyBudgetMicros: 1_000_000, budgetMode: "reserve", requestCostMicros: row.tier || row.id.startsWith("retired") ? null : 7, retainRequestContent: false }));
     await kv.put(`credentials/${id}`, JSON.stringify({ enabled: true, secretSha256: createHash("sha256").update("fixture-secret").digest("hex"), policyId: id, policyGeneration: "fixture" }));
   }
   await kv.put("connections/mistral", JSON.stringify({ providerId: "mistral", enabled: true }));
@@ -105,7 +108,7 @@ async function verifyCallsAndUsage(mf, origin, native) {
     assert.equal(usage.usage.events.length, 1, row.id + " authenticated attempt receipt");
     const [event] = usage.usage.events;
     assert.equal(event.credential_id, ownerId(row.id)); assert.equal(event.policy_id, ownerId(row.id));
-    const priority = ["priority", "auto"].includes(row.tier), cost = row.denied ? 0 : row.tier ? row.model === models[0] ? priority ? 9 : 5 : priority ? 6 : 3 : 7;
+    const cost = row.denied ? 0 : row.tier ? tierCosts[row.model][["priority", "fast", "auto"].includes(row.tier) ? 1 : 0] : 7;
     assert.equal(event.actual_cost_micros, cost, row.id); assert.equal(usage.budget.spentMicros, cost, row.id);
     if (!row.denied) {
       assert.equal(event.provider, "mistral"); assert.equal(event.model, "mistral/" + row.model);
@@ -132,7 +135,7 @@ test("Mistral native assembly uses the exact owned observer and a unique pinned 
   assert.equal(workflow.jobs.consumer.strategy["max-parallel"], 4);
   const provider = snapshot.providers.find(row => row.id === "mistral");
   assert.deepEqual(provider.models.slice(-5).map(row => row.upstream), models);
-  assert.equal(cases.length, 26);
+  assert.equal(cases.length, 29);
 });
 
 test("Mistral real Worker pricing, denials, fragmented responses and cancellation retire independently", { timeout: 120_000 }, async () => {
@@ -143,7 +146,13 @@ test("Mistral real Worker pricing, denials, fragmented responses and cancellatio
       const controller = new AbortController();
       const response = await fetch(origin + nativePath, { method: "POST", signal: controller.signal, headers: { authorization: "Bearer " + token(row.id), "content-type": "application/json" },
         body: JSON.stringify({ model: row.model, messages: [{ role: "user", content: "synthetic Mistral fixture" }], stream: true, max_tokens: 128, ...(row.tier ? { service_tier: row.tier } : {}), ...(row.reasoning ? { reasoning_effort: row.reasoning === "minimal" ? "none" : "high" } : {}) }) });
-      if (row.denied) { assert.ok(response.status >= 400, row.id); await response.text(); continue; }
+      if (row.denied) {
+        assert.ok(response.status >= 400, row.id);
+        if (row.id === "tier2_standard") assert.equal((await response.json()).error.code, "service_tier_not_allowed");
+        else if (row.id.startsWith("retired")) assert.equal((await response.json()).error.code, "pricing_required");
+        else await response.text();
+        continue;
+      }
       assert.equal(response.status, 200, row.id);
       if (row.id === "cancel") {
         const reader = response.body.getReader(); assert.equal((await reader.read()).done, false);

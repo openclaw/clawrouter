@@ -199,7 +199,10 @@ billing:
   `field` (`max_tokens`, `max_completion_tokens`, or `max_output_tokens`) and
   positive integer `minimum`/`maximum`. Only an in-range integer in that field
   lowers the output reservation; omitted, invalid, and alias-only limits reserve
-  the maximum. This neither rejects nor rewrites the forwarded request.
+  the maximum. A shared endpoint with `fallback: model` instead uses the selected
+  card’s positive `defaultMaxOutputTokens` within that range. A valid explicit
+  limit still reserves the requested amount. This neither rejects nor rewrites
+  the forwarded request.
   DeepSeek uses `max_tokens: 1..393216` and a 1,048,576-token input envelope,
   following its [Chat contract](https://api-docs.deepseek.com/api/create-chat-completion/)
   and [published context limit](https://api-docs.deepseek.com/quick_start/agent_integrations/crush/).

@@ -54,6 +54,10 @@ export function assertServiceTier(auth: Pick<AuthorizedIdentity, "policyId" | "p
   }
   if (!google && !format.startsWith("openai.")) return;
   const raw = body.service_tier;
+  const mistralLarge = selection.model?.id === "mistral/mistral-large-latest";
+  if (mistralLarge && raw !== undefined
+    && raw !== "standard_only" && raw !== "auto" && raw !== "priority" && raw !== "fast")
+    throw new HttpError(400, "service_tier_not_allowed", "Mistral Large 4 accepts standard_only, auto, priority or fast as service_tier");
   // Invalid values must not become an omitted/default tier through extraction.
   const nativeTier = google ? googleRequestServiceTier(body) : null;
   const normalized = google ? nativeTier === "standard" ? "default" : nativeTier : typeof raw === "string" ? normalizeServiceTier(extractServiceTier({ service_tier: raw.toLowerCase() }) ?? raw.toLowerCase()) : raw == null ? "default" : "invalid";
@@ -68,7 +72,7 @@ export function assertServiceTier(auth: Pick<AuthorizedIdentity, "policyId" | "p
   if (!supportsTier || transport === undefined || normalized !== "default") return;
   let wire: string | undefined;
   if (selection.provider.id === "openai" && (team || standardOnly || transport === null && (raw == null || typeof raw === "string" && raw.toLowerCase() === "auto"))) wire = "default";
-  else if (team && selection.provider.id === "mistral") wire = "standard_only";
+  else if (selection.provider.id === "mistral" && (team || (mistralLarge && !allowed.includes("priority")))) wire = "standard_only";
   else if (team && selection.provider.id === "groq") wire = "on_demand";
   else if (team && pricing && pricing.unit == null && pricing.serviceTiers?.some(card => card.id === "default" && !card.aliases.length)) wire = "default";
   if (wire && raw !== wire) selection.body = { ...body, service_tier: wire };

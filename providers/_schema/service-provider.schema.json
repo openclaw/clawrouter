@@ -1188,6 +1188,7 @@
           "additionalProperties": false,
           "properties": {
             "field": { "enum": ["max_tokens", "max_completion_tokens", "max_output_tokens"] },
+            "fallback": { "const": "model" },
             "minimum": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
             "maximum": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
           }
