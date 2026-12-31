@@ -51,7 +51,7 @@ test("Cohere transport preparation preserves caller messages and tool declaratio
 
 test("Command A+ publishes sourced model facts for both Chat transports without a tariff", () => {
   const model = snapshot.model_index[modelId];
-  assert.deepEqual(model.supportedReasoningEfforts, ["none", "high"]);
+  assert.deepEqual(model.supportedReasoningEfforts, ["high"]);
   assert.equal(model.requestParameters.chat_completions.toolCalling, "supported");
   for (const id of ["chat", "chat_completions"]) {
     const facts = model.nativeCapabilities.endpoints[id];

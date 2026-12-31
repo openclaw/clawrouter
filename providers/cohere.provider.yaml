@@ -63,11 +63,11 @@ models:
       displayName: "Command A+ (05-2026)"
       upstream: command-a-plus-05-2026
       capabilities: [llm.chat]
-      supportedReasoningEfforts: [none, high]
+      supportedReasoningEfforts: [high]
       requestParameters:
         chat_completions:
           sources: [https://docs.cohere.com/docs/compatibility-api]
-          checkedAt: "2026-11-03"
+          checkedAt: "2026-12-30"
           temperature: supported
           topP: supported
           toolCalling: supported
