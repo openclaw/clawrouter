@@ -1266,6 +1266,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
     // than discard it for an alternate that its transport cannot send.
     response = await captureResponse(response);
     while (!accounting.upstreamChargePossible && !miniMaxAnthropicRoute(selection.provider, selection.endpoint) && selection.provider.id !== "anthropic-vertex" && selection.provider.id !== "gmi" && !selection.nativeResponse && !selection.endpoint.requestPricing && failedGrantKeys.size < MAX_GRANT_ATTEMPTS - 1 && !isModelDiscovery(selection.endpoint) && !background && !search && !continuation?.requested && !googleContinuation?.requested && shouldFailoverGrant(response.status, selection.method, selection.capability, prepared.grantKey, grantRoutingPolicy(auth.policy.grantRouting).failover, creditExhausted) && permitsGrantFailover(env)) {
+      if (response.headers.get("x-should-retry") === "false") break;
       let retry: PreparedUpstream | undefined;
       let capacityFailure: HttpError | undefined;
       signal.throwIfAborted();
