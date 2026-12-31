@@ -42,7 +42,7 @@ test("MiniMax Flash prices media using the full input bound and reserves thinkin
     assert.equal(bounded.outputTokens, 16);
     assert.equal(bounded.reserveMicros, 150010);
     const unspecified = estimateModelCost(flash.pricing, body, endpoint);
-    assert.equal(unspecified.outputTokens, 1000000);
-    assert.equal(unspecified.reserveMicros, 750000);
+    assert.equal(unspecified.outputTokens, 524288);
+    assert.equal(unspecified.reserveMicros, 464573);
   }
 });

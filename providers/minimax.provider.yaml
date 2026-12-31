@@ -161,9 +161,7 @@ models:
         cachedInputMicrosPerMillion: 15000
         outputMicrosPerMillion: 600000
         maxInputTokens: 1000000
-        # Full context is a conservative reservation ceiling, not a documented
-        # default output limit. Explicit max_completion_tokens includes thinking.
-        defaultMaxOutputTokens: 1000000
+        defaultMaxOutputTokens: 524288
         # M3.1-Flash does not support service_tier; do not inherit M3's tiers.
     - id: minimax/MiniMax-M4
       displayName: "MiniMax M4"
