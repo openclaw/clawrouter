@@ -37,7 +37,7 @@ The [K3 guide](https://platform.kimi.ai/docs/guide/kimi-k3-quickstart),
 and [China K3.1 guide](https://platform.kimi.com/docs/guide/kimi-k3-1-pro-quickstart)
 qualify `max_completion_tokens` with default 131072 and maximum 1048576.
 Current primary documentation supports `low`, `high` and `max` reasoning effort;
-the frozen catalog's narrower `max` card/default is retained, without converting
+the catalog reports all three and retains `max` as the default, without converting
 or dropping the caller's native request fields. Complete assistant messages,
 reasoning content and tool calls must survive replay. Fixed sampling defaults
 are left to the upstream; this source does not inject generic sampling values.
