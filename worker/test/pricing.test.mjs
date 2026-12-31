@@ -478,7 +478,15 @@ test("model-specific prices and short-only cards do not inherit an Astra multipl
   const shortTokens = { input: 100_000, output: 1_000, cached: 0, cacheWrite: 0, cacheWrite5m: null, cacheWrite1h: null, serviceTier: "priority" };
   assert.equal(actualModelCost(catalog["openai/gpt-5.5"].pricing, shortTokens), 1_325_000);
   assert.equal(actualModelCost(catalog["openai/gpt-4.1-mini"].pricing, shortTokens), 72_800);
-  assert.equal(actualModelCost(catalog["openai/gpt-5.6"].pricing, { ...shortTokens, serviceTier: "default" }), 420_000);
+  for (const id of ["openai/gpt-5.6", "openai/gpt-5.6-sol"]) {
+    const sol = catalog[id].pricing;
+    assert.equal(sol.settlementBasis, "published_upper_bound");
+    assert.equal(actualModelCost(sol, { ...shortTokens, serviceTier: "default" }), 530_000);
+    for (const [serviceTier, factor] of [["default", 1], ["fast", 2], ["flex", 0.5]]) {
+      assert.equal(actualModelCost(sol, { ...counts, serviceTier }), 1_690_000 * factor);
+      assert.equal(actualModelCost(sol, { ...counts, serviceTier, input: 272_001 }), 3_365_010 * factor);
+    }
+  }
   assert.equal(actualModelCost(catalog["openai/gpt-5.4"].pricing, { ...shortTokens, input: 100_000, cached: 100_000, output: 0, serviceTier: "flex" }), 13_000);
   for (const id of ["openai/gpt-5.4", "openai/gpt-5.5"]) {
     const model = catalog[id].pricing;
