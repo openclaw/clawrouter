@@ -31,26 +31,27 @@ function fixture(t, options = {}, policy = {}) {
   return {env,events,pending,retained,ledger,call,admissions,editAuthority(fn){authorityEdit=fn}};
 }
 
-for(const path of ["/v1/audio/transcriptions","/v1/native/openai/v1/audio/transcriptions","/v1/proxy/openai/transcriptions"]) test("transcription exact multipart and fixed durable accounting: "+path,async t=>{
+for(const model of ["gpt-4o-transcribe","gpt-4o-mini-transcribe"])
+for(const path of ["/v1/audio/transcriptions","/v1/native/openai/v1/audio/transcriptions","/v1/proxy/openai/transcriptions"]) test("transcription exact multipart and fixed durable accounting: "+path+" "+model,async t=>{
   const f=fixture(t);
   const upstream=t.mock.method(globalThis,"fetch",async(url,init)=>{
     assert.equal(String(url),"https://api.openai.com/v1/audio/transcriptions");
     assert.equal(init.redirect,"manual"); assert.equal(init.headers.get("authorization"),"Bearer fixture-upstream-key");
     assert.equal(init.headers.has("x-api-key"),false); assert.equal(init.headers.has("content-type"),false);
     const body=init.body; assert.ok(body instanceof FormData);
-    assert.equal(body.get("model"),"gpt-4o-transcribe"); assert.equal(body.get("prompt"),"synthetic prompt é"); assert.equal(body.get("language"),"en");
+    assert.equal(body.get("model"),model); assert.equal(body.get("prompt"),"synthetic prompt é"); assert.equal(body.get("language"),"en");
     assert.equal(body.get("file").name,"sample.wav"); assert.equal(body.get("file").type,"audio/wav");
     assert.deepEqual(new Uint8Array(await body.get("file").arrayBuffer()),audio);
     return Response.json({text:"synthetic transcript",usage:validUsage},{headers:{"set-cookie":"not-forwarded"}});
   });
-  const response=await f.call(form({model:path.includes("native") ? "gpt-4o-transcribe":"openai/gpt-4o-transcribe",language:"en",prompt:"synthetic prompt é",stream:"false",response_format:"json"}),{path,headers:{"x-api-key":"not-an-upstream-key"}});
+  const response=await f.call(form({model:path.includes("native") ? model:"openai/"+model,language:"en",prompt:"synthetic prompt é",stream:"false",response_format:"json"}),{path,headers:{"x-api-key":"not-an-upstream-key"}});
   assert.equal(response.status,200,await response.clone().text()); assert.equal((await response.json()).text,"synthetic transcript");
   assert.equal(response.headers.get("x-clawrouter-content-retention"),"off"); assert.equal(response.headers.has("set-cookie"),false);
   await Promise.all(f.pending); assert.equal(upstream.mock.callCount(),1); assert.equal(f.events.length,1); assert.equal(f.retained.length,0);
   assert.equal(f.events[0].total_tokens,59); assert.equal(f.events[0].actual_cost_micros,200); assert.equal(f.events[0].cost_basis,"policy_fixed");
-  assert.equal(f.events[0].model,"openai/gpt-4o-transcribe"); assert.equal(f.events[0].content_retained,false);
+  assert.equal(f.events[0].model,"openai/"+model); assert.equal(f.events[0].content_retained,false);
   assert.ok(!JSON.stringify(f.events).includes("synthetic"));
-  assert.equal(f.admissions[0].selection,undefined); assert.equal(f.admissions[1].selection.model,"gpt-4o-transcribe");
+  assert.equal(f.admissions[0].selection,undefined); assert.equal(f.admissions[1].selection.model,model);
   for(const name of owners) { const rows=f.ledger.get(name).reservations(); assert.equal(rows.length,1); assert.equal(rows[0].dispatch_started,1); assert.equal(rows[0].settled,1); assert.equal(rows[0].reserved_micros,200); }
 });
 
@@ -66,7 +67,7 @@ test("multipart rejects duplicates, type confusion, options, names and malformed
   const f=fixture(t), upstream=t.mock.method(globalThis,"fetch",async()=>{throw new Error("invalid input escaped");});
   const bad=[];
   for(const key of ["model","file"]) { const b=form(); b.append(key,key==="file"?new File([audio],"second.wav",{type:"audio/wav"}):"openai/gpt-4o-transcribe"); bad.push(b); }
-  for(const fields of [{stream:"true"},{response_format:"text"},{chunking_strategy:"auto"},{diarization:"true"},{speaker:"a"},{timestamp_granularities:"word"},{logprobs:"true"},{language:"eng"},{prompt:"p".repeat(16385)},{model:"openai/whisper-1"},{model:"google/gpt-4o-transcribe"},{file:"not a File"},{model:new File([audio],"model.wav",{type:"audio/wav"})}]) bad.push(form(fields));
+  for(const fields of [{stream:"true"},{response_format:"text"},{chunking_strategy:"auto"},{diarization:"true"},{speaker:"a"},{timestamp_granularities:"word"},{logprobs:"true"},{language:"eng"},{prompt:"p".repeat(16385)},{model:"openai/whisper-1"},{model:"openai/tts-1"},{model:"gpt-4o-mini-transcribe"},{model:"google/gpt-4o-transcribe"},{file:"not a File"},{model:new File([audio],"model.wav",{type:"audio/wav"})}]) bad.push(form(fields));
   for(const name of ["../unsafe.wav","C:\\unsafe.wav","bad.txt","bad"+String.fromCharCode(0)+".wav"]) bad.push(form({},new File([audio],name,{type:"audio/wav"})));
   bad.push(form({},new File([],"empty.wav",{type:"audio/wav"})),form({},new File([audio],"wrong.wav",{type:"text/plain"})));
   for(const b of bad) { const response=await f.call(b); assert.ok([400,413].includes(response.status),await response.text()); }

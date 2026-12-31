@@ -46,8 +46,7 @@ export async function proxyTranscription(request: Request, env: Env, context: Ex
   const registered = protocol ? multipartSelection(protocol) : undefined;
   const provider = rawRoute?.provider ?? registered?.provider ?? providerById("openai")!;
   const endpoint = rawRoute?.endpoint ?? registered?.endpoint ?? provider.endpoints.find(item => item.id === "transcriptions")!;
-  let selection: ProxySelection = registered ?? { provider, endpoint,
-    model: rawRoute ? null : provider.models.find(item => item.id === "openai/gpt-4o-transcribe")!,
+  let selection: ProxySelection = registered ?? { provider, endpoint, model: null,
     capability: "audio.transcription", body: {}, pathParams: {}, method: "POST" };
   const admit = (fresh: boolean) => {
     const model = selection.model!;
@@ -112,8 +111,10 @@ export async function proxyTranscription(request: Request, env: Env, context: Ex
     } else upload = await readTranscriptionUpload(request);
     if (protocol) { const multipart = prepareMultipart(protocol, selection, upload); form = multipart.body; nativeHeaders = multipart.headers; }
     else {
-      const model = selection.model!, native = path.includes("/native/");
-      if (upload.fields.model !== model.id && !(native && upload.fields.model === model.upstream)) return errorResponse("model_capability_unsupported", "this route supports only openai/gpt-4o-transcribe", 400);
+      const requested = upload.fields.model, native = path.includes("/native/");
+      const model = provider.models.find(item => item.id === requested || (native && item.upstream === requested));
+      if (!model || !modelSupportsEndpoint(provider, model, endpoint)) return errorResponse("model_capability_unsupported", "the transcription model is not qualified for this route", 400);
+      selection.model = model;
       selection.body = { ...upload.fields, model: model.upstream };
     }
   }
