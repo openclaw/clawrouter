@@ -11,7 +11,7 @@ import { runProviderStaticCatalog } from "../../src/plugins/provider-discovery.j
 import plugin from "./index.js";
 
 const origin = process.env.CLAWROUTER_CONTRACT_ORIGIN!;
-const models = ["grok-4.6", "grok-4.5", "grok-build-0.1", "grok-4.20-0309-reasoning", "grok-4.20-0309-non-reasoning"];
+const models = ["grok-4.6", "grok-4.5", "grok-4.20-0309-reasoning", "grok-4.20-0309-non-reasoning"];
 const key = (id: string) => `clawrouter-live-xai_${id}-fixture-secret`;
 const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=";
 

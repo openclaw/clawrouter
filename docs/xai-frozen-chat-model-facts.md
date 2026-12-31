@@ -1,6 +1,8 @@
 # Frozen xAI Chat model facts
 
-E01 adds exactly five frozen identities to the existing global xAI Chat route.
+Four of the five original Chat identities remain eligible.
+[xAI retired `grok-build-0.1`](https://docs.grok.com/developers/release-notes) on November 19, 2026.
+Keep the stopped ID to prevent passthrough without silently switching models.
 The default remains `grok-4.3`. No Responses endpoint, multi-agent model, regional
 endpoint, alias, hosted-tool admission flag or new media operation is added.
 
@@ -10,11 +12,10 @@ Primary model pages checked 2026-11-04:
 | --- | ---: | --- | --- |
 | [grok-4.6](https://docs.x.ai/developers/models/grok-4.6) | 500,000 | Text, image | low, medium, high, xhigh / high |
 | [grok-4.5](https://docs.x.ai/developers/models/grok-4.5) | 500,000 | Text, image | low, medium, high, xhigh / high |
-| [grok-build-0.1](https://docs.x.ai/developers/models/grok-build-0.1) | 256,000 | Text, image | No configurable list qualified |
 | [grok-4.20-0309-reasoning](https://docs.x.ai/developers/models/grok-4.20-0309-reasoning) | 1,000,000 | Text, image | No configurable list qualified |
 | [grok-4.20-0309-non-reasoning](https://docs.x.ai/developers/models/grok-4.20-0309-non-reasoning) | 1,000,000 | Text, image | Non-reasoning model; no effort list added |
 
-All five pages document client function calling and text output. The existing
+All four pages document client function calling and text output. The existing
 [legacy Chat transport](https://docs.x.ai/developers/model-capabilities/legacy/chat-completions)
 remains available. Model identity and caller content are preserved; the published
 aliases do not authorize silent rewrites. Input facts neither fetch remote assets
@@ -30,7 +31,6 @@ prompt length reaches 200,000:
 | --- | --- | --- |
 | grok-4.6 | 2 / 0.50 / 6 | 4 / 1 / 12 |
 | grok-4.5 | 2 / 0.30 / 6 | 4 / 0.60 / 12 |
-| grok-build-0.1 | 1 / 0.20 / 2 | 2 / 0.40 / 4 |
 | Both frozen 4.20 variants | 1.25 / 0.20 / 2.50 | 2.50 / 0.40 / 5 |
 
 The US regional endpoint has a separate 1.1x token premium. None of these unit
