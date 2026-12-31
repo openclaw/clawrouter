@@ -12,10 +12,22 @@ input/output, tool calling, low/medium/high reasoning, 131,072 context tokens an
 `groq/gpt-oss-safeguard-20b`, using the existing Chat endpoint. Default model and
 upstream identity stay unchanged; no Responses or media capability is inferred.
 
-Published USD per million tokens: input $0.075, output $0.30, cached input
-$0.037 on the model page. The cache guide specifies a 50% discount, yielding
-$0.0375. The card uses the higher cached rate and labels settlement as
-`published_upper_bound`; it is not a claim of exact invoice reconciliation.
+## GPT-OSS pricing
+
+Rates checked 2026-12-30, in USD per million tokens:
+
+| Model | Input | Cached input | Output |
+| --- | ---: | ---: | ---: |
+| [120B](https://console.groq.com/docs/model/openai/gpt-oss-120b) | $0.33 | $0.17 | $0.71 |
+| [20B](https://console.groq.com/docs/model/openai/gpt-oss-20b) | $0.17 | $0.09 | $0.36 |
+| [Safeguard 20B](https://console.groq.com/docs/model/openai/gpt-oss-safeguard-20b) | $0.17 | $0.09 | $0.36 |
+
+The [cache guide](https://console.groq.com/docs/prompt-caching) specifies a 50%
+discount, implying $0.165 for 120B and $0.085 for both 20B models. The model
+pages show $0.005 more per million cached tokens. All three cards use the higher
+published rates and label settlement as `published_upper_bound`, not an exact
+invoice amount.
+
 Omitted/default and `on_demand` requests use the same card. Flex uses the same
 rates and requires the caller's paid-account entitlement. Performance and auto
 remain unqualified; no enterprise tariff is invented.

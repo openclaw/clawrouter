@@ -27,11 +27,11 @@ test("Safeguard uses its frozen native identity while retired public Qwen has no
 test("Safeguard cache upper bound and explicit tiers preserve priced plain calls without qualifying hosted execution", () => {
   const pricing = model.pricing, tokens = { input: 1000, output: 100, cached: 500, cacheWrite: null, cacheWrite5m: null, cacheWrite1h: null };
   assert.equal(pricing.settlementBasis, "published_upper_bound");
-  assert.deepEqual([pricing.inputMicrosPerMillion, pricing.cachedInputMicrosPerMillion, pricing.outputMicrosPerMillion], [75000, 37500, 300000]);
+  assert.deepEqual([pricing.inputMicrosPerMillion, pricing.cachedInputMicrosPerMillion, pricing.outputMicrosPerMillion], [170000, 90000, 360000]);
   assert.equal(pricing.unpricedCosts, undefined);
   for (const service_tier of [undefined, "on_demand", "flex"]) {
     assert.notEqual(estimateModelCost(pricing, { service_tier, max_tokens: 1 }).pricingAvailable, false);
-    assert.equal(actualModelCost(pricing, { ...tokens, serviceTier: service_tier ?? "on_demand" }), 87);
+    assert.equal(actualModelCost(pricing, { ...tokens, serviceTier: service_tier ?? "on_demand" }), 166);
   }
   for (const service_tier of ["auto", "performance", "future"]) {
     assert.equal(estimateModelCost(pricing, { service_tier }).pricingAvailable, false);
@@ -72,7 +72,7 @@ test("real Worker dispatches Safeguard once and rejects unqualified hosted tools
         await Promise.all(pending);
         assert.equal(upstream.mock.callCount(), allowed ? 1 : 0);
         if (allowed) {
-          assert.equal(events.length, 1); assert.equal(events[0].actual_cost_micros, 87);
+          assert.equal(events.length, 1); assert.equal(events[0].actual_cost_micros, 166);
           assert.equal(events[0].cost_basis, "manifest_rate_upper_bound");
         } else assert.equal(ledger.get("provider:groq").reservations().length, 0);
       } finally { upstream.mock.restore(); }

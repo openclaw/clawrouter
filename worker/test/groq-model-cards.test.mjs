@@ -23,13 +23,13 @@ test("Groq OSS20B exposes the sourced Chat limits and conservative cache tariff"
   assert.equal(facts.contextWindow, 131072);
   assert.equal(facts.maxOutputTokens, 65536);
   assert.equal(facts.checkedAt, "2026-11-03");
-  assert.deepEqual([model.pricing.inputMicrosPerMillion, model.pricing.cachedInputMicrosPerMillion, model.pricing.outputMicrosPerMillion], [75000, 37500, 300000]);
+  assert.deepEqual([model.pricing.inputMicrosPerMillion, model.pricing.cachedInputMicrosPerMillion, model.pricing.outputMicrosPerMillion], [170000, 90000, 360000]);
   assert.equal(model.pricing.settlementBasis, "published_upper_bound");
   assert.equal(snapshot.providers[0].endpoints[0].modelPassthrough.pricing, null);
 });
 
 test("Groq ordinary Chat and client functions stay priced while actual hosted tools fail closed", () => {
-  for (const id of ["groq/gpt-oss-20b", "groq/gpt-oss-120b"]) {
+  for (const [id, expectedMicros] of [["groq/gpt-oss-20b", 166], ["groq/gpt-oss-120b", 321]]) {
     const pricing = snapshot.model_index[id].pricing;
     assert.equal(pricing.unpricedCosts, undefined);
     for (const body of [
@@ -43,10 +43,10 @@ test("Groq ordinary Chat and client functions stay priced while actual hosted to
       { tools: [{ type: "code_interpreter" }] },
     ]) assert.equal(requestPricingGap(pricing, body, "openai.chat_completions"), "hosted_tool_fee");
     assert.equal(requestPricingGap(pricing, { tools: [{ type: "local_shell" }] }, "openai.chat_completions"), null);
-    const tokens = { input: 1000, output: 100, cached: 0, cacheWrite: null, cacheWrite5m: null, cacheWrite1h: null };
+    const tokens = { input: 1000, output: 100, cached: 500, cacheWrite: null, cacheWrite5m: null, cacheWrite1h: null };
     for (const service_tier of [undefined, "on_demand", "flex"]) {
       assert.notEqual(estimateModelCost(pricing, { service_tier, max_tokens: 1 }, { request_format: "openai.chat_completions" }).pricingAvailable, false);
-      assert.ok(actualModelCost(pricing, { ...tokens, serviceTier: service_tier ?? "on_demand" }) > 0);
+      assert.equal(actualModelCost(pricing, { ...tokens, serviceTier: service_tier ?? "on_demand" }), expectedMicros);
     }
     for (const service_tier of ["auto", "performance", "future", 7, {}]) {
       assert.equal(estimateModelCost(pricing, { service_tier }, { request_format: "openai.chat_completions" }).pricingAvailable, false);
@@ -101,7 +101,7 @@ test("real Worker preserves plain Groq hard-budget Chat and denies conditional g
         if (expected === 400) assert.equal(body.error.code, "pricing_required", JSON.stringify(extra));
         await Promise.all(pending);
         assert.equal(upstream.mock.callCount(), expected === 200 ? 1 : 0);
-        if (expected === 200) assert.ok(events.some(event => event.actual_cost_micros > 0 && event.cost_basis === "manifest_pricing"));
+        if (expected === 200) assert.ok(events.some(event => event.actual_cost_micros === 5 && event.cost_basis === "manifest_rate_upper_bound"));
         else assert.equal(ledger.get("provider:groq").reservations().length, 0);
       } finally { upstream.mock.restore(); }
     }
