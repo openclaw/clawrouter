@@ -1,4 +1,4 @@
-import type { GrantRuntimeState } from "./types";
+import type { GrantQuotaWindow, GrantRuntimeState } from "./types";
 import { quotaRuntime, sanitizeGrantFacts } from "./grant-quota.ts";
 import { HttpError } from "./http-error.ts";
 
@@ -22,7 +22,7 @@ export function normalizeGrantRuntimeState(value: unknown): GrantRuntimeState {
     const resetAt = window.resetAt == null ? null : Number.isFinite(Date.parse(window.resetAt)) ? window.resetAt : null;
     const models = window.models == null ? null : Array.isArray(window.models) && window.models.length > 0 && window.models.length <= 16 && window.models.every(model => typeof model === "string" && /^[a-z0-9][a-z0-9_-]{0,31}$/.test(model)) ? window.models : invalidRuntime("grant window models are invalid");
     const observedAt = window.observedAt && Number.isFinite(Date.parse(window.observedAt)) ? window.observedAt : undefined;
-    return { ...(observedAt ? { observedAt } : {}), id, kind: window.kind, unit, window: quotaWindow, remaining, limit, resetAt, ...(models ? { models } : {}) };
+    return { ...(observedAt ? { observedAt } : {}), ...resetClock(window), id, kind: window.kind, unit, window: quotaWindow, remaining, limit, resetAt, ...(models ? { models } : {}) };
   });
   let windowSnapshots: GrantRuntimeState["windowSnapshots"];
   if (state.windowSnapshots !== undefined) {
@@ -41,6 +41,43 @@ function snapshotApplies(scope: string, id: string): boolean { return scope.ends
 
 function invalidRuntime(message: string): never { throw new HttpError(400, "invalid_authority_request", message); }
 
+function resetClock(window: GrantQuotaWindow) {
+  return {
+    ...(Number.isSafeInteger(window.resetObservedAtMs) ? { resetObservedAtMs: window.resetObservedAtMs } : {}),
+    ...(Number.isSafeInteger(window.countResetAtMs) ? { countResetAtMs: window.countResetAtMs } : {}),
+  };
+}
+
+function mergeQuotaWindow(a: GrantQuotaWindow, b: GrantQuotaWindow): GrantQuotaWindow {
+  const [older, newer] = Date.parse(a.observedAt!) <= Date.parse(b.observedAt!) ? [a, b] : [b, a];
+  if (newer.models?.length || newer.kind === "subscription") return newer;
+  const hasCountObservation = (w: GrantQuotaWindow) => w.remaining !== null || w.resetObservedAtMs !== undefined;
+  const count = !hasCountObservation(newer) && hasCountObservation(older) ? older : newer;
+  const resetTime = (w: GrantQuotaWindow) => w.resetAt ? w.resetObservedAtMs ?? Date.parse(w.observedAt!) : -Infinity;
+  const reset = resetTime(newer) >= resetTime(older) ? newer : older;
+  const countTime = Date.parse(count.observedAt!);
+  const prior = reset === newer ? older : newer;
+  const priorDeadline = prior.resetAt ? Date.parse(prior.resetAt) : undefined;
+  if (reset.resetAt && Date.parse(reset.resetAt) > countTime) {
+    if (!hasCountObservation(count)) {
+      const boundary = priorDeadline ?? prior.countResetAtMs;
+      if (boundary !== undefined && boundary <= resetTime(reset)) count.countResetAtMs = boundary;
+    } else if (resetTime(reset) > countTime) {
+      const expires = count.countResetAtMs ?? priorDeadline ?? reset.countResetAtMs;
+      if (expires !== undefined && expires > countTime) {
+        count.countResetAtMs = expires;
+        if (expires <= resetTime(reset)) count.remaining = null;
+      }
+    }
+    if (reset !== count) {
+      count.resetAt = reset.resetAt;
+      count.resetObservedAtMs = resetTime(reset);
+    }
+  }
+  count.limit = newer.limit ?? older.limit;
+  return count;
+}
+
 // Independent inference and credential-owner observations can complete out of order.
 export function mergeGrantRuntimeState(previous: GrantRuntimeState | null, incoming: GrantRuntimeState, nowMs = Date.now()): GrantRuntimeState {
   if (!previous) return incoming;
@@ -53,7 +90,8 @@ export function mergeGrantRuntimeState(previous: GrantRuntimeState | null, incom
   for (const state of [previous, incoming]) for (const window of state.windows) {
     const observedAt = window.observedAt ?? state.observedAt;
     const retained = windows.get(window.id);
-    if (!retained || Date.parse(observedAt) >= Date.parse(retained.observedAt!)) windows.set(window.id, { ...window, observedAt });
+    const reading = { ...window, observedAt };
+    windows.set(window.id, retained ? mergeQuotaWindow(retained, reading) : reading);
   }
   if (windows.size > 128) invalidRuntime("too many merged quota windows");
   const windowSnapshots: NonNullable<GrantRuntimeState["windowSnapshots"]> = Object.create(null);
@@ -114,7 +152,7 @@ export function normalizePrivateGrantRuntimeState(value: unknown,
   const windows: GrantRuntimeState["windows"] = [];
   for (const window of state.windows) {
     const observedAt = window.observedAt && Number.isFinite(Date.parse(window.observedAt)) ? window.observedAt : undefined;
-    windows.push({ ...(observedAt ? { observedAt } : {}),
+    windows.push({ ...(observedAt ? { observedAt } : {}), ...resetClock(window),
       id: typeof window.id === "string" && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(window.id) ? window.id : window.kind,
       kind: window.kind,
       unit: window.unit == null ? null : typeof window.unit === "string" && window.unit.length <= 32 ? window.unit : null,

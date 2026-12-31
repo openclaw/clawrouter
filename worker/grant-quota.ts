@@ -28,9 +28,9 @@ export function observeGrantQuota(
   if (response.status === 401 || response.status === 403) {
     return { status: "cooldown", observedAt, source: "provider_response", cooldownUntil: isoAfter(nowMs, AUTH_COOLDOWN_MS), lastSignal: "authentication", grantRevision: null, windows };
   }
-  const retryAt = retryAfter(response.headers.get("retry-after"), nowMs);
   const exhaustedResetAt = latestFutureReset(windows.filter((window) => window.remaining === 0), nowMs);
   if (response.status === 429) {
+    const retryAt = grantRetryAt(response.headers, nowMs);
     return { status: "cooldown", observedAt, source: "provider_response", cooldownUntil: boundedCooldown(retryAt ?? exhaustedResetAt ?? nowMs + DEFAULT_RATE_LIMIT_COOLDOWN_MS, nowMs), lastSignal: "rate_limited", grantRevision: null, windows };
   }
   return windows.length ? quotaRuntime(windows, "provider_response", nowMs) : null;
@@ -225,7 +225,23 @@ function finiteReset(number: number, nowMs: number): number | null {
   return number >= 1_000_000_000_000 ? number : number >= 1_000_000_000 ? number * 1_000 : nowMs + number * 1_000;
 }
 
-function retryAfter(value: string | null, nowMs: number): number | null {
+export function grantCooldownDeadline(state: GrantRuntimeState | null, subscription: boolean): number {
+  let deadline = state?.cooldownUntil ? Date.parse(state.cooldownUntil) : 0;
+  if (subscription || state?.lastSignal !== "rate_limited") return deadline;
+  for (const window of state.windows) {
+    if (window.models?.length || window.remaining !== 0 || !window.resetAt) continue;
+    deadline = Math.max(deadline, boundedWindowReset(window, Date.parse(state.observedAt)));
+  }
+  return deadline;
+}
+
+export function grantRetryAt(headers: Headers, nowMs: number): number | null {
+  const milliseconds = headers.get("retry-after-ms")?.trim();
+  if (milliseconds && /^\d+(?:\.\d+)?$/.test(milliseconds)) {
+    const deadline = nowMs + Math.ceil(Number(milliseconds));
+    if (Number.isFinite(new Date(deadline).getTime())) return deadline;
+  }
+  const value = headers.get("retry-after");
   if (!value) return null;
   const trimmed = value.trim();
   if (/^\d+(?:\.\d+)?$/.test(trimmed)) return nowMs + Number(trimmed) * 1_000;
@@ -233,9 +249,17 @@ function retryAfter(value: string | null, nowMs: number): number | null {
   return Number.isFinite(date) ? date : null;
 }
 
+function boundedWindowReset(window: GrantQuotaWindow, nowMs: number): number {
+  const observed = window.resetObservedAtMs ?? (window.observedAt ? Date.parse(window.observedAt) : nowMs);
+  return Math.min(Date.parse(window.resetAt!), observed + MAX_COOLDOWN_MS);
+}
+
 function latestFutureReset(windows: GrantQuotaWindow[], nowMs: number): number | null {
-  const resets = windows.map((window) => window.resetAt ? Date.parse(window.resetAt) : NaN).filter((value) => Number.isFinite(value) && value > nowMs);
-  return resets.length ? Math.max(...resets) : null;
+  let latest: number | null = null;
+  for (const window of windows) {
+    if (window.resetAt && Date.parse(window.resetAt) > nowMs) latest = Math.max(latest ?? 0, boundedWindowReset(window, nowMs));
+  }
+  return latest;
 }
 
 function boundedCooldown(value: number, nowMs: number): string {

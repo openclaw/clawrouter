@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { observeGrantQuota, observeGrantQuotaProbe, shouldFailoverGrant } from "../grant-quota.ts";
+import { mergeGrantRuntimeState } from "../grant-runtime.ts";
+import { grantCooldownDeadline, observeGrantQuota, observeGrantQuotaProbe, shouldFailoverGrant } from "../grant-quota.ts";
 import { grantCoolingDown, grantQuotaRatio } from "../../shared/grant-quota.ts";
 
 const NOW = Date.parse("2026-07-06T12:00:00.000Z");
@@ -27,6 +28,17 @@ test("rate limits and authentication failures produce bounded cooldowns", () => 
   assert.equal(rateLimited?.cooldownUntil, "2026-07-06T12:01:30.000Z");
   assert.equal(rateLimited?.lastSignal, "rate_limited");
   assert.equal(grantCoolingDown(rateLimited, NOW), true);
+  for (const [ms, delay] of [["1300.5", 1301], ["2700", 2700], ["invalid", 1000], ["999999999999999999", 1000]]) {
+    const state = observeGrantQuota(response(429, { "retry-after-ms": ms, "retry-after": "1" }), NOW);
+    assert.equal(state?.cooldownUntil, new Date(NOW + delay).toISOString());
+  }
+
+  const long = observeGrantQuota(response(429, { "retry-after-ms": "1300", "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "48h" }), NOW);
+  const tokens = observeGrantQuota(response(200, { "x-ratelimit-remaining-tokens": "56" }), NOW + 120000);
+  const repeated = observeGrantQuota(response(429, { "retry-after-ms": "1300", "x-ratelimit-remaining-requests": "0" }), NOW + 43200000);
+  for (const next of [tokens, repeated]) {
+    assert.equal(grantCooldownDeadline(mergeGrantRuntimeState(long, next, Date.parse(next.observedAt)), false), NOW + 86400000);
+  }
 
   const authentication = observeGrantQuota(response(401), NOW);
   assert.equal(authentication?.cooldownUntil, "2026-07-06T12:05:00.000Z");
@@ -50,6 +62,18 @@ test("cooldown waits for the last exhausted quota window", () => {
     "x-ratelimit-reset-tokens": "120",
   }), NOW);
   assert.equal(state?.cooldownUntil, "2026-07-06T12:02:00.000Z");
+  const limited = response(429, { "retry-after-ms": "1300", "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "30s" });
+  const rejection = observeGrantQuota(limited, NOW);
+  for (const headers of [
+    {}, { "x-ratelimit-limit-requests": "100" }, { "x-ratelimit-remaining-requests": "0" }, { "x-ratelimit-reset-requests": "29.5s" },
+  ]) {
+    const partial = observeGrantQuota(response(429, { "retry-after-ms": "1300", ...headers }), NOW + 500);
+    for (const pair of [[rejection, partial], [partial, rejection]]) {
+      const merged = mergeGrantRuntimeState(...pair, NOW + 500);
+      assert.equal(grantCooldownDeadline(merged, false), NOW + 30000);
+      assert.equal(merged.cooldownUntil, new Date(NOW + 1800).toISOString());
+    }
+  }
 });
 
 test("malformed or oversized quota values are ignored", () => {

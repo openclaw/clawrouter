@@ -8,7 +8,7 @@ import { providerById } from "../provider-catalog.ts";
 const now = Date.parse("2030-01-01T00:00:00Z"), iso = offset => new Date(now + offset).toISOString();
 const provider = providerById("anthropic"), prefix = "anthropic-ratelimit-unified-";
 const observe = (values = {}, { status = 429, model = "claude-fable-5-1", id = "anthropic" } = {}) => observeProviderGrantQuota(id,
-  { status, headers: new Headers(Object.entries(values).map(([key, value]) => [key === "retry-after" ? key : prefix + key, value])) }, provider.quota, model, now);
+  { status, headers: new Headers(Object.entries(values).map(([key, value]) => [key === "retry-after" || key === "retry-after-ms" ? key : prefix + key, value])) }, provider.quota, model, now);
 const scopedHeaders = () => ({ status: "rejected", "7d-status": "allowed", "7d-utilization": "0.62", "7d-reset": iso(6 * 86400000),
   "7d_oi-status": "rejected", "7d_oi-reset": iso(3600000), "representative-claim": "seven_day_overage_included" });
 
@@ -64,6 +64,8 @@ test("model-only rejection uses its own deadline, not a healthy six-day shared r
   const scoped = result.windows.find(w => w.models);
   assert.deepEqual(scoped.models, ["claude-fable-5-1"]);
   assert.equal(scoped.resetAt, iso(3600000));
+  const extended = observe({ ...scopedHeaders(), "retry-after-ms": "3700000", "retry-after": "90" });
+  assert.equal(extended.windows.find(w => w.id === "rate-limit-claude-fable-5-1").resetAt, iso(3700000));
   assert.equal(grantQuotaExhausted(result, "claude-fable-5-1", 0, true, now + 3600000), false);
 });
 

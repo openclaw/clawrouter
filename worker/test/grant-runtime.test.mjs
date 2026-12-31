@@ -58,6 +58,23 @@ test("partial response headers and facts-only probes do not clear existing windo
   }
 });
 
+test("partial rate limit feedback keeps the latest count and reset in either arrival order", () => {
+  const rpm = (remaining, reset, offset) => state([{ ...window("rpm", remaining, offset), kind: "requests", resetAt: reset && iso(reset) }], offset);
+  for (const [a, b, c, remaining] of [
+    [rpm(0, 30000, 0), rpm(12, null, 500), rpm(null, 45000, 1000), 12],
+    [rpm(0, null, 0), rpm(0, 900, 500), rpm(null, 45000, 1000), null],
+    [rpm(0, 900, 0), rpm(0, 30000, 500), rpm(null, 45000, 1000), 0],
+    [rpm(0, 900, 0), rpm(0, null, 500), rpm(null, 45000, 1000), null],
+    [rpm(0, null, 0), rpm(null, 900, 500), rpm(null, 45000, 1000), null],
+  ]) {
+    for (const order of [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]) {
+      const merged = order.reduce((x, y) => normalizeGrantRuntimeState(mergeGrantRuntimeState(x, y, now + 1000)));
+      assert.equal(merged.windows[0].remaining, remaining);
+      assert.equal(merged.windows[0].resetAt, iso(45000));
+    }
+  }
+});
+
 test("a snapshot still enforces its reported five-hour and model-specific weekly windows", () => {
   const snapshot = state([window("five-hour", 0, 1000), { ...window("weekly-fable", 0, 1000), models: ["fable"] }], 1000, {
     source: "provider_probe", windowSnapshots: { "five-hour": { observedAt: iso(1000), ids: ["five-hour"] }, "weekly-*": { observedAt: iso(1000), ids: ["weekly-fable"] } },
