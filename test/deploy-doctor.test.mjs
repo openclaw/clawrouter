@@ -41,7 +41,7 @@ test("deploy doctor requires the repository smoke key secret", () => {
     [
       "#!/usr/bin/env node",
       'const kind = process.argv[2];',
-      'if (kind === "secret") console.log(JSON.stringify(["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLAWROUTER_ADMIN_TOKEN_SHA256", "CLAWROUTER_POLICY_KV_ID"].map((name) => ({ name }))));',
+      'if (kind === "secret") console.log(JSON.stringify(["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLAWROUTER_ADMIN_TOKEN_SHA256", "CLAWROUTER_POLICY_KV_ID", "CLAWROUTER_ACCESS_ADMIN_EMAILS"].map((name) => ({ name }))));',
       'else console.log("[]");',
     ].join("\n"),
   );
@@ -67,6 +67,7 @@ test("deploy doctor requires the repository smoke key secret", () => {
     });
 
     assert.notEqual(result.status, 0);
+    assert.doesNotMatch(result.stdout, /optional GitHub Actions [^\n]*CLAWROUTER_ACCESS_ADMIN_EMAILS/);
     assert.match(
       result.stderr,
       /missing GitHub Actions secrets for openclaw\/clawrouter: CLAWROUTER_SMOKE_KEY/,

@@ -40,7 +40,7 @@ jobs:
       CLAWROUTER_CONTENT_BUCKET: ${{ vars.CLAWROUTER_CONTENT_BUCKET || 'clawrouter-content' }}
       CLAWROUTER_ACCESS_TEAM_DOMAIN: ${{ vars.CLAWROUTER_ACCESS_TEAM_DOMAIN }}
       CLAWROUTER_ACCESS_AUD: ${{ vars.CLAWROUTER_ACCESS_AUD }}
-      CLAWROUTER_ACCESS_ADMIN_EMAILS: ${{ vars.CLAWROUTER_ACCESS_ADMIN_EMAILS }}
+      CLAWROUTER_ACCESS_ADMIN_EMAILS: ${{ secrets.CLAWROUTER_ACCESS_ADMIN_EMAILS }}
       CLAWROUTER_ACCESS_ADMIN_DOMAINS: ${{ vars.CLAWROUTER_ACCESS_ADMIN_DOMAINS }}
       CLAWROUTER_ACCESS_DEFAULT_TENANT: ${{ vars.CLAWROUTER_ACCESS_DEFAULT_TENANT }}
       CLAWROUTER_BASE_URL: https://clawrouter.openclaw.ai
@@ -122,7 +122,7 @@ jobs:
         run: node ../control/scripts/deploy-train.mjs
       - name: Read back deployed version distribution
         if: always() && steps.select.outputs.noop == 'false' && steps.config.outcome == 'success'
-        run: pnpm exec wrangler deployments list --config .wrangler.generated.toml
+        run: node scripts/deploy-train-readback.mjs
       - name: Keep non-secret rollout receipt
         if: always() && steps.select.outputs.noop == 'false'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

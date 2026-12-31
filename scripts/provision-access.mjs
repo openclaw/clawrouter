@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync } from "node:fs";
+import { githubSecretInput, privateCliFailure } from "./private-cli.mjs";
 import {
   assertDeploymentMutation,
   deploymentTarget,
@@ -28,7 +29,9 @@ const servicePolicyName =
   deployment.accessServicePolicyName;
 const sessionDuration =
   process.env.CLAWROUTER_ACCESS_SESSION_DURATION?.trim() || "24h";
-const adminEmails = csv(process.env.CLAWROUTER_ACCESS_ADMIN_EMAILS);
+const adminEmailText = process.env.CLAWROUTER_ACCESS_ADMIN_EMAILS ?? "";
+const adminEmails = csv(adminEmailText);
+const adminEmailValue = deployment.environment === "production" && adminEmails.length ? adminEmailText : adminEmails.join(",");
 const adminDomains = csv(process.env.CLAWROUTER_ACCESS_ADMIN_DOMAINS);
 const accessAllowedEmails = csv(process.env.CLAWROUTER_ACCESS_ALLOWED_EMAILS);
 const accessAllowedDomains = csv(process.env.CLAWROUTER_ACCESS_ALLOWED_DOMAINS);
@@ -212,11 +215,11 @@ if (!aud) {
 }
 
 if (setGitHubVars) {
-  syncGitHubVariable(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_TEAM_DOMAIN"), teamDomain);
-  syncGitHubVariable(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_AUD"), aud);
-  syncGitHubVariable(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_DEFAULT_TENANT"), defaultTenant);
-  syncGitHubVariable(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_EMAILS"), adminEmails.join(","));
-  syncGitHubVariable(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_DOMAINS"), adminDomains.join(","));
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_TEAM_DOMAIN"), teamDomain);
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_AUD"), aud);
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_DEFAULT_TENANT"), defaultTenant);
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_EMAILS"), adminEmailValue, deployment.environment === "production" ? "secret" : "variable");
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_DOMAINS"), adminDomains.join(","));
 }
 
 if (writeGitHubEnv) {
@@ -224,7 +227,7 @@ if (writeGitHubEnv) {
     CLAWROUTER_ACCESS_TEAM_DOMAIN: teamDomain,
     CLAWROUTER_ACCESS_AUD: aud,
     CLAWROUTER_ACCESS_DEFAULT_TENANT: defaultTenant,
-    CLAWROUTER_ACCESS_ADMIN_EMAILS: adminEmails.join(","),
+    CLAWROUTER_ACCESS_ADMIN_EMAILS: adminEmailValue,
     CLAWROUTER_ACCESS_ADMIN_DOMAINS: adminDomains.join(","),
   });
 }
@@ -543,7 +546,7 @@ function printPlan({ app, policies, teamDomain, aud, created, updated }) {
   console.log(`CLAWROUTER_ACCESS_AUD=${aud || "<access app audience tag>"}`);
   console.log(`CLAWROUTER_ACCESS_DEFAULT_TENANT=${defaultTenant}`);
   if (adminEmails.length > 0) {
-    console.log(`CLAWROUTER_ACCESS_ADMIN_EMAILS=${adminEmails.join(",")}`);
+    console.log(`adminEmailCount=${adminEmails.length}`);
   }
   if (adminDomains.length > 0) {
     console.log(`CLAWROUTER_ACCESS_ADMIN_DOMAINS=${adminDomains.join(",")}`);
@@ -554,22 +557,25 @@ function printPlan({ app, policies, teamDomain, aud, created, updated }) {
   console.log("Root should 302 to /dashboard, /dashboard should 302 to /dashboard/home, and Cloudflare Access should challenge console, session usage, admin, playground, and OAuth callback paths.");
 }
 
-function syncGitHubVariable(repoName, name, value) {
+function syncGitHubSetting(repoName, name, value, kind = "variable") {
   const cli = process.env.CLAWROUTER_GITHUB_CLI || "ghx";
   const scope = githubScopeArgs(deployment);
   const command = value
-    ? ["variable", "set", name, "--repo", repoName, ...scope, "--body", value]
-    : ["variable", "delete", name, "--repo", repoName, ...scope];
+    ? kind === "secret"
+      ? [kind, "set", "--env-file", "-", "--repo", repoName, ...scope]
+      : [kind, "set", name, "--repo", repoName, ...scope, "--body", value]
+    : [kind, "delete", name, "--repo", repoName, ...scope];
   const result = spawnSync(cli, command, {
     encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
+    input: kind === "secret" && value ? githubSecretInput(name, value) : undefined,
+    stdio: ["pipe", "pipe", "pipe"],
   });
   if (result.status !== 0) {
     const output = result.stderr || result.stdout || `${cli} ${command.join(" ")} failed`;
     if (!value && /not found|not exist|could not resolve/i.test(output)) {
       return;
     }
-    throw new Error(output);
+    throw kind === "secret" ? privateCliFailure(result, "GitHub secret update") : new Error(output);
   }
 }
 

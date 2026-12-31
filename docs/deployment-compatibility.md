@@ -38,13 +38,24 @@ source verification, isolated qualification, smoke, rollout and recovery checks.
 | Unsupported lifecycle/configuration/destructive transition | Fail compatibility CI; feature PR must implement an automatic compatible transition, never an operator procedure |
 
 The deployment operator can append one lowercase address to the existing
-`CLAWROUTER_ACCESS_ADMIN_EMAILS` variable, preserving the prior text and comma
+`CLAWROUTER_ACCESS_ADMIN_EMAILS` Actions secret, preserving the prior text and comma
 separator. This grants gateway-wide administrator access. The controller accepts
 no removal, reorder, domain grant, duplicate or simultaneous native limit or
 payload change. An administrator addition uses the ordered control release even
 if the code has not changed. Its journal binds a digest of the two exact lists,
 not the addresses. The isolated rehearsal uses synthetic addresses; recovery
-packages the prior list. A failed release does not edit the repository variable.
+packages the prior list. A failed release does not edit the repository secret.
+
+The production variable-to-secret input change has an explicit one-time setup
+exception: an authorized operator copies the exact existing administrator text
+before merge. The workflow token cannot read repository variables or write
+secrets, and this change does not grant it broader privileges. Before any
+provisioning or upload, selection requires byte-identical input on first adoption;
+missing or mismatched setup stops with no production mutation and no values in
+the error. Scheduled attempts remain enabled and stop safely until corrected.
+After adoption, the same add-only and recovery rules above apply. See
+[encrypted input setup](deploy-cloudflare.md#administrator-input-adoption)
+for the exception and exact-value transport contract.
 
 No data-plane algorithm or foreground backend call is added by this coordinator.
 Existing product/performance evidence remains applicable to unchanged product and

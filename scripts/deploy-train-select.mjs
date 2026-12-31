@@ -5,6 +5,7 @@ import { createApi } from './deploy-train-api.mjs';
 import { assertDeploymentAction } from './deploy-authorization.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fullSha, LEGACY_DEPLOYMENT, stableVersion, versionSha, deploymentState } from './deploy-train-policy.mjs';
+import { adminEmailSetting, adminAdditionDigest } from './deploy-train-runtime.mjs';
 
 export function git(...args) { return execFileSync('git', args, { encoding: 'utf8', timeout: 30_000 }).trim(); }
 export async function successfulJobs(api, run) {
@@ -62,11 +63,24 @@ export function candidateCommits(deployedSha, head, runGit = git) {
   }
   return runGit('rev-list', '--first-parent', `${deployedSha}..${head}`).split('\n').filter(Boolean);
 }
+export async function assertAdministratorInput(api, source, env, runGit = git) {
+  const version = await api.version(source.blue);
+  if (!Array.isArray(version.resources?.bindings)) throw new Error('Cannot verify deployed administrator configuration; refusing deployment');
+  const previous = version.resources.bindings.find(binding => binding.name === adminEmailSetting);
+  const value = env[adminEmailSetting] || undefined;
+  const failure = () => new Error('Administrator secret setup is missing or does not match the supported transition; verify the exact configuration copy before deployment. No values are displayed.');
+  if (previous && (previous.type !== 'plain_text' || !value)) throw failure();
+  if (previous?.text === value) return;
+  const workflow = runGit('show', `${source.deployedSha}:.github/workflows/deploy-cloudflare.yml`);
+  if (!workflow.includes('secrets.CLAWROUTER_ACCESS_ADMIN_EMAILS')) throw failure();
+  try { adminAdditionDigest(previous?.text, value); } catch { throw failure(); }
+}
 export async function main(env = process.env) {
   assertDeploymentAction(env);
   const api = createApi({ env });
   const deployment = await api.latest();
   const source = await deployedSource(api, deployment);
+  await assertAdministratorInput(api, source, env);
   // Freeze the event's main snapshot, not a branch that can advance during selection.
   const head = fullSha(env.GITHUB_SHA);
   const commits = candidateCommits(source.deployedSha, head);

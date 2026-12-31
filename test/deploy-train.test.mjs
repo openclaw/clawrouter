@@ -6,7 +6,8 @@ import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createApi, observeAnalytics } from '../scripts/deploy-train-api.mjs';
 import { analyticsDecision, deploymentMessage, deploymentState, greenPushRun, recoveryDecision, splitVersions, verifyDispatch } from '../scripts/deploy-train-policy.mjs';
-import { candidateCommits, waitForSourceCI, deployedSource } from '../scripts/deploy-train-select.mjs';
+import { assertAdministratorInput, candidateCommits, waitForSourceCI, deployedSource } from '../scripts/deploy-train-select.mjs';
+import { privateCliFailure } from '../scripts/private-cli.mjs';
 import { inspectSource } from '../scripts/deploy-train-source.mjs';
 import { command, runTrain, uploadVersion } from '../scripts/deploy-train.mjs';
 import { assertSecretLineage, uploadMessage } from '../scripts/deploy-train-secrets.mjs';
@@ -363,6 +364,22 @@ test('real git range detects TOML lifecycle changes and rollback-unsafe commit t
   assert.deepEqual(candidateCommits(a, c, git), [c, b]);
   const d = commit('name="fixture"\n[[migrations]]\ntag="v2"\nnew_sqlite_classes=["SecondLedger"]\n[observability]\nenabled=false\n', 'non-versioned change');
   assert.throws(() => inspectSource({ blueSha: c, greenSha: d, cwd: directory }), /Non-versioned Worker settings/);
+});
+
+test('administrator input adoption preserves exact old text and later add-only transitions', async () => {
+  const name='CLAWROUTER_ACCESS_ADMIN_EMAILS',text='owner@example.invalid, CoOwner@example.invalid\r\n';
+  const version={resources:{bindings:[{name,type:'plain_text',text}]}},api={version:async()=>version},source={blue,deployedSha:sha};
+  for (const workflow of ['vars.'+name,'secrets.'+name]) {
+    await assertAdministratorInput(api,source,{[name]:text},()=>workflow);
+    for (const value of [undefined,text.trim(),text.toLowerCase()]) await assert.rejects(assertAdministratorInput(api,source,{[name]:value},()=>workflow),error=>{assert.match(error.message,/Administrator secret setup/);assert.doesNotMatch(error.message,/@/);return true;});
+  }
+  await assert.rejects(assertAdministratorInput(api,source,{[name]:text+',new@example.invalid'},()=>'vars.'+name));
+  await assertAdministratorInput(api,source,{[name]:text+',new@example.invalid'},()=>'secrets.'+name);
+});
+test('private CLI failures distinguish safe remedies without returning child output', () => {
+  for (const [result,category] of [[{error:{code:'ENOENT'}},'start-failed'],[{reason:'timeout'},'timeout'],[{reason:'cancelled'},'cancelled'],[{reason:'output-limit'},'output-limit'],[{stderr:'HTTP 403 fixture@example.invalid'},'authentication-or-permission'],[{stderr:'HTTP 429 fixture@example.invalid'},'rate-limit'],[{stderr:'ECONNRESET fixture@example.invalid'},'network'],[{stderr:'fixture@example.invalid'},'command-failed']]) {
+    const error=privateCliFailure(result,'Fixture');assert(error.message.includes(category));assert.doesNotMatch(error.message,/@|HTTP|ECONNRESET|ENOENT/);
+  }
 });
 
 test('native source rejects lifecycle, container, actor and fingerprint-owner changes', t => {

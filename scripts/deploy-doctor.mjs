@@ -28,6 +28,7 @@ const productionRequiredSecrets = [
 ];
 
 const productionOptionalSecrets = [
+  ...(deployment.environment === "production" ? ["CLAWROUTER_ACCESS_ADMIN_EMAILS"] : []),
   "CLAWROUTER_POLICY_KV_PREVIEW_ID",
   "CLAWROUTER_CLOUDFLARE_AI_GATEWAY_OPENAI_API_KEY",
 ];
@@ -38,7 +39,6 @@ const productionOptionalVars = [
   "CLAWROUTER_WORKER_NAME",
   "CLAWROUTER_ACCESS_TEAM_DOMAIN",
   "CLAWROUTER_ACCESS_AUD",
-  "CLAWROUTER_ACCESS_ADMIN_EMAILS",
   "CLAWROUTER_ACCESS_ADMIN_DOMAINS",
   "CLAWROUTER_ACCESS_DEFAULT_TENANT",
 ];

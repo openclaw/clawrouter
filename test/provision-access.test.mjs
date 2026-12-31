@@ -49,6 +49,7 @@ test("Access provisioning supports an exact GitHub organization rule", () => {
   assert.match(result.stdout, /^githubIdentityProviderSource=configured$/m);
   assert.match(result.stdout, /^policy=ClawRouter Console Users decision=allow$/m);
   assert.match(result.stdout, /^humanIncludeKinds=github-organization$/m);
+  assert.doesNotMatch(result.stdout + result.stderr, /break-glass@example[.]com/);
 });
 
 test("Access provisioning rejects malformed GitHub organization selectors", () => {
@@ -74,7 +75,11 @@ function accessApp(id, domain, overrides = {}) {
 }
 
 async function runCloudflareFixture(fixture) {
-  const calls = [];
+  const calls = [], github = [];
+  const child = (await import('node:child_process')).default;
+  child.spawnSync = (cli,args,options) => { github.push({args,input:options.input}); return {status:0,stderr:''}; };
+  (await import('node:module')).syncBuiltinESMExports();
+  if (fixture.github) process.argv.push('--set-github-vars');
   const appPath = "/client/v4/accounts/account-placeholder/access/apps";
   globalThis.fetch = async (input, init) => {
     const url = new URL(input);
@@ -105,7 +110,7 @@ async function runCloudflareFixture(fixture) {
     error = caught.message;
     process.exitCode = 1;
   }
-  console.log(JSON.stringify({ calls, error }));
+  console.log(JSON.stringify({ calls, error, github }));
 }
 
 function provision(fixture, env = {}) {
@@ -183,8 +188,11 @@ test("Access provisioning does not convert another application type", () => {
   assert.ok(result.calls.every((call) => call.method === "GET"));
 });
 
-test("Access provisioning creates an app when neither destination nor name exists", () => {
-  const result = provision({ pages: [[accessApp("other-app", "other.example.com/dashboard/*", { name: "Other console" })]] });
+for (const adminEmails of ['owner@example.invalid, CoOwner@example.invalid\r\n','']) test("Access provisioning creates an app and syncs administrative configuration: " + Boolean(adminEmails), () => {
+  const result = provision({ github:true, pages: [[accessApp("other-app", "other.example.com/dashboard/*", { name: "Other console" })]] }, {CLAWROUTER_ACCESS_ADMIN_EMAILS:adminEmails});
+  const setting = result.github.find(call => call.args[0] === 'secret');
+  assert.deepEqual(setting.args, ['secret',...(adminEmails?['set','--env-file','-']:['delete','CLAWROUTER_ACCESS_ADMIN_EMAILS']),'--repo','openclaw/clawrouter']);
+  assert.equal(setting.input, adminEmails ? 'CLAWROUTER_ACCESS_ADMIN_EMAILS="owner@example.invalid, CoOwner@example.invalid\\r\\n"\n' : undefined);
   assert.equal(result.status, 0, result.error);
   const create = result.calls.find((call) => call.method !== "GET");
   assert.equal(create.method, "POST");

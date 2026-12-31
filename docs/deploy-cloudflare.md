@@ -165,8 +165,10 @@ console and session/admin paths on `clawrouter.openclaw.ai`, installs an allow
 policy, and prints the
 `CLAWROUTER_ACCESS_TEAM_DOMAIN` and `CLAWROUTER_ACCESS_AUD` values that the
 Worker uses to verify Access JWTs. Add `-- --dry-run` to inspect the plan
-without calling Cloudflare, or `-- --set-github-vars` to write the non-secret
-GitHub Actions variables after provisioning. In GitHub Actions,
+without calling Cloudflare, or `-- --set-github-vars` to synchronize GitHub
+Actions configuration after provisioning. For production, the administrator-email
+list is a same-named encrypted Actions secret; the other settings remain variables.
+FakeCo retains its separate variable inputs. In GitHub Actions,
 `-- --write-github-env` writes those same values into `GITHUB_ENV` so the
 current deploy job renders and deploys a Worker that can verify Access JWTs.
 `CLAWROUTER_ACCESS_GITHUB_ORGS` accepts `org` or `org/team` selectors and
@@ -191,8 +193,9 @@ path inheritance would protect the public `/v1/*` API too. Root reaches Access
 by redirecting to `/dashboard`.
 Set `CLAWROUTER_ACCESS_IDP_IDS` to one identity provider to enable automatic
 redirect to that provider; otherwise Access shows its normal login selector.
-When `-- --set-github-vars` is used, managed admin variables are deleted from
-GitHub if the corresponding local admin list is empty.
+When `-- --set-github-vars` is used, an empty local admin list clears its managed
+GitHub setting: the production email secret or the corresponding domain/FakeCo
+variable. The plan prints only the administrator-email count.
 
 For safety, provisioning refuses to report success when the target Access
 application already has extra policies, because a stale broad policy could keep
@@ -208,8 +211,45 @@ CLAWROUTER_ADMIN_TOKEN_SHA256
 CLAWROUTER_POLICY_KV_ID
 CLAWROUTER_POLICY_KV_PREVIEW_ID
 CLAWROUTER_SMOKE_KEY
+CLAWROUTER_ACCESS_ADMIN_EMAILS        # exact comma-separated administrator list
 CLAWROUTER_CLOUDFLARE_AI_GATEWAY_OPENAI_API_KEY # optional legacy Universal smoke-only key
 ```
+
+### Administrator input adoption
+
+Before adopting the encrypted email input, populate the repository secret with
+the exact existing value, preserving order, separators, case and line endings.
+Complete this one-time setup before merging so scheduled releases can continue.
+The read-only selector compares the input with the verified deployed binding
+before provisioning, configuration rendering or uploads. On first adoption,
+missing or different input stops the run with a value-free error; the live
+version, saved configuration and existing administrators remain unchanged.
+After adoption, the existing exact-prefix, single-address addition rule remains.
+The workflow does not fall back to the old variable; future email-list edits
+belong in the secret. The old variable is retained, not deleted or rewritten.
+
+This is an explicit exception to automatic adoption: repository configuration
+must be copied once, rather than migrated by the deployment controller. The
+workflow token has neither repository Variables read nor Secrets write authority.
+Adding a broader credential solely for this copy would expand the deployment's
+privileges. The setup exception requires approval before merge; it is not a
+runtime-state or access-policy migration. If merged before setup, the schedule
+stays enabled but attempts stop safely in selection until setup is corrected.
+
+Production provisioning uses quoted dotenv input on stdin, not the GitHub CLI's
+plain secret-body stdin path, which trims trailing CR/LF. Administrator text stays
+out of command arguments. The actual client boundary must preserve those bytes.
+
+The rendered Worker binding and authorization rules are unchanged. GitHub masks
+the job input before step output; raw upload stdout/stderr are also suppressed so
+abbreviated binding values cannot escape full-value masking. Upload version IDs,
+exit status, rollout receipts and recovery checks remain available. Deployment
+readback prints only the current deployment ID, version IDs and traffic allocation,
+not author metadata or historical bindings. CLI failures report fixed categories
+and remedies for startup, authentication/permissions, rate limits, connectivity,
+timeouts, cancellation and excessive output; unknown failures remain generic.
+Raw diagnostics are never included in those messages. No runtime
+credential rotation, policy mutation, schedule change or state migration is needed.
 
 Set the queue variables when overriding their defaults. Set the Access
 variables when the console is protected by Cloudflare Access. Bedrock also
@@ -221,7 +261,6 @@ CLAWROUTER_USAGE_DLQ                   # optional, defaults to clawrouter-usage-
 CLAWROUTER_CONTENT_BUCKET              # optional, defaults to clawrouter-content
 CLAWROUTER_ACCESS_TEAM_DOMAIN
 CLAWROUTER_ACCESS_AUD
-CLAWROUTER_ACCESS_ADMIN_EMAILS        # comma-separated admin emails
 CLAWROUTER_ACCESS_ADMIN_DOMAINS       # optional comma-separated admin domains
 CLAWROUTER_ACCESS_DEFAULT_TENANT      # optional, defaults to default
 CLAWROUTER_PROVIDER_AWS_REGION        # non-secret Bedrock Region, for example us-east-1
