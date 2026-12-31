@@ -59,7 +59,7 @@ export default { async fetch(request,env,context) {
    const response=await worker.fetch(new Request("https://router.example/v1/messages",request),selectedEnv,ownedContext);
    status=response.status;errorCode=response.headers.get("x-clawrouter-error-code");
    const text=await track(consume(response.body));
-   if(status===503&&JSON.parse(text).error.message!=="accounting preflight is unavailable")throw Error("unexpected retained denial");
+   if(status===400&&(response.headers.get("x-should-retry")!=="false"||!JSON.parse(text).error.message.includes("smaller images")))throw Error("unexpected retained denial");
   }catch(error){hasPrimary=true;primary=error;}
   finally{
    // A settled parent may have enrolled children. Every tag is joined, even
@@ -291,7 +291,7 @@ test("real workerd denies oversized retained Claude input and joins a complete a
   const oversized=JSON.stringify(vision);assert.equal(Buffer.byteLength(oversized),27963145);assert.ok(Buffer.byteLength(oversized)<limit);
   const send=(text,id)=>call("https://router.example/fixture/retention",{method:"POST",headers:{authorization:key,"content-type":"application/json","x-request-id":id},body:fragmented(text),duplex:"half"});
   const denied=await send(oversized,"fixture-retention-denied");
-  assert.equal(denied.status,503);assert.equal(denied.errorCode,"accounting_preflight_unavailable");
+  assert.equal(denied.status,400);assert.equal(denied.errorCode,"retention_limit_exceeded");
   assert.deepEqual(denied.effects,{reserve:0,provider:0,r2:0,usage:0});assert.equal(denied.events,0);assert.equal(denied.archives,0);assert.equal(denied.closed,true);
   vision.messages[0].content=vision.messages[0].content.slice(0,1);
   const admitted=JSON.stringify(vision),result=await send(admitted,"fixture-retention-admitted");

@@ -454,6 +454,10 @@ test("archive exact wire/text cap differs from decoded-string cap", () => {
   assert.throws(() => admitAccountingJson(exact.replace("a", '"'), "archive"), denied);
   assert.doesNotThrow(() => admitAccountingJson("a".repeat(units), "archive"));
   assert.throws(() => admitAccountingJson("a".repeat(units + 1), "archive"), denied);
+  for (const oversized of [exact.replace("a", '"'), "a".repeat(units + 1)]) {
+    assert.throws(() => accountingArchive(oversized), error => isAccountingAdmissionFailure(error) &&
+      error.status === 400 && error.code === "retention_limit_exceeded" && error.headers["x-should-retry"] === "false");
+  }
   // IEEE number serialization is <=24 units. The closed 64-token ceiling and
   // values ceilings dominated by member/entry ceilings are not fake +1 proofs.
   assert.doesNotThrow(() => admitAccountingJson(-Number.MAX_VALUE, "intent"));

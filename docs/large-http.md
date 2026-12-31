@@ -9,8 +9,12 @@ Other protocols keep their existing limits.
 Existing accounting and retention admission limits still apply. In particular,
 a retained archive admits at most 8,388,608 aggregate UTF-16 string units and
 8 MiB + 64 KiB of JSON wire/text accounting, including its metadata. An
-oversized retained archive receives `503 accounting_preflight_unavailable`
-before provider dispatch.
+archive that exceeds either size limit receives `400 retention_limit_exceeded`
+with `x-should-retry: false` before provider dispatch. This is a request validation
+error, not an HTTP upload limit: Codex may reconnect on 413 and send the same
+input again, but treats 400 as final. Reduce the number or size
+of images or shorten the input. A temporary failure to write a required archive
+before dispatch still returns `503 content_retention_unavailable`.
 These are unchanged main limits; 64 MiB body-success proofs use a policy with
 request retention disabled. Retention-enabled comparisons cover bodies through
 1 MiB and do not establish 64 MiB retained-request support.

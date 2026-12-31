@@ -3,10 +3,17 @@ import { createJsonTokenizer } from "./json-tokens.ts";
 import { HttpError } from "./http-error.ts";
 
 const accountingAdmissionErrors = new WeakSet<object>();
-export function accountingAdmissionFailure(): never {
-  const error = new HttpError(503, "accounting_preflight_unavailable", "accounting preflight is unavailable");
+function rejectAccounting(error: HttpError): never {
   accountingAdmissionErrors.add(error);
   throw error;
+}
+export function accountingAdmissionFailure(): never {
+  rejectAccounting(new HttpError(503, "accounting_preflight_unavailable", "accounting preflight is unavailable"));
+}
+function retainedRequestTooLarge(): never {
+  rejectAccounting(new HttpError(400, "retention_limit_exceeded",
+    "Request exceeds the retention limit (8,388,608 UTF-16 string units and 8 MiB + 64 KiB of JSON, including metadata). Use fewer or smaller images or shorten the input.",
+    { "x-should-retry": "false" }));
 }
 export function isAccountingAdmissionFailure(error: unknown): error is HttpError {
   return typeof error === "object" && error !== null && accountingAdmissionErrors.has(error);
@@ -75,15 +82,20 @@ export function accountingNumberCapacity(): object {
 const accountingEscapedOrUnicode = /["\\\x00-\x1f\x80-\uffff]/;
 export function admitAccountingJson(value: unknown, profile: AccountingJsonProfile,
   gateway?: readonly unknown[]): { bytes: number; text: number } {
+  return measureAccountingJson(value, profile, gateway, accountingAdmissionFailure);
+}
+function measureAccountingJson(value: unknown, profile: AccountingJsonProfile,
+  gateway: readonly unknown[] | undefined, sizeExceeded: () => never): { bytes: number; text: number } {
   const limits = accountingProfiles[profile];
   let bytes = 0, text = 0, values = 0, containers = 0, members = 0, entries = 0, strings = 0;
   const active = new Set<object>();
   const add = (wire: number, units = wire) => {
     bytes += wire; text += units;
-    if (bytes > limits.wire || text > limits.wire) accountingAdmissionFailure();
+    if (bytes > limits.wire || text > limits.wire) sizeExceeded();
   };
   const string = (input: string, key: boolean) => {
-    if (input.length > (key ? limits.key : limits.scalar) || (strings += input.length) > limits.strings) accountingAdmissionFailure();
+    if (input.length > (key ? limits.key : limits.scalar)) accountingAdmissionFailure();
+    if ((strings += input.length) > limits.strings) sizeExceeded();
     // Plain ASCII has identical JSON wire bytes and text units. A bounded
     // native scan avoids one closure call and two budget checks per character.
     // Escapes and Unicode retain the exact existing scalar accounting below.
@@ -222,7 +234,7 @@ function* accountingChunks(value: unknown): Generator<string> {
 
 /** Privately copied TEXT archive; one synchronous pull and at most one queued chunk. */
 export function accountingArchive(value: unknown, gateway?: readonly unknown[]) {
-  const measurement = admitAccountingJson(value, "archive", gateway);
+  const measurement = measureAccountingJson(value, "archive", gateway, retainedRequestTooLarge);
   let owned: unknown = copyAdmittedAccountingJson(value, gateway);
   let used = false, done = false;
   let chunks: Generator<string> | undefined;
