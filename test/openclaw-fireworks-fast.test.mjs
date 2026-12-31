@@ -141,7 +141,7 @@ test(phase + " Fireworks native assembly uses the exact owned observer and a uni
   assert.deepEqual(rows.filter(row => row.consumer === "fireworks-fast"), [{ consumer: "fireworks-fast", ref: sourceHead, test: "test/openclaw-fireworks-fast.test.mjs" }]);
   assert.equal(workflow.jobs.consumer.strategy["max-parallel"], 4);
   const provider = snapshot.providers.find(row => row.id === "fireworks");
-  assert.deepEqual(provider.models.map(row => row.upstream), ["accounts/fireworks/models/glm-5p2", "accounts/fireworks/models/gpt-oss-120b", models[0]]);
+  assert.deepEqual(provider.models.map(row => row.upstream), ["accounts/fireworks/models/glm-5p2", "accounts/fireworks/models/gpt-oss-120b", models[0], "accounts/fireworks/models/glm-5p3"]);
   assert.equal(cases.length, 16);
   assert.ok(assembledFixture.includes('assert.equal(process.env.CLAWROUTER_FIREWORKS_CONTRACT, "fast")'));
   assert.ok(assembledFixture.includes('console.log("FIREWORKS_CANCEL_RETIRED fast")'));

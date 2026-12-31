@@ -28,6 +28,24 @@ test("Fireworks Fast preserves the frozen router ID, native payload and existing
   assert.deepEqual(model.nativeCapabilities.endpoints.chat_completions.input, ["text"]);
   assert.equal(model.requestParameters.chat_completions.toolCalling, "supported");
   assert.equal(providerModel(provider, "accounts/fireworks/routers/future-fast", endpoint, true).pricing, null);
+  const standard = prepareManifestRequest(provider, endpoint, { ...body, model: "fireworks/glm-5.3" }, {}, {});
+  assert.deepEqual(standard.body, { ...body, model: "accounts/fireworks/models/glm-5p3" });
+});
+
+test("Fireworks Standard prices observed tiers separately from Fast and dedicated deployments", () => {
+  const standard = snapshot.model_index["fireworks/glm-5.3"];
+  assert.ok(standard.pricing.serviceTiers.some(tier => tier.id === "flex"));
+  const selected = { ...endpoint, selectedUpstreamModel: standard.upstream };
+  assert.equal(estimateModelCost(standard.pricing, { max_output_tokens: 128 }, selected).outputTokens, 1_048_576);
+  for (const field of ["max_completion_tokens", "max_tokens"]) assert.equal(estimateModelCost(standard.pricing, { [field]: 128 }, selected).outputTokens, 128);
+  const usage = { input: 1000, cached: 500, output: 100 };
+  for (const [serviceTier, cost] of [["default", 1270], ["priority", 1588], ["spot", 635], ["flex", 1270], ["auto", null], ["fast", null]]) {
+    assert.equal(actualModelCost(standard.pricing, { ...usage, serviceTier }, endpoint.request_format), cost, serviceTier);
+  }
+  assert.equal(actualModelCost(standard.pricing, usage, endpoint.request_format), null);
+  assert.equal(estimateModelCost(standard.pricing, { service_tier: "fast" }, endpoint).pricingAvailable, false);
+  const dedicated = standard.upstream + "#accounts/example/deployments/demo";
+  assert.equal(providerModel(provider, dedicated, endpoint, true).pricing, null);
 });
 
 test("Fireworks Fast uses its own cached tariff and conservative full-context output ceiling", () => {
