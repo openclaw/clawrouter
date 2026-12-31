@@ -28,7 +28,9 @@ const servicePolicyName =
   deployment.accessServicePolicyName;
 const sessionDuration =
   process.env.CLAWROUTER_ACCESS_SESSION_DURATION?.trim() || "24h";
-const adminEmails = csv(process.env.CLAWROUTER_ACCESS_ADMIN_EMAILS);
+const adminEmailText = process.env.CLAWROUTER_ACCESS_ADMIN_EMAILS ?? "";
+const adminEmails = csv(adminEmailText);
+const adminEmailValue = deployment.environment === "production" && adminEmails.length ? adminEmailText : adminEmails.join(",");
 const adminDomains = csv(process.env.CLAWROUTER_ACCESS_ADMIN_DOMAINS);
 const accessAllowedEmails = csv(process.env.CLAWROUTER_ACCESS_ALLOWED_EMAILS);
 const accessAllowedDomains = csv(process.env.CLAWROUTER_ACCESS_ALLOWED_DOMAINS);
@@ -215,7 +217,7 @@ if (setGitHubVars) {
   syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_TEAM_DOMAIN"), teamDomain);
   syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_AUD"), aud);
   syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_DEFAULT_TENANT"), defaultTenant);
-  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_EMAILS"), adminEmails.join(","), deployment.environment === "production" ? "secret" : "variable");
+  syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_EMAILS"), adminEmailValue, deployment.environment === "production" ? "secret" : "variable");
   syncGitHubSetting(repo, githubScopedName(deployment, "CLAWROUTER_ACCESS_ADMIN_DOMAINS"), adminDomains.join(","));
 }
 
@@ -224,7 +226,7 @@ if (writeGitHubEnv) {
     CLAWROUTER_ACCESS_TEAM_DOMAIN: teamDomain,
     CLAWROUTER_ACCESS_AUD: aud,
     CLAWROUTER_ACCESS_DEFAULT_TENANT: defaultTenant,
-    CLAWROUTER_ACCESS_ADMIN_EMAILS: adminEmails.join(","),
+    CLAWROUTER_ACCESS_ADMIN_EMAILS: adminEmailValue,
     CLAWROUTER_ACCESS_ADMIN_DOMAINS: adminDomains.join(","),
   });
 }
