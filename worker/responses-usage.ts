@@ -22,6 +22,7 @@ export function createResponsesUsageInspector(sse: boolean, tools?: ResponsesIns
   let prefix = "", mode: "prefix" | "data" | "event" | "ignored" = "prefix";
   let lineNonempty = false, optionalSpace = false, skipLf = false;
   let hasData = false, hasContent = false, eventError = false, undecodedData = false;
+  let receivedEvent = false;
   let eventName = literal("error"), done = literal("[DONE]", true);
 
   function data(text: string) {
@@ -57,6 +58,7 @@ export function createResponsesUsageInspector(sse: boolean, tools?: ResponsesIns
   function endLine(): ResponsesObservation | null {
     let fact: ResponsesObservation | null = null;
     if (!lineNonempty) {
+      receivedEvent ||= eventError || (hasData && hasContent);
       if (eventError) {
         const evidence = hasContent ? document.end() : null;
         if (stopped) return null;
@@ -161,6 +163,7 @@ export function createResponsesUsageInspector(sse: boolean, tools?: ResponsesIns
             : done.matches() ? { kind: "done" } : pending);
         }
       }
+      if (sse && ended && !receivedEvent) return { tokens: null, outcome: "provider_error" };
       return sse ? accumulator.result(ended, document.unavailable()) : ended ? json : empty();
     },
     hostedUsage: (ended: boolean) => hosted.result(ended),
