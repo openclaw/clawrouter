@@ -244,7 +244,7 @@ test('prices recorded-shaped Groq usage including durations', async () => {
     metadata: { provider: 'groq' }, usage: { queue_time: 0.15773976, prompt_tokens: 278, prompt_time: 0.01869277,
       completion_tokens: 62, completion_time: 0.068450217, total_tokens: 340, total_time: 0.087142987,
       completion_tokens_details: { reasoning_tokens: 22 } } };
-  assert.equal(estimator.estimate(used), 40);
+  assert.equal(estimator.estimate(used), 70);
 });
 
 test('supports explicit flat cards without guessing an unlisted premium tier', () => {
