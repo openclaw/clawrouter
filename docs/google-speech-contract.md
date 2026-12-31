@@ -7,13 +7,13 @@ validation for exactly these models:
 
 | Model | Transport | Current qualification |
 | --- | --- | --- |
-| gemini-3.1-flash-tts-preview | generateContent | Published shutdown November 17, 2026 |
-| gemini-2.5-flash-preview-tts | generateContent | Published shutdown November 17, 2026 |
-| gemini-2.5-pro-preview-tts | generateContent | Published shutdown November 17, 2026 |
+| gemini-3.1-flash-tts-preview | generateContent | Earliest shutdown January 30, 2027 |
+| gemini-2.5-flash-preview-tts | generateContent | Earliest shutdown January 30, 2027 |
+| gemini-2.5-pro-preview-tts | generateContent | Earliest shutdown January 30, 2027 |
 | gemini-3.8-flash-tts | Interactions | No shutdown date announced |
 | gemini-3.8-flash-lite-tts | Interactions | No shutdown date announced |
 
-The adapter conservatively stops preview admission at 2026-11-17 00:00 UTC,
+The adapter conservatively stops preview admission at 2027-01-30 00:00 UTC,
 using the runtime's trusted clock. This is an explicit router qualification
 cutoff, not a claim of the vendor's exact shutdown timezone. No model is silently
 aliased. Retired models cannot remain working offers after that cutoff.

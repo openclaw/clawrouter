@@ -35,7 +35,7 @@ endpoint's `request_format` feed the actual `nativeModelEligible` and
 `fa5c7c0da838958790636151c9725e0f37f3a7da`, landed as
 `53f233c0d5a49ee86d20e4f8685a3a9e9b057194`. That shared implementation owns the
 three-preview/two-Interactions transport split and trusted-clock cutoff
-`2026-11-17T00:00:00Z`. Compilation retains declarations without persisting a
+`2027-01-30T00:00:00Z`. Compilation retains declarations without persisting a
 clock-derived eligibility verdict. Discovery and final dispatch must apply the
 shared live check; wrapper validation also preserves the codec cutoff.
 
