@@ -93,7 +93,7 @@ for (const manifest of [false, true]) for (const stream of [false, true]) {
       else {
         assert.equal(hop.reserved_cost_micros, fixed ?? (body === googleOriginalRequest ? plainReserve : reserve));
         assert.equal(hop.actual_cost_micros, fixed ?? actualModelCost(model.pricing, { input: 1000, output: 100, cached: 0, serviceTier: "standard" }, endpoint.request_format));
-        assert.equal(hop.cost_basis, fixed == null ? "manifest_pricing" : "policy_fixed");
+        assert.equal(hop.cost_basis, fixed == null ? "manifest_rate_upper_bound" : "policy_fixed");
         assert.equal(hop.output_tokens, 100);
       }
     });

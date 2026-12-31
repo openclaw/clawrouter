@@ -34,12 +34,12 @@ test("TypeScript provider compiler is deterministic and preserves the catalog co
   const google = compiled.providers.find(provider => provider.id === "google-gemini");
   assert.deepEqual(google.endpoints.find(endpoint => endpoint.id === "stream_generate_content").query, { alt: "sse" });
   assert.deepEqual(google.endpoints.find(endpoint => endpoint.id === "generate_content").query, {});
-  assert.equal(gemini.pricing_ref, "google-gemini-3-5-flash-tiers-2026-09-23");
-  assert.equal(gemini.pricing.effectiveAt, "2026-09-23");
+  assert.equal(gemini.pricing_ref, "google-gemini-3.5-flash-via-gemini-3.6-flash-2026-12-30");
+  assert.equal(gemini.pricing.effectiveAt, "2026-12-30");
   assert.deepEqual(gemini.pricing.serviceTiers.map(({ id, aliases, inputMicrosPerMillion, cachedInputMicrosPerMillion, outputMicrosPerMillion }) => [id, aliases, inputMicrosPerMillion, cachedInputMicrosPerMillion, outputMicrosPerMillion]), [
-    ["default", ["standard"], 1_500_000, 150_000, 9_000_000],
-    ["flex", [], 750_000, 80_000, 4_500_000],
-    ["priority", [], 2_700_000, 270_000, 16_200_000],
+    ["default", ["standard"], 1_500_000, 150_000, 7_500_000],
+    ["flex", [], 750_000, 75_000, 3_750_000],
+    ["priority", [], 2_700_000, 270_000, 13_500_000],
   ]);
   const together = compiled.model_index["together/glm-5.2"];
   assert.equal(together.pricing_ref, "together-glm-5-2-standard-2026-09-23");

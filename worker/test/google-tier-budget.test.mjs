@@ -10,11 +10,11 @@ const { providerBudgetStatus } = await import("../ledgers.ts");
 for (const manifest of [false, true]) for (const stream of [false, true]) {
   test(`Gemini tier evidence settles ${manifest ? "manifest" : "native"} ${stream ? "SSE" : "JSON"} in both budgets`, async (t) => {
     for (const [requestTier, metadataTier, headerTier, expected, served, omitUsage = false] of [
-      [undefined, undefined, undefined, 10_185, "standard"],
-      ["flex", undefined, undefined, 5_097, "flex"],
-      ["priority", "priority", "priority", 18_333, "priority"],
-      ["priority", undefined, "standard", 10_185, "standard"],
-      ["priority", "standard", undefined, 10_185, "standard"],
+      [undefined, undefined, undefined, 8_535, "standard"],
+      ["flex", undefined, undefined, 4_268, "flex"],
+      ["priority", "priority", "priority", 15_363, "priority"],
+      ["priority", undefined, "standard", 8_535, "standard"],
+      ["priority", "standard", undefined, 8_535, "standard"],
       ["priority", undefined, undefined, null, null],
       ["priority", "priority", "standard", null, null],
       ["standard", "default", "standard", null, null],
@@ -47,7 +47,7 @@ for (const manifest of [false, true]) for (const stream of [false, true]) {
       assert.equal(events.length, 1);
       const [event] = events, cost = expected ?? event.reserved_cost_micros;
       assert.equal(event.actual_cost_micros, cost);
-      assert.equal(event.cost_basis, expected == null ? "manifest_reservation" : "manifest_pricing");
+      assert.equal(event.cost_basis, expected == null ? "manifest_reservation" : "manifest_rate_upper_bound");
       assert.equal(event.requested_service_tier, requestTier ?? null);
       assert.equal(event.served_service_tier, served);
       assert.equal(event.input_tokens, omitUsage ? null : 1_000);
@@ -64,9 +64,9 @@ test("Gemini tier admission uses native aliases and both budgets without upgradi
   for (const manifest of [false, true]) for (const [fields, limit, providerLimit, expected, reserved] of [
     [{ serviceTier: "priority" }, 2_000_000, 3_000_000, "budget_exhausted"],
     [{ service_tier: "priority" }, 3_000_000, 2_000_000, "provider_budget_exhausted"],
-    [{ serviceTier: "priority", service_tier: "flex" }, 1_000_000, 1_000_000, null, 790_932],
-    [{ service_tier: "flex", serviceTier: "priority" }, 3_000_000, 3_000_000, null, 2_847_356],
-    [{ serviceTier: "priority", service_tier: null }, 2_000_000, 2_000_000, null, 1_581_864],
+    [{ serviceTier: "priority", service_tier: "flex" }, 1_000_000, 1_000_000, null, 790_182],
+    [{ service_tier: "flex", serviceTier: "priority" }, 3_000_000, 3_000_000, null, 2_844_656],
+    [{ serviceTier: "priority", service_tier: null }, 2_000_000, 2_000_000, null, 1_580_364],
   ]) {
     const events = [], pending = [], env = usageEnv([], { provider: "google-gemini", limit, providerLimit, fixedCost: null, retainContent: false });
     env.GOOGLE_API_KEY = "fixture-google-key";
@@ -119,7 +119,7 @@ test("Gemini malformed tiers cannot bypass admission with fixed tariffs or unmet
 
 test("Gemini tier reservations preserve known rejection, cancellation, and missing-response accounting", async (t) => {
   for (const manifest of [false, true]) for (const stream of [false, true]) for (const [serviceTier, inputRate, outputRate] of [
-    ["standard", 1_500_000, 9_000_000], ["flex", 750_000, 4_500_000], ["priority", 2_700_000, 16_200_000],
+    ["standard", 1_500_000, 7_500_000], ["flex", 750_000, 3_750_000], ["priority", 2_700_000, 13_500_000],
   ]) for (const outcome of ["rejected", "canceled", "missing_response"]) {
     const limit = 50_000, events = [], pending = [];
     const env = usageEnv([], { provider: "google-gemini", limit, fixedCost: null, retainContent: false });
