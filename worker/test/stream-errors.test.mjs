@@ -41,6 +41,16 @@ test("HTTP 200 first-event SSE errors become mapped JSON failures", async () => 
   assert.deepEqual(await response.json(), { error: { message: "invalid request", type: "invalid_request", code: 400 } });
 });
 
+test("a data-only initial OpenAI error marks the operation before the first downstream read", async () => {
+  for (const message of ["fixture", "", "   "]) {
+    const operation = new HttpOperation();
+    const wire = `data: ${JSON.stringify({ type: "error", code: "rate_limit_exceeded", message, sequence_number: 0 })}\n\n`;
+    const response = await normalizePreStreamError(chunkedSse([wire]), true, operation, { format: "openai", requestId: "fixture" });
+    assert.equal(operation.receivedRejection, true);
+    assert.equal(await response.text(), wire);
+  }
+});
+
 test("unreadable known HTTP error details keep their generic envelope through the same operation observer", async () => {
   for (const status of [400, 429, 503]) for (const contentType of ["application/json", "text/event-stream"]) {
     const operation = new HttpOperation();

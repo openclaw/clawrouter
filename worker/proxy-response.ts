@@ -269,7 +269,7 @@ async function normalizeFirstSseEvent(response: Response, errorStatus: number | 
       while (eventStart < sniffedLength) {
         const boundary = sseEventBoundary(sniffed, eventStart, sniffedLength);
         if (!boundary) break;
-        const event = classifySseEvent(sniffed.subarray(eventStart, boundary.start));
+        const event = classifySseEvent(sniffed.subarray(eventStart, boundary.start), native?.format === "openai");
         eventStart = boundary.end;
         if (event.kind === "empty") continue;
         // A native HTTP-200 error event is still SSE, even when it is the
@@ -374,7 +374,7 @@ export function sseEventBoundary(bytes: Uint8Array, start: number, length: numbe
   return null;
 }
 
-function classifySseEvent(bytes: Uint8Array): { kind: "empty" } | { kind: "healthy" | "error"; upstream: ReturnType<typeof upstreamError> } {
+function classifySseEvent(bytes: Uint8Array, openai: boolean): { kind: "empty" } | { kind: "healthy" | "error"; upstream: ReturnType<typeof upstreamError> } {
   let eventType = "";
   const dataLines: string[] = [];
   for (const line of new TextDecoder().decode(bytes).split(/\r\n|\r|\n/)) {
@@ -389,13 +389,14 @@ function classifySseEvent(bytes: Uint8Array): { kind: "empty" } | { kind: "healt
   const data = dataLines.join("\n");
   if (dataLines.length === 0) return { kind: "empty" };
   const upstream = upstreamError(data);
-  return eventType === "error" || hasTopLevelError(data) ? { kind: "error", upstream } : { kind: "healthy", upstream };
+  return eventType === "error" || hasTopLevelError(data, openai) ? { kind: "error", upstream } : { kind: "healthy", upstream };
 }
 
-function hasTopLevelError(data: string): boolean {
+function hasTopLevelError(data: string, openai: boolean): boolean {
   try {
     const value: unknown = JSON.parse(data);
-    return !!value && typeof value === "object" && !Array.isArray(value) && Object.prototype.hasOwnProperty.call(value, "error");
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    return Object.hasOwn(value, "error") || (openai && "type" in value && value.type === "error" && "message" in value && typeof value.message === "string");
   } catch { return false; }
 }
 
