@@ -15,7 +15,7 @@ const binary = process.env.CLAWROUTER_CODEX_BINARY;
 assert.ok(binary, "CLAWROUTER_CODEX_BINARY must point to an official Codex installation");
 const router = 'export { default } from "./worker/index.ts"; export * from "./worker/index.ts";';
 const upstream = await readFile(new URL("./helpers/codex-task-upstream.mjs", import.meta.url), "utf8");
-const model = "gpt-6-astra";
+const model = "gpt-5.5";
 const secret = "synthetic-task-secret";
 const key = `clawrouter-live-fixture-${secret}`;
 const developer = "fixture-developer-marker";
@@ -65,7 +65,7 @@ async function routeConfig(mf, route, bundled) {
 }
 
 function script(marker, negative) {
-  return { marker, developer, items: [
+  return { model, marker, developer, items: [
     {
       id: "fc_read", type: "function_call", call_id: "call_read", name: negative ? "fixture_unknown_shell" : "exec_command",
       arguments: JSON.stringify({ cmd: "cat marker.txt", login: false }),

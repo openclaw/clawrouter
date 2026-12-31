@@ -497,6 +497,8 @@ The existing `native-codex` CI job runs `node --test test/codex-task-outcomes.mj
 with its pinned 0.169.0 Linux x64 client. To reproduce, set
 `CLAWROUTER_CODEX_BINARY` to the absolute path of that executable. Use Node 24
 and the locked dependencies. No account or paid requests are needed.
+The bundled `gpt-5.5` descriptor advertises these tools directly. The fixture
+checks their names and types before issuing calls; it does not test Code Mode.
 
 The direct HTTP baseline starts only the scripted loopback server. Compare it
 with the same task through the Worker using one account and a round-robin
