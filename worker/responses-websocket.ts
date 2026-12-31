@@ -12,16 +12,26 @@ import { assertProviderAccess } from "./providers"; import { providerById } from
 import { ResponsesOperationAborted, ResponsesWebSocketSession, type AdmittedResponse, type ResponsesCloseCause } from "./responses-websocket-session";
 import { extractUsageTokens } from "./token-usage";
 import { prepareSoftBudget, startSoftBudget, softBudgetPolicy, softBudgetPreflight } from "./soft-budget";
-import type { CompiledQuotaConfig, Env, UsageEvent } from "./types";
+import type { CompiledProvider, CompiledQuotaConfig, Env, UsageEvent } from "./types";
 import { decodePathSegment, errorResponse } from "./utils";
 import { HttpError } from "./http-error";
 
+function admissionProvider(provider: CompiledProvider) {
+  return { id: provider.id, tokenRef: provider.auth.schemes.find(scheme => scheme.type === "oauth")?.tokenRef ?? provider.id };
+}
+
 export async function proxyResponsesWebSocket(request: Request, env: Env, context: ExecutionContext, path: string): Promise<Response> {
-  const initialAuth = await authenticateProxyKey(request.headers, env);
-  if (initialAuth instanceof Response) return initialAuth;
   const native = path.match(/^\/v1\/native\/([^/]+)(\/.*)$/);
-  const provider = native ? providerById(decodePathSegment(native[1])) : null;
-  const endpoint = native && provider?.endpoints.find((candidate) => nativeMatch(candidate, native[2]));
+  let provider: CompiledProvider | undefined, routeError: unknown;
+  if (native) {
+    try { provider = providerById(decodePathSegment(native[1])); }
+    catch (error) { routeError = error; }
+  }
+  const endpoint = native && provider?.endpoints.find(candidate => nativeMatch(candidate, native[2]));
+  const providers = provider && endpoint?.native_proxy && endpoint.websocket === "openai.responses" ? [admissionProvider(provider)] : [];
+  const initialAuth = await authenticateProxyKey(request.headers, env, providers);
+  if (initialAuth instanceof Response) return initialAuth;
+  if (routeError) throw routeError;
   if (native) {
     if (!provider || !endpoint?.native_proxy) return errorResponse("route_not_found", "native provider route not found", 404);
     if (endpoint.websocket !== "openai.responses") return errorResponse("websocket_unsupported", "this endpoint does not support Responses WebSockets", 400);
@@ -57,7 +67,7 @@ export async function proxyResponsesWebSocket(request: Request, env: Env, contex
         if (auth instanceof Response) throw await responseError(auth);
         throw error;
       }
-      const auth = await authenticateProxyKey(request.headers, env, [{ id: selection.provider.id, tokenRef: selection.provider.auth.schemes.find(scheme => scheme.type === "oauth")?.tokenRef ?? selection.provider.id }], false, correlationMetadata(request).sessionId, {
+      const auth = await authenticateProxyKey(request.headers, env, [admissionProvider(selection.provider)], false, correlationMetadata(request).sessionId, {
         providerId: selection.provider.id, endpointId: selection.endpoint.id, mode: "websocket",
         model: !Array.isArray(selection.body) && typeof selection.body.model === "string" ? selection.body.model : null,
         catalogModelId: selection.model.id, capability: selection.capability, pinnedKey: pinned?.key,
