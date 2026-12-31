@@ -119,12 +119,21 @@ jobs:
       - name: Confirm Codex routing outcome
         if: always() && steps.codex_routing.outcome == 'success'
         run: echo 'Codex routing passed.'
+      - name: Confirm Codex routing failure
+        if: always() && steps.codex_routing.outcome == 'failure'
+        run: echo 'Codex routing failed.'
       - name: Confirm Codex steering outcome
         if: always() && steps.codex_steering.outcome == 'success'
         run: echo 'Codex steering passed.'
+      - name: Confirm Codex steering failure
+        if: always() && steps.codex_steering.outcome == 'failure'
+        run: echo 'Codex steering failed.'
       - name: Confirm Codex files outcome
         if: always() && steps.codex_files.outcome == 'success'
         run: echo 'Codex files passed.'
+      - name: Confirm Codex files failure
+        if: always() && steps.codex_files.outcome == 'failure'
+        run: echo 'Codex files failed.'
       - name: Upload synthetic Desktop configuration
         if: matrix.version == '0.155.0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

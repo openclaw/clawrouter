@@ -113,6 +113,10 @@ test("the native workflow confirms original outcomes, never post-policy conclusi
     assert.equal(check.id, ids[index]);
     assert.ok(steps.indexOf(check) < steps.indexOf(receipt));
     assert.equal(receipt.if.trim(), "always() && steps." + check.id + ".outcome == 'success'");
+    const failure = steps.filter(row => row.name === confirmations[index].replace(" outcome", " failure"));
+    assert.equal(failure.length, 1);
+    assert.ok(steps.indexOf(check) < steps.indexOf(failure[0]));
+    assert.equal(failure[0].if.trim(), "always() && steps." + check.id + ".outcome == 'failure'");
   }
 });
 
@@ -146,6 +150,15 @@ test("a sibling failure neither hides a confirmed pass nor verifies a masked fai
     const [row] = (await loadCompatibility(new AbortController().signal, fixture.fetcher)).checks;
     assert.deepEqual([row.routing, row.steering, row.files], names.map((_, i) =>
       i === index ? "passed" : i === failed ? "failed" : "unverified"));
+  }
+});
+
+test("original failure confirmations expose a masked failure without affecting siblings", async () => {
+  for (const [index, name] of confirmations.entries()) {
+    const steps = [...names, ...confirmations.filter(item => item !== name), name.replace(" outcome", " failure")].map(item => step(item));
+    const fixture = github({ jobs: [job("0.169.0", { steps })] });
+    const [row] = (await loadCompatibility(new AbortController().signal, fixture.fetcher)).checks;
+    assert.deepEqual([row.routing, row.steering, row.files], names.map((_, i) => i === index ? "failed" : "passed"));
   }
 });
 
@@ -369,19 +382,33 @@ test("partial reruns keep only the newest job for each version at the selected S
   }
 });
 
-test("pending jobs and unfinished runs use a short cache lifetime", async t => {
+test("larger active runs spend less than the hourly anonymous quota at regular refresh intervals", async t => {
+  const cache = installCache(t);
+  const fixture = github({ selectedRun: run({ status: "in_progress" }) });
+  const fetcher = t.mock.method(globalThis, "fetch", (url, init) => {
+    if (!url.includes("/jobs?")) return fixture.fetcher(url, init);
+    const page = Number(new URL(url).searchParams.get("page") || 1);
+    const jobs = Array.from({ length: 100 }, (_, id) => ({ name: "other", id: page * 100 + id }));
+    return Response.json({ jobs, total_count: 500 });
+  });
+  assert.equal((await compatibilityResponse(request())).status, 200);
+  assert.equal(fetcher.mock.callCount(), 7);
+  assert.equal(cache.puts[0].response.headers.get("cache-control"), "public, max-age=600");
+});
+
+test("pending jobs and unfinished runs use a five-minute cache lifetime on a single page", async t => {
   const cache = installCache(t);
   const source = run({ status: "in_progress" });
   const fixture = github({ selectedRun: source, jobs: [job("0.169.0", { steps: [] })] });
   t.mock.method(globalThis, "fetch", fixture.fetcher);
   assert.equal((await compatibilityResponse(request())).status, 200);
-  assert.equal(cache.puts[0].response.headers.get("cache-control"), "public, max-age=60");
+  assert.equal(cache.puts[0].response.headers.get("cache-control"), "public, max-age=300");
   cache.entries.clear();
   const pending = github({ jobs: [job("0.169.0", { steps: [step(names[0], "pending", null)] })] });
   globalThis.fetch.mock.mockImplementation(pending.fetcher);
   const result = await compatibilityResponse(request());
   assert.equal((await result.json()).checks[0].routing, "pending");
-  assert.equal(cache.puts[1].response.headers.get("cache-control"), "public, max-age=60");
+  assert.equal(cache.puts[1].response.headers.get("cache-control"), "public, max-age=300");
 });
 
 test("attempt-specific jobs may omit the attempt, but cannot contradict it", async () => {

@@ -22,8 +22,12 @@ function outcome(job: Job, name: string, kind: "routing" | "steering" | "files")
   if (["pending", "queued", "waiting", "in_progress"].includes(step.status)) return "pending";
   if (step.status !== "completed") return "unverified";
   if (step.conclusion === "success") {
-    const receipts = job.steps?.filter(row => row.name === "Confirm Codex " + kind + " outcome");
-    if (receipts?.length === 1 && receipts[0].status === "completed" && receipts[0].conclusion === "success") return "passed";
+    const confirmed = (suffix: string) => {
+      const receipts = job.steps?.filter(row => row.name === "Confirm Codex " + kind + suffix);
+      return receipts?.length === 1 && receipts[0].status === "completed" && receipts[0].conclusion === "success";
+    };
+    if (confirmed(" failure")) return "failed";
+    if (confirmed(" outcome")) return "passed";
   }
   if (step.conclusion === "failure" || step.conclusion === "timed_out") return "failed";
   return "unverified";
@@ -117,8 +121,13 @@ export async function compatibilityResponse(request: Request, configuredReposito
   const snapshot = await cached?.json<CompatibilityReport>().catch(() => null);
   if (snapshot?.repository === repository) return privateJson(snapshot);
   try {
-    const data = await loadCompatibility(repository, AbortSignal.any([request.signal, AbortSignal.timeout(8000)]));
-    const lifetime = data.inProgress || !data.latest ? 60 : 600;
+    let requests = 0;
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(8000)]);
+    const data = await loadCompatibility(repository, signal, (input, init) => {
+      requests++;
+      return fetch(input, init);
+    });
+    const lifetime = (data.inProgress || !data.latest) && requests <= 4 ? 300 : 600;
     await cache?.put(key, Response.json(data, { headers: { "cache-control": "public, max-age=" + lifetime } })).catch(() => undefined);
     return privateJson(data);
   } catch {
