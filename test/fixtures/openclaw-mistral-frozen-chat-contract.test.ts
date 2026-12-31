@@ -83,12 +83,12 @@ describe("registered frozen Mistral Chat through Worker and SQLite", { concurren
       });
     } catch (error) { await preserveFailures(() => { throw error; }, [() => lifetime.join(), () => lifetime.restore(), () => vi.restoreAllMocks()]); }
   });
-  it.each(models.map((model, index) => [model, index]))("preserves exact %s identity and registered replay", async (_model, index) => {
+  it.each([0, 1, 2, 3, 4])("preserves exact card %i identity and registered replay", async index => {
     const result = await (await start(`card${index}`, index)).result();
     expect(result.stopReason, result.errorMessage).toBe("stop"); expect(result.content).toContainEqual({ type: "text", text: "synthetic-answer" });
     expect(result.usage).toMatchObject({ input: 7, cacheRead: 4, output: 3, totalTokens: 14 });
   });
-  it.each([2, 3, 4])("preserves image input only on qualified image card %i", async index => {
+  it.each([2, 4])("preserves image input only on qualified image card %i", async index => {
     expect((await (await start(`image${index}`, index, { image: true })).result()).stopReason).toBe("stop");
   });
   it.each(["minimal", "high"] as const)("preserves Small %s and typed reasoning chunks", async reasoning => {
@@ -98,8 +98,14 @@ describe("registered frozen Mistral Chat through Worker and SQLite", { concurren
   it.each([0, 4].flatMap(index => ["standard", "standard_only", "priority", "auto"].map(tier => [index, tier])))("bills card %i through supported %s payload selection", async (index, tier) => {
     expect((await (await start(`tier${index}_${tier}`, index, { tier })).result()).stopReason).toBe("stop");
   });
-  it.each([1, 2, 3])("rejects unpriced card %i with zero egress", async index => {
-    expect((await (await start(`unpriced${index}`, index)).result()).stopReason).toBe("error");
+  it.each(["standard_only", "auto", "priority", "fast"])("bills Large 4 through %s", async tier => {
+    expect((await (await start(`tier2_${tier}`, 2, { tier })).result()).stopReason).toBe("stop");
+  });
+  it("rejects the Large 4 response label as a request tier", async () => {
+    expect((await (await start("tier2_standard", 2, { tier: "standard" })).result()).stopReason).toBe("error");
+  });
+  it.each([1, 3])("rejects unpriced replacement alias %i under manifest pricing", async index => {
+    expect((await (await start(`retired${index}`, index)).result()).stopReason).toBe("error");
   });
   it.each(["invalid", "foreign", "unknown_tier"])("rejects %s without ambient credential fallback", async id => {
     expect((await (await start(id, 0, { invalid: id === "invalid", tier: id === "unknown_tier" ? "future" : undefined })).result()).stopReason).toBe("error");

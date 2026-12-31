@@ -330,9 +330,9 @@ export function estimateModelCost(pricing: ModelPricing, body: Record<string, un
   const choices = Math.max(1, (google ? googleInt32(googleField(config, "candidateCount", "candidate_count")) : nonNegativeInteger(body.n)) ?? 1);
   const limit = endpoint?.outputTokenLimit;
   const declaredOutput = limit ? nonNegativeInteger(body[limit.field]) : null;
-  // Undocumented aliases and malformed/omitted limits cannot lower a declared
-  // endpoint bound. This qualifies the estimate; the upstream body is unchanged.
-  const output = limit ? declaredOutput != null && declaredOutput >= limit.minimum && declaredOutput <= limit.maximum ? declaredOutput : limit.maximum
+  const fallback = limit?.fallback === "model" && pricing.defaultMaxOutputTokens >= limit.minimum
+    ? Math.min(pricing.defaultMaxOutputTokens, limit.maximum) : limit?.maximum;
+  const output = limit && fallback != null ? declaredOutput != null && declaredOutput >= limit.minimum && declaredOutput <= limit.maximum ? declaredOutput : fallback
     : requestedOutput.length ? Math.max(...requestedOutput) : pricing.defaultMaxOutputTokens;
   // No caller output-limit contract exists for compact. Use the authoritative
   // model maximum even if chat/ordinary-Responses-looking fields are present.

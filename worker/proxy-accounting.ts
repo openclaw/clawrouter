@@ -123,7 +123,8 @@ export function accountingReceipt(facts: AccountingFacts, outcome: AccountingOut
   // Token totals and a served tier cannot resolve omitted fees or hosted work.
   const soft = reservation.charges !== undefined;
   // A missing input ceiling blocks hard-budget admission, not measured billing.
-  const inputUnbounded = cost.pricingGap === "audio_upload_bound" || requestFormat === "openai.images_edits" && cost.pricingGap === "opaque_input_bound";
+  const inputUnbounded = cost.pricingGap === "audio_upload_bound" || cost.pricingGap === "opaque_input_bound"
+    && (requestFormat === "openai.images_edits" || requestFormat === "openai.chat_completions" && event.model === "mistral/mistral-large-latest");
   const anthropicUnpriced = outcome.pricingUnavailable || tokens?.billable !== false && fixed == null && requestFormat === "anthropic.messages" && event.capability !== "llm.count_tokens" && !anthropicPricing(model?.pricing?.unit == null ? model?.pricing : null, model?.upstream, facts.anthropicRequest ?? {}, tokens?.anthropic ?? {});
   const claudeWeb = requestFormat === "anthropic.messages" ? facts.anthropicWebPrice : undefined;
   const measured = anthropicUnpriced ? null : cost.pricingGap && !soft && !inputUnbounded && !claudeWeb ? null : tokens ? ((soft || claudeWeb) && !model?.pricing && fixed == null ? null : actualCost(model, tokens, fixed, requestFormat, facts.anthropicRequest))
@@ -466,6 +467,14 @@ export function estimateCost(model: CompiledModel | null, body: ProxyRequestBody
   if (requestTariff?.kind === "image_request") return { reserveMicros: requestTariff.micros, basis: "manifest_request", inputTokens: null, outputTokens: null, requestTariff };
   if (nativeImageMode(endpoint.request_format)) return { reserveMicros: 0, basis: "unpriced_request", pricingGap: "opaque_input_bound", inputTokens: null, outputTokens: null };
   if (Array.isArray(body)) return { reserveMicros: 1, basis: "flat_fallback", inputTokens: null, outputTokens: null };
+  const large4Chat = model?.id === "mistral/mistral-large-latest" && endpoint.request_format === "openai.chat_completions";
+  if (large4Chat && Array.isArray(body.tools) && body.tools.some(tool =>
+    ["image_generation", "document_library", "connector", "web_search", "web_search_premium", "code_interpreter", "browser_search"].includes(tool?.type)))
+    return { reserveMicros: 0, basis: "unpriced_request", pricingGap: "hosted_tool_fee", inputTokens: null, outputTokens: null };
+  if (large4Chat && Array.isArray(body.messages) && body.messages.some(message => Array.isArray(message?.content)
+    && message.content.some((part: Record<string, unknown> | null) => part?.type === "document_url" || part?.document_url !== undefined
+      || part?.type === "file" || part?.file_id !== undefined)))
+    return { reserveMicros: 0, basis: "unpriced_request", pricingGap: "opaque_input_bound", inputTokens: null, outputTokens: null };
   const pricing = model?.pricing;
   // Only the source-qualified outcome classifier can discharge request_fee.
   // Inventory completeness is independent of a known positive pricing gap.
