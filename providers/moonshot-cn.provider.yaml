@@ -51,11 +51,11 @@ models:
       displayName: "Kimi K3"
       upstream: kimi-k3
       capabilities: [llm.chat]
-      supportedReasoningEfforts: [max]
+      supportedReasoningEfforts: [low, high, max]
       requestParameters:
         chat_completions:
           sources: [https://platform.kimi.com/docs/guide/kimi-k3-quickstart]
-          checkedAt: "2026-11-03"
+          checkedAt: "2026-12-30"
           defaultReasoningEffort: max
           toolCalling: supported
       nativeCapabilities:
@@ -71,11 +71,11 @@ models:
       displayName: "Kimi K3.1 Pro"
       upstream: kimi-k3.1-pro
       capabilities: [llm.chat]
-      supportedReasoningEfforts: [max]
+      supportedReasoningEfforts: [low, high, max]
       requestParameters:
         chat_completions:
           sources: [https://platform.kimi.com/docs/guide/kimi-k3-1-pro-quickstart]
-          checkedAt: "2026-11-03"
+          checkedAt: "2026-12-30"
           defaultReasoningEffort: max
           toolCalling: supported
       nativeCapabilities:
@@ -91,11 +91,11 @@ models:
       displayName: "Kimi K3.1 Pro Highspeed"
       upstream: kimi-k3.1-pro-highspeed
       capabilities: [llm.chat]
-      supportedReasoningEfforts: [max]
+      supportedReasoningEfforts: [low, high, max]
       requestParameters:
         chat_completions:
           sources: [https://platform.kimi.com/docs/guide/kimi-k3-1-pro-quickstart]
-          checkedAt: "2026-11-03"
+          checkedAt: "2026-12-30"
           defaultReasoningEffort: max
           toolCalling: supported
       nativeCapabilities:
