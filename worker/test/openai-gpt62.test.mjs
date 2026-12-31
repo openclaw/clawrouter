@@ -104,6 +104,9 @@ for (const id of models) {
       assert.equal(body.model, id);
       assert.equal(body.reasoning.effort, "low");
       assert.deepEqual(body.tools, [tool]);
+      assert.equal(body.prompt_cache_key, "roundtrip");
+      assert.deepEqual(body.prompt_cache_options, kind === "api_key" && turn === 0 ? { ttl: "12h" } : undefined);
+      assert.equal(body.prompt_cache_retention, kind === "api_key" && turn === 1 ? "24h" : undefined);
       if (turn === 1) assert.deepEqual(body.input, [{ role: "user", content: "Call proof with value 7." }, replay, call,
         { type: "function_call_output", call_id: call.call_id, output: "synthetic-result" }]);
       const output = turn++ === 0 ? [replay, call] : [{ id: "msg_fixture", type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text: "PROOF_OK", annotations: [] }] }];
@@ -111,13 +114,13 @@ for (const id of models) {
         usage: { input_tokens: 100, output_tokens: 10, total_tokens: 110, input_tokens_details: { cached_tokens: 0, cache_write_tokens: 0 } } };
       return new Response(frame({ type: "response.completed", response: result }), { headers: { "content-type": "text/event-stream" } });
     };
-    const body = { model: id, stream: true, store: false, max_output_tokens: 32, reasoning: { effort: "low" }, service_tier: "default", tools: [tool], input: [{ role: "user", content: "Call proof with value 7." }] };
-    const first = await f.call(body);
+    const body = { model: id, prompt_cache_key: "roundtrip", stream: true, store: false, max_output_tokens: 32, reasoning: { effort: "low" }, service_tier: "default", tools: [tool], input: [{ role: "user", content: "Call proof with value 7." }] };
+    const first = await f.call({ ...body, prompt_cache_options: { ttl: "12h" } });
     assert.equal(first.status, 200, await first.clone().text());
     assert.equal(first.headers.get("x-clawrouter-grant-lane"), kind);
     const wire = await first.text();
     assert.match(wire, /function_call/);
-    const second = await f.call({ ...body, input: [...body.input, replay, call, { type: "function_call_output", call_id: call.call_id, output: "synthetic-result" }] });
+    const second = await f.call({ ...body, prompt_cache_retention: "24h", input: [...body.input, replay, call, { type: "function_call_output", call_id: call.call_id, output: "synthetic-result" }] });
     assert.equal(second.status, 200, await second.clone().text());
     assert.match(await second.text(), /PROOF_OK/);
     await f.drain();
