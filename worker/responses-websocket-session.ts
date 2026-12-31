@@ -26,6 +26,7 @@ export interface ResponsesSocket {
 export interface AdmittedResponse {
   /** Route and grant revision; never a credential. Changes require a new socket. */
   pin: string;
+  rejectInterrupt?: boolean;
   payload: string;
   timeoutMs: number;
   connect(): Promise<ResponsesSocket>;
@@ -82,10 +83,11 @@ export class ResponsesWebSocketSession {
   private active = new Map<string, Operation>();
   private settling = new Set<Operation>();
   private dispatched = new Map<string, Operation>();
-  private terminalIds = new Map<string, string>();
+  private terminals = new Map<string, { id: string; rejectInterrupt: boolean }>();
   // Retain only control identities, never operations or request bodies. ACKs can
   // arrive after settlement and after a successor starts on the same lane.
   private interrupts = new Map<string, Set<string>>();
+  private rejectedInterrupts = new Map<string, Set<string>>();
   private interruptCount = 0;
   private controlObservations = 0;
   private bufferedBytes = 0;
@@ -189,7 +191,10 @@ export class ResponsesWebSocketSession {
       return;
     }
     const op = this.dispatched.get(lane);
-    if (!(op?.sent && op.responseId === id) && this.terminalIds.get(lane) !== id && !this.interrupts.get(lane)?.has(id)) {
+    const terminal = this.terminals.get(lane);
+    const current = op?.sent && op.responseId === id;
+    const rejected = this.rejectedInterrupts.get(lane);
+    if (!current && terminal?.id !== id && !rejected?.has(id) && !this.interrupts.get(lane)?.has(id)) {
       this.error("response_not_found", "response_id does not belong to this connection and stream.", 400, lane);
       return;
     }
@@ -199,10 +204,24 @@ export class ResponsesWebSocketSession {
       this.close("router_limit", 1000, { code: "websocket_connection_limit_reached", message: "Router WebSocket interrupt limit reached; open a new connection.", status: 400, lane });
       return;
     }
+    this.interruptCount++;
+    const unsupported = current ? op.admitted?.rejectInterrupt : terminal?.id === id && terminal.rejectInterrupt;
+    if (unsupported || rejected?.has(id)) {
+      const local = rejected ?? new Set<string>();
+      local.add(id);
+      this.rejectedInterrupts.set(lane, local);
+      this.observeControl(frame, "unsupported_event");
+      const ack = {
+        type: "response.interrupt.failed",
+        response_id: id,
+        ...(lane ? { stream_id: lane } : {}),
+      };
+      this.publish(JSON.stringify(ack), undefined, [], ack);
+      return;
+    }
     const ids = this.interrupts.get(lane) ?? new Set<string>();
     ids.add(id);
     this.interrupts.set(lane, ids);
-    this.interruptCount++;
     try { this.upstream!.send(data); this.observeControl(frame, "forwarded"); } catch { this.close("upstream_disconnect"); }
   }
 
@@ -358,15 +377,19 @@ export class ResponsesWebSocketSession {
       return;
     }
     const op = this.dispatched.get(lane);
-    if (event.type === "error" && this.interruptCount &&
-      (!lane || !op?.sent || op.ending || this.interrupts.has(lane))) {
-      this.close("upstream_disconnect", 1000, data, this.upstreamError(event));
-      return;
-    }
     const response = event.response && typeof event.response === "object" ? event.response as Frame : null;
     const responseId = typeof response?.id === "string" ? response.id : typeof event.response_id === "string" ? event.response_id : undefined;
     const outcome = terminalTypes.get(String(event.type));
-    if (responseId && outcome && this.terminalIds.get(lane) === responseId) return;
+    const duplicate = responseId && outcome && this.terminals.get(lane)?.id === responseId;
+    if (duplicate && (event.response_id === undefined || event.response_id === responseId)
+      && (event.stream_id === undefined || lane)) return;
+    if (event.type === "error") {
+      const closeCheck = this.errorCloseCheck(event, lane, op, responseId);
+      if (closeCheck) {
+        this.close("upstream_disconnect", 1000, data, { ...this.upstreamError(event), closeCheck });
+        return;
+      }
+    }
     // Terminal ownership is synchronous even while publication is pending.
     // Later frames cannot rewrite identity or turn rejected work into execution.
     if (op?.ending) return;
@@ -385,10 +408,9 @@ export class ResponsesWebSocketSession {
     }
     if (outcome && outcome !== "error" && (!responseId || !op?.responseId)) { this.protocolFailure("unowned_terminal"); return; }
     if (op?.sent && outcome) {
-      if (responseId) this.terminalIds.set(lane, responseId);
+      if (responseId) this.terminals.set(lane, { id: responseId, rejectInterrupt: !!op.admitted?.rejectInterrupt });
       this.claim(op, outcome, event, event.type === "error" ? this.upstreamError(event) : undefined);
     }
-    if (event.type === "error" && !lane && !op?.sent) { this.close("upstream_disconnect", 1000, data, this.upstreamError(event)); return; }
     this.publish(data, op?.sent ? op : undefined, identities, event);
     if (op?.ending) this.options.waitUntil(this.finish(op, op.ending.outcome, op.ending.terminal));
   }
@@ -464,6 +486,23 @@ export class ResponsesWebSocketSession {
 
   private protocolFailure(reason: ResponsesProtocolReason, code = 1011): void {
     this.close("upstream_protocol_error", code, undefined, { protocolReason: reason });
+  }
+
+  private errorCloseCheck(
+    event: Frame,
+    lane: string,
+    op: Operation | undefined,
+    responseId: string | undefined,
+  ): ResponsesFailureDetails["closeCheck"] {
+    if (!this.interrupts.size) return !lane && !op?.sent ? "missing_owner" : undefined;
+    if (event.response_id !== undefined && event.response_id !== responseId) return "conflicting_identity";
+    if (event.stream_id !== undefined && !lane) return "conflicting_identity";
+    if (!op?.sent) return "missing_owner";
+    if (op.ending) return "terminal_owner";
+    const interrupted = this.interrupts.get(lane);
+    if (responseId && responseId === op.responseId && !interrupted?.has(responseId)) return;
+    if (!lane) return "unscoped_error";
+    if (interrupted) return "interrupt_ambiguous";
   }
 
   private upstreamError(event: Frame): ResponsesFailureDetails {

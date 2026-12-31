@@ -77,7 +77,7 @@ try {
     const current = opened.webSocket; current.accept(); sockets.push(current);
     const received = [];
     current.addEventListener("message", event => received.push(JSON.parse(event.data)));
-    const sendCreate = body => current.send(JSON.stringify({ type: "response.create", model: native ? "gpt-6-astra" : "openai/gpt-6-astra", service_tier: "priority", max_output_tokens: 32, ...body }));
+    const sendCreate = body => current.send(JSON.stringify({ type: "response.create", model: native ? "gpt-6-sol" : "openai/gpt-6-sol", service_tier: "priority", max_output_tokens: 32, ...body }));
     sendCreate({ input: scenario });
     await until(() => received.some(event => event.type === "response.created"));
     const responseId = received.find(event => event.type === "response.created").response.id;
@@ -94,12 +94,12 @@ try {
       const terminalIndex = received.findIndex(event => event.type === "response.completed");
       assert.equal(ackIndex < terminalIndex, scenario === "interrupt_before_terminal");
     }
-    count += 2; spent += 1_140;
+    count += 2; spent += 228;
     await until(async () => { usage = await (await dispatch("/v1/usage")).json(); return usage.usage.summary.requestCount === count; });
     const receipts = usage.usage.events.filter(event => event.session_id === scenario);
     assert.equal(receipts.length, 2, "the interrupt creates no usage receipt");
     assert.ok(receipts.every(event => event.status === "success" && event.cost_basis === "manifest_pricing"));
-    assert.equal(receipts.reduce((sum, event) => sum + event.actual_cost_micros, 0), 1_140);
+    assert.equal(receipts.reduce((sum, event) => sum + event.actual_cost_micros, 0), 228);
     assert.equal(usage.budget.spentMicros, spent);
     current.close(1000, "interrupt scenario complete");
   }

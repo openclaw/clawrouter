@@ -174,3 +174,24 @@ test("control diagnostics use bounded fixed categories and cannot break delivery
   assert.equal(observations.length, 16);
   assert.ok(!JSON.stringify(observations).includes("private-"));
 });
+
+test("a duplicate terminal error cannot close another active stream", async t => {
+  const f = fixture(t), error = { type: "error", response_id: "first", status: 400 };
+  f.client.receive(create()); f.client.receive(create("b")); await tick();
+  f.upstream.receive({ type: "response.created", response: { id: "first" } });
+  f.upstream.receive(error); await tick(); f.upstream.receive(error); respond(f, "b", "parallel"); await tick();
+  assert.deepEqual(f.settled.map(x => x.outcome), ["error", "completed"]);
+});
+
+test("an explicit successor error stays on its stream after an earlier interrupt", async t => {
+  const f = fixture(t);
+  f.client.receive(create("a")); f.client.receive(create("b")); await tick();
+  f.upstream.receive({ type: "response.created", stream_id: "a", response: { id: "first" } });
+  f.client.receive(interrupt("first", "a")); f.upstream.receive(complete("a", "first")); await tick();
+  f.client.receive(create("a")); await tick();
+  f.upstream.receive({ type: "response.created", stream_id: "a", response: { id: "next" } });
+  const error = { type: "error", stream_id: "a", response_id: "next", status: 400, error: { code: "invalid_request_error" } };
+  f.upstream.receive(error); respond(f, "b", "parallel"); await tick();
+  assert.deepEqual(f.settled.map(x => [x.index, x.outcome]), [[0, "completed"], [2, "error"], [1, "completed"]]);
+  assert.equal(f.client.closed, false);
+});

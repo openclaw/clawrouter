@@ -528,18 +528,29 @@ work reports `upstream_disconnect`; check prior effects before retrying.
 bypasses the create queue on the same upstream socket. Its optional `stream_id`
 must match the response's lane. The ID must belong to a sent active response,
 the lane's most recent terminal response, or a response previously interrupted
-on that connection. No other control fields or modes are accepted. Repeated
-interrupts are forwarded; they do not create usage receipts or new generations.
+on that connection. No other control fields or modes are accepted.
+
+On the OpenAI API route for `gpt-6-astra`, the router returns a scoped
+`response.interrupt.failed` instead of forwarding an unsupported control that
+can close the upstream socket. This also applies after the response finishes.
+**This is not a cancellation.** The original generation may finish and incur
+usage. Wait for its terminal event before reusing the same stream. The router
+never resends a create. Other routes retain upstream interrupt handling.
+
+Interrupts do not create usage receipts or new generations.
 Upstream `response.interrupt.accepted` and `response.interrupt.failed` frames
 preserve wire order, including after settlement or a successor's start. They
 never bind continuation ownership or settle the generation. The router does not
-fabricate acknowledgements or require one before processing a normal terminal.
+require an acknowledgement before processing a normal terminal.
 Early cancellation and acknowledgements depend on the upstream. The router
-forwards the control without promising that it stops generation. Uncorrelated
+forwards supported controls without promising that it stops generation. Uncorrelated
 upstream `error` events after an interrupt close the connection conservatively,
 retaining estimates for running work rather than treating a control rejection as
 a generation terminal. An error naming an active stream that has never sent an
 interrupt still ends only that stream, even after an interrupt on another stream.
+An error identifying an uninterrupted successor by its current response ID
+also ends only that request. The failure log's `close_check` identifies the
+ownership check when an error forces closure.
 
 Worker deployments retain structured `responses_websocket_control` diagnostics
 for forwarded interrupts and unsupported events (at most 16 per connection).
@@ -570,7 +581,7 @@ Limits per connection are 16 active responses (including those still settling),
 32 named lanes plus the default lane, 48 buffered creates, 32 MB per incoming
 frame (the ordinary Worker envelope; Cloudflare delivers at most 32 MiB), 32 MB total
 buffered create bytes, 8 MiB per upstream frame, at most 48 output frames awaiting
-publication, 16 MiB cumulative downstream output, and 128 forwarded interrupts
+publication, 16 MiB cumulative downstream output, and 128 validated interrupts
 (including repeats). Interrupt identities remain bounded by this lifetime cap
 to correlate late acknowledgements. The output limit bounds a slow
 reader because Workers' WebSocket API has no supported drain/queue metric.
