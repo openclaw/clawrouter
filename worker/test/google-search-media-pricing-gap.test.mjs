@@ -81,7 +81,7 @@ test("ordinary Google text and client functions named after hosted tools retain 
   assert.notEqual(estimateModelCost(pricing, body, { request_format: "google.generate_content" }).pricingAvailable, false);
   const serviceTier = googleResponseServiceTier(googleRequestServiceTier(body), undefined, null);
   assert.equal(serviceTier, "standard");
-  assert.equal(actualModelCost(pricing, { ...tokens, serviceTier }, "google.generate_content"), 240);
+  assert.equal(actualModelCost(pricing, { ...tokens, serviceTier }, "google.generate_content"), 225);
   assert.equal(actualModelCost(pricing, tokens, "google.generate_content"), null);
   assert.equal(requestPricingGap(pricing, search.request.body, "google.generate_content"), "hosted_tool_fee");
 });

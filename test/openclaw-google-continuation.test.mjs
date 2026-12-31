@@ -206,7 +206,7 @@ async function verify(mf, origin, rows = expected) {
       if (invalidTails.includes(id)) { assert.ok(event.actual_cost_micros > 0, id + " dispatched uncertainty remains charged"); continue; }
       const hop = receipt.id.endsWith("_1"), tokens = hop ? { input: 1000, output: 7, total: 1007 } : { input: 12, output: 5, total: 17 };
       assert.deepEqual([event.input_tokens, event.output_tokens, event.total_tokens], [tokens.input, tokens.output, tokens.total], id);
-      assert.equal(event.actual_cost_micros, hop ? 1563 : 63, id); assert.equal(event.cost_basis, "manifest_pricing");
+      assert.equal(event.actual_cost_micros, hop ? 1553 : 56, id); assert.equal(event.cost_basis, "manifest_rate_upper_bound");
       if (hop) assert.ok(event.reserved_cost_micros >= 1572864, "continuation reserves restored full input independently");
     }
     assert.equal(usage.budget.spentMicros, usage.usage.events.reduce((n, event) => n + event.actual_cost_micros, 0), id + " final budget settlement");

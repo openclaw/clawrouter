@@ -747,7 +747,7 @@ for (const manifest of [false, true]) for (const stream of [false, true]) {
     env.GOOGLE_API_KEY = "fixture-google-key";
     env.BUDGET_LEDGER = sqlBudgetNamespace(t);
     env.USAGE_QUEUE = { send: async event => events.push(event) };
-    const body = { contents: [{ parts: [{ text: "fixture" }] }], generationConfig: { maxOutputTokens: 1_100 } };
+    const body = { contents: [{ parts: [{ text: "fixture" }] }], generationConfig: { maxOutputTokens: 1_600 } };
     const usageMetadata = { promptTokenCount: 1_000, cachedContentTokenCount: 900, candidatesTokenCount: 100, thoughtsTokenCount: 1_000, totalTokenCount: 2_100 };
     const final = { candidates: [{ finishReason: "STOP" }], usageMetadata };
     const wire = stream ? sse({ usageMetadata: { promptTokenCount: 1_000, candidatesTokenCount: 5, totalTokenCount: 1_005 } }, final) : JSON.stringify(final);
@@ -770,13 +770,13 @@ for (const manifest of [false, true]) for (const stream of [false, true]) {
     assert.equal(events.length, 1);
     const [event] = events;
     assert.equal(event.reserved_input_tokens, new TextEncoder().encode(JSON.stringify(body)).byteLength + 1_024);
-    assert.equal(event.reserved_output_tokens, 1_100);
-    assert.equal(event.actual_cost_micros, 10_185);
-    assert.equal(event.cost_basis, "manifest_pricing");
+    assert.equal(event.reserved_output_tokens, 1_600);
+    assert.equal(event.actual_cost_micros, 8_535);
+    assert.equal(event.cost_basis, "manifest_rate_upper_bound");
     assert.deepEqual([event.input_tokens, event.output_tokens, event.total_tokens, event.cached_input_tokens], [1_000, 1_100, 2_100, 900]);
     const usage = await handler.fetch(new Request("https://clawrouter.example/v1/usage", { headers: { authorization: `Bearer ${proxyKey()}` } }), env, {});
-    assert.equal((await usage.json()).budget.spentMicros, 10_185);
-    assert.equal((await providerBudgetStatus(env, "google-gemini", limit)).spentMicros, 10_185);
+    assert.equal((await usage.json()).budget.spentMicros, 8_535);
+    assert.equal((await providerBudgetStatus(env, "google-gemini", limit)).spentMicros, 8_535);
     const denied = await handler.fetch(request, env, context);
     assert.equal(denied.status, 402);
     await Promise.all(pending);

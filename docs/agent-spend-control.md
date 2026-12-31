@@ -286,7 +286,7 @@ or typed function-response parts. With the bundled Standard Gemini 3.5 Flash
 rate card, 1,048,576 input tokens reserve **$1.572864 before output**.
 `generationConfig.maxOutputTokens` [bounds thinking and visible output together](https://ai.google.dev/gemini-api/docs/generate-content/thinking#token-limits-and-max_output_tokens);
 `candidateCount` multiplies that bound. For example, 100 output tokens and one
-candidate add $0.000900, for a total reservation of **$1.573764**.
+candidate add $0.000750, for a total reservation of **$1.573614**.
 
 Each configured policy and provider monthly budget must have enough unreserved
 headroom for the entire request. Otherwise ClawRouter returns HTTP 402 before
@@ -308,15 +308,10 @@ Priority pricing. Omitted, null, and `unspecified` select Standard; OpenAI's
 malformed tiers require a fixed tariff when either monthly budget is enabled;
 unmetered requests still forward.
 
-The September 23, 2026 [Gemini 3.5 Flash price snapshot](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash)
-uses these USD rates per million tokens; the snapshot date does not claim an
-upstream price change:
-
-| Tier | Input | Cached input | Output, including thinking |
-| --- | ---: | ---: | ---: |
-| Standard | $1.50 | $0.15 | $9.00 |
-| Flex | $0.75 | $0.08 | $4.50 |
-| Priority | $2.70 | $0.27 | $16.20 |
+Google routes Gemini 3.5 Flash to Gemini 3.6 Flash. Reservations use the
+[serving model’s published upper bounds](google-25-price-bounds.md), not the
+temporary promotional prices. The same guide lists all three service tiers
+and the other Gemini aliases.
 
 [Flex never upgrades automatically](https://ai.google.dev/gemini-api/docs/generate-content/flex-inference),
 so its reservation uses Flex rates. [Priority can downgrade to Standard](https://ai.google.dev/gemini-api/docs/generate-content/priority-inference),
