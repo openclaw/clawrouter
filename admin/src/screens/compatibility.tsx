@@ -47,7 +47,7 @@ function Summary({ report }: { report: CompatibilityReport }) {
           {columns.map(([key, label]) => <td key={key} data-label={label}><Result status={row[key]} /></td>)}
           <td>{attempt > 1 && <span>Attempt {row.attempt} · </span>}<a href={runUrl + "/job/" + row.job} target="_blank" rel="noreferrer" aria-label={"View Codex " + row.version + " job"}>Job log <ArrowUpRight aria-hidden="true" /></a></td>
         </tr>)}</tbody></table> : <p className="compatEmpty">No native Codex jobs reported for this run.</p>}
-      <footer>Not verified means the step was absent, skipped or inconclusive. It does not mean the feature is broken.</footer>
+      <footer>Not verified means a check was skipped, missing or its original outcome could not be confirmed. It does not mean the feature is broken.</footer>
     </section>
     <section className="compatNotes" aria-label="What the checks cover">
       <div><h3>Routing</h3><p>HTTP streaming, WebSockets, reconnects and account continuity.</p></div>

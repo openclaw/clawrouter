@@ -1,7 +1,7 @@
 import { ConsoleRetryButton } from "./console-retry-button";
 import { SubscriptionsScreen } from "./screens/subscriptions";
 import React from "react";
-import { CircleUserRound, Route } from "lucide-react";
+import { ArrowUpRight, CircleUserRound, Route } from "lucide-react";
 import { ThemeToggle, navItems, viewTitle } from "./components";
 import { DashboardScreen, CatalogScreen } from "./screens/dashboard-catalog";
 import { CompatibilityScreen } from "./screens/compatibility";
@@ -99,6 +99,7 @@ export function AppShell() {
       <header className="topbar">
         <div className="pageTitle">
           <h1 id="console-page-title">{pageTitle}</h1>
+          {view === "catalog" && <button type="button" className="compatLink" data-return-focus="compatibility" onClick={() => navigateTo("compatibility")}>Codex compatibility <ArrowUpRight aria-hidden="true" /></button>}
         </div>
         <div className="topActions">
           <span className={`connectionMeta connectionMeta-${statusTone}`} title="Last successful access-data refresh. Access refreshes every 30 seconds while visible, on focus, and when the browser comes back online.">

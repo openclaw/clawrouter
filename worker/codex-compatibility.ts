@@ -15,13 +15,13 @@ function positive(value: number) {
   return Number.isSafeInteger(value) && value > 0;
 }
 
-function outcome(job: Job, name: string): CheckResult {
+function outcome(job: Job, name: string, confirmed: boolean): CheckResult {
   const rows = job.steps?.filter(step => step.name === name);
   if (rows?.length !== 1) return "unverified";
   const step = rows[0];
   if (["pending", "queued", "waiting", "in_progress"].includes(step.status)) return "pending";
   if (step.status !== "completed") return "unverified";
-  if (step.conclusion === "success") return "passed";
+  if (step.conclusion === "success" && confirmed) return "passed";
   if (step.conclusion === "failure" || step.conclusion === "timed_out") return "failed";
   return "unverified";
 }
@@ -74,11 +74,13 @@ export async function loadCompatibility(sourceRepository: string, signal: AbortS
   }
   const checks: CodexCheck[] = [];
   for (const [version, job] of selected) {
+    const receipts = job.steps?.filter(step => step.name === "Confirm native Codex step outcomes");
+    const confirmed = receipts?.length === 1 && receipts[0].status === "completed" && receipts[0].conclusion === "success";
     checks.push({
       version, job: job.id, attempt: job.run_attempt,
-      routing: outcome(job, "Native client through real router and ledgers"),
-      steering: outcome(job, "Native steering and completion-race regression"),
-      files: outcome(job, "Codex file tasks over direct, single-account and pooled HTTP"),
+      routing: outcome(job, "Native client through real router and ledgers", confirmed),
+      steering: outcome(job, "Native steering and completion-race regression", confirmed),
+      files: outcome(job, "Codex file tasks over direct, single-account and pooled HTTP", confirmed),
     });
   }
   checks.sort((a, b) => b.version.localeCompare(a.version, "en", { numeric: true }));
@@ -91,7 +93,7 @@ export async function loadCompatibility(sourceRepository: string, signal: AbortS
 export async function compatibilityResponse(request: Request, configuredRepository = buildRepository): Promise<Response> {
   const repository = compatibilityRepository(configuredRepository);
   if (!repository) return privateJson({ error: { code: "compatibility_not_configured", message: "No public CI repository configured." } }, 503);
-  const cache = await globalThis.caches?.open?.("codex-compatibility-v1").catch(() => null);
+  const cache = await globalThis.caches?.open?.("codex-compatibility-v2").catch(() => null);
   const key = new Request(new URL("/v1/session/compatibility?repository=" + encodeURIComponent(repository), request.url));
   const cached = await cache?.match(key).catch(() => undefined);
   const snapshot = await cached?.json<CompatibilityReport>().catch(() => null);

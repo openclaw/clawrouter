@@ -1,3 +1,7 @@
+.pageTitle:has(.compatLink) { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; }
+@media (max-width: 520px) {
+  .pageTitle:has(.compatLink) { flex-direction: column; align-items: start; }
+}
 .compatPage { display: grid; gap: 18px; padding: 0 var(--gutter) var(--gutter); max-width: 1200px; margin: auto; }
 .compatPage > * { min-width: 0; }
 .compatBar, .compatMatrix header, .compatIntro, .compatSource { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }

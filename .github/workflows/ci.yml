@@ -92,12 +92,14 @@ jobs:
             echo "CLAWROUTER_DESKTOP_FIXTURE_OUTPUT=$RUNNER_TEMP/codex-desktop-fixture" >> "$GITHUB_ENV"
           fi
       - name: Codex file tasks over direct, single-account and pooled HTTP
+        id: codex_files
         if: matrix.version == '0.169.0'
         run: node --test test/codex-task-outcomes.mjs
       - name: Fetch released Codex connection writer for upgrade proof
         if: matrix.version == '0.169.0'
         run: git -c maintenance.auto=false -c gc.auto=0 fetch --no-tags --depth=1 origin 608050e4e4dae5ebc93919e0759ffb4bf0664528
       - name: Native client through real router and ledgers
+        id: codex_routing
         run: node --test test/codex-router.test.mjs test/codex-native.test.mjs test/codex-connect.test.mjs test/codex-remote-upgrade.test.mjs
       - name: Synthetic native rehearsal saved-client contract
         if: matrix.version == '0.164.0'
@@ -110,8 +112,15 @@ jobs:
           pnpm --dir admin build
           node scripts/proof-deploy-release.mjs "$RUNNER_TEMP/deploy-release-proof"
       - name: Native steering and completion-race regression
+        id: codex_steering
         if: matrix.version == '0.164.0'
         run: node --test test/codex-interrupt.test.mjs
+      - name: Confirm native Codex step outcomes
+        if: >-
+          always() && steps.codex_routing.outcome == 'success' &&
+          (steps.codex_files.outcome == 'success' || steps.codex_files.outcome == 'skipped') &&
+          (steps.codex_steering.outcome == 'success' || steps.codex_steering.outcome == 'skipped')
+        run: echo 'Native Codex checks completed without a masked failure.'
       - name: Upload synthetic Desktop configuration
         if: matrix.version == '0.155.0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

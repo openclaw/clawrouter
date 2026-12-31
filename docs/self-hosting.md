@@ -52,7 +52,7 @@ certificate keys.
 
 Set `CLAWROUTER_GITHUB_REPO=example-org/router-fork` in `deploy/self-host/.env` and recreate the container to show that public repository’s CI evidence under **Catalog → Codex compatibility**. Use an owner and repository name, not a URL or token. Without a valid source the page shows setup guidance and makes no GitHub requests.
 
-The edge build uses the Actions `GITHUB_REPOSITORY` value unless a Worker binding for `CLAWROUTER_GITHUB_REPO` overrides it. The reader expects the repository’s `ci.yml` push runs on `main` and the native Codex job and step names. It reads release information separately from the official Codex project. Private CI is not supported.
+The edge build uses the Actions `GITHUB_REPOSITORY` value unless a Worker binding for `CLAWROUTER_GITHUB_REPO` overrides it. The reader expects the repository’s `ci.yml` push runs on `main` and the native Codex job and step names. A pass also requires the same job’s “Confirm native Codex step outcomes” step. Keep its condition on the original step outcomes: a fork using `continue-on-error` can otherwise report success after a failure. Older runs without confirmation show “Not verified”. Release information comes separately from the official Codex project. Private CI is not supported.
 
 ## Console sign-in
 

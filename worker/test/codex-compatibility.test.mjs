@@ -1,6 +1,8 @@
 import "./typescript-setup.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
+import { parse } from "yaml";
 import { captureTimeouts } from "../../test/helpers/timeout-capture.mjs";
 import { createGrantAuthority } from "./grant-authority-fixture.mjs";
 
@@ -18,11 +20,12 @@ const workflowUrl = "https://api.github.com/repos/example-org/router-fork/action
 const releaseUrl = "https://api.github.com/repos/openai/codex/releases/latest";
 const runSha = "a".repeat(40);
 const names = ["Native client through real router and ledgers", "Native steering and completion-race regression", "Codex file tasks over direct, single-account and pooled HTTP"];
+const confirmation = "Confirm native Codex step outcomes";
 const context = { waitUntil() {} };
 const request = (suffix = "", headers = {}) => new Request(origin + endpoint + suffix, { headers });
 const run = (changes = {}) => ({ head_branch: "main", event: "push", path: ".github/workflows/ci.yml", id: 123, run_attempt: 1, status: "completed", head_sha: runSha, run_started_at: "2026-12-31T00:00:00Z", ...changes });
 const step = (name, status = "completed", conclusion = "success") => ({ name, status, conclusion });
-const job = (version = "0.164.0", changes = {}) => ({ name: `native-codex (${version}, ${"b".repeat(64)})`, id: 456, run_id: 123, run_attempt: 1, head_sha: runSha, steps: names.map(name => step(name)), ...changes });
+const job = (version = "0.164.0", changes = {}) => ({ name: `native-codex (${version}, ${"b".repeat(64)})`, id: 456, run_id: 123, run_attempt: 1, head_sha: runSha, steps: [...names, confirmation].map(name => step(name)), ...changes });
 
 function github({ selectedRun = run(), jobs = [job()], total = jobs.length, release = { tag_name: "rust-v0.169.0" }, fail = null } = {}) {
   const calls = [];
@@ -44,7 +47,7 @@ function installCache(t, options = {}) {
   const entries = new Map(), puts = [];
   let opens = 0, matches = 0;
   globalThis.caches = { async open(name) {
-    opens++; assert.equal(name, "codex-compatibility-v1");
+    opens++; assert.equal(name, "codex-compatibility-v2");
     if (options.openThrows) throw Error("cache open failed");
     return {
       async match(key) { matches++; if (options.matchThrows) throw Error("cache match failed"); return entries.get(key.url)?.clone(); },
@@ -85,7 +88,7 @@ test("maps passed, failed, timed out, pending, skipped, missing and ambiguous st
     [step(names[0], "unknown", "success"), "unverified"],
   ];
   for (const [row, expected] of cases) {
-    const fixture = github({ jobs: [job("0.164.0", { steps: [row] })] });
+    const fixture = github({ jobs: [job("0.164.0", { steps: [row, step(confirmation)] })] });
     const [check] = (await loadCompatibility(new AbortController().signal, fixture.fetcher)).checks;
     assert.equal(check.routing, expected, JSON.stringify(row));
     assert.equal(check.steering, "unverified");
@@ -95,6 +98,40 @@ test("maps passed, failed, timed out, pending, skipped, missing and ambiguous st
     const [check] = (await loadCompatibility(new AbortController().signal, github({ jobs: [job("0.164.0", { steps })] }).fetcher)).checks;
     assert.equal(check.routing, "unverified");
   }
+});
+
+test("the native workflow confirms original outcomes, never post-policy conclusions", async () => {
+  const ci = parse(await readFile(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8"));
+  const steps = ci.jobs["native-codex"].steps;
+  const receipts = steps.filter(row => row.name === confirmation);
+  assert.equal(receipts.length, 1);
+  const [receipt] = receipts;
+  const ids = ["codex_routing", "codex_steering", "codex_files"];
+  for (const [index, name] of names.entries()) {
+    const check = steps.find(row => row.name === name);
+    assert.equal(check.id, ids[index]);
+    assert.ok(steps.indexOf(check) < steps.indexOf(receipt));
+  }
+  assert.equal(receipt.if.trim(), "always() && steps.codex_routing.outcome == 'success' && " +
+    "(steps.codex_files.outcome == 'success' || steps.codex_files.outcome == 'skipped') && " +
+    "(steps.codex_steering.outcome == 'success' || steps.codex_steering.outcome == 'skipped')");
+});
+
+test("a successful conclusion without confirmed raw outcomes never produces a pass", async () => {
+  for (const receipts of [[], [step(confirmation, "completed", "skipped")], [step(confirmation, "completed", "failure")],
+    [step(confirmation, "in_progress", null)], [step(confirmation), step(confirmation)]]) {
+    const steps = [...names.map(name => step(name)), ...receipts];
+    const fixture = github({ jobs: [job("0.169.0", { steps })] });
+    const [check] = (await loadCompatibility(new AbortController().signal, fixture.fetcher)).checks;
+    assert.deepEqual([check.routing, check.steering, check.files], ["unverified", "unverified", "unverified"]);
+  }
+});
+
+test("explicit test failures and pending steps survive missing confirmation", async () => {
+  const steps = [step(names[0], "completed", "failure"), step(names[1], "queued", null), step(names[2])];
+  const fixture = github({ jobs: [job("0.169.0", { steps })] });
+  const [check] = (await loadCompatibility(new AbortController().signal, fixture.fetcher)).checks;
+  assert.deepEqual([check.routing, check.steering, check.files], ["failed", "pending", "unverified"]);
 });
 
 test("rejects each mismatched job binding and duplicate versions", async () => {

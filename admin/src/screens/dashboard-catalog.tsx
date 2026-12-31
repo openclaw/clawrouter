@@ -341,9 +341,7 @@ export function CatalogScreen({ onOpenPolicy, onPlay, onAdd }: {
       <section ref={resultsPane} className="mainPane catalogPane">
         <div className="catalogControls">
           {!inventoryMode && notice && <InlineNote>{notice}</InlineNote>}
-          <div className="catalogMeta"><strong>{services.length} {services.length === 1 ? "service" : "services"}</strong><span>{usableCount} usable · {grantedCount} granted · {blockedCount} blocked</span>
-            <button type="button" className="compatLink" data-return-focus="compatibility" onClick={() => session.navigateTo("compatibility")}>Codex compatibility <ArrowUpRight aria-hidden="true" /></button>
-          </div>
+          <div className="catalogMeta"><strong>{services.length} {services.length === 1 ? "service" : "services"}</strong><span>{usableCount} usable · {grantedCount} granted · {blockedCount} blocked</span></div>
           <label><span className="srOnly">search catalog</span><div className="inputWithIcon"><Search aria-hidden="true" /><input ref={searchInput} name="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="service, provider, model, route" /></div></label>
           <div className="kindTabs" role="group" aria-label="service kind">
             {kinds.map((item) => <button key={item} ref={item === "all" ? allKindsButton : undefined} type="button" aria-pressed={kind === item} className={kind === item ? "active" : ""} onClick={() => setKind(item)}>{kindLabel(item)}<span>{kindCounts.get(item) ?? 0}</span></button>)}
