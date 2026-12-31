@@ -216,7 +216,7 @@ test("compiled providers have unique ids, models, capabilities, and executable e
 test("declared provider models retain distinct public and native upstream ids", () => {
   const snapshot = JSON.parse(readFileSync("worker/generated/provider-snapshot.json", "utf8"));
   const anthropic = snapshot.providers.find((provider) => provider.id === "anthropic");
-  assert.ok(anthropic.models.some((model) => model.id === "anthropic/claude-sonnet-4-6" && model.upstream === "claude-sonnet-4-6" && model.pricing));
+  assert.ok(anthropic.models.some((model) => model.id === "anthropic/claude-sonnet-4-6" && model.upstream === "claude-sonnet-4-6" && model.pricing?.defaultMaxOutputTokens === 128_000));
 });
 
 test("capabilities can share a non-literal endpoint without losing unified routes", () => {
