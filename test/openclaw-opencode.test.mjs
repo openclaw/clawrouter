@@ -31,7 +31,7 @@ for (const [before, after] of [
 const observerCode = stripTypeScriptTypes(observerSource);
 const { preserveFailures, createLifetimeObserver, createRequestBindings } = new Function(observerCode + "; return { preserveFailures, createLifetimeObserver, createRequestBindings };")();
 // Reuse the landed original-reader/HttpOperation witness, not its prior results.
-assert.equal(sha(readFileSync(new URL("./helpers/worker-outcome-pins.json", import.meta.url))), "6742d1500c2cd7dcd29f185b91f0d7c0de6bf2a0e474c444c04fb6b30794af2b");
+assert.equal(sha(readFileSync(new URL("./helpers/worker-outcome-pins.json", import.meta.url))), "77706f122333c4ae2b0ae5f04bea7e8ebf9e3422b92b1b840665a6855b7075e8");
 assert.equal(sha(readFileSync(new URL("./helpers/worker-outcome-fixture.mjs", import.meta.url))), "7b6cd56db95d00e362a86fb1aa6f0eca79635146c8129c4ead740b09474c456e");
 const { bundleWorkerOutcome: bundleResponsesOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 const fixtureText = readFileSync(new URL("./fixtures/openclaw-opencode-contract.test.ts", import.meta.url), "utf8");
