@@ -42,7 +42,10 @@ function snapshotApplies(scope: string, id: string): boolean { return scope.ends
 function invalidRuntime(message: string): never { throw new HttpError(400, "invalid_authority_request", message); }
 
 function resetClock(window: GrantQuotaWindow) {
-  return Number.isSafeInteger(window.resetObservedAtMs) ? { resetObservedAtMs: window.resetObservedAtMs } : {};
+  return {
+    ...(Number.isSafeInteger(window.resetObservedAtMs) ? { resetObservedAtMs: window.resetObservedAtMs } : {}),
+    ...(Number.isSafeInteger(window.countResetAtMs) ? { countResetAtMs: window.countResetAtMs } : {}),
+  };
 }
 
 function mergeQuotaWindow(a: GrantQuotaWindow, b: GrantQuotaWindow): GrantQuotaWindow {
@@ -52,13 +55,20 @@ function mergeQuotaWindow(a: GrantQuotaWindow, b: GrantQuotaWindow): GrantQuotaW
   const count = !hasCountObservation(newer) && hasCountObservation(older) ? older : newer;
   const resetTime = (w: GrantQuotaWindow) => w.resetAt ? w.resetObservedAtMs ?? Date.parse(w.observedAt!) : -Infinity;
   const reset = resetTime(newer) >= resetTime(older) ? newer : older;
-  if (reset !== count && reset.resetAt && Date.parse(reset.resetAt) > Date.parse(count.observedAt!)) {
-    if (count.resetAt && Date.parse(count.resetAt) <= resetTime(reset)) {
-      count.observedAt = count.resetAt;
-      count.remaining = null;
+  const countTime = Date.parse(count.observedAt!);
+  const countReset = (w: GrantQuotaWindow) => w.countResetAtMs ?? (w.resetAt && resetTime(w) <= countTime ? Date.parse(w.resetAt) : undefined);
+  if (reset.resetAt && Date.parse(reset.resetAt) > countTime) {
+    if (resetTime(reset) > countTime) {
+      const expires = countReset(count) ?? countReset(count === newer ? older : newer);
+      if (expires !== undefined && expires > countTime) {
+        count.countResetAtMs = expires;
+        if (expires <= resetTime(reset)) count.remaining = null;
+      }
     }
-    count.resetAt = reset.resetAt;
-    count.resetObservedAtMs = resetTime(reset);
+    if (reset !== count) {
+      count.resetAt = reset.resetAt;
+      count.resetObservedAtMs = resetTime(reset);
+    }
   }
   count.limit = newer.limit ?? older.limit;
   return count;

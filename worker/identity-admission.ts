@@ -492,6 +492,7 @@ export function admitGeneratedRuntime(value: unknown, plan: ReturnType<typeof id
         entry(undefined, () => plan.object(depth + 2, member => {
           if (window.observedAt && Number.isFinite(Date.parse(window.observedAt))) member("observedAt", window.observedAt);
           if (Number.isSafeInteger(window.resetObservedAtMs)) member("resetObservedAtMs", window.resetObservedAtMs);
+          if (Number.isSafeInteger(window.countResetAtMs)) member("countResetAtMs", window.countResetAtMs);
           member("id", typeof window.id === "string" && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(window.id) ? window.id : window.kind);
           member("kind", window.kind);
           member("unit", typeof window.unit === "string" && window.unit.length <= 32 ? window.unit : null);
