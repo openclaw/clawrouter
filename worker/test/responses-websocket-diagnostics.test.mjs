@@ -11,6 +11,7 @@ for (const [name, begin, terminal, outcome, code] of [
   ["upstream error before execution", false, { type: "error", status: 429, error: { code: "rate_limit_exceeded", message: privateText }, headers: { authorization: privateText } }, "error", "rate_limit_exceeded"],
   ["upstream error after execution", true, { type: "error", status: 500, response_id: "response-1", error: { code: "server_error", message: privateText } }, "error", "server_error"],
   ["failed response with nested error", true, { type: "response.failed", response: { id: "response-1", error: { code: "server_error", message: privateText }, output: [privateText] } }, "failed", "server_error"],
+  ...["unsupported_native_inflight_message", "unsupported_native_response_reference"].map(code => [code, true, { type: "error", error: { type: "invalid_request_error", code, message: privateText } }, "error", code]),
   ["unknown upstream code", true, { type: "response.failed", response: { id: "response-1", error: { code: privateText, message: privateText } } }, "failed", "other"],
 ]) test(`failure diagnostic preserves ${name} and settlement exactly once`, async t => {
   const observations = [];
@@ -50,6 +51,7 @@ test("an upstream error after an interrupt is distinguishable from transport clo
   f.upstream.receive(error); await tick();
   assert.equal(observations.length, 1);
   assert.equal(observations[0].outcome, "upstream_disconnect", "existing ambiguous-control accounting remains conservative");
+  assert.equal(observations[0].close_check, "unscoped_error");
   assert.equal(observations[0].upstream_signal, "error_frame");
   assert.equal(observations[0].error_code, "server_error");
   assert.equal(observations[0].error_status, 500);

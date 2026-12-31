@@ -586,3 +586,24 @@ for (const budgetMode of ["soft", "reserve"]) test(`first-turn failover uses ref
   assert.equal(calls.includes("/charge"), budgetMode === "soft");
   assert.equal(calls.includes("/dispatch"), false);
 });
+
+test("OpenAI Astra rejects unsupported interrupts locally without losing the current or next response", async t => {
+  const f = await websocketFixture(t, { budgets: 0 });
+  const interrupt = () => f.client.send(JSON.stringify({ type: "response.interrupt", response_id: "ws_1", mode: "discard_partial_items" }));
+  f.onFrame = () => false;
+  const first = f.create({ model: "openai/gpt-6-astra" });
+  await until(() => f.frames.length === 1);
+  f.provider.send(JSON.stringify({ type: "response.created", response: { id: "ws_1" } }));
+  interrupt();
+  f.provider.send(JSON.stringify({ type: "response.completed", response: { id: "ws_1", output: [], usage: { input_tokens: 1, output_tokens: 1 } } }));
+  assert.equal((await first).type, "response.completed");
+  const second = f.create();
+  await until(() => f.frames.length === 2);
+  f.provider.send(JSON.stringify({ type: "response.created", response: { id: "ws_2" } }));
+  interrupt();
+  f.provider.send(JSON.stringify({ type: "response.completed", response: { id: "ws_2", output: [], usage: { input_tokens: 1, output_tokens: 1 } } }));
+  assert.equal((await second).type, "response.completed");
+  assert.deepEqual(f.frames.map(x => x.type), ["response.create", "response.create"]);
+  assert.deepEqual(f.messages.filter(x => x.type === "response.interrupt.failed").map(x => x.response_id), ["ws_1", "ws_1"]);
+  assert.deepEqual(f.events.map(x => x.status_code), [200, 200]);
+});
