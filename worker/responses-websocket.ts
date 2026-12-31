@@ -136,7 +136,9 @@ export async function proxyResponsesWebSocket(request: Request, env: Env, contex
         pinned ??= { providerId: selection.provider.id, endpointId: selection.endpoint.id, key: upstream.grantKey, revision: upstream.grantRevision };
         const observe = grantObserver(context, env, upstream.grantKey, upstream.grantRevision, selection.provider.quota);
         return {
-          rejectInterrupt: selection.model.id === "openai/gpt-6-astra" && upstream.grantLane !== "subscription" && upstream.url.origin === "https://api.openai.com",
+          rejectInterrupt: selection.model.id === "openai/gpt-6-astra"
+            && upstream.grantLane !== "subscription"
+            && upstream.url.origin === "https://api.openai.com",
           pin: JSON.stringify([selection.provider.id, selection.endpoint.id, upstream.grantKey, upstream.grantRevision, upstream.continuation?.routeSha256]),
           payload: JSON.stringify({ type: "response.create", ...selection.body, ...(lane ? { stream_id: lane } : {}) }),
           timeoutMs: selection.endpoint.timeout_ms ?? 120_000,
