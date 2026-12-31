@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { googleSpeechModels, googleSpeechPreviewCutoff, prepareGoogleSpeech, observeGoogleSpeech } from "../google-speech.ts";
 const wire = JSON.parse(readFileSync(new URL("../../providers/_fixtures/google/speech.json", import.meta.url), "utf8"));
-const now = Date.parse("2026-11-03T00:00:00Z");
+const now = Date.parse("2026-12-30T00:00:00Z");
 const prepare = row => prepareGoogleSpeech(row.model, structuredClone(row.request), now);
 const legacy = prepare(wire.generateContent), modern = prepare(wire.interactions);
 const pcm = "AAD/fw==";
@@ -22,6 +22,7 @@ test("Google speech preserves all five frozen native model transports and reject
 });
 
 test("Google preview speech fails closed at its explicit qualification cutoff without remapping", () => {
+  assert.equal(googleSpeechPreviewCutoff, "2027-01-30T00:00:00Z");
   const cutoff = Date.parse(googleSpeechPreviewCutoff);
   assert.doesNotThrow(() => prepareGoogleSpeech(legacy.model, legacy.body, cutoff - 1));
   for (const model of googleSpeechModels.slice(0, 3)) assert.throws(() => prepareGoogleSpeech(model, legacy.body, cutoff), /qualification_expired/);

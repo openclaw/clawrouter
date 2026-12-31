@@ -16,7 +16,7 @@ retains `unpriced_usage` rather than an upstream invoice claim.
 
 The five frozen model identities and their transport/body contracts remain
 owned by the actual speech codec. The first three GenerateContent previews
-retain the trusted-clock cutoff `2026-11-17T00:00:00Z`; price handling neither
+retain the trusted-clock cutoff `2027-01-30T00:00:00Z`; price handling neither
 extends qualification nor maps them to a replacement. The two qualified
 Interactions models remain stateless. This change adds no model or offer.
 

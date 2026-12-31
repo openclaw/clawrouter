@@ -20,9 +20,9 @@ charges remain separately labeled.
 
 Primary unlocalized [speech documentation](https://ai.google.dev/gemini-api/docs/speech-generation)
 and [deprecation schedule](https://ai.google.dev/gemini-api/docs/deprecations),
-checked 2026-11-04, retain these identities and list November 17, 2026 for the
+checked 2026-12-30, retain these identities and list January 30, 2027 for the
 three previews. The existing runtime conservatively stops preview eligibility at
-`2026-11-17T00:00:00Z`; this is its qualification cutoff, not an assertion of the
+`2027-01-30T00:00:00Z`; this is its qualification cutoff, not an assertion of the
 vendor's shutdown timezone. The two 3.8 identities have no announced shutdown
 date. No replacement is silently selected after expiry.
 

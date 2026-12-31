@@ -1,11 +1,11 @@
+import { googleSpeechPreviewCutoff } from "../shared/route-catalog.ts";
 import { mediaObject } from "./media-wire.ts";
 
 export const googleSpeechModels = [
   "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts",
   "gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts",
 ] as const;
-// Conservative qualification cutoff from the current published shutdown date.
-export const googleSpeechPreviewCutoff = "2026-11-17T00:00:00Z";
+export { googleSpeechPreviewCutoff };
 const encoder = new TextEncoder(), audioLimit = 8 * 1024 * 1024;
 export interface GoogleSpeechRequest {
   model: string; transport: "generate_content" | "interactions";
