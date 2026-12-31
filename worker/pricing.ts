@@ -322,9 +322,11 @@ export function estimateModelCost(pricing: ModelPricing, body: Record<string, un
   const config = google ? googleField(body, "generationConfig", "generation_config") : undefined;
   // Native maxOutputTokens includes both thoughts and visible candidate tokens.
   // Only the selected wire format decides which caller limits are meaningful.
-  const requestedOutput = (google ? [googleInt32(googleField(config, "maxOutputTokens", "max_output_tokens"))] : [body.max_output_tokens, body.max_completion_tokens, body.max_tokens])
+  const fireworksStandard = endpoint?.request_format === "openai.chat_completions" && endpoint.selectedUpstreamModel === "accounts/fireworks/models/glm-5p3";
+  const requestedOutput = (google ? [googleInt32(googleField(config, "maxOutputTokens", "max_output_tokens"))]
+    : fireworksStandard ? [body.max_completion_tokens, body.max_tokens] : [body.max_output_tokens, body.max_completion_tokens, body.max_tokens])
     .map(nonNegativeInteger)
-    .filter((value): value is number => value != null);
+    .filter((value): value is number => value != null && (!fireworksStandard || value > 0));
   const choices = Math.max(1, (google ? googleInt32(googleField(config, "candidateCount", "candidate_count")) : nonNegativeInteger(body.n)) ?? 1);
   const limit = endpoint?.outputTokenLimit;
   const declaredOutput = limit ? nonNegativeInteger(body[limit.field]) : null;

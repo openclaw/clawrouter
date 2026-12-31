@@ -105,6 +105,53 @@ models:
             inputMicrosPerMillion: 2100000
             cachedInputMicrosPerMillion: 390000
             outputMicrosPerMillion: 6600000
+    - id: fireworks/glm-5.3
+      displayName: "GLM-5.3 Standard"
+      upstream: accounts/fireworks/models/glm-5p3
+      capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            checkedAt: "2026-12-30"
+            sources:
+              - https://app.fireworks.ai/models/fireworks/glm-5p3
+              - https://docs.fireworks.ai/serverless/serverless-modes
+            input: [text]
+            contextWindow: 1048576
+      requestParameters:
+        chat_completions:
+          checkedAt: "2026-12-30"
+          sources:
+            - https://app.fireworks.ai/models/fireworks/glm-5p3
+          toolCalling: supported
+      pricingRef: fireworks-glm-5p3-standard-2026-12-30
+      pricing:
+        effectiveAt: "2026-12-30"
+        checkedAt: "2026-12-30"
+        source: https://docs.fireworks.ai/serverless/pricing
+        inputMicrosPerMillion: 1400000
+        cachedInputMicrosPerMillion: 260000
+        outputMicrosPerMillion: 4400000
+        maxInputTokens: 1048576
+        defaultMaxOutputTokens: 1048576
+        serviceTiers:
+          - id: default
+            inputMicrosPerMillion: 1400000
+            cachedInputMicrosPerMillion: 260000
+            outputMicrosPerMillion: 4400000
+          - id: flex
+            inputMicrosPerMillion: 1400000
+            cachedInputMicrosPerMillion: 260000
+            outputMicrosPerMillion: 4400000
+          - id: priority
+            inputMicrosPerMillion: 1750000
+            cachedInputMicrosPerMillion: 325000
+            outputMicrosPerMillion: 5500000
+          - id: spot
+            inputMicrosPerMillion: 700000
+            cachedInputMicrosPerMillion: 130000
+            outputMicrosPerMillion: 2200000
 billing:
   meter: clawrouter.tokens
   dimensions: [provider, model, key, service, subject]
