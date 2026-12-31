@@ -127,6 +127,11 @@ async function route(request: Request, env: Env, context: ExecutionContext): Pro
   if (request.method === "POST" && path === "/v1/session/login") return localLogin(request, env);
   if (request.method === "POST" && path === "/v1/session/logout") return localLogout(request, env);
   if (request.method === "GET" && path === "/v1/session/avatar") return avatarResponse(request, env);
+  if (!(typeof __CLAWROUTER_LARGE_RUNTIME__ !== "undefined" && __CLAWROUTER_LARGE_RUNTIME__ === true)
+    && request.method === "GET" && path === "/v1/session/compatibility") {
+    if (!await verifiedAccessSession(request, env)) return errorResponse("access_session_required", "a verified session is required", 401);
+    return (await import("./codex-compatibility.ts")).compatibilityResponse(request);
+  }
   if (request.method === "GET" && path === "/v1/entitlements") return entitlementResponse(request, env);
   if (request.method === "GET" && path === "/v1/session/usage/daily") return sessionUsageReport(request, env, "daily");
   if (["GET","DELETE"].includes(request.method) && path === "/v1/session/usage/report") return sessionUsageReport(request, env, request.method === "DELETE" ? "release" : "report");

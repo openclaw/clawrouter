@@ -4,6 +4,7 @@ import React from "react";
 import { CircleUserRound, Route } from "lucide-react";
 import { ThemeToggle, navItems, viewTitle } from "./components";
 import { DashboardScreen, CatalogScreen } from "./screens/dashboard-catalog";
+import { CompatibilityScreen } from "./screens/compatibility";
 import { PlaygroundScreen } from "./screens/playground";
 import { PoliciesScreen } from "./screens/access";
 import { UsersScreen } from "./screens/users";
@@ -59,7 +60,7 @@ export function AppShell() {
     openAccessTab("policies");
   }
   function navButton({ id, label, icon: Icon }: (typeof navItems)[number]) {
-    const current = view === id ? "page" : undefined;
+    const current = view === id ? "page" : view === "compatibility" && id === "catalog" ? "location" : undefined;
     return (
       <button key={id} data-console-view={id} aria-current={current} className={current ? "active" : ""} type="button" onClick={() => navigateTo(id)}>
         <Icon className="navIcon" aria-hidden="true" />
@@ -150,6 +151,8 @@ export function AppShell() {
             }}
           />
         ) : null}
+
+        {view === "compatibility" ? <CompatibilityScreen /> : null}
 
         {view === "playground" ? <PlaygroundScreen /> : null}
 

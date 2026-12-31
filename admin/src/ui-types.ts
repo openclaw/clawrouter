@@ -37,7 +37,7 @@ export type {
   UsageSummary,
 } from "../../shared/contracts";
 
-export type View = "home" | "catalog" | "playground" | "policies" | "users" | "subscriptions";
+export type View = "home" | "catalog" | "compatibility" | "playground" | "policies" | "users" | "subscriptions";
 export type Theme = "light" | "dark";
 export type RefreshOptions = { background?: boolean };
 export type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>;
