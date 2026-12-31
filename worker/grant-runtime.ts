@@ -56,10 +56,14 @@ function mergeQuotaWindow(a: GrantQuotaWindow, b: GrantQuotaWindow): GrantQuotaW
   const resetTime = (w: GrantQuotaWindow) => w.resetAt ? w.resetObservedAtMs ?? Date.parse(w.observedAt!) : -Infinity;
   const reset = resetTime(newer) >= resetTime(older) ? newer : older;
   const countTime = Date.parse(count.observedAt!);
-  const countReset = (w: GrantQuotaWindow) => w.countResetAtMs ?? (w.resetAt && resetTime(w) <= countTime ? Date.parse(w.resetAt) : undefined);
+  const prior = reset === newer ? older : newer;
+  const priorDeadline = prior.resetAt ? Date.parse(prior.resetAt) : undefined;
   if (reset.resetAt && Date.parse(reset.resetAt) > countTime) {
-    if (resetTime(reset) > countTime) {
-      const expires = countReset(count) ?? countReset(count === newer ? older : newer);
+    if (!hasCountObservation(count)) {
+      const boundary = priorDeadline ?? prior.countResetAtMs;
+      if (boundary !== undefined && boundary <= resetTime(reset)) count.countResetAtMs = boundary;
+    } else if (resetTime(reset) > countTime) {
+      const expires = count.countResetAtMs ?? priorDeadline ?? reset.countResetAtMs;
       if (expires !== undefined && expires > countTime) {
         count.countResetAtMs = expires;
         if (expires <= resetTime(reset)) count.remaining = null;

@@ -65,6 +65,7 @@ test("partial rate limit feedback keeps the latest count and reset in either arr
     [rpm(0, null, 0), rpm(0, 900, 500), rpm(null, 45000, 1000), null],
     [rpm(0, 900, 0), rpm(0, 30000, 500), rpm(null, 45000, 1000), 0],
     [rpm(0, 900, 0), rpm(0, null, 500), rpm(null, 45000, 1000), null],
+    [rpm(0, null, 0), rpm(null, 900, 500), rpm(null, 45000, 1000), null],
   ]) {
     for (const order of [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]) {
       const merged = order.reduce((x, y) => normalizeGrantRuntimeState(mergeGrantRuntimeState(x, y, now + 1000)));
