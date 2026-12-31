@@ -8,7 +8,7 @@ steering, file or hosted-search capability.
 
 ## Identity, input and controls
 
-Primary contracts checked 2026-11-03:
+Primary contracts checked 2026-11-03 (Chat limits rechecked 2026-12-30):
 [model catalog](https://docs.particle.ai/models),
 [Chat](https://docs.particle.ai/chat-completions),
 [reasoning](https://docs.particle.ai/reasoning),
@@ -31,7 +31,8 @@ policy and physical request ID. Returned public IDs remain intact. There is no
 second model row, product/key substitution or replacement tariff.
 
 Particle documents text/image input, text output, function tools, a combined
-1048576-token context and a 131072-token output ceiling. The upstream default
+1048576-token context and an explicit output ceiling of 1048576 tokens,
+limited by the context remaining after the prompt. The upstream default
 output limit is 32000 when both output-limit fields are absent. Explicit
 `max_tokens` and `max_completion_tokens` are accepted; inconsistent simultaneous
 values are upstream errors. The router does not inject a default or invent
