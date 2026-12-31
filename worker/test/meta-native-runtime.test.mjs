@@ -66,12 +66,17 @@ async function fixture(t, models = null) {
   return f;
 }
 
-test("Meta retains exactly the six frozen cards, explicit Contributor identities and unknown prices", () => {
+test("Meta keeps Standard offers and stops Contributor identities on the Model API", () => {
   assert.deepEqual(meta.models.map(m => m.upstream).sort(), ["muse-wonder-1.0", "muse-spark-1.3", "muse-spark-1.3-contributor",
     "muse-spark-1.2", "muse-spark-1.2-contributor", "muse-spark-1.1"].sort());
   for (const m of meta.models) {
     assert.equal(m.id, `meta/${m.upstream}`);
     assert.equal(m.pricing, null);
+    if (m.upstream.endsWith("-contributor")) {
+      assert.equal(m.availability.status, "stopped");
+      assert.deepEqual(m.capabilities, []);
+      continue;
+    }
     assert.deepEqual(m.capabilities, ["llm.chat", "llm.responses"]);
     assert.equal(m.nativeCapabilities.endpoints.responses.contextWindow, 1048576);
     assert.equal(m.nativeCapabilities.endpoints.responses.maxOutputTokens, undefined);

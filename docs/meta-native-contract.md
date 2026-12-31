@@ -14,17 +14,18 @@ No Chat-to-Responses conversion occurs.
 
 ## Finite model disposition
 
-The [current primary model inventory](https://dev.meta.ai/docs/models) still
-lists all six frozen IDs. Each is a separate unpriced card eligible for Chat
-and Responses. The default seed remains `muse-spark-1.3`.
+[Meta removed Contributor from the Model API](https://dev.meta.ai/docs/pricing)
+on December 16, 2026. Both IDs remain as stopped records so model passthrough
+cannot dispatch them. The four Standard cards retain Chat and Responses.
+The default seed remains `muse-spark-1.3`.
 
 | Frozen ID | Current documented product |
 | --- | --- |
 | `muse-wonder-1.0` | Standard Model API; account and geographic availability apply |
 | `muse-spark-1.3` | Standard Model API |
-| `muse-spark-1.3-contributor` | Explicit Contributor mode |
+| `muse-spark-1.3-contributor` | Stopped on the Model API |
 | `muse-spark-1.2` | Standard Model API |
-| `muse-spark-1.2-contributor` | Explicit Contributor mode |
+| `muse-spark-1.2-contributor` | Stopped on the Model API |
 | `muse-spark-1.1` | Standard Model API |
 
 Contributor mode has different data-use terms. The router never rewrites a

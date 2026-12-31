@@ -107,15 +107,13 @@ models:
     - id: meta/muse-spark-1.3-contributor
       displayName: "Muse Spark 1.3 Contributor"
       upstream: muse-spark-1.3-contributor
-      capabilities: [llm.chat, llm.responses]
-      nativeCapabilities:
-        version: clawrouter.native-capabilities.v1
-        endpoints:
-          responses:
-            sources: [https://dev.meta.ai/docs/models, https://dev.meta.ai/docs/protocols/responses]
-            checkedAt: "2026-11-03"
-            input: [text, image]
-            contextWindow: 1048576
+      capabilities: []
+      availability:
+        version: clawrouter.model-availability.v1
+        status: stopped
+        effectiveAt: "2026-12-16"
+        checkedAt: "2026-12-30"
+        sources: [https://dev.meta.ai/docs/pricing]
     - id: meta/muse-spark-1.2
       displayName: "Muse Spark 1.2"
       upstream: muse-spark-1.2
@@ -131,15 +129,13 @@ models:
     - id: meta/muse-spark-1.2-contributor
       displayName: "Muse Spark 1.2 Contributor"
       upstream: muse-spark-1.2-contributor
-      capabilities: [llm.chat, llm.responses]
-      nativeCapabilities:
-        version: clawrouter.native-capabilities.v1
-        endpoints:
-          responses:
-            sources: [https://dev.meta.ai/docs/models, https://dev.meta.ai/docs/protocols/responses]
-            checkedAt: "2026-11-03"
-            input: [text, image]
-            contextWindow: 1048576
+      capabilities: []
+      availability:
+        version: clawrouter.model-availability.v1
+        status: stopped
+        effectiveAt: "2026-12-16"
+        checkedAt: "2026-12-30"
+        sources: [https://dev.meta.ai/docs/pricing]
     - id: meta/muse-spark-1.1
       displayName: "Muse Spark 1.1"
       upstream: muse-spark-1.1
