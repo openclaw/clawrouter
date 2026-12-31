@@ -91,6 +91,9 @@ jobs:
           if [ "$CODEX_VERSION" = 0.155.0 ]; then
             echo "CLAWROUTER_DESKTOP_FIXTURE_OUTPUT=$RUNNER_TEMP/codex-desktop-fixture" >> "$GITHUB_ENV"
           fi
+      - name: Codex file tasks over direct, single-account and pooled HTTP
+        if: matrix.version == '0.169.0'
+        run: node --test test/codex-task-outcomes.mjs
       - name: Fetch released Codex connection writer for upgrade proof
         if: matrix.version == '0.169.0'
         run: git -c maintenance.auto=false -c gc.auto=0 fetch --no-tags --depth=1 origin 608050e4e4dae5ebc93919e0759ffb4bf0664528

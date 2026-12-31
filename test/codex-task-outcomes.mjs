@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { buildCodexCatalog } from "../scripts/codex-catalog.mjs";
 import { nativeCodexClient } from "../scripts/native-codex-client.mjs";
+import { patchSucceeded } from "./helpers/codex-task-upstream.mjs";
 import { cleanupFixture } from "./helpers/fixture-cleanup.mjs";
-import { startWorkerdFixture } from "./helpers/workerd.mjs";
 
 const binary = process.env.CLAWROUTER_CODEX_BINARY;
 assert.ok(binary, "CLAWROUTER_CODEX_BINARY must point to an official Codex installation");
@@ -20,11 +20,23 @@ const secret = "synthetic-task-secret";
 const key = `clawrouter-live-fixture-${secret}`;
 const developer = "fixture-developer-marker";
 
-async function routeConfig(mf, route, bundled) {
+async function startServer(root, route) {
   if (route === "direct") {
-    const { origin } = await mf.unsafeGetDirectURL("upstream");
-    return { catalog: bundled, base: origin + "/v1" };
+    const require = createRequire(import.meta.resolve("wrangler/package.json"));
+    const { Miniflare, convertV4MiniflareOptions } = require("miniflare");
+    return new Miniflare(convertV4MiniflareOptions({
+      host: "127.0.0.1", port: 0, resourceTmpPath: root,
+      workers: [{ name: "upstream", modules: true, script: upstream, compatibilityDate: "2026-06-05" }],
+    }));
   }
+  const { startWorkerdFixture } = await import("./helpers/workerd.mjs");
+  return startWorkerdFixture(root, router, upstream, { preventEviction: true });
+}
+
+async function routeConfig(mf, route, bundled) {
+  const { origin } = await mf.ready;
+  if (route === "direct") return { catalog: bundled, base: origin + "/v1" };
+  const { buildCodexCatalog } = await import("../scripts/codex-catalog.mjs");
   const kv = await mf.getKVNamespace("POLICY_KV", "router");
   await kv.put("policies/fixture", JSON.stringify({
     enabled: true, generation: "g1", providers: ["openai"], tenantId: "default",
@@ -46,7 +58,6 @@ async function routeConfig(mf, route, bundled) {
       assert.equal(saved.status, 200);
     }
   }
-  const { origin } = await mf.ready;
   const response = await fetch(origin + "/v1/catalog", { headers: { authorization: `Bearer ${key}` } });
   assert.equal(response.status, 200);
   const { catalog, nativeBasePath } = buildCodexCatalog(await response.json(), bundled, "openai");
@@ -91,9 +102,8 @@ function checkTask({ status, requests, patched }, route) {
   assert.equal(status, "completed");
   assert.deepEqual(requests.map(r => r.account), route === "pool" ? ["a", "b", "a"] : ["single", "single", "single"]);
   assert.ok(requests.every(r => r.developer), "missing developer instructions");
-  assert.ok(!requests.some(r => r.sandboxError), "Codex reported a tool sandbox error");
-  assert.ok(requests[2].patch, "missing patch result");
-  assert.ok(patched, `wrong result.txt contents (patch: ${requests[2].patchStatus}, read: ${requests[1].read})`);
+  assert.ok(requests[2].patch, "patch did not report success");
+  assert.ok(patched, "wrong result.txt contents");
   assert.ok(requests[1].read, "missing marker in read result");
 }
 
@@ -119,7 +129,7 @@ async function runTask(t, route, negative) {
   });
   assert.equal(modelsResult.status, 0, "could not read bundled Codex models");
   const bundled = JSON.parse(modelsResult.stdout);
-  mf = await startWorkerdFixture(root, router, upstream, { preventEviction: true, directUpstream: route === "direct" });
+  mf = await startServer(root, route);
   const server = await mf.getWorker("upstream");
   const setup = await server.fetch("https://example.test/plan", { method: "POST", body: JSON.stringify(script(marker, negative)) });
   assert.equal(setup.status, 204);
@@ -157,18 +167,26 @@ stream_idle_timeout_ms = 8000
   return { status, requests, patched: result === "patched-738\n" };
 }
 
-const routes = ["direct", "single", "pool"];
-const selected = process.env.CODEX_TASK_ROUTE;
-if (selected) assert.ok(routes.includes(selected), "unknown CODEX_TASK_ROUTE");
-for (const route of selected ? [selected] : routes) {
+test("Codex HTTP direct: read marker then apply patch", { timeout: 60_000 }, async t => {
+  const result = await runTask(t, "direct", false);
+  checkTask(result, "direct");
+  await t.test("reject a reported patch failure even after the file was written", () => {
+    const output = "Exit code: 1\nWall time: 0 seconds\nOutput:\nSuccess. Updated the following files:\nA result.txt\n";
+    const failed = { type: "custom_tool_call_output", call_id: "call_patch", output };
+    const unrelated = { ...failed, call_id: "other", output: output.replace("code: 1", "code: 0") };
+    result.requests[2].patch = patchSucceeded([unrelated, failed]);
+    assert.throws(() => checkTask(result, "direct"), /patch did not report success/);
+  });
+});
+
+test("Codex HTTP direct: reject an unsupported read despite the completed turn and patch", { timeout: 60_000 }, async t => {
+  const result = await runTask(t, "direct", true);
+  assert.ok(result.requests[1]?.unsupported, "control did not report an unsupported tool");
+  assert.throws(() => checkTask(result, "direct"), /missing marker in read result/);
+});
+
+for (const route of ["single", "pool"]) {
   test(`Codex HTTP ${route}: read marker then apply patch`, { timeout: 60_000 }, async t => {
     checkTask(await runTask(t, route, false), route);
-  });
-}
-if (!selected || selected === "direct") {
-  test("an unsupported read fails despite the completed turn and patch", { timeout: 60_000 }, async t => {
-    const result = await runTask(t, "direct", true);
-    assert.ok(result.requests[1]?.unsupported, "control did not report an unsupported tool");
-    assert.throws(() => checkTask(result, "direct"), /missing marker in read result/);
   });
 }

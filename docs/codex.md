@@ -493,22 +493,21 @@ behavior, including HTTP/2, still require qualification.
 
 ## Controlled task outcomes
 
-**Codex task outcomes** runs on pull requests, main pushes, and manual dispatch.
-For each pinned Linux x64 client (0.169.0 and 0.180.0), compare the direct HTTP
-baseline with the single-account and round-robin pool steps. All use the same
-scripted loopback upstream. A routed-only failure points to catalog projection
-or routing; if direct also fails, check the client and fixture first.
+The existing `native-codex` CI job runs `node --test test/codex-task-outcomes.mjs`
+with its pinned 0.169.0 Linux x64 client. To reproduce, set
+`CLAWROUTER_CODEX_BINARY` to the absolute path of that executable. Use Node 24
+and the locked dependencies. No account or paid requests are needed.
 
-A pass requires the developer marker, the actual random file marker returned by
-`exec_command`, the `apply_patch` result and exact file contents, the expected
-account sequence, and a completed turn. The direct control requests an invented
-tool instead of `exec_command`: a completed turn and correct file must not hide
-a missing read. This tests client execution, not live model choices or quality.
+The direct HTTP baseline starts only the scripted loopback server. Compare it
+with the same task through the Worker using one account and a round-robin
+pool. If direct fails, check the client and fixture first. If only routed
+cases fail, check catalog projection and routing.
 
-To reproduce on Linux x64, use the workflow's SHA-512-verified npm archive,
-keep `codex-code-mode-host` beside `codex`, and set `CLAWROUTER_CODEX_BINARY`
-to the absolute path of `codex`. Run `node --test test/codex-task-outcomes.mjs`
-with Node 24 after `pnpm install --frozen-lockfile`. No account or paid requests.
+A pass requires the developer marker, the random marker returned by
+`exec_command`, an explicit successful `apply_patch` result for the matching
+call, exact file contents, account order and turn completion. Controls reject
+an unsupported read and a reported patch failure even when the file is correct.
+This checks client execution, not live model choices or quality.
 
 ## WebSocket contract
 
