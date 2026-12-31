@@ -77,7 +77,7 @@ test("Particle declaration keeps one public ID, its documented wire alias and fi
   assert.equal(m.requestParameters.chat_completions.toolCalling, "supported");
   assert.equal(m.requestParameters.chat_completions.defaultReasoningEffort, "high");
   const native = m.nativeCapabilities.endpoints.chat_completions;
-  assert.deepEqual(native.input, ["text", "image"]); assert.equal(native.contextWindow, 1048576); assert.equal(native.maxOutputTokens, 131072);
+  assert.deepEqual(native.input, ["text", "image"]); assert.equal(native.contextWindow, 1048576);
   assert.deepEqual(provider.endpoints.map(e => e.id).sort(), ["chat_completions", "models_list"]);
   const opaque = providerModel(provider, "particle/synthetic-tenant-model", provider.endpoints.find(e => e.id === "chat_completions"));
   assert.equal(opaque.nativeCapabilities, undefined); assert.equal(opaque.requestParameters, undefined); assert.equal(opaque.pricing, null);
@@ -93,6 +93,7 @@ test("Particle actual catalog advertises the original grant's sole frozen Chat c
   const view = (await r.json()).providers.find(p => p.id === "particle");
   assert.deepEqual(view.models.map(m => m.id), [routerId]);
   assert.deepEqual(view.models[0].supportedReasoningEfforts, efforts);
+  assert.equal(view.models[0].nativeCapabilities.endpoints.chat_completions.maxOutputTokens, 1048576);
   assert.equal(view.models[0].requestParameters.chat_completions.defaultReasoningEffort, "high");
   const offers = view.offers.filter(o => o.modelId === routerId);
   assert.ok(offers.length > 0); assert.ok(offers.every(o => o.endpoint === "chat_completions" && o.eligible));
