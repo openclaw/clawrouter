@@ -114,7 +114,7 @@ jobs:
           node scripts/proof-deploy-release.mjs "$RUNNER_TEMP/deploy-release-proof"
       - name: Native steering and completion-race regression
         id: codex_steering
-        if: matrix.version == '0.164.0'
+        if: "!cancelled() && steps.codex_engines.outcome == 'success' && matrix.version == '0.164.0'"
         run: node --test test/codex-interrupt.test.mjs
       - name: Confirm Codex routing outcome
         if: always() && steps.codex_routing.outcome == 'success'

@@ -116,13 +116,15 @@ test("the native workflow confirms original outcomes, never post-policy conclusi
   }
 });
 
-test("file tasks run after routing and need only a successful engine setup", async () => {
+test("file tasks and steering run after routing and need only a successful engine setup", async () => {
   const ci = parse(await readFile(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8"));
   const steps = ci.jobs["native-codex"].steps;
-  const files = steps.find(row => row.id === "codex_files");
-  assert.ok(steps.indexOf(files) > steps.findIndex(row => row.id === "codex_routing"));
   assert.equal(steps.find(row => row.name === "Fetch pinned official native engines").id, "codex_engines");
-  assert.equal(files.if, "!cancelled() && steps.codex_engines.outcome == 'success' && matrix.version == '0.169.0'");
+  for (const [id, version] of [["codex_files", "0.169.0"], ["codex_steering", "0.164.0"]]) {
+    const check = steps.find(row => row.id === id);
+    assert.ok(steps.indexOf(check) > steps.findIndex(row => row.id === "codex_routing"));
+    assert.equal(check.if, "!cancelled() && steps.codex_engines.outcome == 'success' && matrix.version == '" + version + "'");
+  }
 });
 
 test("a successful conclusion without confirmed raw outcomes never produces a pass", async () => {
