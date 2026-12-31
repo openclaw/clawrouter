@@ -17,12 +17,19 @@ import {fixtureSetupStages,fixtureSetupErrors,fixtureSetupStageHeader,fixtureSet
 const hash=x=>createHash('sha256').update(x).digest('hex'),id=()=>randomBytes(16).toString('hex');
 class UnstampedSnapshotFailure extends Error { status=500; }
 async function observeResumedControl(options){
- const deadline=Date.now()+10*60000;
+ const deadline=Date.now()+10*60000,deadlineMessage='Native rehearsal readiness deadline exceeded';
+ let pendingHttp;
+ const expired=()=>pendingHttp??new DOMException(deadlineMessage,'TimeoutError');
  for(let retry=0;;retry++){
-  try{return await observeNativeControl({...options,timeoutMs:deadline-Date.now(),pollMs:500});}
+  const remaining=deadline-Date.now();if(remaining<=0)throw expired();
+  try{return await observeNativeControl({...options,timeoutMs:remaining,pollMs:500,deadlineMessage,
+   onPending:value=>{pendingHttp=value.kind==='http'?new NativeControlHttpError('GET',value.status,options.version,value.versionHeader==='missing'?null:value.actual??options.version):undefined;options.onPending?.(value);},
+   onStatePending:value=>{pendingHttp=undefined;options.onStatePending?.(value);}});}
   catch(error){
+   if(error.message===deadlineMessage)throw expired();
    const unstamped=error instanceof NativeControlHttpError&&error.method==='GET'&&error.status===500&&error.expected===options.version&&error.versionHeader==='missing';
    if(!(unstamped||error instanceof UnstampedSnapshotFailure)||retry>=3||Date.now()+500>=deadline)throw error;
+   pendingHttp=error;
    await sleep(500);
   }
  }
@@ -34,7 +41,7 @@ const transportCodes=new Set(['UND_ERR_SOCKET','ECONNRESET','EPIPE','UND_ERR_RES
 const clientStages=new Set([...setupStages,'native_readiness','catalog_request','catalog_native_export','catalog_remote_request','catalog_decode','catalog_projection','catalog_write','codex_start','codex_initialize','codex_thread','session_save','turn_start','turn_complete','held_active','admission_close','held_release','native_after_readiness','followup_start','followup_complete','fixture_verification','evidence_save','client_close']);
 function clientFailure(error,stage){
  const status=error?.status;
- if(stage==='native_after_readiness'&&status===500){
+ if(['native_readiness','native_after_readiness'].includes(stage)&&status===500){
   if(error instanceof NativeControlHttpError&&error.method==='GET')return {kind:'http',status,read:'native_control',versionHeader:error.versionHeader==='missing'?'missing':'present'};
   if(error instanceof UnstampedSnapshotFailure||error.fixtureSnapshot===true)return {kind:'http',status,read:'fixture_snapshot',versionHeader:error instanceof UnstampedSnapshotFailure?'missing':'present'};
  }
@@ -190,7 +197,10 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
  if(command==='followup'){
   const [direction,version]=args;if(!['forward','recovery'].includes(direction)||!local.threadId)throw Error('Expected saved thread and direction');versionId(version);
   await onStage('native_readiness');
-  const runtime=direction==='forward'?p.greenRuntimeSha:p.blueRuntimeSha,snapshot=await control.snapshot(version);assert.ok(nativeWarm(snapshot,runtime));
+  const runtime=direction==='forward'?p.greenRuntimeSha:p.blueRuntimeSha;
+  const snapshot=await observeResumedControl({control,version,
+   assertOwnership:async()=>{const s=await api('snapshot');assert.equal(s.phase,'ready');assert.equal(s.replays,0);},
+   validate:s=>assert(!s.slots.some(x=>x.phase==='blocked'),'blocked native slot'),isReady:s=>nativeWarm(s,runtime)});
   await onStage('codex_start');
   const {client}=await openSavedCodex({binary,home,key,threadId:local.threadId,env:clientEnv,onStage});
   try{
