@@ -165,7 +165,17 @@ admission closes, the fixture expires, or two minutes elapse, whichever comes
 first. The hold survives actor restart. It does not block request settlement,
 repeat a retirement, change the production controller or relax readiness checks.
 
-During the isolated saved-turn transition, an unstamped HTTP 500 on the
+The saved-client follow-up owns its readiness decision: the exact selected
+version, expected runtime and all eight attested slots must be ready before
+resuming the saved thread. A coordinator's earlier ready snapshot is not a
+promise that the client's next snapshot is ready. Forward and recovery follow-ups
+use the same bounded observation as the overlapping saved-turn transition, with
+fresh fixture ownership and replay checks on every observation. Blocked slots
+and foreign versions still fail; a persistent unready pool exhausts the existing
+ten-minute deadline without starting a turn. Only the subsequent distinct
+context-dependent answer proves continuity. No inference is replayed.
+
+During the isolated saved-turn transition or follow-up, an unstamped HTTP 500 on the
 read-only fixture snapshot or admin readiness GET can trigger up to three
 additional observations within the original deadline. Each starts with a fresh
 fixture ownership and replay check. Only the selected warm version can pass.
