@@ -41,7 +41,7 @@
     "cf:large-http:release": "node scripts/prepare-large-http-release.mjs"
   },
   "dependencies": {
-    "stream-chain": "4.4.1",
+    "stream-chain": "4.4.3",
     "stream-json": "3.8.0"
   },
   "devDependencies": {
