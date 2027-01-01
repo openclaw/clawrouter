@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 docker.io/library/node@sha256:0925478b811e8890f5508ad2a75135933310effd45492696ecf7c111c8339d02
+FROM --platform=linux/amd64 docker.io/library/node@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21
 
 # ONLINE image setup. The context contains only the enumerated harness,
 # frozen workspace inputs and verified source Git object closure.
