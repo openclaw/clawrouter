@@ -88,9 +88,10 @@ Two ingress-enabled immutable versions are uploaded without secret changes:
 - Compatible recovery: **current edge/control** plus the exactly reproduced
   deployed native payload. Its native source is separately annotated. Recovery
   never returns to the original unfenced control code or ingress-closed bootstrap.
-  A temporary source-only archive reproduces those native bytes using the current
-  pinned shared dependencies, refuses any digest mismatch, and is deleted after
-  consumption. No historical dependency install is attempted.
+  A temporary source archive reproduces the old native payload from dependencies
+  already present in the main frozen install. The archive links matching
+  streaming packages from that install and is removed after the build. A digest
+  mismatch blocks recovery.
 
 The coordinator journals its recovery version and identities remotely before the
 first admission write. An ordinary completed rollout may retain an older version

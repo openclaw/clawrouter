@@ -41,13 +41,15 @@
     "cf:large-http:release": "node scripts/prepare-large-http-release.mjs"
   },
   "dependencies": {
-    "stream-chain": "4.4.1",
-    "stream-json": "3.8.0"
+    "stream-chain": "4.4.3",
+    "stream-json": "3.9.1"
   },
   "devDependencies": {
     "@cfworker/json-schema": "^4.1.8",
     "@cloudflare/workers-types": "^5.20261217.1",
     "markdown-it": "15.2.1",
+    "native-recovery-stream-chain": "npm:stream-chain@4.4.1",
+    "native-recovery-stream-json": "npm:stream-json@3.8.0",
     "toml-eslint-parser": "^1.0.3",
     "typescript": "^7.0.2",
     "wrangler": "^4.156.0",

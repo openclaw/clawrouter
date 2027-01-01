@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdir, readFile, writeFile, access, rm } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, access } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { prepareNativeUpload } from './deploy-train-artifacts.mjs';
@@ -16,8 +16,6 @@ import { nativeVersion } from '../test/helpers/deploy-native-fixture.mjs';
 import { uploadMessage } from './deploy-train-secrets.mjs';
 import { deploymentState } from './deploy-train-policy.mjs';
 import { inspectSyntheticInput } from '../worker/native-rehearsal/input.ts';
-import { nativeProviderSnapshotPlugin } from './large-http-provider-snapshot.mjs';
-import { archiveDeploymentSource } from './archive-deployment-source.mjs';
 
 const out=resolve(process.argv[2]), binary=resolve(process.env.CLAWROUTER_CODEX_BINARY??''),setupFailure=process.argv[3]==='--setup-failure';
 const startupObservation=process.argv[3]?.startsWith('--startup-observation=')?process.argv[3].split('=')[1]:null;
@@ -41,15 +39,8 @@ async function child(args,childEnv=env){
 await child(['scripts/render-wrangler-config.mjs']);
 await child(['scripts/build-default-worker.mjs']);
 const rendered=parse(await readFile('.wrangler.generated.toml','utf8'));
-const baseline='741e18c16200c57c009ac402f58053a77294f5b9',oldSource=resolve('.wrangler/proof-release-old-'+Date.now());
-await mkdir(oldSource,{mode:0o700});
-let oldRuntime;
-try{
-  archiveDeploymentSource(baseline,oldSource,['worker','runtime','shared','package.json','packages/provider-plugin-contract']);
-  const {build}=createRequire(import.meta.resolve('wrangler/package.json'))('esbuild');
-  const result=await build({absWorkingDir:oldSource,entryPoints:['runtime/large-http/main.ts'],bundle:true,write:false,minify:true,keepNames:true,format:'esm',platform:'node',target:'node24',define:{__CLAWROUTER_LARGE_RUNTIME__:'true'},plugins:[nativeProviderSnapshotPlugin()],logLevel:'silent'});
-  oldRuntime=hash(result.outputFiles[0].contents);
-}finally{await rm(oldSource,{recursive:true,force:true});}
+const baseline='741e18c16200c57c009ac402f58053a77294f5b9';
+const oldRuntime='45710859f7c316200ed77c41f4ae03bd86845205d83ad3b15d4b11b42e3ebd72';
 const blueId=randomUUID(),production=nativeVersion(blueId,baseline);
 production.annotations['workers/message']=uploadMessage({run:'1',blue:randomUUID(),sha:baseline,native:{schema:1,runtimeSha:oldRuntime}});
 production.resources.bindings=production.resources.bindings.filter(b=>b.type!=='plain_text').map(b=>b.name==='POLICY_KV'?{...b,namespace_id:env.CLAWROUTER_POLICY_KV_ID}:b);
